@@ -1,7 +1,5 @@
 package dev.stentik.ctccore;
 
-import com.mojang.serialization.MapCodec;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
@@ -23,17 +21,11 @@ import net.neoforged.neoforge.items.wrapper.InvWrapper;
  * (20 FE per stack, 20,000 FE buffer, fed by any FE cable on any side). Without power it works like a normal hopper.
  */
 public class ElectricHopper extends HopperBlock {
-    public static final MapCodec<ElectricHopper> CODEC = simpleCodec(ElectricHopper::new);
     public static final int CAPACITY = 20_000, PER_STACK = 20;
     private static final String KEY = "ctcFE";
 
     public ElectricHopper(Properties props) {
         super(props);
-    }
-
-    @Override
-    protected MapCodec<? extends HopperBlock> codec() {
-        return CODEC;
     }
 
     @Override
