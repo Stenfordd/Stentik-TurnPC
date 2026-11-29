@@ -102,7 +102,13 @@ func stopOldAgent() {
 
 // powerOff shuts Windows down normally (apps get a chance to close).
 func powerOff() {
-	c := exec.Command("shutdown", "/s", "/t", "10", "/c", "Stentik panel: shutting down the PC")
+	c := exec.Command("shutdown", "/s", "/t", "60", "/c", "Stentik panel: the PC shuts down in 1 minute. To cancel: Win+R, shutdown /a")
+	hide(c)
+	c.Run()
+}
+
+func abortPowerOff() {
+	c := exec.Command("shutdown", "/a")
 	hide(c)
 	c.Run()
 }

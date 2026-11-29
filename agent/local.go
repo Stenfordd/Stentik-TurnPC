@@ -145,7 +145,7 @@ func startLocal() {
 		switch {
 		case in.Line != "":
 			localq <- localItem{srv: in.Server, line: in.Line}
-		case in.Cmd == "start" || in.Cmd == "stop" || in.Cmd == "restart":
+		case in.Cmd == "start" || in.Cmd == "stop" || in.Cmd == "restart" || in.Cmd == "cancelshutdown":
 			localq <- localItem{cmd: &command{Cmd: in.Cmd, Server: in.Server, By: "PC"}}
 		default:
 			http.Error(w, "bad request", 400)

@@ -27,7 +27,7 @@ import (
 )
 
 const (
-	version    = "2.4"
+	version    = "2.5"
 	defaultAPI = "https://script.google.com/macros/s/AKfycbx4XO5fIneyf4_Zb8sal9cAHtoVXo8vMankC1wGpRP39US6x7d4t4j2fzIDwwsMKX-C/exec"
 	panelURL   = "https://stenfordd.github.io/Stentik-TurnPC/"
 )
@@ -404,6 +404,7 @@ func runLoop() {
 	buildServers()
 	startLocal()
 	launchTray()
+	startIdleWatch()
 	fast := time.Time{}
 	for {
 		if st, err := os.Stat(cfgPath()); err == nil && st.ModTime().After(cfgTime) && loadCfg() {
@@ -679,7 +680,7 @@ func report() *command {
 			By     string `json:"by"`
 		} `json:"conq"`
 	}
-	body := map[string]any{"action": "agent", "key": cfg.Key, "ack": ack, "status": map[string]any{"servers": list, "agent": version}}
+	body := map[string]any{"action": "agent", "key": cfg.Key, "ack": ack, "status": map[string]any{"servers": list, "agent": version, "idle": idleSeconds()}}
 	for _, s := range servers {
 		if s.ID == watch {
 			s.con.poll(s.Dir)
@@ -717,6 +718,14 @@ func report() *command {
 
 func run(c *command) {
 	ack = c.ID
+	if c.Cmd == "cancelshutdown" {
+		if shuttingDown {
+			log.Printf("PC shutdown cancelled by %s", c.By)
+		}
+		shuttingDown = false
+		abortPowerOff()
+		return
+	}
 	if c.Cmd == "shutdown" {
 		if shuttingDown {
 			return
@@ -743,7 +752,9 @@ func run(c *command) {
 				time.Sleep(time.Second)
 			}
 			time.Sleep(5 * time.Second)
-			powerOff()
+			if shuttingDown {
+				powerOff()
+			}
 		}()
 		return
 	}

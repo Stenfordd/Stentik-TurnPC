@@ -20,3 +20,6 @@ func agentRunning() bool                        { return false }
 func stopOldAgent()                             {}
 func powerOff()                                 {}
 func launchTray()                               {}
+func startIdleWatch()                           {}
+func idleSeconds() int                          { return -1 }
+func abortPowerOff()                            {}

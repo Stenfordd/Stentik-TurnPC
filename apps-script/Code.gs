@@ -15,6 +15,9 @@
  * (or fill WOL_DEFAULT in the copy you paste into the editor).
  * ESP32 relay (esp32-relay/): a small board at home that polls "relay" and broadcasts the packet inside the LAN.
  * It asks for access like a launcher ("ESP32 relay"); approve it from the e-mail once.
+ *
+ * Idle e-mail: when the PC has had no keyboard / click / controller input for an hour and nobody is on a server,
+ * David gets one e-mail with a "Shut down the PC" link (again only after the PC was used in between).
  */
 
 var CACHE = CacheService.getScriptCache();
@@ -23,6 +26,7 @@ var ONLINE_SECONDS = 35;
 var PENDING_SECONDS = 600;
 var LOG_SIZE = 15;
 var WAKE_SECONDS = 240;   // "waking up" shown this long after a wake
+var IDLE_MAIL_SECONDS = 3600;
 var WOL_DEFAULT = { host: '', mac: '', port: 9 };
 
 function doGet(e) {
@@ -42,7 +46,7 @@ function doPost(e) {
   lock.waitLock(8000);
   try {
     switch (req.action) {
-      case 'status': return json_(status_());
+      case 'status': return json_(status_(req));
       case 'login': return json_(login_(req));
       case 'command': return json_(command_(req));
       case 'agent': return json_(agent_(req));
@@ -62,7 +66,8 @@ function doPost(e) {
 
 // ---------- web page ----------
 
-function status_() {
+function status_(req) {
+  var admin = !!(req && req.password) && String(req.password) === PROPS.getProperty('PANEL_PASSWORD');
   var st = getJson_('status') || {};
   var seen = Number(CACHE.get('lastSeen') || 0);
   var online = seen > 0 && (Date.now() - seen) / 1000 < ONLINE_SECONDS;
@@ -85,6 +90,10 @@ function status_() {
     afterWake: !online ? (getJson_('afterWake') || null) : null,
     canWake: !!wolConfig_() || relayOnline_(),
     relay: relayOnline_(),
+    relaySeen: Number(CACHE.get('relaySeen') || 0) || null,
+    wake: wakeState_(online),
+    idle: admin && online && typeof st.idle === 'number' && st.idle >= 0 ? st.idle : null,
+    shuttingDown: online ? Number(CACHE.get('shutdownAt') || 0) || null : null,
     log: getJson_('log') || []
   };
 }
@@ -113,6 +122,8 @@ function wake_(req) {
   }
   if (!CACHE.get('wakeAt')) addLog_(by + ': powered on the PC' + (req.then === 'start' ? ' + server' : ''));
   CACHE.put('wakeAt', String(Date.now()), WAKE_SECONDS);
+  if (!getJson_('wakeTry')) putJson_('wakeTry', { at: Date.now(), by: by }, 900);
+  CACHE.remove('relaySent');
   CACHE.put('relayWake', String(Date.now()), 120);   // the ESP32 at home picks this up and wakes the PC from inside the LAN
   if (!cfg) return { ok: true, relay: true };
   return { ok: true, host: cfg.host, port: cfg.port, mac: cfg.mac };
@@ -129,9 +140,22 @@ function relay_(req) {
   if (w) {
     CACHE.remove('relayWake');
     var mac = PROPS.getProperty('WOL_MAC') || WOL_DEFAULT.mac;
-    if (mac) { out.wake = true; out.mac = mac; }
+    if (mac) { out.wake = true; out.mac = mac; CACHE.put('relaySent', String(Date.now()), 900); }
   }
   return out;
+}
+
+// Progress of the last "power on" for the panel: sent -> relay passed it on -> PC online (or nothing after 3 min).
+function wakeState_(online) {
+  var w = getJson_('wakeTry');
+  if (online) {
+    var ok = Number(CACHE.get('wokeAt') || 0);
+    return ok && Date.now() - ok < 120000 ? { step: 'online', at: ok } : null;
+  }
+  if (!w) return null;
+  var sent = Number(CACHE.get('relaySent') || 0);
+  var age = Date.now() - w.at;
+  return { step: age > 180000 ? 'failed' : sent ? 'relay' : 'sent', at: w.at, by: w.by, relayAt: sent || null };
 }
 
 function relayOnline_() {
@@ -186,11 +210,22 @@ function command_(req) {
   var err = auth_(req);
   if (err) return { ok: false, error: err };
   var cmd = String(req.cmd || '');
-  if (['start', 'stop', 'restart', 'shutdown'].indexOf(cmd) < 0) return { ok: false, error: 'unknown command' };
+  if (['start', 'stop', 'restart', 'shutdown', 'cancelshutdown'].indexOf(cmd) < 0) return { ok: false, error: 'unknown command' };
   var st = status_();
   if (st.pc !== 'online') return { ok: false, error: 'The PC is offline right now.' };
   var by0 = String(req.by || 'someone').replace(/[^\w .\-]/g, '').slice(0, 24) || 'someone';
+  if (cmd === 'cancelshutdown') {
+    CACHE.remove('shutdownAt');
+    var cp = { id: Utilities.getUuid().slice(0, 8), cmd: 'cancelshutdown', server: '', name: 'PC', by: by0, at: Date.now() };
+    putJson_('pending', cp, PENDING_SECONDS);
+    addLog_(by0 + ': cancelled the PC shutdown');
+    return { ok: true, pending: cp };
+  }
   if (cmd === 'shutdown') {
+    var on = [];
+    st.servers.forEach(function (s) { on = on.concat(s.players || []); });
+    if (on.length && !(req.force && !req.token)) return { ok: false, error: 'Someone is playing (' + on.join(', ') + '). The PC can be shut down only when the servers are empty.' };
+    CACHE.put('shutdownAt', String(Date.now()), 300);
     var sp = { id: Utilities.getUuid().slice(0, 8), cmd: 'shutdown', server: '', name: 'PC', by: by0, at: Date.now() };
     putJson_('pending', sp, PENDING_SECONDS);
     addLog_(by0 + ': shut down the PC');
@@ -310,6 +345,11 @@ function decide_(act, token) {
 
 // the Approve / Deny links from the e-mail
 function decideLink_(p) {
+  if (p.a === 'shutdown') {
+    var l = LockService.getScriptLock();
+    l.waitLock(8000);
+    try { return idleShutdownLink_(p); } finally { l.releaseLock(); }
+  }
   var act = p.a === 'approve' ? 'approve' : 'deny';
   var ok = String(p.s || '') === sign_(act, String(p.t));
   var lock = LockService.getScriptLock();
@@ -365,7 +405,9 @@ function agent_(req) {
     if (before[s.id] && before[s.id] !== s.state && (s.state === 'running' || s.state === 'stopped')) addLog_(s.name + ' ' + s.state);
   });
   CACHE.remove('wakeAt');
+  if (getJson_('wakeTry')) { CACHE.remove('wakeTry'); CACHE.remove('relaySent'); CACHE.put('wokeAt', String(Date.now()), 600); }
   afterWake_(st);
+  idleMail_(st);
   if (req.console && req.console.server) {
     putJson_('console', { server: req.console.server, lines: req.console.lines || [], at: Date.now() }, 120);
   }
@@ -377,6 +419,57 @@ function agent_(req) {
   var q = getJson_('conq') || [];
   if (q.length) CACHE.remove('conq');
   return { ok: true, cmd: p, watch: CACHE.get('watch') || '', conq: q };
+}
+
+// ---------- idle e-mail ----------
+
+function idleMail_(st) {
+  var idle = typeof st.idle === 'number' ? st.idle : -1;
+  if (idle < 0) return;
+  if (idle < 300) { CACHE.remove('idleMailed'); return; }
+  if (idle < IDLE_MAIL_SECONDS || CACHE.get('idleMailed') || CACHE.get('shutdownAt')) return;
+  var players = 0;
+  (st.servers || []).forEach(function (s) { players += (s.players || []).length; });
+  if (players) return;
+  CACHE.put('idleMailed', '1', 21600);
+  var nonce = Utilities.getUuid();
+  CACHE.put('idleNonce', nonce, 21600);
+  var running = (st.servers || []).filter(function (s) { return s.state === 'running'; }).map(function (s) { return s.name; });
+  try {
+    var url = ScriptApp.getService().getUrl() + '?a=shutdown&t=' + nonce + '&s=' + sign_('shutdown', nonce);
+    MailApp.sendEmail({
+      to: Session.getEffectiveUser().getEmail(),
+      subject: 'CtC server: your PC has been idle for ' + Math.round(idle / 60) + ' minutes',
+      htmlBody: '<p>Nobody has used the PC for ' + Math.round(idle / 60) + ' minutes and nobody is on a server' +
+        (running.length ? ' (' + running.join(', ') + ' is running empty)' : '') + '.</p>' +
+        '<p><a href="' + url + '" style="font-size:18px">Shut down the PC</a></p>' +
+        '<p style="color:#888">Servers are saved and stopped first, then Windows shuts down with a 1 minute countdown. ' +
+        'You get this e-mail again only after the PC was used in between.</p>'
+    });
+    addLog_('idle e-mail sent');
+  } catch (err) {
+    addLog_('idle e-mail failed: ' + err);
+  }
+}
+
+function idleShutdownLink_(p) {
+  var ok = String(p.s || '') === sign_('shutdown', String(p.t)) && CACHE.get('idleNonce') === String(p.t);
+  var msg;
+  if (!ok) msg = 'This link is not valid any more.';
+  else {
+    var st = status_(), on = [];
+    st.servers.forEach(function (s) { on = on.concat(s.players || []); });
+    if (st.pc !== 'online') msg = 'The PC is already off.';
+    else if (on.length) msg = 'Not shut down: ' + on.join(', ') + ' joined in the meantime.';
+    else {
+      CACHE.remove('idleNonce');
+      CACHE.put('shutdownAt', String(Date.now()), 300);
+      putJson_('pending', { id: Utilities.getUuid().slice(0, 8), cmd: 'shutdown', server: '', name: 'PC', by: 'David (e-mail)', at: Date.now() }, PENDING_SECONDS);
+      addLog_('David (e-mail): shut down the PC');
+      msg = 'The PC shuts down within about a minute. 💤';
+    }
+  }
+  return HtmlService.createHtmlOutput('<div style="font:18px sans-serif;padding:40px;text-align:center">' + msg + '</div>').setTitle('CtC server');
 }
 
 // ---------- helpers ----------

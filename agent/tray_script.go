@@ -112,6 +112,7 @@ function global:Build-Menu {
       $global:menu.Items.Add('-') | Out-Null
     }
   }
+  $i = $global:menu.Items.Add('Cancel PC shutdown'); $i.Add_Click({ Send-Do @{ server = ''; cmd = 'cancelshutdown' }; Start-Process shutdown.exe -ArgumentList '/a' -WindowStyle Hidden })
   $i = $global:menu.Items.Add('Web panel'); $i.Add_Click({ Start-Process 'https://stenfordd.github.io/Stentik-TurnPC/' })
   $i = $global:menu.Items.Add('Hide this icon'); $i.Add_Click({ $global:ni.Visible = $false; [System.Windows.Forms.Application]::Exit() })
 }
