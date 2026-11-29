@@ -138,6 +138,7 @@ public class ClientSetup {
                         || st.is(net.minecraft.tags.ItemTags.SHOVELS) || st.is(net.minecraft.tags.ItemTags.HOES)) ? "reach" : null;
             };
             if (key != null) lines.add(Component.translatable("ctccore.gear." + key).withStyle(ChatFormatting.GOLD));
+            if (Glow.glowingMetal(st)) lines.add(Component.translatable("ctccore.gear.glow").withStyle(ChatFormatting.YELLOW));
             if (id.equals("ctccore:electric_hopper")) lines.add(Component.translatable("ctccore.electric_hopper.tip").withStyle(ChatFormatting.GOLD));
             if (id.equals("ctccore:floodlight")) lines.add(Component.translatable("ctccore.floodlight.tip").withStyle(ChatFormatting.GOLD));
             if (id.equals("ctccore:power_chip")) lines.add(Component.translatable("ctccore.power_chip.tip").withStyle(ChatFormatting.GOLD));
