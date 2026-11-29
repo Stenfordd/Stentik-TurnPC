@@ -32,7 +32,7 @@ public class ElectricHopper extends HopperBlock {
     }
 
     @Override
-    public MapCodec<? extends HopperBlock> codec() {
+    protected MapCodec<? extends HopperBlock> codec() {
         return CODEC;
     }
 
