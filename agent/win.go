@@ -102,7 +102,35 @@ func stopOldAgent() {
 
 // powerOff shuts Windows down normally (apps get a chance to close).
 func powerOff() {
-	c := exec.Command("shutdown", "/s", "/t", "10", "/c", "Stentik panel: shutting down the PC")
+	c := exec.Command("shutdown", "/s", "/t", "60", "/c", "Stentik panel: the PC shuts down in 1 minute. To cancel: Win+R, shutdown /a")
 	hide(c)
 	c.Run()
+}
+
+func abortPowerOff() {
+	c := exec.Command("shutdown", "/a")
+	hide(c)
+	c.Run()
+}
+
+// launchTray starts the tray icon (a PowerShell Windows Forms script) for the PC owner.
+// No console window, but not HideWindow either: that would hide the console form it opens.
+func launchTray() {
+	p := filepath.Join(dataDir, "tray.ps1")
+	// an icon left over from the previous agent runs the old script: close it first
+	k := exec.Command("powershell.exe", "-NoProfile", "-Command",
+		"Get-CimInstance Win32_Process -Filter \"Name='powershell.exe'\" | Where-Object { $_.CommandLine -like '*StentikAgent*tray.ps1*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }")
+	hide(k)
+	k.Run()
+	if err := os.WriteFile(p, append([]byte{0xEF, 0xBB, 0xBF}, trayPS...), 0o644); err != nil {
+		log.Printf("tray: %v", err)
+		return
+	}
+	c := exec.Command("powershell.exe", "-NoProfile", "-STA", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", p)
+	c.SysProcAttr = &syscall.SysProcAttr{CreationFlags: createNoWindow}
+	if err := c.Start(); err != nil {
+		log.Printf("tray: %v", err)
+		return
+	}
+	go c.Wait()
 }

@@ -27,7 +27,7 @@ import (
 )
 
 const (
-	version    = "2.3"
+	version    = "2.5"
 	defaultAPI = "https://script.google.com/macros/s/AKfycbx4XO5fIneyf4_Zb8sal9cAHtoVXo8vMankC1wGpRP39US6x7d4t4j2fzIDwwsMKX-C/exec"
 	panelURL   = "https://stenfordd.github.io/Stentik-TurnPC/"
 )
@@ -58,6 +58,7 @@ type srv struct {
 	stdin     io.WriteCloser
 	lastList  time.Time
 	wantStart string // start once the port is free (switching servers / restart)
+	startedBy string
 	con       tail
 	seen      int // console lines already scanned for joins/leaves
 }
@@ -401,12 +402,16 @@ func runLoop() {
 		time.Sleep(30 * time.Second)
 	}
 	buildServers()
+	startLocal()
+	launchTray()
+	startIdleWatch()
 	fast := time.Time{}
 	for {
 		if st, err := os.Stat(cfgPath()); err == nil && st.ModTime().After(cfgTime) && loadCfg() {
 			buildServers()
 		}
 		refreshAll()
+		takeSnapshot()
 		if c := report(); c != nil {
 			fast = time.Now().Add(3 * time.Minute)
 			run(c)
@@ -419,12 +424,15 @@ func runLoop() {
 				busy = true
 			}
 		}
-		if watch != "" {
-			time.Sleep(2 * time.Second)
+		snapMu.Lock()
+		trayOn := time.Since(trayAt) < 6*time.Second
+		snapMu.Unlock()
+		if watch != "" || trayOn {
+			wait(2 * time.Second)
 		} else if busy || time.Now().Before(fast) {
-			time.Sleep(3 * time.Second)
+			wait(3 * time.Second)
 		} else {
-			time.Sleep(10 * time.Second)
+			wait(10 * time.Second)
 		}
 	}
 }
@@ -544,6 +552,23 @@ func owner(port string) *srv {
 	return nil
 }
 
+// logActive: the server's log was written in the last minute and does not end with a shutdown, i.e. it is booting.
+func logActive(s *srv) bool {
+	st, err := os.Stat(filepath.Join(s.Dir, "logs", "latest.log"))
+	if err != nil || time.Since(st.ModTime()) > time.Minute {
+		return false
+	}
+	s.con.poll(s.Dir)
+	n := len(s.con.lines)
+	for i := n - 1; i >= 0 && i >= n-15; i-- {
+		l := s.con.lines[i]
+		if strings.Contains(l, "Stopping the server") || strings.Contains(l, "All dimensions are saved") || strings.Contains(l, "Stopping server") {
+			return false
+		}
+	}
+	return true
+}
+
 func refreshAll() {
 	ports := map[string]bool{}
 	for _, s := range servers {
@@ -572,8 +597,10 @@ func refreshAll() {
 			s.set("running")
 		case up && s.state == "stopping" && time.Since(s.stateAt) > 3*time.Minute:
 			s.set("running")
-		case !up && s.state == "starting" && s.alive() && time.Since(s.stateAt) < 8*time.Minute:
+		case !up && s.state == "starting" && (s.alive() || logActive(s)) && time.Since(s.stateAt) < 8*time.Minute:
 			// still booting
+		case !up && s.state == "stopped" && !s.alive() && logActive(s):
+			s.set("starting") // started by hand or by an older agent: its log is being written
 		case !up && s.state == "starting":
 			s.set("stopped")
 			if s.detail == "" {
@@ -653,7 +680,7 @@ func report() *command {
 			By     string `json:"by"`
 		} `json:"conq"`
 	}
-	body := map[string]any{"action": "agent", "key": cfg.Key, "ack": ack, "status": map[string]any{"servers": list, "agent": version}}
+	body := map[string]any{"action": "agent", "key": cfg.Key, "ack": ack, "status": map[string]any{"servers": list, "agent": version, "idle": idleSeconds()}}
 	for _, s := range servers {
 		if s.ID == watch {
 			s.con.poll(s.Dir)
@@ -691,6 +718,14 @@ func report() *command {
 
 func run(c *command) {
 	ack = c.ID
+	if c.Cmd == "cancelshutdown" {
+		if shuttingDown {
+			log.Printf("PC shutdown cancelled by %s", c.By)
+		}
+		shuttingDown = false
+		abortPowerOff()
+		return
+	}
 	if c.Cmd == "shutdown" {
 		if shuttingDown {
 			return
@@ -717,7 +752,9 @@ func run(c *command) {
 				time.Sleep(time.Second)
 			}
 			time.Sleep(5 * time.Second)
-			powerOff()
+			if shuttingDown {
+				powerOff()
+			}
 		}()
 		return
 	}
@@ -831,6 +868,7 @@ func start(s *srv, by string) {
 		return
 	}
 	s.proc, s.stdin = cmd, in
+	s.startedBy = by
 	go func() { cmd.Wait(); lf.Close() }()
 	s.set("starting")
 	log.Printf("%s start (by %s): %v", s.Name, by, cmd.Args)

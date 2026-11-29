@@ -51,6 +51,14 @@
   ul.log li span { color: var(--muted); white-space: nowrap; }
   footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 16px; }
   .hidden { display: none !important; }
+  .relay { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  .relay .dot { width: 8px; height: 8px; }
+  .steps { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }
+  .steps li { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+  .steps li.done { color: var(--text); } .steps li.now { color: var(--warn); } .steps li.fail { color: var(--bad); }
+  .steps li::before { content: '○'; width: 16px; text-align: center; }
+  .steps li.done::before { content: '✓'; color: var(--ok); } .steps li.now::before { content: '◌'; animation: pulse 1.2s infinite; }
+  .steps li.fail::before { content: '✕'; }
   .console { background: #070a14; border: 1px solid var(--line); border-radius: 10px; height: 300px; overflow-y: auto; margin-top: 10px;
              padding: 8px 10px; font: 12px/1.45 ui-monospace, Consolas, "Cascadia Mono", monospace; white-space: pre-wrap; word-break: break-word; }
   .console .w { color: var(--warn); } .console .e { color: var(--bad); } .console .p { color: var(--brass); } .console .c { color: #9fd3ff; }
@@ -78,7 +86,13 @@
       </div>
       <div class="muted" id="pcSeen" style="text-align:right;white-space:pre-line"></div>
     </div>
+    <ul class="steps hidden" id="wakeSteps"></ul>
+    <div class="msg hidden" id="wakeHelp"></div>
+    <button class="hidden" id="btnPcOn" style="width:100%;margin-top:12px">Power on PC</button>
     <button class="danger hidden" id="btnPcOff" style="width:100%;margin-top:12px">Shut down PC</button>
+    <button class="ghost hidden" id="btnPcCancel" style="width:100%;margin-top:12px">Cancel shutdown</button>
+    <div class="muted hidden" id="pcOffNote" style="margin-top:8px"></div>
+    <div class="relay" id="relayRow"><span class="dot" id="relayDot"></span><span id="relayText">Wake relay: …</span></div>
   </div>
 
   <div class="card hidden" id="loginCard">
@@ -111,6 +125,13 @@
       <button id="conSend">Send</button>
     </div>
     <div class="msg" id="conMsg"></div>
+  </div>
+
+  <div class="card hidden" id="accCard">
+    <div class="label">Launcher access</div>
+    <div class="muted" style="margin-top:4px">Friends press <i>Request access</i> in the CtC launcher. Approved launchers can start/stop the servers and use the console without the password.</div>
+    <ul class="log" id="accList"></ul>
+    <div class="msg" id="accMsg"></div>
   </div>
 
   <div class="card">
@@ -147,10 +168,10 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 let render = function (s) {
   last = s;
   const pcOn = s.pc === 'online';
-  $('pcDot').className = 'dot ' + (pcOn ? 'ok' : 'bad');
-  $('pcText').textContent = !s.paired ? 'Not set up yet' : pcOn ? 'Online' : 'Offline';
-  $('btnPcOff').classList.toggle('hidden', !session || !pcOn);
-  $('btnPcOff').disabled = false;
+  const wakingNow = !pcOn && s.wake && s.wake.step !== 'failed';
+  $('pcDot').className = 'dot ' + (pcOn ? 'ok' : wakingNow ? 'warn' : 'bad');
+  $('pcText').textContent = !s.paired ? 'Not set up yet' : pcOn ? 'Online' : wakingNow ? 'Waking up…' : 'Offline';
+  renderPc(s, pcOn);
   $('pcSeen').textContent = s.lastSeen ? 'last signal\n' + ago(s.lastSeen) : '';
   const box = $('servers');
   box.innerHTML = '';
@@ -200,7 +221,7 @@ function showAuth() {
 }
 
 async function poll() {
-  try { render(await api({ action: 'status' })); }
+  try { render(await api(session ? { action: 'status', password: session.password } : { action: 'status' })); }
   catch (e) { $('pcText').textContent = 'No connection'; }
 }
 
@@ -218,14 +239,83 @@ $('loginBtn').onclick = async () => {
 $('pw').addEventListener('keydown', e => { if (e.key === 'Enter') $('loginBtn').click(); });
 $('logout').onclick = e => { e.preventDefault(); session = null; localStorage.removeItem('stentik-session'); showAuth(); };
 
+function fmtIdle(sec) {
+  if (sec < 60) return 'in use';
+  if (sec < 3600) return 'idle ' + Math.round(sec / 60) + ' min';
+  return 'idle ' + Math.floor(sec / 3600) + ' h ' + Math.round(sec % 3600 / 60) + ' min';
+}
+function renderPc(s, pcOn) {
+  const players = (s.servers || []).reduce((a, x) => a.concat(x.players || []), []);
+  const w = s.wake;
+  // relay
+  $('relayDot').className = 'dot ' + (s.relay ? 'ok' : 'bad');
+  $('relayText').textContent = s.relay ? 'Wake relay online · checked ' + ago(s.relaySeen)
+    : 'Wake relay offline' + (s.relaySeen ? ' · last seen ' + ago(s.relaySeen) : '') + ' - the PC can not be powered on remotely';
+  // power on + progress
+  const waking = !pcOn && w && w.step !== 'failed';
+  $('btnPcOn').classList.toggle('hidden', !session || pcOn || !s.paired || waking);
+  $('btnPcOn').disabled = !s.canWake;
+  $('btnPcOn').textContent = s.canWake ? (w && w.step === 'failed' ? 'Try again' : 'Power on PC') : 'Power on PC (relay offline)';
+  const steps = $('wakeSteps');
+  if (w) {
+    const st = w.step;
+    const cls = (i) => {
+      const order = { sent: 1, relay: 2, online: 3, failed: 9 };
+      const n = order[st];
+      if (st === 'failed') return i < 2 || (i === 2 && w.relayAt) ? 'done' : 'fail';
+      return i < n ? 'done' : i === n ? 'now' : '';
+    };
+    steps.innerHTML =
+      '<li class="' + (st === 'online' ? 'done' : cls(0)) + '">Request sent' + (w.by ? ' by ' + esc(w.by) : '') + (w.at ? ' · ' + ago(w.at) : '') + '</li>' +
+      '<li class="' + (st === 'online' ? 'done' : cls(1)) + '">Relay at home sent the wake signal</li>' +
+      '<li class="' + (st === 'online' ? 'done' : cls(2)) + '">' + (st === 'failed' ? 'The PC did not turn on within 3 minutes' : 'PC is booting and checks in') + '</li>' +
+      (st === 'online' ? '<li class="done">PC is online</li>' : '');
+  }
+  steps.classList.toggle('hidden', !w);
+  $('wakeHelp').classList.toggle('hidden', !(w && w.step === 'failed'));
+  $('wakeHelp').className = 'msg err' + (w && w.step === 'failed' ? '' : ' hidden');
+  $('wakeHelp').textContent = w && w.step === 'failed'
+    ? (w.relayAt ? 'The signal went out but the PC did not react: it may be unplugged, or Wake-on-LAN got switched off (e.g. by a Windows update).'
+                 : 'The relay never picked the request up: check that the ESP32 has power and Wi-Fi.') : '';
+  // shut down
+  const off = !!s.shuttingDown;
+  $('btnPcOff').classList.toggle('hidden', !session || !pcOn || off);
+  $('btnPcOff').disabled = false;
+  $('btnPcCancel').classList.toggle('hidden', !session || !pcOn || !off);
+  const note = pcOn ? (off ? 'Shutting down: servers are saved and stopped, then Windows turns off after a 1 minute countdown.'
+    : players.length ? 'Playing now: ' + players.join(', ') : (s.idle != null ? 'Nobody is playing · PC ' + fmtIdle(s.idle) : '')) : '';
+  $('pcOffNote').textContent = note;
+  $('pcOffNote').classList.toggle('hidden', !session || !note);
+}
+
+$('btnPcOn').onclick = async () => {
+  $('btnPcOn').disabled = true;
+  try {
+    const r = await api({ action: 'wake', password: session.password, by: session.name });
+    if (!r.ok) alert(r.error);
+    poll();
+  } catch (e) { alert('Cannot reach the panel API.'); $('btnPcOn').disabled = false; }
+};
 $('btnPcOff').onclick = async () => {
-  if (!confirm('Shut down the whole PC? Running servers are stopped and saved first.')) return;
+  const players = (last && last.servers || []).reduce((a, x) => a.concat(x.players || []), []);
+  const q = players.length ? players.join(', ') + ' ' + (players.length > 1 ? 'are' : 'is') + ' playing right now! Shut down the PC anyway?'
+    : 'Shut down the whole PC? Running servers are stopped and saved first.';
+  if (!confirm(q)) return;
   $('btnPcOff').disabled = true;
   try {
-    const r = await api({ action: 'console', server: '__pc', line: 'shutdown', password: session.password, by: session.name });
-    alert(r.ok ? 'Sent. Servers stop first, then the PC turns off (about 1 minute).' : r.error);
+    const r = await api({ action: 'command', cmd: 'shutdown', force: true, password: session.password, by: session.name });
+    if (!r.ok) alert(r.error);
     poll();
   } catch (e) { alert('Cannot reach the panel API.'); }
+};
+$('btnPcCancel').onclick = async () => {
+  $('btnPcCancel').disabled = true;
+  try {
+    const r = await api({ action: 'command', cmd: 'cancelshutdown', password: session.password, by: session.name });
+    if (!r.ok) alert(r.error);
+    poll();
+  } catch (e) { alert('Cannot reach the panel API.'); }
+  $('btnPcCancel').disabled = false;
 };
 
 async function send(cmd, server, other) {
@@ -300,8 +390,34 @@ async function conSend() {
 $('conSend').onclick = conSend;
 $('conInput').addEventListener('keydown', e => { if (e.key === 'Enter') conSend(); });
 
+// ---------- launcher access requests ----------
+let accTimer = null;
+async function accLoad(op, target) {
+  if (!session) return;
+  try {
+    const r = await api({ action: 'access', password: session.password, op: op || '', target: target || '' });
+    if (!r.ok) { $('accMsg').className = 'msg err'; $('accMsg').textContent = r.error; return; }
+    $('accMsg').textContent = '';
+    const rows = r.pending.map(x => '<li><b>' + esc(x.name) + '</b> <span>wants access</span>' +
+        '<span><button data-op="approve" data-id="' + esc(x.id) + '" style="padding:5px 12px">Approve</button> ' +
+        '<button class="ghost" data-op="deny" data-id="' + esc(x.id) + '" style="padding:5px 12px">Deny</button></span></li>')
+      .concat(r.approved.map(x => '<li><b>' + esc(x.name) + '</b> <span>has access</span>' +
+        '<span><button class="ghost" data-op="revoke" data-id="' + esc(x.id) + '" style="padding:5px 12px">Remove</button></span></li>'));
+    $('accList').innerHTML = rows.length ? rows.join('') : '<li><span>No requests yet.</span></li>';
+    $('accList').querySelectorAll('button').forEach(b => b.onclick = () => {
+      if (b.dataset.op === 'revoke' && !confirm('Take access away?')) return;
+      accLoad(b.dataset.op, b.dataset.id);
+    });
+  } catch (e) { $('accMsg').className = 'msg err'; $('accMsg').textContent = 'Cannot reach the panel API.'; }
+}
+function updateAccCard() {
+  $('accCard').classList.toggle('hidden', !session);
+  if (session && !accTimer) { accLoad(); accTimer = setInterval(accLoad, 20000); }
+  if (!session && accTimer) { clearInterval(accTimer); accTimer = null; }
+}
+
 const _render = render;
-render = s => { _render(s); updateConsoleCard(); };
+render = s => { _render(s); updateConsoleCard(); updateAccCard(); };
 
 showAuth();
 poll();
