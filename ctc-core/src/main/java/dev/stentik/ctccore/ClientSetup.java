@@ -89,6 +89,8 @@ public class ClientSetup {
                 case "ctc:voidsteel_sword" -> "abyssal";
                 case "ctc:witherite_cleaver" -> "cleaver";
                 case "ctc:martian_glaive" -> "glaive";
+                case "ctccore:titanium_bow" -> "titanium_bow";
+                case "ctccore:voidsteel_bow" -> "voidsteel_bow";
                 default -> id.startsWith("ctccore:voidsteel_") && (st.is(net.minecraft.tags.ItemTags.PICKAXES) || st.is(net.minecraft.tags.ItemTags.AXES)
                         || st.is(net.minecraft.tags.ItemTags.SHOVELS) || st.is(net.minecraft.tags.ItemTags.HOES)) ? "reach" : null;
             };

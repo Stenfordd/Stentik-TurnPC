@@ -369,5 +369,7 @@
   "ctccore.gear.steel_set": "Full steel set: the first hit every 30 s does half damage and no knockback",
   "ctccore.gear.steel": "Steel never breaks: when worn out it stops working until repaired",
   "ctccore.gear.steel_repair": "Repair: click a steel ingot onto it in your inventory",
-  "ctccore.gear.steel_broken": "Worn out! Click a steel ingot onto it in your inventory to repair"
+  "ctccore.gear.steel_broken": "Worn out! Click a steel ingot onto it in your inventory to repair",
+  "ctccore.gear.titanium_bow": "Draws 1.6x faster; keep holding when fully drawn to auto-fire",
+  "ctccore.gear.voidsteel_bow": "Fires 3 arrows at once; plain arrows are never used up"
 }
