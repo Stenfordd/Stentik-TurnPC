@@ -36,12 +36,58 @@ public final class ItemFinderClient {
     private ItemFinderClient() {
     }
 
+    /** Client-only glowing markers: an invisible glowing Shulker is a 1x1 block whose outline shows through walls (also with shaders). */
+    private static final List<net.minecraft.world.entity.Entity> markers = new java.util.ArrayList<>();
+    private static int nextId = -424200;
+
     static void show(List<BlockPos> where, int total) {
+        clear();
         shown = where;
         until = System.currentTimeMillis() + 10000;
-        var p = Minecraft.getInstance().player;
-        if (p != null) p.displayClientMessage(where.isEmpty() ? Component.literal("Not in any storage within " + ItemFinder.RADIUS + " blocks.")
-                : Component.literal("Found " + total + " in " + where.size() + " storage" + (where.size() == 1 ? "" : "s") + " (highlighted)."), true);
+        Minecraft mc = Minecraft.getInstance();
+        var p = mc.player;
+        if (mc.level != null) {
+            for (BlockPos pos : where) {
+                var m = new net.minecraft.world.entity.monster.Shulker(net.minecraft.world.entity.EntityType.SHULKER, mc.level) {
+                    @Override
+                    public boolean isPickable() {
+                        return false;   // clicks go to the chest behind it
+                    }
+
+                    @Override
+                    public boolean canBeCollidedWith() {
+                        return false;
+                    }
+                };
+                m.setId(nextId--);
+                m.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
+                m.setInvisible(true);
+                m.setGlowingTag(true);
+                m.setSilent(true);
+                m.setNoAi(true);
+                mc.level.addEntity(m);
+                markers.add(m);
+            }
+        }
+        if (p == null) return;
+        if (where.isEmpty()) {
+            p.displayClientMessage(Component.literal("Not in any storage within " + ItemFinder.RADIUS + " blocks."), true);
+            return;
+        }
+        BlockPos first = where.stream().min(java.util.Comparator.comparingDouble(b -> b.distSqr(p.blockPosition()))).get();
+        String name = mc.level == null ? "storage" : mc.level.getBlockState(first).getBlock().getName().getString();
+        String at = name + " at " + first.getX() + " " + first.getY() + " " + first.getZ();
+        p.displayClientMessage(Component.literal(where.size() == 1 ? "Found " + total + " in " + at + " (glowing)."
+                : "Found " + total + " in " + where.size() + " storages (glowing), nearest: " + at + "."), true);
+    }
+
+    private static void clear() {
+        Minecraft mc = Minecraft.getInstance();
+        for (var m : markers) {
+            if (mc.level != null) mc.level.removeEntity(m.getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+        }
+        markers.clear();
+        shown = List.of();
     }
 
     @EventBusSubscriber(modid = CtcCore.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
@@ -66,21 +112,8 @@ public final class ItemFinderClient {
         }
 
         @SubscribeEvent
-        public static void render(RenderLevelStageEvent event) {
-            if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL || shown.isEmpty()) return;
-            if (System.currentTimeMillis() > until) { shown = List.of(); return; }
-            Minecraft mc = Minecraft.getInstance();
-            Vec3 cam = event.getCamera().getPosition();
-            // 1.21: the camera rotation is in the model view matrix, the event's pose stack does not have it at this stage
-            PoseStack pose = new PoseStack();
-            pose.mulPose(event.getModelViewMatrix());
-            RenderSystem.clear(256, Minecraft.ON_OSX);   // depth: draw over everything (through walls)
-            var buffers = mc.renderBuffers().bufferSource();
-            var lines = buffers.getBuffer(RenderType.lines());
-            float pulse = 0.6f + 0.4f * (float) Math.sin(System.currentTimeMillis() / 150.0);
-            for (BlockPos pos : shown)
-                LevelRenderer.renderLineBox(pose, lines, new AABB(pos).inflate(0.02).move(-cam.x, -cam.y, -cam.z), 1f, 0.85f, 0.2f, pulse);
-            buffers.endBatch(RenderType.lines());
+        public static void tick(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
+            if (!markers.isEmpty() && System.currentTimeMillis() > until) clear();
         }
     }
 }
