@@ -100,7 +100,10 @@ public class ClientSetup {
             if (Energy.capacity(st) > 0) {
                 lines.add(Energy.line(st));
                 if (Energy.titanium(st) && st.getItem() instanceof net.minecraft.world.item.ArmorItem)
+                {
                     lines.add(Component.translatable("ctccore.gear.power_armor").withStyle(ChatFormatting.AQUA));
+                    lines.add(Component.translatable("ctccore.gear.power_armor_set").withStyle(ChatFormatting.AQUA));
+                }
                 else if (id.equals("ctc:titanium_blade")) lines.add(Component.translatable("ctccore.gear.titanium_blade").withStyle(ChatFormatting.AQUA));
                 else if (Gear.of(st) == Gear.TOOL) lines.add(Component.translatable("ctccore.gear.overclock").withStyle(ChatFormatting.AQUA));
                 else if (Gear.of(st) == Gear.WEAPON) lines.add(Component.translatable("ctccore.gear.charged_weapon").withStyle(ChatFormatting.AQUA));

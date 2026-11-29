@@ -123,8 +123,15 @@ public final class Energy {
     public static Component line(ItemStack s) {
         int cap = capacity(s);
         int e = stored(s);
-        return Component.literal("⚡ " + String.format("%,d", e) + " / " + String.format("%,d", cap) + " FE")
+        return Component.literal("⚡ " + kfe(e) + " / " + kfe(cap) + " FE")
                 .withStyle(e > 0 ? ChatFormatting.YELLOW : ChatFormatting.DARK_GRAY);
+    }
+
+    /** 100000 -> "100k", 12500 -> "12.5k", 800 -> "800". */
+    public static String kfe(int v) {
+        if (v < 1000) return String.valueOf(v);
+        double k = v / 1000.0;
+        return (k == Math.floor(k) || k >= 100 ? String.valueOf((int) k) : String.format(java.util.Locale.ROOT, "%.1f", k)) + "k";
     }
 
     private static boolean titaniumArmor(ItemStack s) {
