@@ -392,20 +392,26 @@ $('conInput').addEventListener('keydown', e => { if (e.key === 'Enter') conSend(
 
 // ---------- launcher access requests ----------
 let accTimer = null;
-async function accLoad(op, target) {
+async function accLoad(op, target, name) {
   if (!session) return;
   try {
-    const r = await api({ action: 'access', password: session.password, op: op || '', target: target || '' });
+    const r = await api({ action: 'access', password: session.password, op: op || '', target: target || '', name: name || '' });
     if (!r.ok) { $('accMsg').className = 'msg err'; $('accMsg').textContent = r.error; return; }
     $('accMsg').textContent = '';
     const rows = r.pending.map(x => '<li><b>' + esc(x.name) + '</b> <span>wants access</span>' +
         '<span><button data-op="approve" data-id="' + esc(x.id) + '" style="padding:5px 12px">Approve</button> ' +
         '<button class="ghost" data-op="deny" data-id="' + esc(x.id) + '" style="padding:5px 12px">Deny</button></span></li>')
-      .concat(r.approved.map(x => '<li><b>' + esc(x.name) + '</b> <span>has access</span>' +
-        '<span><button class="ghost" data-op="revoke" data-id="' + esc(x.id) + '" style="padding:5px 12px">Remove</button></span></li>'));
+      .concat(r.approved.map(x => '<li><b>' + esc(x.name) + '</b> <span>has access' + (x.at ? ' · since ' + new Date(x.at).toLocaleDateString() : '') + '</span>' +
+        '<span><button class="ghost" data-op="rename" data-id="' + esc(x.id) + '" data-name="' + esc(x.name) + '" style="padding:5px 12px">Rename</button> ' +
+        '<button class="ghost" data-op="revoke" data-id="' + esc(x.id) + '" style="padding:5px 12px">Remove</button></span></li>'));
     $('accList').innerHTML = rows.length ? rows.join('') : '<li><span>No requests yet.</span></li>';
     $('accList').querySelectorAll('button').forEach(b => b.onclick = () => {
       if (b.dataset.op === 'revoke' && !confirm('Take access away?')) return;
+      if (b.dataset.op === 'rename') {
+        const n = prompt('New name for ' + b.dataset.name + ':', b.dataset.name);
+        if (!n || !n.trim() || n.trim() === b.dataset.name) return;
+        return accLoad('rename', b.dataset.id, n.trim());
+      }
       accLoad(b.dataset.op, b.dataset.id);
     });
   } catch (e) { $('accMsg').className = 'msg err'; $('accMsg').textContent = 'Cannot reach the panel API.'; }

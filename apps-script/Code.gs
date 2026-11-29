@@ -371,6 +371,14 @@ function access_(req) {
   if (req.op === 'approve' || req.op === 'deny' || req.op === 'revoke') {
     if (!decide_(req.op, t)) return { ok: false, error: 'unknown request' };
   }
+  if (req.op === 'rename') {
+    var ra = getAccess_(), rr = ra.approved[t] || ra.pending[t];
+    if (!rr) return { ok: false, error: 'unknown request' };
+    var nn = cleanName_(req.name);
+    addLog_(rr.name + ' renamed to ' + nn);
+    rr.name = nn;
+    putAccess_(ra);
+  }
   var a = getAccess_();
   var list = function (o, state) {
     return Object.keys(o).map(function (k) { return { id: k, name: o[k].name, at: o[k].at, state: state }; });
