@@ -30,6 +30,7 @@ public final class ArmorModels {
             root.getChild("left_arm").addOrReplaceChild("pauldron_l", CubeListBuilder.create().texOffs(0, 32).mirror().addBox(-1f, -4f, -4f, 6f, 3f, 8f, new CubeDeformation(0.0f)), PartPose.ZERO);
             root.getChild("right_arm").addOrReplaceChild("pauldron2_r", CubeListBuilder.create().texOffs(28, 44).addBox(-5f, -1f, -4f, 5f, 2f, 8f, new CubeDeformation(-0.1f)), PartPose.ZERO);
             root.getChild("left_arm").addOrReplaceChild("pauldron2_l", CubeListBuilder.create().texOffs(28, 44).mirror().addBox(0f, -1f, -4f, 5f, 2f, 8f, new CubeDeformation(-0.1f)), PartPose.ZERO);
+            root.getChild("body").addOrReplaceChild("ridge", CubeListBuilder.create().texOffs(42, 32).addBox(-1f, 1f, -4f, 2f, 8f, 1f, new CubeDeformation(0.0f)), PartPose.ZERO);
             root.getChild("head").addOrReplaceChild("crest", CubeListBuilder.create().texOffs(0, 44).addBox(-1f, -11f, -5f, 2f, 2f, 10f, new CubeDeformation(-0.25f)), PartPose.ZERO);
         }
         case "steel_2" -> {
