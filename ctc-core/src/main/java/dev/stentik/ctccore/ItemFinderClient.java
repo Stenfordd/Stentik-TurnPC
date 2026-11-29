@@ -71,7 +71,9 @@ public final class ItemFinderClient {
             if (System.currentTimeMillis() > until) { shown = List.of(); return; }
             Minecraft mc = Minecraft.getInstance();
             Vec3 cam = event.getCamera().getPosition();
-            PoseStack pose = event.getPoseStack();
+            // 1.21: the camera rotation is in the model view matrix, the event's pose stack does not have it at this stage
+            PoseStack pose = new PoseStack();
+            pose.mulPose(event.getModelViewMatrix());
             RenderSystem.clear(256, Minecraft.ON_OSX);   // depth: draw over everything (through walls)
             var buffers = mc.renderBuffers().bufferSource();
             var lines = buffers.getBuffer(RenderType.lines());

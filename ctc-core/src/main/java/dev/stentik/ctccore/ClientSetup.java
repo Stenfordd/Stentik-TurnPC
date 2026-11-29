@@ -78,9 +78,36 @@ public class ClientSetup {
     public static class GameBus {
         /** Gear shows its chips and what they do in it. */
         @SubscribeEvent
+        /** 2.2: what the special gear does (steel set, tungsten, voidsteel, named weapons). */
+        private static void gearInfo(ItemStack st, List<Component> lines) {
+            String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(st.getItem()).toString();
+            String key = switch (id) {
+                case "ctccore:steel_pickaxe", "ctccore:steel_shovel" -> "dig2";
+                case "ctccore:steel_axe" -> "chop2";
+                case "ctccore:tungsten_pickaxe" -> "drill";
+                case "ctc:steel_saber" -> "saber";
+                case "ctc:voidsteel_sword" -> "abyssal";
+                case "ctc:witherite_cleaver" -> "cleaver";
+                case "ctc:martian_glaive" -> "glaive";
+                default -> id.startsWith("ctccore:voidsteel_") && (st.is(net.minecraft.tags.ItemTags.PICKAXES) || st.is(net.minecraft.tags.ItemTags.AXES)
+                        || st.is(net.minecraft.tags.ItemTags.SHOVELS) || st.is(net.minecraft.tags.ItemTags.HOES)) ? "reach" : null;
+            };
+            if (key != null) lines.add(Component.translatable("ctccore.gear." + key).withStyle(ChatFormatting.GOLD));
+            if (Chips22.digToggle(st)) lines.add(GatherEvents.off(st)
+                    ? Component.translatable("ctccore.gear.dig_off").withStyle(ChatFormatting.RED)
+                    : Component.translatable("ctccore.gear.dig_on").withStyle(ChatFormatting.GREEN));
+            if (st.is(Chips22.STEEL)) {
+                if (st.getItem() instanceof net.minecraft.world.item.ArmorItem) lines.add(Component.translatable("ctccore.gear.steel_set").withStyle(ChatFormatting.GOLD));
+                lines.add(Component.translatable("ctccore.gear.steel").withStyle(ChatFormatting.GRAY));
+                lines.add(Chips22.broken(st) ? Component.translatable("ctccore.gear.steel_broken").withStyle(ChatFormatting.RED)
+                        : Component.translatable("ctccore.gear.steel_repair").withStyle(ChatFormatting.DARK_GRAY));
+            }
+        }
+
         public static void tooltip(ItemTooltipEvent event) {
             List<ChipType> chips = ChipType.of(event.getItemStack());
             String path = VoidsteelGear.path(event.getItemStack());
+            gearInfo(event.getItemStack(), event.getToolTip());
             if (path.startsWith("cracked_voidsteel_")) {
                 event.getToolTip().add(Component.translatable("ctccore.cracked.tip").withStyle(ChatFormatting.GRAY));
                 event.getToolTip().add(Component.translatable("ctccore.cracked.needs." + path.substring(18)).withStyle(ChatFormatting.DARK_PURPLE));

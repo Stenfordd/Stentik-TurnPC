@@ -355,5 +355,19 @@
   "item.ctccore.vein_chip.desc": "Old chip: becomes a Terra Chip when implanted",
   "item.ctccore.harvest_chip.desc": "Old chip: becomes a Terra Chip when implanted",
   "key.ctccore.find_item": "Find item in storages",
-  "key.categories.ctccore": "Cogs to Cosmos"
+  "key.categories.ctccore": "Cogs to Cosmos",
+  "ctccore.gear.dig2": "Digs 1x2: the block you hit and the one below (above when you look up)",
+  "ctccore.gear.chop2": "Chops two logs at once",
+  "ctccore.gear.drill": "Drills 3 blocks deep through natural stone (ores and building blocks stay)",
+  "ctccore.gear.dig_on": "Wide digging: on (sneak to dig a single block, right-click it in the inventory to switch off)",
+  "ctccore.gear.dig_off": "Wide digging: off (right-click it in the inventory to switch on)",
+  "ctccore.gear.saber": "Cuts through: a hit also strikes the mob right behind the target",
+  "ctccore.gear.abyssal": "Every 5th hit on the same target tears it open: double damage that ignores armor",
+  "ctccore.gear.cleaver": "Withers what it hits; the wither damage heals you",
+  "ctccore.gear.glaive": "Reaches 1.5 blocks further",
+  "ctccore.gear.reach": "Reaches 3 blocks further while held",
+  "ctccore.gear.steel_set": "Full steel set: the first hit every 30 s does half damage and no knockback",
+  "ctccore.gear.steel": "Steel never breaks: when worn out it stops working until repaired",
+  "ctccore.gear.steel_repair": "Repair: click a steel ingot onto it in your inventory",
+  "ctccore.gear.steel_broken": "Worn out! Click a steel ingot onto it in your inventory to repair"
 }
