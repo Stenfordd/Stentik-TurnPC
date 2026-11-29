@@ -183,6 +183,7 @@ public class CtcCore {
             net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStartedEvent e) -> {
                 try {
                     Class.forName("net.minecraft.world.inventory.AnvilMenu");
+                    Class.forName("net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity");   // FurnaceMixin applies here
                     var recipes = e.getServer().getRecipeManager();
                     long ours = recipes.getRecipes().stream().filter(r -> r.id().getNamespace().equals(MODID)).count();
                     if (e.getServer().getLevel(CreativeWorld.DIM) == null) throw new IllegalStateException("creative dimension missing");
