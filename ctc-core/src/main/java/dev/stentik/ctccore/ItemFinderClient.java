@@ -112,8 +112,17 @@ public final class ItemFinderClient {
             var buffers = mc.renderBuffers().bufferSource();
             var lines = buffers.getBuffer(XRayLines.TYPE);
             float pulse = 0.6f + 0.4f * (float) Math.sin(System.currentTimeMillis() / 150.0);
-            for (BlockPos pos : shown)
-                LevelRenderer.renderLineBox(pose, lines, new AABB(pos).inflate(0.02).move(-cam.x, -cam.y, -cam.z), 1f, 0.85f, 0.2f, pulse);
+            for (BlockPos pos : shown) {
+                var state = mc.level.getBlockState(pos);
+                String path = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+                boolean moving = path.matches(".*(hopper|chute|belt|funnel|tunnel|depot|conveyor|pipe|deployer|basin).*");
+                float r = moving ? 0.35f : 1f, g = moving ? 0.75f : 0.85f, b = moving ? 1f : 0.2f;
+                // the block's own shape, so a belt shows as a belt and a hopper as a hopper
+                var shape = state.getShape(mc.level, pos);
+                java.util.List<AABB> boxes = shape.isEmpty() ? java.util.List.of(new AABB(0, 0, 0, 1, 1, 1)) : shape.toAabbs();
+                for (AABB box : boxes)
+                    LevelRenderer.renderLineBox(pose, lines, box.move(pos).inflate(0.02).move(-cam.x, -cam.y, -cam.z), r, g, b, pulse);
+            }
             buffers.endBatch(XRayLines.TYPE);
         }
     }
