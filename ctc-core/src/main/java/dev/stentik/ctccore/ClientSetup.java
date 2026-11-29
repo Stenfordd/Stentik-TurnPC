@@ -95,6 +95,14 @@ public class ClientSetup {
                         || st.is(net.minecraft.tags.ItemTags.SHOVELS) || st.is(net.minecraft.tags.ItemTags.HOES)) ? "reach" : null;
             };
             if (key != null) lines.add(Component.translatable("ctccore.gear." + key).withStyle(ChatFormatting.GOLD));
+            if (Energy.capacity(st) > 0) {
+                lines.add(Energy.line(st));
+                if (Energy.titanium(st) && st.getItem() instanceof net.minecraft.world.item.ArmorItem)
+                    lines.add(Component.translatable("ctccore.gear.power_armor").withStyle(ChatFormatting.AQUA));
+                else if (id.equals("ctc:titanium_blade")) lines.add(Component.translatable("ctccore.gear.titanium_blade").withStyle(ChatFormatting.AQUA));
+                else if (Gear.of(st) == Gear.TOOL) lines.add(Component.translatable("ctccore.gear.overclock").withStyle(ChatFormatting.AQUA));
+                else if (Gear.of(st) == Gear.WEAPON) lines.add(Component.translatable("ctccore.gear.charged_weapon").withStyle(ChatFormatting.AQUA));
+            }
             if (Chips22.digToggle(st)) lines.add(GatherEvents.off(st)
                     ? Component.translatable("ctccore.gear.dig_off").withStyle(ChatFormatting.RED)
                     : Component.translatable("ctccore.gear.dig_on").withStyle(ChatFormatting.GREEN));

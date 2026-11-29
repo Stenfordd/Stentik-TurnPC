@@ -105,6 +105,9 @@ public class CtcCore {
             () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
 
     /** Gathering chips (Lumber, Vein, Quarry, Harvest) of this tool switched off: right-click it in the inventory. */
+    /** 2.3: Forge Energy stored in gear (titanium built-in battery, Energy Chip). */
+    public static final Supplier<DataComponentType<Integer>> ENERGY = COMPONENTS.register("energy",
+            () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
     public static final Supplier<DataComponentType<Boolean>> CHIPS_OFF = COMPONENTS.register("chips_off",
             () -> DataComponentType.<Boolean>builder().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
 
@@ -189,12 +192,14 @@ public class CtcCore {
     private static void registerPayloads(net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent event) {
         var r = event.registrar("1");
         r.playToServer(DashPayload.TYPE, DashPayload.CODEC, DashPayload::handle);
+        r.playToServer(Jetpack.Thrust.TYPE, Jetpack.Thrust.CODEC, Jetpack::handle);
         r.playToServer(ItemFinder.Find.TYPE, ItemFinder.Find.CODEC, ItemFinder::handleFind);
         r.playToClient(ItemFinder.Found.TYPE, ItemFinder.Found.CODEC, ItemFinder::handleFound);
     }
 
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, STATION_BE.get(), (be, side) -> be.energy);
+        Energy.registerItems(event);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, STATION_BE.get(), (be, side) -> be.automation);
         // every block of a complete frame is a port: cables and hoppers on the frame reach the core
         event.registerBlock(Capabilities.EnergyStorage.BLOCK, (level, pos, state, be, side) -> {

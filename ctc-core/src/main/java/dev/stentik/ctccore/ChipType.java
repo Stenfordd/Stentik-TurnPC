@@ -33,7 +33,10 @@ public enum ChipType {
     GRAVITY("gravity", 0xB8C8F0, "ctccore:selenite", false),
     DUST("dust", 0xD2693C, "ctccore:raw_rubrium", false),
     ACID("acid", 0x9BE04A, "ctccore:sulfurite", false),
-    FLARE("flare", 0xFFB23A, "ctccore:solarite", false);
+    FLARE("flare", 0xFFB23A, "ctccore:solarite", false),
+    // 2.3 electricity
+    ENERGY("energy", 0xFFD84A, "createaddition:capacitor", false),
+    JETPACK("jetpack", 0xFF8A3D, "create:propeller", false);
 
     /** Basic chips need no Research Station: a Smithing Table with redstone implants them. */
     public boolean basic() {
@@ -53,6 +56,7 @@ public enum ChipType {
             case VEIN -> gear.is(net.minecraft.tags.ItemTags.PICKAXES);
             case HARVEST -> gear.is(net.minecraft.tags.ItemTags.HOES);
             case QUARRY -> gear.is(net.minecraft.tags.ItemTags.PICKAXES) || gear.is(net.minecraft.tags.ItemTags.SHOVELS);
+            case JETPACK -> "chest".equals(Chips.pieceName(gear));
             default -> true;
         };
     }
