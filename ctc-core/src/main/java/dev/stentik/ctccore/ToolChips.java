@@ -58,13 +58,14 @@ public final class ToolChips {
         float speed = event.getNewSpeed();
         int n;
         if ((n = c.getOrDefault(ChipType.COPPER, 0)) > 0) speed *= 1 + 0.15f * n;
-        if (c.containsKey(ChipType.KINETIC) && p.level().getGameTime() - p.getPersistentData().getLong("ctcMined") < 30)
-            speed *= 1 + 0.1f * p.getPersistentData().getInt("ctcMomentum");
+        if (c.containsKey(ChipType.KINETIC) && p.level().getGameTime() - p.getPersistentData().getLong("ctcMined") < 40)
+            speed *= 1 + 0.03f * p.getPersistentData().getInt("ctcMomentum");
         if (c.containsKey(ChipType.MERCURY) && p.isEyeInFluid(FluidTags.WATER)) {
             double sub = p.getAttributeValue(Attributes.SUBMERGED_MINING_SPEED);
             if (sub > 0 && sub < 1) speed /= (float) sub;
         }
         if (c.containsKey(ChipType.GRAVITY) && !p.onGround()) speed *= 5;
+        if (c.containsKey(ChipType.LUNAR)) speed *= p.level().isNight() ? 1.5f : 0.8f;   // night shift
         if (c.containsKey(ChipType.DUST) && (state.is(BlockTags.SAND) || state.is(Tags.Blocks.GRAVELS) || state.is(BlockTags.DIRT) || soft(state)))
             speed = Math.max(speed, 1000f);
         if (c.containsKey(ChipType.ACID) && state.is(BlockTags.MINEABLE_WITH_PICKAXE) && event.getPosition().isPresent()) {
@@ -88,13 +89,13 @@ public final class ToolChips {
         int n;
         var data = p.getPersistentData();
         if ((n = c.getOrDefault(ChipType.KINETIC, 0)) > 0) {
+            // Momentum: every block mined within 2 s of the last one adds +3 % mining speed (up to 20 stacks per level)
             long now = level.getGameTime();
-            int m = now - data.getLong("ctcMined") < 30 ? Math.min(3 * n, data.getInt("ctcMomentum") + 1) : 1;
+            int m = now - data.getLong("ctcMined") < 40 ? Math.min(20 * n, data.getInt("ctcMomentum") + 1) : 1;
             data.putInt("ctcMomentum", m);
             data.putLong("ctcMined", now);
+            Momentum.show(p, "Momentum", m, 0x7FD4FF);
         }
-        if ((n = c.getOrDefault(ChipType.IRON, 0)) > 0 && tool.isDamaged() && p.getRandom().nextFloat() < 0.2f * n)
-            tool.setDamageValue(tool.getDamageValue() - 1);   // the break costs one again right after: no wear
         BlockPos pos = event.getPos();
         BlockState state = event.getState();
         if (c.containsKey(ChipType.GRAVITY)) {
@@ -123,14 +124,9 @@ public final class ToolChips {
         var random = level.getRandom();
         int n;
         // more drops first, so the smelting below counts them too
-        if ((n = c.getOrDefault(ChipType.TERRA, 0)) > 0 && (state.getBlock() instanceof CropBlock || state.is(BlockTags.CROPS) || state.is(BlockTags.LOGS)))
-            for (ItemEntity d : event.getDrops())
-                if (!d.getItem().is(Tags.Items.SEEDS) && random.nextFloat() < 0.15f * n) d.getItem().grow(1);
         if ((n = c.getOrDefault(ChipType.MARTIAN, 0)) > 0 && state.is(Tags.Blocks.ORES))
             for (ItemEntity d : event.getDrops())
                 if ((d.getItem().is(Tags.Items.RAW_MATERIALS) || d.getItem().is(Tags.Items.GEMS)) && random.nextFloat() < 0.15f * n) d.getItem().grow(1);
-        if ((n = c.getOrDefault(ChipType.LUNAR, 0)) > 0 && event.getDroppedExperience() > 0)
-            event.setDroppedExperience(Math.round(event.getDroppedExperience() * (1 + 0.5f * n)));
         if (c.containsKey(ChipType.EMBER) && !GatherEvents.off(tool)) smelt(event, level, state);
         if (c.containsKey(ChipType.VOID) && event.getBreaker() instanceof Player p) {
             for (Iterator<ItemEntity> it = event.getDrops().iterator(); it.hasNext();) {

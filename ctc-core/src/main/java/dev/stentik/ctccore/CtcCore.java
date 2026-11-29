@@ -150,6 +150,7 @@ public class CtcCore {
         TABS.register(modBus);
         SERIALIZERS.register(modBus);
         ENTITY_TYPES.register(modBus);
+        NoTemplateLoot.SERIALIZERS.register(modBus);
         modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) ->
                 e.put(VOID_HERALD.get(), VoidHerald.attributes().build()));
         Armors.MATERIALS.register(modBus);
@@ -186,7 +187,10 @@ public class CtcCore {
     }
 
     private static void registerPayloads(net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent event) {
-        event.registrar("1").playToServer(DashPayload.TYPE, DashPayload.CODEC, DashPayload::handle);
+        var r = event.registrar("1");
+        r.playToServer(DashPayload.TYPE, DashPayload.CODEC, DashPayload::handle);
+        r.playToServer(ItemFinder.Find.TYPE, ItemFinder.Find.CODEC, ItemFinder::handleFind);
+        r.playToClient(ItemFinder.Found.TYPE, ItemFinder.Found.CODEC, ItemFinder::handleFound);
     }
 
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {

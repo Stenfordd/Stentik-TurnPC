@@ -43,7 +43,18 @@ public final class VoidsteelGear {
 
     /** A gathering ability is on when an implanted chip or the built-in one provides it. */
     public static boolean active(ItemStack tool, ChipType t) {
-        return (ChipType.has(tool, t) && t.fits(tool)) || builtin(tool, t);
+        return (ChipType.has(tool, t) && t.fits(tool)) || builtin(tool, t) || terra(tool, t);
+    }
+
+    /** 2.2: the Terra chip on a tool does the old gathering chip that fits it: axe = Lumber, pickaxe = Vein, hoe = Harvest. */
+    public static boolean terra(ItemStack tool, ChipType t) {
+        if (!ChipType.has(tool, ChipType.TERRA)) return false;
+        return switch (t) {
+            case LUMBER -> tool.is(net.minecraft.tags.ItemTags.AXES);
+            case VEIN -> tool.is(net.minecraft.tags.ItemTags.PICKAXES);
+            case HARVEST -> tool.is(net.minecraft.tags.ItemTags.HOES);
+            default -> false;
+        };
     }
 
     /** Inventory right-click on a VoidSteel tool: next mode. Returns the message to show. */

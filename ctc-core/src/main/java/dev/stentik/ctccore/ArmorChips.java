@@ -88,10 +88,7 @@ public final class ArmorChips {
             event.setCanceled(true);
             return 0;
         }
-        if (src.is(DamageTypeTags.IS_FALL) && (n = lvl(target, FEET, ChipType.LUNAR)) > 0) amount *= Math.max(0.1f, 1 - 0.3f * n);
         if ((n = lvl(target, HEAD, ChipType.IRON)) >= 2 && src.is(DamageTypeTags.IS_EXPLOSION)) amount *= 1 - 0.1f * n;
-        if ((n = lvl(target, CHEST, ChipType.IRON)) > 0 && src.is(DamageTypeTags.IS_PROJECTILE)) amount *= Math.max(0.2f, 1 - 0.15f * n);
-        if ((n = lvl(target, CHEST, ChipType.TERRA)) > 0) amount *= 1 - 0.08f * n;
         if ((n = lvl(target, CHEST, ChipType.MERCURY)) > 0
                 && (src.is(DamageTypes.MAGIC) || src.is(DamageTypes.INDIRECT_MAGIC) || src.is(DamageTypes.DRAGON_BREATH)))
             amount *= Math.max(0.2f, 1 - 0.2f * n);
@@ -107,10 +104,8 @@ public final class ArmorChips {
             if ((n = lvl(target, CHEST, ChipType.EMBER)) > 0) attacker.igniteForSeconds(3 + n);
             if ((n = lvl(target, CHEST, ChipType.KINETIC)) > 0)
                 attacker.knockback(0.6 + 0.3 * n, target.getX() - attacker.getX(), target.getZ() - attacker.getZ());
-            if ((n = lvl(target, CHEST, ChipType.GRAVITY)) > 0) {
-                attacker.setDeltaMovement(attacker.getDeltaMovement().add(0, 0.5 + 0.2 * n, 0));
-                attacker.hurtMarked = true;
-            }
+            if ((n = lvl(target, CHEST, ChipType.GRAVITY)) > 0)   // heavy: attackers bounce off you
+                attacker.knockback(0.5 + 0.2 * n, target.getX() - attacker.getX(), target.getZ() - attacker.getZ());
             if ((n = lvl(target, CHEST, ChipType.MARTIAN)) > 0) fx(attacker, MobEffects.WEAKNESS, 60, n - 1);
             if (lvl(target, CHEST, ChipType.DUST) > 0) fx(attacker, MobEffects.BLINDNESS, 40, 0);
             if ((n = lvl(target, CHEST, ChipType.ACID)) > 0) fx(attacker, MobEffects.POISON, 60, n - 1);
@@ -248,14 +243,12 @@ public final class ArmorChips {
             if (piece.equals("legs")) {
                 EquipmentSlotGroup g = EquipmentSlotGroup.LEGS;
                 switch (en.getKey()) {
-                    case COPPER -> put(event, Attributes.MOVEMENT_SPEED, mod("copper_legs", 0.2 * n, mul), g);
                     case IRON -> put(event, Attributes.KNOCKBACK_RESISTANCE, mod("iron_legs", 0.1 * n, add), g);
                     case TERRA -> put(event, Attributes.MAX_HEALTH, mod("terra_legs", 2.0 * n, add), g);
                     case GRAVITY -> {
                         put(event, Attributes.BLOCK_INTERACTION_RANGE, mod("gravity_legs_block", 0.5 * n, add), g);
                         put(event, Attributes.ENTITY_INTERACTION_RANGE, mod("gravity_legs_entity", 0.5 * n, add), g);
                     }
-                    case MARTIAN -> put(event, Attributes.ATTACK_DAMAGE, mod("martian_legs", 1.0 * n, add), g);
                     case DUST -> put(event, Attributes.SNEAKING_SPEED, mod("dust_legs", 0.2 * n, mul), g);
                     default -> { }
                 }
@@ -266,7 +259,6 @@ public final class ArmorChips {
                         put(event, Attributes.STEP_HEIGHT, mod("copper_boots_step", 0.5, add), g);
                         put(event, Attributes.MOVEMENT_SPEED, mod("copper_boots", 0.05 * n, mul), g);
                     }
-                    case MERCURY -> put(event, Attributes.WATER_MOVEMENT_EFFICIENCY, mod("mercury_boots", Math.min(1.0, 0.34 * n), add), g);
                     default -> { }
                 }
             }
@@ -346,10 +338,6 @@ public final class ArmorChips {
         // legs Kinetic: sprinting costs less food; legs Flare: no hunger in daylight
         var food = p.getFoodData();
         float ex = food.getExhaustionLevel(), last = data.getFloat("ctcEx");
-        if ((n = lvl(p, LEGS, ChipType.KINETIC)) > 0 && p.isSprinting() && ex > last) {
-            ex = ex - (ex - last) * Math.min(1f, 0.25f * n);
-            food.setExhaustion(ex);
-        }
         if (lvl(p, LEGS, ChipType.FLARE) > 0 && p.level().isDay() && p.level().canSeeSky(p.blockPosition()) && ex > last) {
             ex = last;
             food.setExhaustion(ex);

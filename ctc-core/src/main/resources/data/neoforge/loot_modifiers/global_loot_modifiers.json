@@ -1,7 +1,1 @@
-{
-  "replace": false,
-  "entries": [
-    "ctccore:extra_early",
-    "ctccore:extra_late"
-  ]
-}
+{"replace":false,"entries":["ctccore:no_netherite_template"]}

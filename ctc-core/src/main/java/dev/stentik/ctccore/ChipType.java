@@ -122,9 +122,9 @@ public enum ChipType {
         return !boss && !gathering();
     }
 
-    /** Ember on a tool can be switched off like the gathering chips. */
+    /** Ember and Terra (gathering) on a tool can be switched off like the gathering chips. */
     public boolean switchable(Gear gear) {
-        return gathering() || this == EMBER && gear == Gear.TOOL;
+        return gathering() || (this == EMBER || this == TERRA) && gear == Gear.TOOL;
     }
 
     /** Chip -> count, each capped at its stack limit. */

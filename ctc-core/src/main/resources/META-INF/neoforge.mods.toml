@@ -28,3 +28,6 @@ config = "ctccore.mixins.json"
 
 [[mixins]]
 config = "ctccore.creative.mixins.json"
+
+[[mixins]]
+config = "ctccore.create.mixins.json"

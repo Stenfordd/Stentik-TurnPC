@@ -66,7 +66,15 @@ public final class Chips {
     /** Old (2.x) gear had the same chip several times: those copies become levels (Amplifiers of rising tier). */
     public static boolean migrate(ItemStack stack) {
         List<String> ids = stack.get(CtcCore.CHIPS.get());
-        if (ids == null || ids.size() < 2) return false;
+        if (ids == null || ids.isEmpty()) return false;
+        // 2.2: Lumber, Vein and Harvest became one Terra chip
+        if (ids.contains("lumber") || ids.contains("vein") || ids.contains("harvest")) {
+            List<String> m = new ArrayList<>();
+            for (String id : ids) m.add(id.equals("lumber") || id.equals("vein") || id.equals("harvest") ? "terra" : id);
+            ids = m;
+            stack.set(CtcCore.CHIPS.get(), List.copyOf(m));
+        }
+        if (ids.size() < 2) return false;
         List<String> kept = new ArrayList<>();
         List<String> a = new ArrayList<>(amps(stack));
         boolean changed = false;

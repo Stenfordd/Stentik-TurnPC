@@ -66,11 +66,11 @@ public class ChipEvents {
                 case REMNANT -> attacker.heal(amount * 0.15f * n);
                 case MALEDICTUS -> freeze(target);
                 case GUARDIAN -> amount *= 1 + 0.35f * n;
-                case EMBER -> target.igniteForSeconds(3 * n);
+                case EMBER -> { if (attacker instanceof Player) amount *= 2; else target.igniteForSeconds(3 * n); }   // players: Chips22 charges the backlash
                 case TERRA -> amount += 1.5f * n;
                 case COPPER -> amount += 1.0f * n;
                 case IRON -> amount *= 1 + 0.10f * n;
-                case KINETIC -> target.knockback(1.2 * n, attacker.getX() - target.getX(), attacker.getZ() - target.getZ());
+                case KINETIC -> { if (!(attacker instanceof Player)) target.knockback(1.2 * n, attacker.getX() - target.getX(), attacker.getZ() - target.getZ()); }   // players: combo in Chips22
                 case GRAVITY -> { target.setDeltaMovement(target.getDeltaMovement().add(0, 0.7 * n, 0)); target.hurtMarked = true; }
                 case DUST -> effect(target, MobEffects.BLINDNESS, 50 * n, 0);
                 case ACID -> effect(target, MobEffects.POISON, 80, n);

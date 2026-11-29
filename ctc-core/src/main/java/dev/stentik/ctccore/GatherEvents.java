@@ -55,12 +55,16 @@ public class GatherEvents {
             return;
         }
         if (extra.isEmpty()) return;
+        int terra = Chips.level(tool, ChipType.TERRA);
+        float save = terra > 1 ? 0.25f * (terra - 1) : 0;   // Terra levels: less wear on the tool
         busy = true;
         try {
             for (BlockPos pos : extra) {
+                int before = tool.getDamageValue();
                 if (tool.isEmpty() || tool.isDamageableItem() && tool.getDamageValue() >= tool.getMaxDamage() - 1) break;   // never break the tool
                 if (player.getFoodData().getFoodLevel() <= 0) break;
                 if (player.gameMode.destroyBlock(pos)) player.causeFoodExhaustion(0.025f);
+                if (save > 0 && tool.getDamageValue() > before && player.getRandom().nextFloat() < save) tool.setDamageValue(before);
             }
         } finally {
             busy = false;
@@ -100,7 +104,7 @@ public class GatherEvents {
         // empty cursor, right-click on the tool in its slot
         if (event.getClickAction() != net.minecraft.world.inventory.ClickAction.SECONDARY || !event.getCarriedItem().isEmpty()) return;
         ItemStack tool = event.getStackedOnItem();
-        boolean any = VoidsteelGear.hasBuiltins(tool);
+        boolean any = VoidsteelGear.hasBuiltins(tool) || Chips22.digToggle(tool);
         for (ChipType t : ChipType.of(tool)) if (t.switchable(Gear.of(tool))) any = true;
         if (!any) return;
         if (VoidsteelGear.hasBuiltins(tool)) {

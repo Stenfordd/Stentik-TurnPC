@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.78'
 }
 
-version = '0.14.0'
+version = '0.15.0'
 group = 'dev.stentik.ctccore'
 base { archivesName = 'ctccore' }
 
@@ -29,6 +29,8 @@ neoForge {
 dependencies {
     // Ponder API for the scenes; the jar is taken out of Create by the workflow (it is part of Create at runtime)
     compileOnly files('libs/ponder.jar')
+    // Create itself for the metro train mixin (same jar the workflow already downloads)
+    compileOnly files('libs/create.jar')
     // JEI for the Where to find tab, downloaded by the workflow
     compileOnly files('libs/jei.jar')
 }

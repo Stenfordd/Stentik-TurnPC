@@ -27,6 +27,7 @@ jobs:
           curl -fsSL "$url" -o tmp-ponder/create.jar
           unzip -j -o tmp-ponder/create.jar 'META-INF/jarjar/ponder-neoforge-*.jar' -d tmp-ponder
           mv tmp-ponder/ponder-neoforge-*.jar ctc-core/libs/ponder.jar
+          cp tmp-ponder/create.jar ctc-core/libs/create.jar
           rm -rf tmp-ponder
       - name: JEI (only for compiling the Where to find tab)
         run: |
