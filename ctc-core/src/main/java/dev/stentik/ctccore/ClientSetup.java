@@ -96,6 +96,8 @@ public class ClientSetup {
             };
             if (key != null) lines.add(Component.translatable("ctccore.gear." + key).withStyle(ChatFormatting.GOLD));
             if (id.equals("ctccore:electric_hopper")) lines.add(Component.translatable("ctccore.electric_hopper.tip").withStyle(ChatFormatting.GOLD));
+            if (id.equals("ctccore:floodlight")) lines.add(Component.translatable("ctccore.floodlight.tip").withStyle(ChatFormatting.GOLD));
+            if (id.equals("ctccore:power_chip")) lines.add(Component.translatable("ctccore.power_chip.tip").withStyle(ChatFormatting.GOLD));
             if (Energy.capacity(st) > 0) {
                 lines.add(Energy.line(st));
                 if (Energy.titanium(st) && st.getItem() instanceof net.minecraft.world.item.ArmorItem)

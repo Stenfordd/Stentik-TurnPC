@@ -18,7 +18,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
- * Jetpack Chip (chestplate): hold jump in the air to fly up on the chestplate's charge (titanium battery or Energy Chip).
+ * Jetpack Chip (chestplate): hold jump in the air to fly up on the energy in your armor (any charged piece).
  * Players move on their own client, so the client pushes the player up and tells the server every few ticks, which
  * takes the energy, resets the fall and shows the exhaust. Higher levels climb faster.
  */
@@ -28,7 +28,7 @@ public final class Jetpack {
 
     public static boolean ready(Player p) {
         ItemStack chest = p.getItemBySlot(EquipmentSlot.CHEST);
-        return ChipType.has(chest, ChipType.JETPACK) && Energy.charged(chest);
+        return ChipType.has(chest, ChipType.JETPACK) && Energy.pool(p) > 0;
     }
 
     public record Thrust(int ticks) implements CustomPacketPayload {
@@ -46,7 +46,7 @@ public final class Jetpack {
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer p) || !ready(p)) return;
             int ticks = Math.max(1, Math.min(10, t.ticks()));
-            Energy.use(p.getItemBySlot(EquipmentSlot.CHEST), Energy.JET_TICK * ticks);
+            Energy.usePool(p, EquipmentSlot.CHEST, Energy.JET_TICK * ticks);
             p.fallDistance = 0;
             Vec3 back = p.getLookAngle().multiply(1, 0, 1).normalize().scale(-0.3);
             p.serverLevel().sendParticles(ParticleTypes.FLAME, p.getX() + back.x, p.getY() + 0.7, p.getZ() + back.z, 3, 0.08, 0.05, 0.08, 0.01);

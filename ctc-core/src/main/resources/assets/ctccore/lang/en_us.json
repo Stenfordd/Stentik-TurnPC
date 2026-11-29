@@ -380,13 +380,13 @@
   "ctccore.chip.energy.tool": "Battery (50,000 FE per level): while charged Overclock, +50% mining speed",
   "ctccore.chip.energy.armor": "Battery (50,000 FE per level): while charged +1 armor",
   "ctccore.chip.energy.helmet": "Battery (50,000 FE per level): while charged +1 armor",
-  "ctccore.chip.energy.chest": "Battery (50,000 FE per level): while charged +1 armor; powers a Jetpack Chip",
+  "ctccore.chip.energy.chest": "Battery (50,000 FE per level): while charged +1 armor. Jetpack and Power Armor take energy from every charged armor piece",
   "ctccore.chip.energy.legs": "Battery (50,000 FE per level): while charged +1 armor",
   "ctccore.chip.energy.boots": "Battery (50,000 FE per level): while charged +1 armor",
   "ctccore.chip.jetpack.weapon": "Only works in a chestplate",
   "ctccore.chip.jetpack.tool": "Only works in a chestplate",
   "ctccore.chip.jetpack.armor": "Chestplate only: hold jump in the air to fly up",
-  "ctccore.chip.jetpack.chest": "Hold jump in the air to fly up on the chestplate's charge (titanium or Energy Chip); faster climb per level",
+  "ctccore.chip.jetpack.chest": "Hold jump in the air to fly up on the energy in your armor (any charged piece); faster climb per level",
   "ctccore.chip.jetpack.helmet": "Only works in a chestplate",
   "ctccore.chip.jetpack.legs": "Only works in a chestplate",
   "ctccore.chip.jetpack.boots": "Only works in a chestplate",
@@ -395,5 +395,9 @@
   "ctccore.gear.overclock": "Overclock while charged: +50% mining speed",
   "ctccore.gear.charged_weapon": "While charged: +2 damage",
   "block.ctccore.electric_hopper": "Electric Hopper",
-  "ctccore.electric_hopper.tip": "Moves whole stacks while powered (20 FE per stack); without power a normal hopper"
+  "ctccore.electric_hopper.tip": "Moves whole stacks while powered (20 FE per stack); without power a normal hopper",
+  "block.ctccore.floodlight": "Floodlight",
+  "item.ctccore.power_chip": "Power Chip",
+  "ctccore.floodlight.tip": "While powered (4 FE/t): full light, and no monster spawns naturally within 64 blocks",
+  "ctccore.power_chip.tip": "Right-click a Furnace, Smoker or Blast Furnace: it runs on FE instead of fuel. Amplifiers on it then cook faster (up to x4)"
 }

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "ctccore:block/floodlight"
+    },
+    "lit=true": {
+      "model": "ctccore:block/floodlight_on"
+    }
+  }
+}

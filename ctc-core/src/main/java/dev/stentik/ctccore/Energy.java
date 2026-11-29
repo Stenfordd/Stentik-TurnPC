@@ -81,6 +81,32 @@ public final class Energy {
         return true;
     }
 
+    /** All the energy in the armor a player wears (things that cost energy can take it from any piece). */
+    public static int pool(Player p) {
+        int n = 0;
+        for (EquipmentSlot slot : Chips.ARMOR) n += stored(p.getItemBySlot(slot));
+        return n;
+    }
+
+    /** Takes energy from the preferred piece first, then from the other armor pieces. */
+    public static boolean usePool(Player p, EquipmentSlot first, int amount) {
+        if (pool(p) <= 0) return false;
+        int left = amount;
+        java.util.List<EquipmentSlot> order = new java.util.ArrayList<>(java.util.List.of(Chips.ARMOR));
+        order.remove(first);
+        order.add(0, first);
+        for (EquipmentSlot slot : order) {
+            ItemStack s = p.getItemBySlot(slot);
+            int e = stored(s);
+            if (e <= 0) continue;
+            int take = Math.min(e, left);
+            s.set(CtcCore.ENERGY.get(), e - take);
+            left -= take;
+            if (left <= 0) break;
+        }
+        return true;
+    }
+
     public static IEnergyStorage storage(ItemStack s) {
         int cap = capacity(s);
         return cap <= 0 ? null : new ComponentEnergyStorage(s, CtcCore.ENERGY.get(), cap, RATE, RATE);
@@ -105,13 +131,10 @@ public final class Energy {
         return s.getItem() instanceof ArmorItem && id(s).startsWith("ctccore:titanium_");
     }
 
-    /** Every piece of titanium armor worn and charged. */
+    /** Every piece of titanium armor worn, and energy left in the armor. */
     public static boolean powerSuit(Player p) {
-        for (EquipmentSlot slot : Chips.ARMOR) {
-            ItemStack s = p.getItemBySlot(slot);
-            if (!titaniumArmor(s) || !charged(s)) return false;
-        }
-        return true;
+        for (EquipmentSlot slot : Chips.ARMOR) if (!titaniumArmor(p.getItemBySlot(slot))) return false;
+        return pool(p) > 0;
     }
 
     // ---------- Power Armor ----------
@@ -155,7 +178,7 @@ public final class Energy {
     @SubscribeEvent
     public static void fall(LivingFallEvent event) {
         if (!(event.getEntity() instanceof Player p) || event.getDistance() > 10 || !powerSuit(p)) return;
-        if (event.getDistance() > 3 && !p.level().isClientSide) use(p.getItemBySlot(EquipmentSlot.FEET), FALL);
+        if (event.getDistance() > 3 && !p.level().isClientSide) usePool(p, EquipmentSlot.FEET, FALL);
         event.setDamageMultiplier(0);
     }
 
@@ -171,7 +194,7 @@ public final class Energy {
                 max.addTransientModifier(new AttributeModifier(SHIELD_ID, 4, AttributeModifier.Operation.ADD_VALUE));
             long since = p.level().getGameTime() - p.getPersistentData().getLong("ctcShieldHit");
             // the shield comes back 10 s after the last hit
-            if (since >= 200 && p.getAbsorptionAmount() < 4 && use(p.getItemBySlot(EquipmentSlot.CHEST), SHIELD)) {
+            if (since >= 200 && p.getAbsorptionAmount() < 4 && usePool(p, EquipmentSlot.CHEST, SHIELD)) {
                 p.setAbsorptionAmount(4);
                 p.level().playSound(null, p.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.4f, 1.8f);
             }

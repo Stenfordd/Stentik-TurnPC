@@ -7,7 +7,9 @@
     "AnvilMenuMixin",
     "PowderSnowMixin",
     "LivingEntityMixin",
-    "ItemStackMixin"
+    "ItemStackMixin",
+    "FurnaceAccessor",
+    "FurnaceMixin"
   ],
   "injectors": {
     "defaultRequire": 1

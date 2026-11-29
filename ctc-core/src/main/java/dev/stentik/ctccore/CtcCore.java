@@ -67,12 +67,18 @@ public class CtcCore {
             () -> new ElectricHopper(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0f, 4.8f)
                     .requiresCorrectToolForDrops().sound(SoundType.METAL).noOcclusion()));
     public static final DeferredItem<?> ELECTRIC_HOPPER_ITEM = ITEMS.registerSimpleBlockItem(ELECTRIC_HOPPER);
+    public static final DeferredBlock<Floodlight> FLOODLIGHT = BLOCKS.register("floodlight",
+            () -> new Floodlight(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0f, 6.0f)
+                    .requiresCorrectToolForDrops().sound(SoundType.METAL).lightLevel(st -> st.getValue(Floodlight.LIT) ? 15 : 0)));
+    public static final DeferredItem<?> FLOODLIGHT_ITEM = ITEMS.registerSimpleBlockItem(FLOODLIGHT);
     /** Stops creeper explosions from breaking blocks and items in the 16 x 16 chunks around it. */
     public static final DeferredBlock<CreeperTotem> CREEPER_TOTEM = BLOCKS.register("creeper_totem",
             () -> new CreeperTotem(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(3.0f, 1200.0f)
                     .requiresCorrectToolForDrops().sound(SoundType.METAL).noOcclusion().lightLevel(state -> 6)));
     public static final DeferredItem<?> CREEPER_TOTEM_ITEM = ITEMS.registerSimpleBlockItem(CREEPER_TOTEM);
 
+    public static final Supplier<BlockEntityType<Floodlight.BE>> FLOODLIGHT_BE = BLOCK_ENTITIES.register("floodlight",
+            () -> BlockEntityType.Builder.of(Floodlight.BE::new, FLOODLIGHT.get()).build(null));
     public static final Supplier<BlockEntityType<ResearchStationBlockEntity>> STATION_BE = BLOCK_ENTITIES.register("research_station",
             () -> BlockEntityType.Builder.of(ResearchStationBlockEntity::new, STATION.get()).build(null));
 
@@ -96,6 +102,8 @@ public class CtcCore {
             () -> new AmplifierItem(3, new Item.Properties().stacksTo(16).rarity(net.minecraft.world.item.Rarity.EPIC)));
 
     public static final DeferredItem<Item> BLANK_CHIP = ITEMS.registerSimpleItem("blank_chip");
+    /** 2.3: turns a Furnace, Smoker or Blast Furnace into an electric one (PoweredFurnace). */
+    public static final DeferredItem<Item> POWER_CHIP = ITEMS.registerSimpleItem("power_chip", new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> CHIP_SCRAP = ITEMS.registerSimpleItem("chip_scrap");
     public static final Map<ChipType, DeferredItem<ChipItem>> CHIP_ITEMS = new EnumMap<>(ChipType.class);
 
@@ -140,6 +148,8 @@ public class CtcCore {
                 out.accept(CREEPER_TOTEM_ITEM.get());
                 out.accept(BLANK_CHIP.get());
                 out.accept(ELECTRIC_HOPPER_ITEM.get());
+                out.accept(POWER_CHIP.get());
+                out.accept(FLOODLIGHT_ITEM.get());
                 out.accept(CHIP_SCRAP.get());
                 out.accept(BRASS_AMP.get());
                 out.accept(TITANIUM_AMP.get());
@@ -208,7 +218,10 @@ public class CtcCore {
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, STATION_BE.get(), (be, side) -> be.energy);
         Energy.registerItems(event);
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, FLOODLIGHT_BE.get(), (be, side) -> be.energy);
         event.registerBlock(Capabilities.EnergyStorage.BLOCK, (level, pos, state, be, side) -> be == null ? null : ElectricHopper.storage(be), ELECTRIC_HOPPER.get());
+        event.registerBlock(Capabilities.EnergyStorage.BLOCK, (level, pos, state, be, side) -> PoweredFurnace.level(be) > 0 ? ElectricHopper.storage(be) : null,
+                net.minecraft.world.level.block.Blocks.FURNACE, net.minecraft.world.level.block.Blocks.SMOKER, net.minecraft.world.level.block.Blocks.BLAST_FURNACE);
         event.registerBlock(Capabilities.ItemHandler.BLOCK, (level, pos, state, be, side) ->
                 be instanceof net.minecraft.world.level.block.entity.HopperBlockEntity h ? new net.neoforged.neoforge.items.wrapper.InvWrapper(h) : null, ELECTRIC_HOPPER.get());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, STATION_BE.get(), (be, side) -> be.automation);
