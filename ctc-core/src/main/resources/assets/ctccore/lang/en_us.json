@@ -242,7 +242,7 @@
   "ctccore.ponder.voidsteel_processing.text_7": "A Mechanical Press over the basin turns 100 mB back into an ingot",
   "ctccore.ponder.chip_assembly.header": "Assembling chips",
   "ctccore.ponder.chip_assembly.text_1": "Chips are made by Sequenced Assembly: a belt or depots under a Deployer, a Spout and a Mechanical Press",
-  "ctccore.ponder.chip_assembly.text_2": "Blank Chip: a Copper Sheet gets a Gold Nugget and Polished Rose Quartz from Deployers, then a press. Three rounds",
+  "ctccore.ponder.chip_assembly.text_2": "Blank Chip: a Copper Sheet gets a Gold Nugget and Polished Rose Quartz from Deployers, then a press. Two rounds",
   "ctccore.ponder.chip_assembly.text_3": "About 1 in 10 fails into Chip Scrap. Crush it to get copper and gold back",
   "ctccore.ponder.chip_assembly.text_4": "Every chip: Blank Chip, then its material from a Deployer, 250 mB of its fluid from a Spout, and a press",
   "ctccore.ponder.chip_assembly.text_5": "Most chips use water or lava. Liquid Oxygen, Molten Mercury, Sulfuric Acid and Crude Oil come from a Mixer. JEI shows each recipe",
@@ -393,5 +393,7 @@
   "ctccore.gear.power_armor": "Power Armor while charged: +2 armor, +1 toughness. Full charged set: no fall damage up to 10 blocks, +20% mining, a 4 HP shield that comes back 10 s after a hit",
   "ctccore.gear.titanium_blade": "While charged: +2 damage, and a critical hit chains lightning to 3 more monsters",
   "ctccore.gear.overclock": "Overclock while charged: +50% mining speed",
-  "ctccore.gear.charged_weapon": "While charged: +2 damage"
+  "ctccore.gear.charged_weapon": "While charged: +2 damage",
+  "block.ctccore.electric_hopper": "Electric Hopper",
+  "ctccore.electric_hopper.tip": "Moves whole stacks while powered (20 FE per stack); without power a normal hopper"
 }

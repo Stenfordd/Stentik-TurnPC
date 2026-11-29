@@ -95,6 +95,7 @@ public class ClientSetup {
                         || st.is(net.minecraft.tags.ItemTags.SHOVELS) || st.is(net.minecraft.tags.ItemTags.HOES)) ? "reach" : null;
             };
             if (key != null) lines.add(Component.translatable("ctccore.gear." + key).withStyle(ChatFormatting.GOLD));
+            if (id.equals("ctccore:electric_hopper")) lines.add(Component.translatable("ctccore.electric_hopper.tip").withStyle(ChatFormatting.GOLD));
             if (Energy.capacity(st) > 0) {
                 lines.add(Energy.line(st));
                 if (Energy.titanium(st) && st.getItem() instanceof net.minecraft.world.item.ArmorItem)

@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/hopper",
+  "textures": {
+    "particle": "create:block/brass_casing",
+    "side": "create:block/brass_casing",
+    "top": "minecraft:block/hopper_top",
+    "inside": "minecraft:block/hopper_inside"
+  }
+}

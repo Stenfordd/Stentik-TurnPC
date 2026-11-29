@@ -62,6 +62,11 @@ public class CtcCore {
                     .requiresCorrectToolForDrops().sound(SoundType.METAL)
                     .lightLevel(state -> state.getValue(ResearchCasingBlock.FORMED) ? 7 : 0)));
     public static final DeferredItem<?> CASING_ITEM = ITEMS.registerSimpleBlockItem(CASING);
+    /** 2.3: moves whole stacks while powered. */
+    public static final DeferredBlock<ElectricHopper> ELECTRIC_HOPPER = BLOCKS.register("electric_hopper",
+            () -> new ElectricHopper(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0f, 4.8f)
+                    .requiresCorrectToolForDrops().sound(SoundType.METAL).noOcclusion()));
+    public static final DeferredItem<?> ELECTRIC_HOPPER_ITEM = ITEMS.registerSimpleBlockItem(ELECTRIC_HOPPER);
     /** Stops creeper explosions from breaking blocks and items in the 16 x 16 chunks around it. */
     public static final DeferredBlock<CreeperTotem> CREEPER_TOTEM = BLOCKS.register("creeper_totem",
             () -> new CreeperTotem(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(3.0f, 1200.0f)
@@ -134,6 +139,7 @@ public class CtcCore {
                 out.accept(CASING_ITEM.get());
                 out.accept(CREEPER_TOTEM_ITEM.get());
                 out.accept(BLANK_CHIP.get());
+                out.accept(ELECTRIC_HOPPER_ITEM.get());
                 out.accept(CHIP_SCRAP.get());
                 out.accept(BRASS_AMP.get());
                 out.accept(TITANIUM_AMP.get());
@@ -159,6 +165,8 @@ public class CtcCore {
         Armors.MATERIALS.register(modBus);
         modBus.addListener(CtcCore::registerPayloads);
         modBus.addListener(CtcCore::registerCapabilities);
+        modBus.addListener((net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent e) ->
+                e.modify(net.minecraft.world.level.block.entity.BlockEntityType.HOPPER, ELECTRIC_HOPPER.get()));
         modBus.addListener(CtcCore::unbreakableVoidsteel);
         if (System.getenv("CTC_CI_BOOT") != null) {
             // CI only: the server came up with the mod, recipes and mixins loaded -> say so and shut down
@@ -200,6 +208,9 @@ public class CtcCore {
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, STATION_BE.get(), (be, side) -> be.energy);
         Energy.registerItems(event);
+        event.registerBlock(Capabilities.EnergyStorage.BLOCK, (level, pos, state, be, side) -> be == null ? null : ElectricHopper.storage(be), ELECTRIC_HOPPER.get());
+        event.registerBlock(Capabilities.ItemHandler.BLOCK, (level, pos, state, be, side) ->
+                be instanceof net.minecraft.world.level.block.entity.HopperBlockEntity h ? new net.neoforged.neoforge.items.wrapper.InvWrapper(h) : null, ELECTRIC_HOPPER.get());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, STATION_BE.get(), (be, side) -> be.automation);
         // every block of a complete frame is a port: cables and hoppers on the frame reach the core
         event.registerBlock(Capabilities.EnergyStorage.BLOCK, (level, pos, state, be, side) -> {
