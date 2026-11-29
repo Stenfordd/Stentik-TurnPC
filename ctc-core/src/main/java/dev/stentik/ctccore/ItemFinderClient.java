@@ -36,39 +36,11 @@ public final class ItemFinderClient {
     private ItemFinderClient() {
     }
 
-    /** Client-only glowing markers: an invisible glowing Shulker is a 1x1 block whose outline shows through walls (also with shaders). */
-    private static final List<net.minecraft.world.entity.Entity> markers = new java.util.ArrayList<>();
-    private static int nextId = -424200;
-
     static void show(List<BlockPos> where, int total) {
-        clear();
         shown = where;
         until = System.currentTimeMillis() + 10000;
         Minecraft mc = Minecraft.getInstance();
         var p = mc.player;
-        if (mc.level != null) {
-            for (BlockPos pos : where) {
-                var m = new net.minecraft.world.entity.monster.Shulker(net.minecraft.world.entity.EntityType.SHULKER, mc.level) {
-                    @Override
-                    public boolean isPickable() {
-                        return false;   // clicks go to the chest behind it
-                    }
-
-                    @Override
-                    public boolean canBeCollidedWith() {
-                        return false;
-                    }
-                };
-                m.setId(nextId--);
-                m.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
-                m.setInvisible(true);
-                m.setGlowingTag(true);
-                m.setSilent(true);
-                m.setNoAi(true);
-                mc.level.addEntity(m);
-                markers.add(m);
-            }
-        }
         if (p == null) return;
         if (where.isEmpty()) {
             p.displayClientMessage(Component.literal("Not in any storage within " + ItemFinder.RADIUS + " blocks."), true);
@@ -77,17 +49,27 @@ public final class ItemFinderClient {
         BlockPos first = where.stream().min(java.util.Comparator.comparingDouble(b -> b.distSqr(p.blockPosition()))).get();
         String name = mc.level == null ? "storage" : mc.level.getBlockState(first).getBlock().getName().getString();
         String at = name + " at " + first.getX() + " " + first.getY() + " " + first.getZ();
-        p.displayClientMessage(Component.literal(where.size() == 1 ? "Found " + total + " in " + at + " (glowing)."
-                : "Found " + total + " in " + where.size() + " storages (glowing), nearest: " + at + "."), true);
+        p.displayClientMessage(Component.literal(where.size() == 1 ? "Found " + total + " in " + at + " (highlighted)."
+                : "Found " + total + " in " + where.size() + " storages (highlighted), nearest: " + at + "."), true);
     }
 
-    private static void clear() {
-        Minecraft mc = Minecraft.getInstance();
-        for (var m : markers) {
-            if (mc.level != null) mc.level.removeEntity(m.getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+    /** Lines without a depth test, so the boxes show through walls. */
+    static final class XRayLines extends RenderType {
+        static final RenderType TYPE = create("ctccore_xray_lines", com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR_NORMAL,
+                com.mojang.blaze3d.vertex.VertexFormat.Mode.LINES, 1536, false, false,
+                CompositeState.builder()
+                        .setShaderState(RENDERTYPE_LINES_SHADER)
+                        .setLineState(new LineStateShard(java.util.OptionalDouble.of(3.0)))
+                        .setLayeringState(VIEW_OFFSET_Z_LAYERING)
+                        .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                        .setWriteMaskState(COLOR_WRITE)
+                        .setCullState(NO_CULL)
+                        .setDepthTestState(NO_DEPTH_TEST)
+                        .createCompositeState(false));
+
+        private XRayLines(String n, com.mojang.blaze3d.vertex.VertexFormat f, com.mojang.blaze3d.vertex.VertexFormat.Mode m, int b, boolean c, boolean d, Runnable a, Runnable e) {
+            super(n, f, m, b, c, d, a, e);
         }
-        markers.clear();
-        shown = List.of();
     }
 
     @EventBusSubscriber(modid = CtcCore.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
@@ -112,8 +94,18 @@ public final class ItemFinderClient {
         }
 
         @SubscribeEvent
-        public static void tick(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
-            if (!markers.isEmpty() && System.currentTimeMillis() > until) clear();
+        public static void render(RenderLevelStageEvent event) {
+            if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL || shown.isEmpty()) return;
+            if (System.currentTimeMillis() > until) { shown = List.of(); return; }
+            Minecraft mc = Minecraft.getInstance();
+            Vec3 cam = event.getCamera().getPosition();
+            PoseStack pose = event.getPoseStack();
+            var buffers = mc.renderBuffers().bufferSource();
+            var lines = buffers.getBuffer(XRayLines.TYPE);
+            float pulse = 0.6f + 0.4f * (float) Math.sin(System.currentTimeMillis() / 150.0);
+            for (BlockPos pos : shown)
+                LevelRenderer.renderLineBox(pose, lines, new AABB(pos).inflate(0.02).move(-cam.x, -cam.y, -cam.z), 1f, 0.85f, 0.2f, pulse);
+            buffers.endBatch(XRayLines.TYPE);
         }
     }
 }
