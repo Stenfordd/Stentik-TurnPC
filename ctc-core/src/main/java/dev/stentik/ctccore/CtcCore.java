@@ -175,6 +175,8 @@ public class CtcCore {
         Armors.MATERIALS.register(modBus);
         modBus.addListener(CtcCore::registerPayloads);
         modBus.addListener(CtcCore::registerCapabilities);
+        if (net.neoforged.fml.ModList.get().isLoaded("bluemap") && net.neoforged.fml.loading.FMLEnvironment.dist.isDedicatedServer())
+            BlueMapChains.hook();   // chains on the web map
         modBus.addListener((net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent e) ->
                 e.modify(net.minecraft.world.level.block.entity.BlockEntityType.HOPPER, ELECTRIC_HOPPER.get()));
         modBus.addListener(CtcCore::unbreakableVoidsteel);

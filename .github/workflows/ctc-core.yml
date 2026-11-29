@@ -33,6 +33,11 @@ jobs:
         run: |
           url=$(curl -fsSL 'https://api.modrinth.com/v2/project/jei/version?loaders=%5B%22neoforge%22%5D&game_versions=%5B%221.21.1%22%5D' | jq -r '[.[0].files[] | select(.primary)][0].url')
           curl -fsSL "$url" -o ctc-core/libs/jei.jar
+          # BlueMap API (chains on the web map) + its flow-math, compile only
+          url=$(curl -fsSL 'https://api.modrinth.com/v2/project/bluemap/version?loaders=%5B%22neoforge%22%5D&game_versions=%5B%221.21.1%22%5D' | jq -r '[.[0].files[] | select(.primary)][0].url')
+          curl -fsSL "$url" -o ctc-core/libs/bluemap.jar
+          unzip -j -o ctc-core/libs/bluemap.jar 'META-INF/jarjar/flow-math-*.jar' -d tmp-ponder
+          mv tmp-ponder/flow-math-*.jar ctc-core/libs/flow-math.jar
       - name: Check event subscribers (client classes are not loaded by the boot test)
         working-directory: ctc-core
         run: |
