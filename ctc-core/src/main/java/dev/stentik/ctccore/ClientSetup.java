@@ -32,14 +32,23 @@ public class ClientSetup {
                 }
         }
 
-        /** 2.3.4: glowing charged titanium and the jetpack on the back. */
-        @SubscribeEvent
-        @SuppressWarnings("unchecked")
+        /** 2.3.4: glowing charged titanium and the jetpack on the back (a worn backpack hides while the jetpack shows). */
+        @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
+        @SuppressWarnings({ "unchecked", "rawtypes" })
         public static void playerLayers(net.neoforged.neoforge.client.event.EntityRenderersEvent.AddLayers event) {
             for (var skin : event.getSkins()) {
                 var r = event.getSkin(skin);
-                if (r instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer pr)
-                    pr.addLayer(new dev.stentik.ctccore.client.PowerLayers(pr, event.getEntityModels()));
+                if (!(r instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer pr)) continue;
+                try {
+                    var f = net.minecraft.client.renderer.entity.LivingEntityRenderer.class.getDeclaredField("layers");
+                    f.setAccessible(true);
+                    var layers = (java.util.List) f.get(pr);
+                    for (int i = 0; i < layers.size(); i++)
+                        if (layers.get(i).getClass().getName().startsWith("net.p3pp3rf1y.sophisticatedbackpacks"))
+                            layers.set(i, new dev.stentik.ctccore.client.PowerLayers.HiddenUnderJetpack(pr, (net.minecraft.client.renderer.entity.layers.RenderLayer) layers.get(i)));
+                } catch (ReflectiveOperationException | RuntimeException ignored) {
+                }
+                pr.addLayer(new dev.stentik.ctccore.client.PowerLayers(pr, event.getEntityModels()));
             }
         }
 
