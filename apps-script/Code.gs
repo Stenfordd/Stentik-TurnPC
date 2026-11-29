@@ -13,6 +13,8 @@
  * the packet from the friend's own PC to the router (port forward UDP 9 -> the PC). The router address and the PC's
  * MAC are not in this public repo: set WOL_HOST and WOL_MAC in Project Settings -> Script properties
  * (or fill WOL_DEFAULT in the copy you paste into the editor).
+ * ESP32 relay (esp32-relay/): a small board at home that polls "relay" and broadcasts the packet inside the LAN.
+ * It asks for access like a launcher ("ESP32 relay"); approve it from the e-mail once.
  */
 
 var CACHE = CacheService.getScriptCache();
@@ -50,6 +52,7 @@ function doPost(e) {
       case 'accessStatus': return json_(accessStatus_(req));
       case 'access': return json_(access_(req));
       case 'wake': return json_(wake_(req));
+      case 'relay': return json_(relay_(req));
     }
     return json_({ ok: false, error: 'unknown action' });
   } finally {
@@ -80,7 +83,8 @@ function status_() {
     pending: getJson_('pending'),
     waking: !online && !!CACHE.get('wakeAt'),
     afterWake: !online ? (getJson_('afterWake') || null) : null,
-    canWake: !!wolConfig_(),
+    canWake: !!wolConfig_() || relayOnline_(),
+    relay: relayOnline_(),
     log: getJson_('log') || []
   };
 }
@@ -100,7 +104,7 @@ function wake_(req) {
   var err = auth_(req);
   if (err) return { ok: false, error: err };
   var cfg = wolConfig_();
-  if (!cfg) return { ok: false, error: 'Wake-on-LAN is not set up in the panel yet.' };
+  if (!cfg && !relayOnline_()) return { ok: false, error: 'Wake-on-LAN is not set up in the panel yet.' };
   var st = status_();
   if (st.pc === 'online') return { ok: true, online: true };
   var by = cleanName_(req.by);
@@ -109,7 +113,30 @@ function wake_(req) {
   }
   if (!CACHE.get('wakeAt')) addLog_(by + ': powered on the PC' + (req.then === 'start' ? ' + server' : ''));
   CACHE.put('wakeAt', String(Date.now()), WAKE_SECONDS);
+  CACHE.put('relayWake', String(Date.now()), 120);   // the ESP32 at home picks this up and wakes the PC from inside the LAN
+  if (!cfg) return { ok: true, relay: true };
   return { ok: true, host: cfg.host, port: cfg.port, mac: cfg.mac };
+}
+
+// ESP32 relay at home (approved like a launcher, via Request access): polls every few seconds; when someone pressed
+// Start PC it sends the magic packet as a LAN broadcast, which works even after the router forgot the PC overnight.
+function relay_(req) {
+  var err = auth_(req);
+  if (err) return { ok: false, error: err };
+  CACHE.put('relaySeen', String(Date.now()), 600);
+  var w = CACHE.get('relayWake');
+  var out = { ok: true, wake: false };
+  if (w) {
+    CACHE.remove('relayWake');
+    var mac = PROPS.getProperty('WOL_MAC') || WOL_DEFAULT.mac;
+    if (mac) { out.wake = true; out.mac = mac; }
+  }
+  return out;
+}
+
+function relayOnline_() {
+  var t = Number(CACHE.get('relaySeen') || 0);
+  return t > 0 && Date.now() - t < 120000;
 }
 
 // The first check-in after a wake: queue the server start that was asked for.
