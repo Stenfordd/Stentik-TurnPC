@@ -33,6 +33,19 @@ jobs:
         run: |
           url=$(curl -fsSL 'https://api.modrinth.com/v2/project/jei/version?loaders=%5B%22neoforge%22%5D&game_versions=%5B%221.21.1%22%5D' | jq -r '[.[0].files[] | select(.primary)][0].url')
           curl -fsSL "$url" -o ctc-core/libs/jei.jar
+      - name: Check event subscribers (client classes are not loaded by the boot test)
+        working-directory: ctc-core
+        run: |
+          python3 - <<'PY'
+          import re, glob, sys
+          bad = []
+          for f in glob.glob('src/main/java/**/*.java', recursive=True):
+              s = open(f).read()
+              for m in re.finditer(r'@SubscribeEvent(?:\([^)]*\))?\s*(/\*\*.*?\*/\s*)?(?:public|private|protected)?\s*static\s+\w+\s+(\w+)\s*\(([^)]*)\)', s, re.S):
+                  if m.group(1) or ',' in m.group(3): bad.append(f + ': ' + m.group(2))
+          print('\n'.join(bad) or 'subscribers ok')
+          sys.exit(1 if bad else 0)
+          PY
       - name: Build
         working-directory: ctc-core
         run: gradle build --no-daemon --stacktrace

@@ -77,7 +77,6 @@ public class ClientSetup {
     @EventBusSubscriber(modid = CtcCore.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.GAME)
     public static class GameBus {
         /** Gear shows its chips and what they do in it. */
-        @SubscribeEvent
         /** 2.2: what the special gear does (steel set, tungsten, voidsteel, named weapons). */
         private static void gearInfo(ItemStack st, List<Component> lines) {
             String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(st.getItem()).toString();
@@ -117,6 +116,7 @@ public class ClientSetup {
             }
         }
 
+        @SubscribeEvent
         public static void tooltip(ItemTooltipEvent event) {
             List<ChipType> chips = ChipType.of(event.getItemStack());
             String path = VoidsteelGear.path(event.getItemStack());
