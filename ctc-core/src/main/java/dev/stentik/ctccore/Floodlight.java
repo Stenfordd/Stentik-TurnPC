@@ -29,13 +29,14 @@ import net.neoforged.neoforge.energy.EnergyStorage;
 import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
 
 /**
- * 2.3 Floodlight: while powered (4 FE/t) it shines at full light and no monster spawns naturally within 64 blocks
- * (real light only reaches 15 blocks in Minecraft, so the big radius is spawn-proofing, like a Megatorch on power).
+ * 2.3 Floodlight: while powered it lights up its surroundings for real. It puts invisible light blocks on dark air
+ * spots within 32 blocks (like a Feral Flare, but bigger and on FE) and takes them away again when the power runs out
+ * or the floodlight is broken. Cost: 4 FE/t plus a little per light. No monster spawns naturally within 64 blocks.
  */
 public class Floodlight extends BaseEntityBlock {
     public static final MapCodec<Floodlight> CODEC = simpleCodec(Floodlight::new);
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
-    public static final int RADIUS = 64, COST = 4, CAPACITY = 40_000;
+    public static final int RADIUS = 64, COST = 4, CAPACITY = 40_000, LIGHT_RADIUS = 32, MAX_LIGHTS = 400;
     private static final Map<ResourceKey<Level>, Set<BlockPos>> ON = new ConcurrentHashMap<>();
 
     public Floodlight(Properties p) {
@@ -51,6 +52,12 @@ public class Floodlight extends BaseEntityBlock {
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() {
         return CODEC;
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof BE be) be.clearLights(level);
+        super.onRemove(state, level, pos, newState, moved);
     }
 
     @Override
@@ -75,12 +82,41 @@ public class Floodlight extends BaseEntityBlock {
             super(CtcCore.FLOODLIGHT_BE.get(), pos, state);
         }
 
+        /** Light blocks this floodlight placed. */
+        final java.util.Set<BlockPos> lights = new java.util.HashSet<>();
+
         void tick(Level level, BlockPos pos, BlockState state) {
-            boolean on = energy.getEnergyStored() >= COST;
-            if (on) energy.take(COST);
+            int cost = COST + lights.size() / 20;
+            boolean on = energy.getEnergyStored() >= cost;
+            if (on) {
+                energy.take(cost);
+                if (lights.size() < MAX_LIGHTS) placeLights(level, pos);
+            } else if (!lights.isEmpty()) {
+                clearLights(level);
+            }
             Set<BlockPos> set = ON.computeIfAbsent(level.dimension(), k -> ConcurrentHashMap.newKeySet());
             if (on) set.add(pos.immutable()); else set.remove(pos);
             if (state.getValue(LIT) != on) level.setBlock(pos, state.setValue(LIT, on), 3);
+        }
+
+        private void placeLights(Level level, BlockPos center) {
+            var rnd = level.getRandom();
+            for (int i = 0; i < 6; i++) {
+                BlockPos p = center.offset(rnd.nextInt(LIGHT_RADIUS * 2 + 1) - LIGHT_RADIUS, rnd.nextInt(33) - 16, rnd.nextInt(LIGHT_RADIUS * 2 + 1) - LIGHT_RADIUS);
+                if (p.distSqr(center) > LIGHT_RADIUS * LIGHT_RADIUS || !level.isLoaded(p)) continue;
+                if (!level.getBlockState(p).isAir() || level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, p) >= 8) continue;
+                level.setBlock(p, net.minecraft.world.level.block.Blocks.LIGHT.defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 15), 3);
+                lights.add(p.immutable());
+                setChanged();
+            }
+        }
+
+        void clearLights(Level level) {
+            for (BlockPos p : lights)
+                if (level.isLoaded(p) && level.getBlockState(p).is(net.minecraft.world.level.block.Blocks.LIGHT)) level.removeBlock(p, false);
+            lights.clear();
+            setChanged();
         }
 
         @Override
@@ -96,12 +132,15 @@ public class Floodlight extends BaseEntityBlock {
         protected void saveAdditional(CompoundTag tag, HolderLookup.Provider reg) {
             super.saveAdditional(tag, reg);
             tag.put("energy", energy.serializeNBT(reg));
+            tag.putLongArray("lights", lights.stream().mapToLong(BlockPos::asLong).toArray());
         }
 
         @Override
         protected void loadAdditional(CompoundTag tag, HolderLookup.Provider reg) {
             super.loadAdditional(tag, reg);
             if (tag.contains("energy")) energy.deserializeNBT(reg, tag.get("energy"));
+            lights.clear();
+            for (long l : tag.getLongArray("lights")) lights.add(BlockPos.of(l));
         }
     }
 

@@ -398,7 +398,7 @@
   "ctccore.electric_hopper.tip": "Powered: moves whole stacks (20 FE each)",
   "block.ctccore.floodlight": "Floodlight",
   "item.ctccore.power_chip": "Power Chip",
-  "ctccore.floodlight.tip": "Powered (4 FE/t): light, no monster spawns in 64 blocks",
+  "ctccore.floodlight.tip": "Powered: lights up 32 blocks around, no monster spawns in 64",
   "ctccore.power_chip.tip": "Use on a furnace: runs on FE. Amplifiers: up to 4x speed",
   "ctccore.gear.power_armor_set": "Full set: no fall dmg (10 blocks), +20% mining, 4 HP shield"
 }
