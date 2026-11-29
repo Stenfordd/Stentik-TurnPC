@@ -102,7 +102,9 @@ public final class ItemFinderClient {
 
         @SubscribeEvent
         public static void render(RenderLevelStageEvent event) {
-            if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL || shown.isEmpty()) return;
+            // AFTER_PARTICLES runs inside the level render, where the camera rotation is already applied
+            // (AFTER_LEVEL comes after it has been popped, which drew the boxes in the wrong place)
+            if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || shown.isEmpty()) return;
             if (System.currentTimeMillis() > until) { shown = List.of(); return; }
             Minecraft mc = Minecraft.getInstance();
             Vec3 cam = event.getCamera().getPosition();
