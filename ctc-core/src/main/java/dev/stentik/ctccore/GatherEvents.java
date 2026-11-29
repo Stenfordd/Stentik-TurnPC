@@ -28,7 +28,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 /** Lumber Chip fells the whole tree, Vein Chip mines the whole ore vein. Sneaking turns both off. Harvest Chip = farming fortune. */
 @EventBusSubscriber(modid = CtcCore.MODID, bus = EventBusSubscriber.Bus.GAME)
 public class GatherEvents {
-    public static final int MAX_LOGS = 128, MAX_ORES = 64;
+    public static final int MAX_LOGS = 2048, MAX_ORES = 64, LOGS_PER_TICK = 16, TREE_REACH = 16;
     private static final TagKey<Block> ORES = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "ores"));
     private static boolean busy;
 
@@ -55,20 +55,51 @@ public class GatherEvents {
             return;
         }
         if (extra.isEmpty()) return;
+        if (state.is(BlockTags.LOGS)) {   // trees fall over a few ticks, so even a giant tree doesn't freeze the server
+            JOBS.add(new Job(player, tool, new ArrayDeque<>(extra)));
+            return;
+        }
+        breakAll(player, tool, extra);
+    }
+
+    private record Job(ServerPlayer player, ItemStack tool, ArrayDeque<BlockPos> todo) {
+    }
+
+    private static final List<Job> JOBS = new ArrayList<>();
+
+    @SubscribeEvent
+    public static void tick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
+        if (JOBS.isEmpty()) return;
+        for (var it = JOBS.iterator(); it.hasNext();) {
+            Job j = it.next();
+            // stop when the player left, switched tools or the tree is done
+            if (j.player.isRemoved() || j.player.getMainHandItem() != j.tool || j.todo.isEmpty()) { it.remove(); continue; }
+            List<BlockPos> now = new ArrayList<>();
+            for (int i = 0; i < LOGS_PER_TICK && !j.todo.isEmpty(); i++) {
+                BlockPos p = j.todo.poll();
+                if (j.player.level().getBlockState(p).is(BlockTags.LOGS)) now.add(p);
+            }
+            if (!breakAll(j.player, j.tool, now)) it.remove();
+        }
+    }
+
+    /** Breaks the blocks with the player's tool; false when it had to stop (tool almost broken, no food). */
+    private static boolean breakAll(ServerPlayer player, ItemStack tool, List<BlockPos> extra) {
         int terra = Chips.level(tool, ChipType.TERRA);
         float save = terra > 1 ? 0.25f * (terra - 1) : 0;   // Terra levels: less wear on the tool
         busy = true;
         try {
             for (BlockPos pos : extra) {
                 int before = tool.getDamageValue();
-                if (tool.isEmpty() || tool.isDamageableItem() && tool.getDamageValue() >= tool.getMaxDamage() - 1) break;   // never break the tool
-                if (player.getFoodData().getFoodLevel() <= 0) break;
+                if (tool.isEmpty() || tool.isDamageableItem() && tool.getDamageValue() >= tool.getMaxDamage() - 1) return false;   // never break the tool
+                if (player.getFoodData().getFoodLevel() <= 0) return false;
                 if (player.gameMode.destroyBlock(pos)) player.causeFoodExhaustion(0.025f);
                 if (save > 0 && tool.getDamageValue() > before && player.getRandom().nextFloat() < save) tool.setDamageValue(before);
             }
         } finally {
             busy = false;
         }
+        return true;
     }
 
     public static boolean off(ItemStack tool) {
@@ -119,30 +150,46 @@ public class GatherEvents {
         event.setCanceled(true);
     }
 
-    /** Connected logs, only when there are natural leaves on them (so log cabins are safe). */
+    /** "minecraft:stripped_dark_oak_wood" -> "minecraft:dark_oak": logs of one tree share it. */
+    private static String wood(BlockState s) {
+        var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock());
+        String p = id.getPath().replace("stripped_", "");
+        for (String end : new String[] { "_log", "_wood", "_stem", "_hyphae" })
+            if (p.endsWith(end)) { p = p.substring(0, p.length() - end.length()); break; }
+        return id.getNamespace() + ":" + p;
+    }
+
+    /**
+     * The tree above the cut: logs of the same wood that touch (also diagonally, for branches), never below the cut and
+     * at most 16 blocks to the side. It only counts as a tree with enough natural leaves on it, so log cabins, log
+     * walls and other builds are never felled.
+     */
     private static List<BlockPos> tree(ServerPlayer player, BlockPos origin) {
         var level = player.level();
+        String wood = wood(level.getBlockState(origin));
         List<BlockPos> found = new ArrayList<>();
         Set<BlockPos> seen = new HashSet<>();
+        Set<BlockPos> leaves = new HashSet<>();
         ArrayDeque<BlockPos> todo = new ArrayDeque<>();
         todo.add(origin);
         seen.add(origin);
-        boolean leaves = false;
         while (!todo.isEmpty() && found.size() < MAX_LOGS) {
             BlockPos p = todo.poll();
-            for (int dx = -1; dx <= 1; dx++) for (int dy = 0; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) {
+            for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) {
                 BlockPos n = p.offset(dx, dy, dz);
+                if (n.getY() < origin.getY() || Math.abs(n.getX() - origin.getX()) > TREE_REACH || Math.abs(n.getZ() - origin.getZ()) > TREE_REACH) continue;
                 if (!seen.add(n)) continue;
                 BlockState s = level.getBlockState(n);
-                if (s.is(BlockTags.LOGS)) {
+                if (s.is(BlockTags.LOGS) && wood(s).equals(wood)) {
                     found.add(n);
                     todo.add(n);
                 } else if (s.getBlock() instanceof LeavesBlock && !s.getValue(LeavesBlock.PERSISTENT)) {
-                    leaves = true;
+                    leaves.add(n);
                 }
             }
         }
-        return leaves ? found : List.of();
+        // a real tree has leaves all over it: at least 4, and one for every 5 logs
+        return leaves.size() >= Math.max(4, (found.size() + 1) / 5) ? found : List.of();
     }
 
     /** The same ore block, touching, up to MAX_ORES. */
