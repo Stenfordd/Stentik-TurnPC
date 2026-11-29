@@ -2,5 +2,13 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "ctccore:item/titanium_leggings"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "ctccore:charged": 1
+      },
+      "model": "ctccore:item/titanium_leggings_charged"
+    }
+  ]
 }

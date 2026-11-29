@@ -24,11 +24,43 @@ public class ClientSetup {
         @SubscribeEvent
         public static void layers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions event) {
             event.registerLayerDefinition(dev.stentik.ctccore.client.VoidHeraldRenderer.LAYER, dev.stentik.ctccore.client.VoidHeraldModel::createBodyLayer);
+            event.registerLayerDefinition(dev.stentik.ctccore.client.PowerLayers.JETPACK, dev.stentik.ctccore.client.PowerLayers::jetpackLayer);
             for (String tier : dev.stentik.ctccore.client.ArmorModels.TIERS)
                 for (int layer = 1; layer <= 2; layer++) {
                     final int l = layer;
                     event.registerLayerDefinition(dev.stentik.ctccore.client.ArmorModels.layer(tier, l), () -> dev.stentik.ctccore.client.ArmorModels.create(tier, l));
                 }
+        }
+
+        /** 2.3.4: glowing charged titanium and the jetpack on the back. */
+        @SubscribeEvent
+        @SuppressWarnings("unchecked")
+        public static void playerLayers(net.neoforged.neoforge.client.event.EntityRenderersEvent.AddLayers event) {
+            for (var skin : event.getSkins()) {
+                var r = event.getSkin(skin);
+                if (r instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer pr)
+                    pr.addLayer(new dev.stentik.ctccore.client.PowerLayers(pr, event.getEntityModels()));
+            }
+        }
+
+        /** 2.3.4: a thin blue energy bar above the durability bar on anything that holds FE. */
+        @SubscribeEvent
+        public static void decorations(net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent event) {
+            net.neoforged.neoforge.client.IItemDecorator bar = (g, font, stack, x, y) -> {
+                int cap = Energy.capacity(stack);
+                if (cap <= 0) return false;
+                int w = Math.round(13f * Energy.stored(stack) / cap);
+                g.pose().pushPose();
+                g.pose().translate(0, 0, 200);
+                g.fill(x + 2, y + 11, x + 15, y + 13, 0xFF000000);
+                if (w > 0) g.fill(x + 2, y + 11, x + 2 + w, y + 12, 0xFF3AB8FF);
+                g.pose().popPose();
+                return true;
+            };
+            for (var item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+                var probe = new net.minecraft.world.item.ItemStack(item);
+                if (Gear.of(probe) != Gear.NONE || Energy.titanium(probe)) event.register(item, bar);
+            }
         }
 
         @SubscribeEvent
@@ -60,6 +92,9 @@ public class ClientSetup {
         @SubscribeEvent
         public static void setup(FMLClientSetupEvent event) {
             event.enqueueWork(() -> {
+                // 2.3.4: charged gear can show another model ("ctccore:charged" in item model overrides)
+                net.minecraft.client.renderer.item.ItemProperties.registerGeneric(CtcCore.id("charged"),
+                        (stack, level, entity, seed) -> Energy.charged(stack) ? 1.0f : 0.0f);
                 for (var bow : new net.minecraft.world.item.Item[] { Ranged.TITANIUM_BOW.get(), Ranged.VOIDSTEEL_BOW.get() }) {
                     net.minecraft.client.renderer.item.ItemProperties.register(bow, net.minecraft.resources.ResourceLocation.withDefaultNamespace("pull"),
                             (stack, level, entity, seed) -> entity == null || entity.getUseItem() != stack ? 0.0f

@@ -2,5 +2,13 @@
   "parent": "minecraft:item/handheld",
   "textures": {
     "layer0": "ctccore:item/titanium_shovel"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "ctccore:charged": 1
+      },
+      "model": "ctccore:item/titanium_shovel_charged"
+    }
+  ]
 }
