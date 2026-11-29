@@ -47,7 +47,14 @@ public final class ItemFinderClient {
             return;
         }
         BlockPos first = where.stream().min(java.util.Comparator.comparingDouble(b -> b.distSqr(p.blockPosition()))).get();
-        String name = mc.level == null ? "storage" : mc.level.getBlockState(first).getBlock().getName().getString();
+        String name = "storage";
+        if (mc.level != null) {
+            var be = mc.level.getBlockEntity(first);
+            name = be instanceof net.minecraft.world.MenuProvider mp ? mp.getDisplayName().getString()
+                    : mc.level.getBlockState(first).getBlock().getName().getString();
+            name = name.replaceAll("%(\\d+\\$)?s", "").trim();   // Sophisticated names carry wood/tier placeholders
+            if (name.isEmpty()) name = "storage";
+        }
         String at = name + " at " + first.getX() + " " + first.getY() + " " + first.getZ();
         p.displayClientMessage(Component.literal(where.size() == 1 ? "Found " + total + " in " + at + " (highlighted)."
                 : "Found " + total + " in " + where.size() + " storages (highlighted), nearest: " + at + "."), true);

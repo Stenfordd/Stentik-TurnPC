@@ -64,12 +64,34 @@ public class PowerLayers extends RenderLayer<AbstractClientPlayer, PlayerModel<A
         return LayerDefinition.create(mesh, 32, 32);
     }
 
+    private static java.lang.reflect.Method curiosInv, findFirst;
+    private static boolean curiosBroken;
+
+    /** Sophisticated Backpacks draws the backpack on the back when it sits in the Curios back slot. */
+    static boolean wearsBackpack(AbstractClientPlayer p) {
+        if (curiosBroken) return false;
+        try {
+            if (curiosInv == null) {
+                curiosInv = Class.forName("top.theillusivec4.curios.api.CuriosApi").getMethod("getCuriosInventory", net.minecraft.world.entity.LivingEntity.class);
+                findFirst = Class.forName("top.theillusivec4.curios.api.type.capability.ICuriosItemHandler")
+                        .getMethod("findFirstCurio", java.util.function.Predicate.class);
+            }
+            var inv = (java.util.Optional<?>) curiosInv.invoke(null, p);
+            if (inv.isEmpty()) return false;
+            java.util.function.Predicate<ItemStack> backpack = s -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).getPath().contains("backpack");
+            return ((java.util.Optional<?>) findFirst.invoke(inv.get(), backpack)).isPresent();
+        } catch (Throwable e) {
+            curiosBroken = true;
+            return false;
+        }
+    }
+
     @Override
     public void render(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, float limbSwing, float limbSwingAmount,
             float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
         if (p.isInvisible()) return;
         ItemStack chest = p.getItemBySlot(EquipmentSlot.CHEST);
-        if (ChipType.has(chest, ChipType.JETPACK)) {
+        if (ChipType.has(chest, ChipType.JETPACK) && !wearsBackpack(p)) {   // a backpack on the back covers the jetpack
             pose.pushPose();
             getParentModel().body.translateAndRotate(pose);
             jetpack.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(JET_TEX)), light, OverlayTexture.NO_OVERLAY);
