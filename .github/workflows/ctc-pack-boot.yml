@@ -98,7 +98,7 @@ jobs:
           curl -fsSL -o nf.jar "https://maven.neoforged.net/releases/net/neoforged/neoforge/$NF/neoforge-$NF-installer.jar"
           java -jar nf.jar --installServer > /dev/null
           echo "eula=true" > eula.txt
-          printf 'online-mode=false\nlevel-seed=ctc\n' > server.properties
+          printf 'online-mode=false\nlevel-seed=ctc\nlevel-type=minecraft\\:flat\n' > server.properties
           echo "-Xmx8G" > user_jvm_args.txt
       - name: Boot server
         run: |
