@@ -72,6 +72,27 @@ public final class EliteLayers {
         }
     }
 
+    /**
+     * Every other mob that can become an elite (spiders, slimes, magma cubes, blazes, phantoms, guardians, Northstar mobs...):
+     * no hand-drawn chip fits their model, so the mob itself glows faintly in the chip colour.
+     */
+    static class Aura<T extends LivingEntity, M extends EntityModel<T>> extends RenderLayer<T, M> {
+        Aura(RenderLayerParent<T, M> parent) { super(parent); }
+
+        @Override
+        public void render(PoseStack pose, MultiBufferSource buf, int light, T e, float limb, float limbAmount, float partial,
+                           float age, float headYaw, float headPitch) {
+            List<ChipType> chips = chips(e);
+            if (chips.isEmpty() || e.isInvisible()) return;
+            ResourceLocation texture = getTextureLocation(e);
+            if (texture == null) return;
+            int color = chips.get((int) (age / 30) % chips.size()).color;
+            float k = 0.30f + 0.12f * (float) Math.sin(age * 0.12f);
+            int r = (int) ((color >> 16 & 255) * k), g = (int) ((color >> 8 & 255) * k), b = (int) ((color & 255) * k);
+            getParentModel().renderToBuffer(pose, buf.getBuffer(RenderType.eyes(texture)), 0xF000F0, OverlayTexture.NO_OVERLAY, 0xFF000000 | r << 16 | g << 8 | b);
+        }
+    }
+
     static class WitherPhase<M extends EntityModel<WitherBoss>> extends RenderLayer<WitherBoss, M> {
         static final RenderType FRAME = RenderType.entityCutoutNoCull(tex("wither_frame")), GLOW = RenderType.eyes(tex("wither_glow"));
 
@@ -98,10 +119,26 @@ public final class EliteLayers {
     @SubscribeEvent
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void layers(EntityRenderersEvent.AddLayers event) {
-        for (EntityType<?> t : List.of(EntityType.ZOMBIE, EntityType.HUSK, EntityType.DROWNED)) add(event, t, "zombie");
-        for (EntityType<?> t : List.of(EntityType.SKELETON, EntityType.STRAY, EntityType.WITHER_SKELETON, EntityType.BOGGED)) add(event, t, "skeleton");
+        java.util.Set<EntityType<?>> done = new java.util.HashSet<>();
+        for (EntityType<?> t : List.of(EntityType.ZOMBIE, EntityType.HUSK, EntityType.DROWNED)) { add(event, t, "zombie"); done.add(t); }
+        for (EntityType<?> t : List.of(EntityType.SKELETON, EntityType.STRAY, EntityType.WITHER_SKELETON, EntityType.BOGGED)) { add(event, t, "skeleton"); done.add(t); }
+        for (EntityType<?> t : List.of(EntityType.PIGLIN, EntityType.PIGLIN_BRUTE, EntityType.ZOMBIFIED_PIGLIN)) { add(event, t, "humanoid"); done.add(t); }
+        for (EntityType<?> t : List.of(EntityType.ZOMBIE_VILLAGER, EntityType.PILLAGER, EntityType.VINDICATOR, EntityType.EVOKER, EntityType.ILLUSIONER)) { add(event, t, "villager"); done.add(t); }
+        add(event, EntityType.WITCH, "witch");
         add(event, EntityType.CREEPER, "creeper");
         add(event, EntityType.ENDERMAN, "enderman");
+        done.addAll(List.of(EntityType.WITCH, EntityType.CREEPER, EntityType.ENDERMAN, EntityType.WITHER, EntityType.ENDER_DRAGON));
+        // the rest of the mobs that can become elites (vanilla and Northstar monsters) glow instead
+        for (EntityType<?> t : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE) {
+            if (done.contains(t) || t.getCategory() != net.minecraft.world.entity.MobCategory.MONSTER) continue;
+            String ns = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(t).getNamespace();
+            if (!ns.equals("minecraft") && !ns.equals("northstar")) continue;
+            try {
+                if (event.getRenderer((EntityType) t) instanceof LivingEntityRenderer r) r.addLayer(new Aura(r));
+            } catch (Throwable ex) {
+                LOG.warn("CtC: no elite aura for {}: {}", t, ex.toString());
+            }
+        }
         try {
             if (event.getRenderer(EntityType.WITHER) instanceof LivingEntityRenderer r) r.addLayer(new WitherPhase(r));
         } catch (Throwable t) {
