@@ -154,8 +154,11 @@ public class GatherEvents {
     private static String wood(BlockState s) {
         var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock());
         String p = id.getPath().replace("stripped_", "");
-        for (String end : new String[] { "_log", "_wood", "_stem", "_hyphae" })
-            if (p.endsWith(end)) { p = p.substring(0, p.length() - end.length()); break; }
+        // cut at the first wood word, so variants share it too ("brimwood_log_magma" -> "brimwood")
+        for (String end : new String[] { "_log", "_wood", "_stem", "_hyphae" }) {
+            int i = p.indexOf(end);
+            if (i > 0) { p = p.substring(0, i); break; }
+        }
         return id.getNamespace() + ":" + p;
     }
 
@@ -183,13 +186,20 @@ public class GatherEvents {
                 if (s.is(BlockTags.LOGS) && wood(s).equals(wood)) {
                     found.add(n);
                     todo.add(n);
-                } else if (s.getBlock() instanceof LeavesBlock && !s.getValue(LeavesBlock.PERSISTENT)) {
+                } else if (natural(s)) {
                     leaves.add(n);
                 }
             }
         }
         // a real tree has leaves all over it: at least 4, and one for every 5 logs
         return leaves.size() >= Math.max(4, (found.size() + 1) / 5) ? found : List.of();
+    }
+
+    /** Leaves that grew on a tree; Nether fungi have wart blocks and shroomlights instead of leaves. */
+    private static boolean natural(BlockState s) {
+        if (s.getBlock() instanceof LeavesBlock || s.is(BlockTags.LEAVES))
+            return !s.hasProperty(LeavesBlock.PERSISTENT) || !s.getValue(LeavesBlock.PERSISTENT);
+        return s.is(BlockTags.WART_BLOCKS) || s.is(net.minecraft.world.level.block.Blocks.SHROOMLIGHT);
     }
 
     /** The same ore block, touching, up to MAX_ORES. */
