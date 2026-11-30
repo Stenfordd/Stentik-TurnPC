@@ -119,7 +119,11 @@ jobs:
           p.wait()
           log.close()
           if not ok:
-              print("".join(open("boot.log").readlines()[-150:]))
+              import glob
+              for f in glob.glob("logs/debug.log"):
+                  for l in open(f, errors="replace"):
+                      if "KubeJS" in l or "already exists" in l: print("DBG", l.rstrip()[:300])
+              print("".join(open("boot.log").readlines()[-60:]))
               sys.exit("Server did not boot")
           print("CTC PACK BOOT OK")
           EOF
