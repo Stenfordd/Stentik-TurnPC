@@ -104,18 +104,25 @@ jobs:
         run: |
           cd server
           python3 - <<'EOF'
-          import subprocess, sys, time, re
-          p = subprocess.Popen(["bash", "run.sh", "nogui"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-          ok = False; start = time.time(); log = open("boot.log", "w")
+          import subprocess, sys, time, re, threading, os
+          p = subprocess.Popen(["bash", "run.sh", "nogui"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, start_new_session=True)
+          ok = False; start = time.time(); log = open("boot.log", "w"); last = [""]
+          def watchdog():
+              while p.poll() is None:
+                  time.sleep(60)
+                  print("... %ds, last: %s" % (time.time() - start, last[0].rstrip()[:250]), flush=True)
+                  if time.time() - start > 1200:
+                      print("TIMEOUT", flush=True)
+                      subprocess.run(["bash", "-c", "jstack $(pgrep -f neoforge | head -1) | grep -A12 '\"Server thread\"'"])
+                      os.killpg(p.pid, 9)
+          threading.Thread(target=watchdog, daemon=True).start()
           for line in p.stdout:
-              log.write(line)
-              if re.search(r"ERROR|Exception|FATAL|Missing or unsupported|requires", line) and "DEBUG" not in line:
-                  print(line.rstrip()[:400])
+              log.write(line); last[0] = line
+              if re.search(r"ERROR|Exception|FATAL|Missing or unsupported", line) and "DEBUG" not in line and "LootDataType" not in line:
+                  print(line.rstrip()[:400], flush=True)
               if "Done (" in line and "For help" in line:
-                  ok = True; print(line.rstrip())
+                  ok = True; print(line.rstrip(), flush=True)
                   p.stdin.write("stop\n"); p.stdin.flush()
-              if time.time() - start > 1500:
-                  print("TIMEOUT"); p.kill(); break
           p.wait()
           log.close()
           if not ok:
