@@ -191,9 +191,13 @@ public class GatherEvents {
                 }
             }
         }
-        // a real tree has leaves all over it: at least 4, and one for every 5 logs
+        // a real tree has leaves all over it: at least 4, and one for every 5 logs (a few modded trees grow without any)
+        if (LEAFLESS.contains(wood)) return found;
         return leaves.size() >= Math.max(4, (found.size() + 1) / 5) ? found : List.of();
     }
+
+    /** Trees that grow without leaves: Regions Unexplored cobalt shrubs (Nether), Northstar calorian vine trees. */
+    private static final Set<String> LEAFLESS = Set.of("regions_unexplored:cobalt", "northstar:calorian");
 
     /** Leaves that grew on a tree; Nether fungi have wart blocks and shroomlights instead of leaves. */
     private static boolean natural(BlockState s) {
