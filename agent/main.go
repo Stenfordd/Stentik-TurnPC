@@ -27,7 +27,7 @@ import (
 )
 
 const (
-	version    = "2.5"
+	version    = "2.6"
 	defaultAPI = "https://script.google.com/macros/s/AKfycbx4XO5fIneyf4_Zb8sal9cAHtoVXo8vMankC1wGpRP39US6x7d4t4j2fzIDwwsMKX-C/exec"
 	panelURL   = "https://stenfordd.github.io/Stentik-TurnPC/"
 )
@@ -391,6 +391,15 @@ func readProps(dir string) (gamePort, rconPort, rconPass string) {
 	return
 }
 
+func maxPlayers(dir string) int {
+	b, _ := os.ReadFile(filepath.Join(dir, "server.properties"))
+	lines := strings.Split(strings.ReplaceAll(string(b), "\r\n", "\n"), "\n")
+	get, _ := propsFns(&lines)
+	n := 20
+	fmt.Sscan(get("max-players"), &n)
+	return n
+}
+
 // ---------------- background loop ----------------
 
 func runLoop() {
@@ -464,7 +473,8 @@ func portUp(p string) bool {
 
 func (s *srv) alive() bool { return s.proc != nil && s.proc.ProcessState == nil }
 
-var joinRe = regexp.MustCompile(`: ([A-Za-z0-9_]{1,16}) (joined|left) the game$`)
+// a title from CtC Core can stand before the name: "[Mechanic] KingStentik joined the game"
+var joinRe = regexp.MustCompile(`]: (?:\[[^\]<>]{1,40}\] )*([A-Za-z0-9_]{1,16}) (joined|left) the game\s*$`)
 
 // trackPlayers follows joins and leaves in the log, so the panel does not need to ask the server.
 func (s *srv) trackPlayers() {
@@ -573,6 +583,9 @@ func refreshAll() {
 	ports := map[string]bool{}
 	for _, s := range servers {
 		s.gamePort, s.rconPort, s.rconPass = readProps(s.Dir)
+		if s.rconPass == "" {
+			s.max = maxPlayers(s.Dir) // without RCON the "list" answer never comes
+		}
 		ports[s.gamePort] = true
 	}
 	owners := map[*srv]bool{}

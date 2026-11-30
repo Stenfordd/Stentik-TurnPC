@@ -103,3 +103,20 @@ func TestTrackPlayers(t *testing.T) {
 		t.Fatalf("players %v", s.players)
 	}
 }
+
+func TestJoinLineWithTitle(t *testing.T) {
+	for line, want := range map[string]string{
+		"[30lis2026 21:46:56.096] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Mechanic] KingStentik joined the game\r": "KingStentik",
+		"[22:07:00] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Hugh_Jass121 joined the game":                           "Hugh_Jass121",
+		"[22:07:00] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: <Gabunka> Bob joined the game":                          "",
+	} {
+		m := joinRe.FindStringSubmatch(line)
+		got := ""
+		if m != nil {
+			got = m[1]
+		}
+		if got != want {
+			t.Errorf("%q: got %q want %q", line, got, want)
+		}
+	}
+}
