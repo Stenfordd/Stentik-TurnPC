@@ -80,9 +80,21 @@ jobs:
                   if pid: install(pid, True)
           for m in pack["mods"]:
               if m.startswith("cf:"):
-                  _, proj, fid, name = m.split(":")
-                  print("cf   " + name)
-                  dl("https://www.curseforge.com/api/v1/mods/%s/files/%s/download" % (proj, fid), "%s-%s.jar" % (name, fid))
+                  bits = m.split(":")
+                  proj, fid, name = bits[1], bits[2], bits[3]
+                  jar = "%s-%s.jar" % (name, fid)
+                  urls = ["https://www.curseforge.com/api/v1/mods/%s/files/%s/download" % (proj, fid)]
+                  if len(bits) > 4:  # real file name known: the CDN works when the API refuses
+                      urls.append("https://mediafilez.forgecdn.net/files/%s/%s/%s" % (fid[:-3], fid[-3:].lstrip("0") or "0", bits[4]))
+                  for u in urls:
+                      try:
+                          dl(u, jar)
+                      except Exception as e:
+                          print("     ", u, e); continue
+                      if open("server/mods/" + jar, "rb").read(2) == b"PK": break
+                  else:
+                      problems.append(name + ": CurseForge download is not a jar")
+                  print("cf   %s (%d bytes)" % (jar, os.path.getsize("server/mods/" + jar)))
               else:
                   install(m)
           if problems:
