@@ -18,10 +18,13 @@ public class CtcJeiPlugin implements IModPlugin {
 
     @Override
     public void onRuntimeAvailable(mezz.jei.api.runtime.IJeiRuntime rt) {
-        // item finder: the ingredient under the mouse in the JEI list or bookmarks
+        // item finder: the ingredient under the mouse in the JEI list, bookmarks or an open recipe
         dev.stentik.ctccore.ItemFinderClient.jeiHovered = () -> {
             ItemStack s = pick(rt.getIngredientListOverlay().getIngredientUnderMouse(mezz.jei.api.constants.VanillaTypes.ITEM_STACK));
-            return s.isEmpty() ? pick(rt.getBookmarkOverlay().getIngredientUnderMouse(mezz.jei.api.constants.VanillaTypes.ITEM_STACK)) : s;
+            if (s.isEmpty()) s = pick(rt.getBookmarkOverlay().getIngredientUnderMouse(mezz.jei.api.constants.VanillaTypes.ITEM_STACK));
+            // 2.6: also an item in an open recipe (the JEI recipe screen)
+            if (s.isEmpty()) s = pick(rt.getRecipesGui().getIngredientUnderMouse(mezz.jei.api.constants.VanillaTypes.ITEM_STACK));
+            return s;
         };
     }
 
