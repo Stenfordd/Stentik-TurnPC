@@ -11,7 +11,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
-/** 2.2 HUD around the XP bar: Terra roots when rooted, the Martian berserk charge in place of the XP bar. */
+/** 2.2 HUD around the XP bar: Terra roots when rooted, the Martian berserk charge and (2.6) the Overclock timer in place of the XP bar. */
 public final class ChipHud {
     private static int rootTicks;
 
@@ -22,7 +22,7 @@ public final class ChipHud {
     public static final class Layers {
         @SubscribeEvent
         public static void register(RegisterGuiLayersEvent event) {
-            event.registerAbove(VanillaGuiLayers.EXPERIENCE_BAR, CtcCore.id("chip_bars"), (g, delta) -> draw(g));
+            event.registerAbove(VanillaGuiLayers.EXPERIENCE_LEVEL, CtcCore.id("chip_bars"), (g, delta) -> draw(g));
         }
     }
 
@@ -49,16 +49,20 @@ public final class ChipHud {
             g.fill(x, y, x + Math.round(182 * charge), y + 1, 0xFFFF8A5C);
             if (charge > 0.05f) g.drawCenteredString(mc.font, "Berserk +" + Math.round(50 * charge) + "%", x + 91, y - 9, 0xFFFF7A50);
         }
-        // 2.5 Harbinger Overclock: orange while it runs, red while the tool is overheated
+        // 2.6 Harbinger Overclock: drains in place of the XP bar, orange while it runs, red while the tool is overheated
         var oc = p.getEffect(CtcCore.OVERCLOCK);
         var oh = oc == null ? p.getEffect(CtcCore.OVERHEATED) : null;
         if (oc != null || oh != null) {
             float left = oc != null ? oc.getDuration() / (float) BossChips.OVERCLOCK_TICKS : oh.getDuration() / (float) BossChips.OVERHEAT_TICKS;
-            int col = oc != null ? 0xFFFF8A2A : 0xFFC8352A, dark = oc != null ? 0xFF3A1E08 : 0xFF2A0A0A;
-            int by = y - 4;
-            g.fill(x, by, x + 182, by + 3, dark);
-            g.fill(x, by, x + Math.round(182 * Math.min(1, left)), by + 3, col);
-            g.drawCenteredString(mc.font, oc != null ? "Overclock " + (oc.getDuration() / 20 + 1) + "s" : "Overheated " + (oh.getDuration() / 20 + 1) + "s", x + 91, by - 10, col);
+            int col = oc != null ? 0xFFFF8A2A : 0xFFC8352A, dark = oc != null ? 0xFF3A1E08 : 0xFF2A0A0A, light = oc != null ? 0xFFFFC27A : 0xFFFF7A6A;
+            int fill = Math.round(182 * Math.min(1, left));
+            g.fill(x, y, x + 182, y + 5, dark);
+            g.fill(x, y, x + fill, y + 5, col);
+            g.fill(x, y, x + fill, y + 1, light);
+            String t = (oc != null ? oc.getDuration() : oh.getDuration()) / 20 + 1 + "s";
+            int tw = mc.font.width(t), ty = y - 7;   // where the XP level number sits
+            g.fill(g.guiWidth() / 2 - tw / 2 - 2, ty - 1, g.guiWidth() / 2 + tw / 2 + 2, ty + 8, 0xC0000000);
+            g.drawCenteredString(mc.font, t, g.guiWidth() / 2, ty, col);
         }
         if (rootTicks > 0) {
             int grow = Math.min(20, rootTicks);   // roots grow in over the first second

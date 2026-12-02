@@ -72,8 +72,22 @@ public final class Materials {
         for (int i = 0; i < 4; i++) CRACKED[i] = rare("cracked_voidsteel_" + PIECES[i], net.minecraft.world.item.Rarity.UNCOMMON, 1);
     }
 
-    // the third chip slot
+    // extra chip slots: the first Chip Socket, then II-IV (2.6: weapons take 2, tools 4, armor 1)
     public static final DeferredItem<Item> CHIP_SOCKET = item("chip_socket");
+    public static final DeferredItem<Item> CHIP_SOCKET_2 = item("chip_socket_ii");
+    public static final DeferredItem<Item> CHIP_SOCKET_3 = item("chip_socket_iii");
+    public static final DeferredItem<Item> CHIP_SOCKET_4 = item("chip_socket_iv");
+    /** 2.6: 9 redstone blocks pressed with Molten Mercury; goes into the higher Chip Sockets. */
+    public static final DeferredItem<Item> COMPRESSED_REDSTONE = item("compressed_redstone");
+
+    /** Which Chip Socket this is (1-4), 0 for anything else. */
+    public static int socketTier(net.minecraft.world.item.ItemStack s) {
+        if (s.is(CHIP_SOCKET.get())) return 1;
+        if (s.is(CHIP_SOCKET_2.get())) return 2;
+        if (s.is(CHIP_SOCKET_3.get())) return 3;
+        if (s.is(CHIP_SOCKET_4.get())) return 4;
+        return 0;
+    }
     public static final DeferredItem<Item> VOIDFORGE_TEMPLATE = item("voidforge_template");
 
     static void init() {

@@ -32,6 +32,26 @@ public final class ItemFinderClient {
     public static java.util.function.Supplier<ItemStack> jeiHovered = () -> ItemStack.EMPTY;
     private static List<BlockPos> shown = List.of();
     private static long until;
+    /** 2.6 Iron tool ore scan: outlined through walls, coloured by ore, for 10 s. */
+    private static List<BlockPos> ores = List.of();
+    private static long oresUntil;
+
+    static void showOres(List<BlockPos> where) {
+        ores = where;
+        oresUntil = System.currentTimeMillis() + 10000;
+    }
+
+    /** Ore colour from its name: the usual ores by hand, anything else by the block's map colour. */
+    private static int oreColor(net.minecraft.world.level.block.state.BlockState s, net.minecraft.world.level.BlockGetter level, BlockPos pos) {
+        String path = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath();
+        String[][] known = { { "diamond", "5FE8E0" }, { "emerald", "35D46A" }, { "redstone", "FF3A2A" }, { "lapis", "3A5CFF" },
+                { "gold", "FFD43A" }, { "copper", "E8854A" }, { "iron", "D8B49A" }, { "coal", "505050" }, { "quartz", "F0EAE0" },
+                { "zinc", "A8C8B0" }, { "debris", "8A4A3A" }, { "uranium", "7AF04A" }, { "lead", "6A6A9A" }, { "nickel", "D8D8A0" },
+                { "tin", "C0D0D8" }, { "silver", "E0E8F0" }, { "osmium", "9AB8D0" }, { "amethyst", "B07AF0" } };
+        for (String[] k : known) if (path.contains(k[0])) return Integer.parseInt(k[1], 16);
+        int c = s.getMapColor(level, pos).col;
+        return c == 0 ? 0xFFFFFF : c;
+    }
 
     private ItemFinderClient() {
     }
@@ -104,7 +124,9 @@ public final class ItemFinderClient {
         public static void render(RenderLevelStageEvent event) {
             // AFTER_PARTICLES runs inside the level render, where the camera rotation is already applied
             // (AFTER_LEVEL comes after it has been popped, which drew the boxes in the wrong place)
-            if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || shown.isEmpty()) return;
+            if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
+            renderOres(event);
+            if (shown.isEmpty()) return;
             if (System.currentTimeMillis() > until) { shown = List.of(); return; }
             Minecraft mc = Minecraft.getInstance();
             Vec3 cam = event.getCamera().getPosition();
@@ -122,6 +144,24 @@ public final class ItemFinderClient {
                 java.util.List<AABB> boxes = shape.isEmpty() ? java.util.List.of(new AABB(0, 0, 0, 1, 1, 1)) : shape.toAabbs();
                 for (AABB box : boxes)
                     LevelRenderer.renderLineBox(pose, lines, box.move(pos).inflate(0.02).move(-cam.x, -cam.y, -cam.z), r, g, b, pulse);
+            }
+            buffers.endBatch(XRayLines.TYPE);
+        }
+    
+        private static void renderOres(RenderLevelStageEvent event) {
+            if (ores.isEmpty()) return;
+            if (System.currentTimeMillis() > oresUntil) { ores = List.of(); return; }
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.level == null) return;
+            Vec3 cam = event.getCamera().getPosition();
+            var buffers = mc.renderBuffers().bufferSource();
+            var lines = buffers.getBuffer(XRayLines.TYPE);
+            for (BlockPos pos : ores) {
+                var state = mc.level.getBlockState(pos);
+                if (!state.is(net.neoforged.neoforge.common.Tags.Blocks.ORES)) continue;   // already mined
+                int c = oreColor(state, mc.level, pos);
+                LevelRenderer.renderLineBox(event.getPoseStack(), lines, new AABB(pos).inflate(0.01).move(-cam.x, -cam.y, -cam.z),
+                        (c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f, 0.9f);
             }
             buffers.endBatch(XRayLines.TYPE);
         }

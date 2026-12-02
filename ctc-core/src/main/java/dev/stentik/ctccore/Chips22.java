@@ -136,7 +136,7 @@ public final class Chips22 {
         if (lvl(p, FEET, ChipType.LUNAR) > 0 && p.onGround() && p.isShiftKeyDown()) {
             int c = Math.min(30, data.getInt("ctcMoon") + 1);
             data.putInt("ctcMoon", c);
-            if (c == 30 && p.tickCount % 10 == 0) Momentum.text(p, "Moon jump ready", 0xC9D7FF);
+            if (c == 30 && p.tickCount % 10 == 0) Momentum.badge(p, "Moon jump", 0xC9D7FF);
         } else if (p.onGround() && !p.isShiftKeyDown()) {
             data.putInt("ctcMoon", 0);
         }
@@ -323,7 +323,7 @@ public final class Chips22 {
 
     // ================================================================== tools
 
-    /** Iron tool: sneak + right-click lists the kinds of ore within 10 blocks (not where). */
+    /** Iron tool: sneak + right-click outlines the ores within 7 blocks through walls for 10 s, coloured by ore (2.6). */
     @SubscribeEvent
     public static void prospect(PlayerInteractEvent.RightClickItem event) {
         prospect(event.getEntity(), event.getItemStack());
@@ -334,20 +334,24 @@ public final class Chips22 {
         if (prospect(event.getEntity(), event.getItemStack())) event.setCanceled(true);
     }
 
+    public static final int SCAN = 7;
+
     private static boolean prospect(Player p, ItemStack tool) {
         if (p.level().isClientSide || !p.isShiftKeyDown() || Gear.of(tool) != Gear.TOOL || !ChipType.has(tool, ChipType.IRON)) return false;
+        if (!(p instanceof ServerPlayer sp)) return false;
         var data = p.getPersistentData();
         long now = p.level().getGameTime();
         if (now - data.getLong("ctcProspect") < 200) return true;
         data.putLong("ctcProspect", now);
-        Set<String> found = new LinkedHashSet<>();
+        java.util.List<BlockPos> found = new java.util.ArrayList<>();
         BlockPos c = p.blockPosition();
-        for (BlockPos q : BlockPos.betweenClosed(c.offset(-10, -10, -10), c.offset(10, 10, 10))) {
-            BlockState s = p.level().getBlockState(q);
-            if (s.is(Tags.Blocks.ORES)) found.add(s.getBlock().getName().getString().replace("Deepslate ", "").replace(" Ore", ""));
+        for (BlockPos q : BlockPos.betweenClosed(c.offset(-SCAN, -SCAN, -SCAN), c.offset(SCAN, SCAN, SCAN))) {
+            if (q.distSqr(c) > (SCAN + 0.5) * (SCAN + 0.5)) continue;
+            if (p.level().getBlockState(q).is(Tags.Blocks.ORES) && found.size() < 1024) found.add(q.immutable());
         }
-        p.displayClientMessage(found.isEmpty() ? Component.literal("No ores within 10 blocks.").withStyle(s -> s.withColor(0xAAAAAA))
-                : Component.literal("Ores nearby: ").withStyle(s -> s.withColor(0xD8D8D8)).append(Component.literal(String.join(", ", found)).withStyle(s -> s.withColor(0xF5C542))), false);
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp, new ChipPanel.OreScan(found));
+        p.displayClientMessage(found.isEmpty() ? Component.literal("No ores within " + SCAN + " blocks.").withStyle(s -> s.withColor(0xAAAAAA))
+                : Component.literal(found.size() + " ores within " + SCAN + " blocks (outlined for 10 s)").withStyle(s -> s.withColor(0xF5C542)), true);
         p.level().playSound(null, c, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1f, 1.2f);
         return true;
     }
@@ -360,7 +364,9 @@ public final class Chips22 {
         if (digging || !(event.getPlayer() instanceof ServerPlayer p) || p.isShiftKeyDown() || p.isCreative()) return;
         ItemStack tool = p.getMainHandItem();
         String t = id(tool);
-        if (GatherEvents.off(tool)) return;
+        if (GatherEvents.off(tool) || GatherEvents.busy()) return;
+        // 2.6: a working Quarry Chip already digs the area, Steel/Tungsten wide digging steps aside (switch Quarry off in the Chip panel to get it back)
+        if (VoidsteelGear.active(tool, ChipType.QUARRY) && !p.isShiftKeyDown()) return;
         BlockPos pos = event.getPos();
         java.util.List<BlockPos> extra = new java.util.ArrayList<>();
         if (t.equals("ctccore:steel_pickaxe") || t.equals("ctccore:steel_shovel")) {

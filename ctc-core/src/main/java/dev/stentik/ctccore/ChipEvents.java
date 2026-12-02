@@ -38,7 +38,7 @@ public class ChipEvents {
     /** Chips in all worn armor pieces (any level). */
     static Set<ChipType> armorChips(LivingEntity entity) {
         Set<ChipType> out = EnumSet.noneOf(ChipType.class);
-        for (EquipmentSlot slot : ARMOR) out.addAll(ChipType.of(Chips.piece(entity, slot)));
+        for (EquipmentSlot slot : ARMOR) out.addAll(ChipType.active(Chips.piece(entity, slot)));
         return out;
     }
 

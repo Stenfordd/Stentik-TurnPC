@@ -27,6 +27,7 @@ public class AutomationItems implements IItemHandler {
 
     @Override
     public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+        if (slot == ResearchStationBlockEntity.SLOT_CHIP && Gear.of(stack) != Gear.NONE) return stack;
         return input(slot) ? items.insertItem(slot, stack, simulate) : stack;
     }
 
@@ -42,6 +43,7 @@ public class AutomationItems implements IItemHandler {
 
     @Override
     public boolean isItemValid(int slot, ItemStack stack) {
-        return input(slot) && items.isItemValid(slot, stack);
+        // 2.6: pipes never feed gear into the chip slot (that would sacrifice it in a chip transfer)
+        return input(slot) && items.isItemValid(slot, stack) && !(slot == ResearchStationBlockEntity.SLOT_CHIP && Gear.of(stack) != Gear.NONE);
     }
 }

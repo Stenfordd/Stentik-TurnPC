@@ -38,8 +38,21 @@ public enum Gear {
 
     /** Whether a Chip Socket was already implanted. */
     public static boolean socketed(ItemStack stack) {
+        return sockets(stack) > 0;
+    }
+
+    public static int sockets(ItemStack stack) {
         Integer extra = stack.get(CtcCore.SOCKETS.get());
-        return extra != null && extra > 0;
+        return extra == null ? 0 : extra;
+    }
+
+    /** 2.6: how many Chip Sockets fit: armor 1, weapons 2, tools 4. */
+    public static int maxSockets(ItemStack stack) {
+        return switch (of(stack)) {
+            case TOOL -> 4;
+            case WEAPON -> 2;
+            default -> 1;
+        };
     }
 
     /** Chip slots of this piece: 1 or 2 by quality, one more after a Chip Socket (Voidforging adds an upgrade slot since 3.0). */

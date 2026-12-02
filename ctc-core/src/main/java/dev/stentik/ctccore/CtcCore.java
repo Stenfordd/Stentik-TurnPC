@@ -131,6 +131,14 @@ public class CtcCore {
     public static final Supplier<DataComponentType<Integer>> TOOL_MODE = COMPONENTS.register("tool_mode",
             () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
 
+    /** 2.6: chips of this piece switched off in the Chip panel (ids). */
+    public static final Supplier<DataComponentType<List<String>>> CHIPS_DISABLED = COMPONENTS.register("chips_disabled",
+            () -> DataComponentType.<List<String>>builder().persistent(Codec.STRING.listOf())
+                    .networkSynchronized(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list())).build());
+    /** 2.6: Quarry size picked in the Chip panel (1 = 3x3, 2 = 5x5, 3 = 7x7), never above the chip's level. */
+    public static final Supplier<DataComponentType<Integer>> QUARRY_SIZE = COMPONENTS.register("quarry_size",
+            () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+
     /** 2.5: Void Chip tool: items it deletes instead of keeping (item ids, up to 9). */
     public static final Supplier<DataComponentType<List<String>>> VOID_FILTER = COMPONENTS.register("void_filter",
             () -> DataComponentType.<List<String>>builder().persistent(Codec.STRING.listOf())
@@ -236,6 +244,9 @@ public class CtcCore {
         r.playToServer(ItemFinder.Find.TYPE, ItemFinder.Find.CODEC, ItemFinder::handleFind);
         r.playToClient(ItemFinder.Found.TYPE, ItemFinder.Found.CODEC, ItemFinder::handleFound);
         r.playToServer(ChipToolMenu.Open.TYPE, ChipToolMenu.Open.CODEC, ChipToolMenu::handleOpen);
+        r.playToServer(ChipPanel.Action.TYPE, ChipPanel.Action.CODEC, ChipPanel::handleAction);
+        r.playToClient(ChipPanel.Counter.TYPE, ChipPanel.Counter.CODEC, ChipPanel::handleCounter);
+        r.playToClient(ChipPanel.OreScan.TYPE, ChipPanel.OreScan.CODEC, ChipPanel::handleOreScan);
     }
 
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {

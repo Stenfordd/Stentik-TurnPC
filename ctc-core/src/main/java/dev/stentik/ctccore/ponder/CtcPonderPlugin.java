@@ -45,7 +45,7 @@ public class CtcPonderPlugin implements PonderPlugin {
 
     private static ResourceLocation[] chipIds() {
         java.util.List<ResourceLocation> out = new java.util.ArrayList<>();
-        for (String s : new String[]{"blank_chip", "chip_socket", "chip_scrap"}) out.add(rl("ctccore:" + s));
+        for (String s : new String[]{"blank_chip", "chip_socket", "chip_socket_ii", "chip_socket_iii", "chip_socket_iv", "compressed_redstone", "chip_scrap"}) out.add(rl("ctccore:" + s));
         for (String s : new String[]{"copper", "iron", "terra", "kinetic", "ember", "lunar", "martian", "mercury", "gravity", "dust",
                 "acid", "flare", "void", "harbinger", "ignis", "leviathan", "remnant", "maledictus", "guardian", "lumber", "vein",
                 "quarry", "harvest"}) out.add(rl("ctccore:" + s + "_chip"));

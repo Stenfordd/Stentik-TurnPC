@@ -34,12 +34,17 @@ import net.neoforged.neoforge.items.ItemStackHandler;
  */
 public class ResearchStationBlockEntity extends BlockEntity implements MenuProvider {
     public static final int SLOT_GEAR = 0, SLOT_CHIP = 1, SLOT_FUEL = 2, SLOT_OUT = 3, SLOT_REFUND = 4;
-    public static final int CAPACITY = 200_000, ENERGY_PER_IMPLANT = 60_000, DURATION = 200;
+    public static final int CAPACITY = 500_000, ENERGY_PER_IMPLANT = 60_000, DURATION = 200;
+    /** 2.6: FE for Chip Socket I-IV. */
+    public static final int[] SOCKET_ENERGY = { 0, 60_000, 150_000, 300_000, 500_000 };
     public static final int FRAME_BLOCKS = 22;
     public static final ResourceLocation FUEL = ResourceLocation.fromNamespaceAndPath("createnuclear", "uranium_rod");
 
     /** Status shown in the screen. */
-    public static final int OK = 0, NO_GEAR = 1, NO_CHIP = 2, HAS_CHIP = 3, NO_FUEL = 4, NO_ENERGY = 5, OUT_FULL = 6, WORKING = 7, NOT_FORMED = 8, CANT_AMP = 9;
+    public static final int OK = 0, NO_GEAR = 1, NO_CHIP = 2, HAS_CHIP = 3, NO_FUEL = 4, NO_ENERGY = 5, OUT_FULL = 6, WORKING = 7, NOT_FORMED = 8, CANT_AMP = 9, WRONG_SOCKET = 10, NO_SOCKET_ROOM = 11,
+            TRANSFER_KIND = 12, TRANSFER_NOT_EMPTY = 13, TRANSFER_NO_ROOM = 14;
+    /** 2.6: moving the chips of an old piece onto a new one (the old one is used up). */
+    public static final int TRANSFER_ENERGY = 100_000;
 
     public final ItemStackHandler items = new ItemStackHandler(5) {
         @Override
@@ -57,7 +62,8 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
         public boolean isItemValid(int slot, ItemStack stack) {
             return switch (slot) {
                 case SLOT_GEAR -> Gear.of(stack) != Gear.NONE;
-                case SLOT_CHIP -> stack.getItem() instanceof ChipItem || stack.getItem() instanceof AmplifierItem || stack.is(Materials.CHIP_SOCKET.get());
+                case SLOT_CHIP -> stack.getItem() instanceof ChipItem || stack.getItem() instanceof AmplifierItem || Materials.socketTier(stack) > 0 || stack.is(Materials.CHIP_SOCKET.get())
+                        || donor(stack);   // 2.6: an old chipped piece whose chips move to the gear above
                 case SLOT_FUEL -> isFuel(stack);
                 default -> false;
             };
@@ -104,11 +110,45 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
         return BuiltInRegistries.ITEM.get(FUEL) != Items.AIR;
     }
 
+    /** FE for what is in the chip slot: 60k, a Chip Socket II-IV more. */
+    public int cost() {
+        if (donor(items.getStackInSlot(SLOT_CHIP))) return TRANSFER_ENERGY;
+        int t = Materials.socketTier(items.getStackInSlot(SLOT_CHIP));
+        return t > 0 ? SOCKET_ENERGY[t] : ENERGY_PER_IMPLANT;
+    }
+
     /** 2.5: only boss chips and Amplifiers burn a Uranium Rod; plain chips and the Chip Socket cost just the FE. */
     public boolean needsFuel() {
         if (!fuelRequired()) return false;
         ItemStack chip = items.getStackInSlot(SLOT_CHIP);
         return chip.getItem() instanceof AmplifierItem || (chip.getItem() instanceof ChipItem c && c.type.boss);
+    }
+
+    /** A piece of gear with chips in it, to be sacrificed in the chip slot. */
+    public static boolean donor(ItemStack stack) {
+        return Gear.of(stack) != Gear.NONE && !ChipType.of(stack).isEmpty();
+    }
+
+    /** Same kind of gear: both tools, both weapons, or armor for the same body slot. */
+    public static boolean sameKind(ItemStack a, ItemStack b) {
+        if (Gear.of(a) != Gear.of(b)) return false;
+        if (a.getItem() instanceof net.minecraft.world.item.ArmorItem x && b.getItem() instanceof net.minecraft.world.item.ArmorItem y) return x.getType() == y.getType();
+        return true;
+    }
+
+    /** Sockets the new piece ends up with: its own or the old piece's, whichever is more (up to what fits). */
+    public static int transferSockets(ItemStack from, ItemStack to) {
+        return Math.min(Gear.maxSockets(to), Math.max(Gear.sockets(to), Gear.sockets(from)));
+    }
+
+    private int transferStatus(ItemStack gear, ItemStack from) {
+        if (!sameKind(from, gear)) return TRANSFER_KIND;
+        for (ChipType t : ChipType.of(from)) if (!t.fits(gear)) return TRANSFER_KIND;
+        if (!ChipType.of(gear).isEmpty() || !Chips.amps(gear).isEmpty()) return TRANSFER_NOT_EMPTY;
+        if (ChipType.of(from).size() > Gear.base(gear) + transferSockets(from, gear) || Chips.amps(from).size() > Gear.upgradeSlots(gear)) return TRANSFER_NO_ROOM;
+        if (energy.getEnergyStored() < cost() && !running) return NO_ENERGY;
+        if (!items.getStackInSlot(SLOT_OUT).isEmpty()) return OUT_FULL;
+        return running ? WORKING : OK;
     }
 
     public static boolean isFuel(ItemStack stack) {
@@ -175,19 +215,24 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
         ItemStack gear = items.getStackInSlot(SLOT_GEAR), chip = items.getStackInSlot(SLOT_CHIP);
         if (Gear.of(gear) == Gear.NONE) return NO_GEAR;
         Chips.migrate(gear);
+        if (donor(chip)) return transferStatus(gear, chip);
         if (chip.getItem() instanceof AmplifierItem amp) {
             if (!Chips.canAmplify(gear, targetChip(), amp.tier)) return CANT_AMP;
             if (needsFuel() && items.getStackInSlot(SLOT_FUEL).isEmpty()) return NO_FUEL;
-            if (energy.getEnergyStored() < ENERGY_PER_IMPLANT && !running) return NO_ENERGY;
+            if (energy.getEnergyStored() < cost() && !running) return NO_ENERGY;
             if (!items.getStackInSlot(SLOT_OUT).isEmpty()) return OUT_FULL;
             return running ? WORKING : OK;
         }
-        boolean socket = chip.is(Materials.CHIP_SOCKET.get());
+        int socketTier = Materials.socketTier(chip);
+        boolean socket = socketTier > 0;
         if (!socket && !(chip.getItem() instanceof ChipItem)) return NO_CHIP;
         if (!socket && !((ChipItem) chip.getItem()).type.fits(gear)) return NO_GEAR;
-        if (socket ? Gear.socketed(gear) : !ChipType.canAdd(gear, ((ChipItem) chip.getItem()).type)) return HAS_CHIP;
+        if (socket) {
+            if (Gear.sockets(gear) >= Gear.maxSockets(gear)) return NO_SOCKET_ROOM;
+            if (socketTier != Gear.sockets(gear) + 1) return WRONG_SOCKET;
+        } else if (!ChipType.canAdd(gear, ((ChipItem) chip.getItem()).type)) return HAS_CHIP;
         if (needsFuel() && items.getStackInSlot(SLOT_FUEL).isEmpty()) return NO_FUEL;
-        if (energy.getEnergyStored() < ENERGY_PER_IMPLANT && !running) return NO_ENERGY;
+        if (energy.getEnergyStored() < cost() && !running) return NO_ENERGY;
         if (!items.getStackInSlot(SLOT_OUT).isEmpty()) return OUT_FULL;
         List<ChipType> current = ChipType.of(gear);
         if (!socket && current.size() >= Gear.slots(gear)) {
@@ -223,7 +268,7 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
         if (!running && status() == OK) {
             running = true;
             progress = 0;
-            energy.take(ENERGY_PER_IMPLANT);
+            energy.take(cost());
             setChanged();
         }
     }
@@ -261,13 +306,27 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
 
     private void finish(Level level, BlockPos pos) {
         ItemStack gear = items.getStackInSlot(SLOT_GEAR).copy();
+        ItemStack from = items.getStackInSlot(SLOT_CHIP);
+        if (donor(from)) {   // 2.6 transfer: chips, Amplifiers, sockets and the panel settings move over
+            gear.set(CtcCore.SOCKETS.get(), transferSockets(from, gear));
+            if (Gear.sockets(gear) == 0) gear.remove(CtcCore.SOCKETS.get());
+            copy(from, gear, CtcCore.CHIPS.get());
+            copy(from, gear, CtcCore.AMPS.get());
+            copy(from, gear, CtcCore.CHIPS_DISABLED.get());
+            copy(from, gear, CtcCore.QUARRY_SIZE.get());
+            copy(from, gear, CtcCore.VOID_FILTER.get());
+            copy(from, gear, CtcCore.SILK_MODE.get());
+            done(level, pos, gear);   // the old piece in the chip slot is used up
+            return;
+        }
         if (items.getStackInSlot(SLOT_CHIP).getItem() instanceof AmplifierItem amp) {
             Chips.addAmp(gear, targetChip(), amp.tier);
             done(level, pos, gear);
             return;
         }
-        if (items.getStackInSlot(SLOT_CHIP).is(Materials.CHIP_SOCKET.get())) {
-            gear.set(CtcCore.SOCKETS.get(), 1);
+        int socketTier = Materials.socketTier(items.getStackInSlot(SLOT_CHIP));
+        if (socketTier > 0) {
+            gear.set(CtcCore.SOCKETS.get(), socketTier);
             done(level, pos, gear);
             return;
         }
@@ -286,6 +345,11 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
         ids.add(chip.type.id);
         gear.set(CtcCore.CHIPS.get(), List.copyOf(ids));
         done(level, pos, gear);
+    }
+
+    private static <T> void copy(ItemStack from, ItemStack to, net.minecraft.core.component.DataComponentType<T> type) {
+        T v = from.get(type);
+        if (v != null) to.set(type, v);
     }
 
     private void done(Level level, BlockPos pos, ItemStack gear) {
@@ -342,7 +406,7 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
     /** Accepts FE from any side, gives none back. */
     public class Battery extends EnergyStorage {
         Battery() {
-            super(CAPACITY, 4000, 0);
+            super(CAPACITY, 10_000, 0);
         }
 
         @Override

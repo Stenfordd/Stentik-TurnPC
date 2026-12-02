@@ -102,19 +102,32 @@ public class GatherEvents {
         return true;
     }
 
+    /** True while lumber/vein/quarry break their extra blocks (2.6: Steel wide digging stays out of it). */
+    public static boolean busy() {
+        return busy;
+    }
+
     public static boolean off(ItemStack tool) {
         return Boolean.TRUE.equals(tool.get(CtcCore.CHIPS_OFF.get()));
     }
 
-    /** 3x3 around the broken block, across the face the player looks at; only blocks this tool mines properly and not much harder. */
+    /** 2.6: Quarry I/II/III dig 3x3 / 5x5 / 7x7; the Chip panel can pick a smaller size. VoidSteel's own quarry is 3x3. */
+    public static int quarryRadius(ItemStack tool) {
+        int lvl = Math.max(1, Chips.level(tool, ChipType.QUARRY));
+        Integer pick = tool.get(CtcCore.QUARRY_SIZE.get());
+        return pick == null ? lvl : Math.max(1, Math.min(lvl, pick));
+    }
+
+    /** 3x3 (up to 7x7) around the broken block, across the face the player looks at; only blocks this tool mines properly and not much harder. */
     private static List<BlockPos> quarry(ServerPlayer player, BlockPos origin, BlockState center, ItemStack tool) {
         var level = player.level();
         var hit = player.pick(6.0, 1.0f, false);
         net.minecraft.core.Direction face = hit instanceof net.minecraft.world.phys.BlockHitResult bhr ? bhr.getDirection()
                 : net.minecraft.core.Direction.orderedByNearest(player)[0];
         float hardness = center.getDestroySpeed(level, origin);
+        int r = quarryRadius(tool);
         List<BlockPos> found = new ArrayList<>();
-        for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) {
+        for (int a = -r; a <= r; a++) for (int b = -r; b <= r; b++) {
             if (a == 0 && b == 0) continue;
             BlockPos p = switch (face.getAxis()) {
                 case X -> origin.offset(0, a, b);

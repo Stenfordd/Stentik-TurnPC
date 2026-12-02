@@ -1,6 +1,9 @@
 package dev.stentik.ctccore.client;
 
+import dev.stentik.ctccore.BossChips;
 import dev.stentik.ctccore.ChipType;
+import dev.stentik.ctccore.Chips22;
+import dev.stentik.ctccore.Gear;
 import dev.stentik.ctccore.CtcCore;
 import dev.stentik.ctccore.GatherEvents;
 import dev.stentik.ctccore.VoidRapier;
@@ -20,7 +23,8 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 /**
  * 2.0 HUD:
- * - above the hotbar: the gathering mode of the held tool (Quarry / Vein / Lumber / Harvest chips, VoidSteel modes), green on, red off
+ * - right of the hotbar (2.6): small chip lights for the held tool (gathering chips, Terra, Ember, Silk, Overclock, wide dig),
+ *   green on, red off / cooling down, orange running; then the counters (Combo, Momentum, Static, Moon jump)
  * - under the crosshair: the Voidstep Rapier blink recharging (violet bar), "ready" flash when it is back
  */
 @EventBusSubscriber(modid = CtcCore.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
@@ -34,36 +38,92 @@ public final class Hud {
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ResourceLocation.fromNamespaceAndPath(CtcCore.MODID, "rapier"), Hud::rapier);
     }
 
+    // ------------------------------------------------------------------ 2.6 chip indicators next to the hotbar
+
+    private record Ind(ItemStack icon, int dot, String text) {
+    }
+
+    private static final int GREEN = 0xFF4CD964, RED = 0xFFE0443A, ORANGE = 0xFFFF8A2A;
+    private static final java.util.Map<String, long[]> COUNTERS = new java.util.LinkedHashMap<>();   // what -> {stacks, color, time}
+
+    /** Called by ChipPanel.Counter: Combo x5, Static x3, Moon jump... shown for 2.5 s after the last update. */
+    public static void counter(String what, int stacks, int color) {
+        COUNTERS.put(what, new long[] { stacks, color, System.currentTimeMillis() });
+    }
+
+    private static ItemStack chip(ChipType t) {
+        return new ItemStack(CtcCore.CHIP_ITEMS.get(t).get());
+    }
+
+    private static java.util.List<Ind> indicators(net.minecraft.world.entity.player.Player p) {
+        java.util.List<Ind> out = new java.util.ArrayList<>();
+        ItemStack tool = p.getMainHandItem();
+        if (!tool.isEmpty()) {
+            boolean off = GatherEvents.off(tool);
+            boolean vs = VoidsteelGear.hasBuiltins(tool);
+            for (ChipType t : new ChipType[] { ChipType.QUARRY, ChipType.VEIN, ChipType.LUMBER, ChipType.HARVEST }) {
+                boolean chipIn = ChipType.implanted(tool, t) && t.fits(tool);
+                boolean builtin = vs && (VoidsteelGear.builtin(tool, t) || VoidsteelGear.path(tool).equals("voidsteel_pickaxe") && (t == ChipType.VEIN || t == ChipType.QUARRY));
+                if (!chipIn && !builtin) continue;
+                boolean on = !off && (vs ? VoidsteelGear.builtin(tool, t) : ChipType.has(tool, t));
+                String txt = t == ChipType.QUARRY && on ? (2 * GatherEvents.quarryRadius(tool) + 1) + "" : "";
+                out.add(new Ind(chip(t), on ? GREEN : RED, txt));
+            }
+            if (Gear.of(tool) == Gear.TOOL) {
+                for (ChipType t : new ChipType[] { ChipType.TERRA, ChipType.EMBER })
+                    if (ChipType.implanted(tool, t)) out.add(new Ind(chip(t), !off && ChipType.has(tool, t) ? GREEN : RED, ""));
+                if (ChipType.implanted(tool, ChipType.MALEDICTUS))
+                    out.add(new Ind(chip(ChipType.MALEDICTUS), ChipType.has(tool, ChipType.MALEDICTUS) && Boolean.TRUE.equals(tool.get(CtcCore.SILK_MODE.get())) ? GREEN : RED, "Silk"));
+                if (ChipType.implanted(tool, ChipType.HARBINGER)) {
+                    var oc = p.getEffect(CtcCore.OVERCLOCK);
+                    var oh = p.getEffect(CtcCore.OVERHEATED);
+                    float cd = p.getCooldowns().getCooldownPercent(tool.getItem(), 0);
+                    if (!ChipType.has(tool, ChipType.HARBINGER)) out.add(new Ind(chip(ChipType.HARBINGER), RED, ""));
+                    else if (oc != null) out.add(new Ind(chip(ChipType.HARBINGER), ORANGE, (oc.getDuration() / 20 + 1) + "s"));
+                    else if (oh != null || cd > 0) out.add(new Ind(chip(ChipType.HARBINGER), RED, Math.round(cd * BossChips.OVERCLOCK_COOLDOWN / 20f) + "s"));
+                    else out.add(new Ind(chip(ChipType.HARBINGER), GREEN, ""));
+                }
+            }
+            if (Chips22.digToggle(tool)) out.add(new Ind(tool.copyWithCount(1), off ? RED : VoidsteelGear.active(tool, ChipType.QUARRY) ? 0xFF808080 : GREEN, ""));   // grey: Quarry does the digging
+        }
+        return out;
+    }
+
     private static void gatherMode(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui || mc.player.isSpectator()) return;
-        ItemStack tool = mc.player.getMainHandItem();
-        if (tool.isEmpty()) return;
-        MutableComponent line;
-        if (VoidsteelGear.hasBuiltins(tool)) {
-            line = VoidsteelGear.modeLine(tool).copy();
-        } else {
-            MutableComponent names = null;
-            java.util.Set<ChipType> seen = java.util.EnumSet.noneOf(ChipType.class);
-            for (ChipType t : ChipType.of(tool)) {
-                if (!t.gathering() || !t.fits(tool) || !seen.add(t)) continue;
-                Component n = Component.translatable("item.ctccore." + t.id + "_chip");
-                names = names == null ? n.copy() : names.append(", ").append(n);
+        java.util.List<Ind> list = indicators(mc.player);
+        long now = System.currentTimeMillis();
+        COUNTERS.values().removeIf(c -> now - c[2] > 2500);
+        if (list.isEmpty() && COUNTERS.isEmpty()) return;
+        int x = g.guiWidth() / 2 + 91 + 6, y = g.guiHeight() - 20;
+        if (mc.options.attackIndicator().get() == net.minecraft.client.AttackIndicatorStatus.HOTBAR) x += 22;
+        if (mc.player.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT && !mc.player.getOffhandItem().isEmpty()) x += 29;   // offhand slot on the right
+        for (Ind i : list) {
+            g.fill(x, y, x + 14, y + 14, 0x90000000);
+            var pose = g.pose();
+            pose.pushPose();
+            pose.translate(x + 1, y + 1, 0);
+            pose.scale(0.75f, 0.75f, 1);
+            g.renderItem(i.icon(), 0, 0);
+            pose.popPose();
+            g.fill(x + 10, y, x + 14, y + 4, i.dot());   // the status light
+            int w = 14;
+            if (!i.text().isEmpty()) {
+                pose.pushPose();
+                pose.translate(0, 0, 200);
+                g.drawString(mc.font, i.text(), x + 16, y + 3, i.dot() & 0xFFFFFF | 0xFF000000, true);
+                pose.popPose();
+                w += 2 + mc.font.width(i.text());
             }
-            if (names == null) return;
-            boolean off = GatherEvents.off(tool);
-            line = names.append(": ").append(Component.translatable(off ? "ctccore.hud.off" : "ctccore.hud.on"))
-                    .withStyle(off ? net.minecraft.ChatFormatting.RED : net.minecraft.ChatFormatting.GREEN);
+            x += w + 3;
         }
-        int w = mc.font.width(line);
-        int x = (g.guiWidth() - w) / 2;
-        boolean survival = mc.gameMode != null && mc.gameMode.canHurtPlayer();
-        int y = g.guiHeight() - (survival ? 72 : 46);   // above health/armor rows and the held-item name
-        if (survival && mc.player.getArmorValue() > 0) y -= 10;
-        g.fill(x - 3, y - 2, x + w + 3, y + 10, 0x80000000);
-        g.drawString(mc.font, line, x, y, 0xFFFFFF, true);
-        if (!VoidsteelGear.hasBuiltins(tool))
-            g.drawString(mc.font, Component.translatable("ctccore.hud.toggle"), x + w + 6, y, 0x808080, true);
+        for (var e : COUNTERS.entrySet()) {
+            long[] c = e.getValue();
+            String t = c[0] < 0 ? e.getKey() : e.getKey() + " \u00d7" + c[0];
+            g.drawString(mc.font, t, x, y + 3, (int) c[1] | 0xFF000000, true);
+            x += mc.font.width(t) + 6;
+        }
     }
 
     private static void rapier(GuiGraphics g, DeltaTracker delta) {

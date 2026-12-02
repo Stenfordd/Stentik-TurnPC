@@ -71,21 +71,36 @@ public class StationScreen extends AbstractContainerScreen<StationMenu> {
                 boolean amp = menu.chip().getItem() instanceof AmplifierItem;
                 for (int i = 0; i < chips.size(); i++) {
                     ChipType c = chips.get(i);
-                    int lvl = Chips.level(gearStack, c);
+                    int lvl = Chips.rawLevel(gearStack, c);
                     boolean aimed = amp && !chips.isEmpty() && Math.floorMod(menu.target(), chips.size()) == i;
                     lines.add(Component.literal(aimed ? "\u25B6 " : "\u25C6 ").append(Component.translatable("item.ctccore." + c.id + "_chip"))
                             .append(c.leveled() ? " " + Chips.ROMAN[lvl] : "")); colors.add(c.color);
                 }
                 if (menu.chip().getItem() instanceof AmplifierItem a && !chips.isEmpty()) {
                     ChipType t = chips.get(Math.floorMod(menu.target(), chips.size()));
-                    int lvl = Chips.level(gearStack, t);
+                    int lvl = Chips.rawLevel(gearStack, t);
                     if (Chips.canAmplify(gearStack, t, a.tier)) {
                         lines.add(Component.translatable("ctccore.station.amp", Component.translatable("item.ctccore." + t.id + "_chip"),
                                 Chips.ROMAN[lvl], Chips.ROMAN[lvl + 1])); colors.add(GOOD);
                     }
                 }
-                if (menu.chip().is(Materials.CHIP_SOCKET.get())) {
-                    lines.add(Component.translatable("ctccore.station.socket")); colors.add(GOOD);
+                if (ResearchStationBlockEntity.donor(menu.chip())) {   // 2.6 chip transfer
+                    ItemStack from = menu.chip();
+                    lines.add(Component.translatable("ctccore.station.transfer", ChipType.of(from).size(), Chips.amps(from).size(),
+                            ResearchStationBlockEntity.transferSockets(from, gearStack), String.format("%,d", ResearchStationBlockEntity.TRANSFER_ENERGY))); colors.add(GOLD);
+                    lines.add(Component.translatable("ctccore.station.transfer_warn")); colors.add(BAD);
+                }
+                int socketTier = Materials.socketTier(menu.chip());
+                if (socketTier > 0) {
+                    int have = Gear.sockets(gearStack), max = Gear.maxSockets(gearStack);
+                    if (have >= max) {
+                        lines.add(Component.translatable("ctccore.station.socket_full", max)); colors.add(BAD);
+                    } else if (socketTier != have + 1) {
+                        lines.add(Component.translatable("ctccore.station.socket_needs", Chips.ROMAN[have + 1].isEmpty() ? "I" : Chips.ROMAN[have + 1])); colors.add(BAD);
+                    } else {
+                        lines.add(Component.translatable("ctccore.station.socket_slot", Gear.slots(gearStack) + 1,
+                                String.format("%,d", ResearchStationBlockEntity.SOCKET_ENERGY[socketTier]))); colors.add(GOOD);
+                    }
                 }
                 if (menu.chip().getItem() instanceof ChipItem chipItem && ChipType.canAdd(gearStack, chipItem.type)) {
                     ChipType t = chipItem.type;
@@ -114,7 +129,8 @@ public class StationScreen extends AbstractContainerScreen<StationMenu> {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         button.active = menu.status() == ResearchStationBlockEntity.OK;
         arrow.visible = menu.chip().getItem() instanceof AmplifierItem;
-        button.setMessage(Component.translatable(arrow.visible ? "ctccore.station.amplify" : "ctccore.station.implant"));
+        button.setMessage(Component.translatable(arrow.visible ? "ctccore.station.amplify"
+                : ResearchStationBlockEntity.donor(menu.chip()) ? "ctccore.station.transfer_btn" : "ctccore.station.implant"));
         super.render(g, mouseX, mouseY, partialTick);
         renderTooltip(g, mouseX, mouseY);
         if (mouseX >= leftPos + 8 && mouseX < leftPos + 18 && mouseY >= topPos + 19 && mouseY < topPos + 93) {

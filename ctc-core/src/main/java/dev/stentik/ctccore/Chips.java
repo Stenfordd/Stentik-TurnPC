@@ -39,22 +39,28 @@ public final class Chips {
     /** 0 = not in this piece, else 1 + its Amplifiers. */
     public static int level(ItemStack stack, ChipType type) {
         if (!ChipType.has(stack, type)) return 0;
-        return Math.min(MAX_LEVEL, 1 + ampCount(stack, type));
+        return rawLevel(stack, type);
+    }
+
+    /** The level whether the chip is switched on or off. */
+    public static int rawLevel(ItemStack stack, ChipType type) {
+        if (!ChipType.implanted(stack, type)) return 0;
+        return Math.min(type.maxLevel(), 1 + ampCount(stack, type));
     }
 
     /** Every chip of the piece with its level, in implant order. */
     public static Map<ChipType, Integer> levels(ItemStack stack) {
         Map<ChipType, Integer> out = new LinkedHashMap<>();
-        for (ChipType t : ChipType.of(stack)) out.putIfAbsent(t, level(stack, t));
+        for (ChipType t : ChipType.active(stack)) out.putIfAbsent(t, level(stack, t));
         return out;
     }
 
     /** Whether an Amplifier of this tier can go onto that chip: a Brass one lifts level 1 to 2, Titanium up to 3, Voidsteel up to 4. */
     public static boolean canAmplify(ItemStack gear, ChipType type, int tier) {
-        if (type == null || !type.leveled() || !ChipType.has(gear, type)) return false;
+        if (type == null || !type.leveled() || !ChipType.implanted(gear, type)) return false;
         if (amps(gear).size() >= Gear.upgradeSlots(gear)) return false;
-        int lvl = level(gear, type);
-        return lvl < MAX_LEVEL && lvl <= tier;
+        int lvl = rawLevel(gear, type);
+        return lvl < type.maxLevel() && lvl <= tier;
     }
 
     public static void addAmp(ItemStack gear, ChipType type, int tier) {

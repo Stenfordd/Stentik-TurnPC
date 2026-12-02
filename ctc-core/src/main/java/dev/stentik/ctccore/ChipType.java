@@ -97,6 +97,13 @@ public enum ChipType {
         return out;
     }
 
+    /** 2.6: the chips that work: implanted and not switched off in the Chip panel. */
+    public static List<ChipType> active(ItemStack stack) {
+        List<ChipType> out = of(stack);
+        out.removeIf(t -> disabled(stack, t));
+        return out;
+    }
+
     /** How many of the same chip add up on elite mobs and bosses (players use levels since 3.0). */
     public int cap() {
         return switch (this) {
@@ -123,7 +130,12 @@ public enum ChipType {
 
     /** Chips that take Amplifiers: the plain ones. Boss chips do one strong thing, gathering chips just switch on. */
     public boolean leveled() {
-        return !boss && !gathering();
+        return !boss && (!gathering() || this == QUARRY);   // 2.6: Quarry levels up to 3 (3x3, 5x5, 7x7)
+    }
+
+    /** Highest level with Amplifiers. */
+    public int maxLevel() {
+        return this == QUARRY ? 3 : Chips.MAX_LEVEL;
     }
 
     /** Ember and Terra (gathering) on a tool can be switched off like the gathering chips. */
@@ -139,8 +151,19 @@ public enum ChipType {
         return out;
     }
 
+    /** Implanted and switched on (2.6: every chip can be switched off in the Chip panel). */
     public static boolean has(ItemStack stack, ChipType type) {
+        return implanted(stack, type) && !disabled(stack, type);
+    }
+
+    /** In the piece, on or off. */
+    public static boolean implanted(ItemStack stack, ChipType type) {
         List<String> ids = stack.get(CtcCore.CHIPS.get());
         return ids != null && ids.contains(type.id);
+    }
+
+    public static boolean disabled(ItemStack stack, ChipType type) {
+        List<String> off = stack.get(CtcCore.CHIPS_DISABLED.get());
+        return off != null && off.contains(type.id);
     }
 }

@@ -20,10 +20,10 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
-/** 2.5 Chip menu: the vanilla dispenser layout (3x3 = the Void filter) plus the Maledictus Silk Touch switch. */
+/** 2.5 Void filter menu: the vanilla dispenser layout (3x3 = the filter) plus the Maledictus Silk Touch switch; 2.6 opened from the Chip panel. */
 public class ChipToolScreen extends AbstractContainerScreen<ChipToolMenu> {
     private static final ResourceLocation BG = ResourceLocation.withDefaultNamespace("textures/gui/container/dispenser.png");
-    public static final KeyMapping KEY = new KeyMapping("key.ctccore.chip_menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.ctccore");
+    public static final KeyMapping KEY = new KeyMapping("key.ctccore.chip_menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, "key.categories.ctccore");   // 2.6: H (K clashed with Iris shaders), opens the Chip panel
     private Button silk;
 
     public ChipToolScreen(ChipToolMenu menu, Inventory inv, Component title) {
@@ -85,7 +85,7 @@ public class ChipToolScreen extends AbstractContainerScreen<ChipToolMenu> {
         public static void tick(ClientTickEvent.Post event) {
             while (KEY.consumeClick()) {
                 if (Minecraft.getInstance().player != null && Minecraft.getInstance().screen == null)
-                    PacketDistributor.sendToServer(ChipToolMenu.Open.INSTANCE);
+                    Minecraft.getInstance().setScreen(new ChipPanelScreen());
             }
         }
     }
