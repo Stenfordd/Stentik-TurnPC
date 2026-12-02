@@ -27,7 +27,7 @@ import (
 )
 
 const (
-	version    = "2.6"
+	version    = "2.7"
 	defaultAPI = "https://script.google.com/macros/s/AKfycbx4XO5fIneyf4_Zb8sal9cAHtoVXo8vMankC1wGpRP39US6x7d4t4j2fzIDwwsMKX-C/exec"
 	panelURL   = "https://stenfordd.github.io/Stentik-TurnPC/"
 )
@@ -411,6 +411,7 @@ func runLoop() {
 		time.Sleep(30 * time.Second)
 	}
 	buildServers()
+	killOrphanMaps()
 	startLocal()
 	launchTray()
 	startIdleWatch()
@@ -420,6 +421,7 @@ func runLoop() {
 			buildServers()
 		}
 		refreshAll()
+		updateMaps()
 		takeSnapshot()
 		if c := report(); c != nil {
 			fast = time.Now().Add(3 * time.Minute)
@@ -843,6 +845,7 @@ func winArgs(dir string) string {
 }
 
 func start(s *srv, by string) {
+	stopMap(s) // the web map's port goes back to the server's own BlueMap
 	eula, _ := os.ReadFile(filepath.Join(s.Dir, "eula.txt"))
 	if !strings.Contains(string(eula), "eula=true") {
 		s.detail = "eula.txt is not accepted yet, start the server by hand once"
