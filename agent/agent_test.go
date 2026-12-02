@@ -120,3 +120,22 @@ func TestJoinLineWithTitle(t *testing.T) {
 		}
 	}
 }
+
+func TestBluemapInfo(t *testing.T) {
+	d := t.TempDir()
+	os.MkdirAll(filepath.Join(d, "mods"), 0o755)
+	os.MkdirAll(filepath.Join(d, "config", "bluemap"), 0o755)
+	if v, _ := bluemapInfo(d); v != "" {
+		t.Fatal("no BlueMap yet")
+	}
+	os.WriteFile(filepath.Join(d, "mods", "bluemap-5.7-neoforge.jar"), nil, 0o644)
+	os.WriteFile(filepath.Join(d, "mods", "BlueMapModelLoaders-neoforge-0.2.2.jar"), nil, 0o644)
+	os.WriteFile(filepath.Join(d, "config", "bluemap", "webserver.conf"), []byte("# port: 1\nenabled: true\nwebroot: \"bluemap/web\"\nport: 8100\n"), 0o644)
+	if v, p := bluemapInfo(d); v != "5.7" || p != "8100" {
+		t.Fatalf("got %q %q", v, p)
+	}
+	os.WriteFile(filepath.Join(d, "config", "bluemap", "webserver.conf"), []byte("enabled: false\nport: 8100\n"), 0o644)
+	if v, _ := bluemapInfo(d); v != "" {
+		t.Fatal("webserver disabled")
+	}
+}
