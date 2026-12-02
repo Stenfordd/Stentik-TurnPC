@@ -64,6 +64,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 public final class Chips22 {
     private static final EquipmentSlot HEAD = EquipmentSlot.HEAD, CHEST = EquipmentSlot.CHEST, LEGS = EquipmentSlot.LEGS, FEET = EquipmentSlot.FEET;
     public static final TagKey<Item> STEEL = TagKey.create(Registries.ITEM, CtcCore.id("steel_gear"));
+    /** 2.5: Steel, Titanium and Tungsten gear never breaks; worn out it does nothing until repaired with its ingot. */
+    public static final TagKey<Item> STURDY = TagKey.create(Registries.ITEM, CtcCore.id("sturdy_gear"));
     private static final ResourceLocation COMBO = CtcCore.id("kinetic_combo"), SPRINT = CtcCore.id("kinetic_sprint"),
             ROOTS = CtcCore.id("terra_roots"), ROOTS_KB = CtcCore.id("terra_roots_kb");
 
@@ -163,7 +165,7 @@ public final class Chips22 {
         int n;
 
         // broken steel does nothing
-        if (weapon.is(STEEL) && broken(weapon)) {
+        if (weapon.is(STURDY) && broken(weapon)) {
             event.setAmount(Math.min(amount, 1f));
             return;
         }
@@ -377,7 +379,7 @@ public final class Chips22 {
                 BlockState s = p.level().getBlockState(q);
                 if (s.isAir() || !tool.isCorrectToolForDrops(s) || s.getDestroySpeed(p.level(), q) < 0) continue;
                 if (t.equals("ctccore:tungsten_pickaxe") && !natural(s)) continue;
-                if (tool.is(STEEL) && broken(tool)) break;
+                if (tool.is(STURDY) && broken(tool)) break;
                 p.gameMode.destroyBlock(q);
             }
         } finally {
@@ -398,7 +400,7 @@ public final class Chips22 {
     @SubscribeEvent
     public static void speed(PlayerEvent.BreakSpeed event) {
         ItemStack tool = event.getEntity().getMainHandItem();
-        if (tool.is(STEEL) && broken(tool)) event.setNewSpeed(0.5f);
+        if (tool.is(STURDY) && broken(tool)) event.setNewSpeed(0.5f);
     }
 
     // ================================================================== Steel: never breaks, repaired with ingots
@@ -412,11 +414,11 @@ public final class Chips22 {
         return true;
     }
 
-    /** Click a steel ingot onto worn-out steel gear in the inventory: +25 % durability per ingot. */
+    /** Click the ingot onto worn-out Steel / Titanium / Tungsten gear in the inventory: +25 % durability per ingot. */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void repair(ItemStackedOnOtherEvent event) {
         ItemStack gear = event.getStackedOnItem(), ingot = event.getCarriedItem();
-        if (!gear.is(STEEL) || !gear.isDamaged() || !id(ingot).equals("createnuclear:steel_ingot")) return;
+        if (!gear.is(STURDY) || !gear.isDamaged() || !gear.getItem().isValidRepairItem(gear, ingot)) return;
         gear.setDamageValue(Math.max(0, gear.getDamageValue() - gear.getMaxDamage() / 4));
         ingot.shrink(1);
         event.getPlayer().playSound(SoundEvents.ANVIL_USE, 0.5f, 1.4f);
@@ -426,7 +428,7 @@ public final class Chips22 {
     @SubscribeEvent
     public static void attributes(ItemAttributeModifierEvent event) {
         ItemStack s = event.getItemStack();
-        if (s.is(STEEL) && broken(s)) {   // worn out steel gives nothing until repaired
+        if (s.is(STURDY) && broken(s)) {   // worn out steel gives nothing until repaired
             event.clearModifiers();
             return;
         }

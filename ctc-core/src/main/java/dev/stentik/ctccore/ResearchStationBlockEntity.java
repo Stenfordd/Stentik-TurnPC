@@ -104,6 +104,13 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
         return BuiltInRegistries.ITEM.get(FUEL) != Items.AIR;
     }
 
+    /** 2.5: only boss chips and Amplifiers burn a Uranium Rod; plain chips and the Chip Socket cost just the FE. */
+    public boolean needsFuel() {
+        if (!fuelRequired()) return false;
+        ItemStack chip = items.getStackInSlot(SLOT_CHIP);
+        return chip.getItem() instanceof AmplifierItem || (chip.getItem() instanceof ChipItem c && c.type.boss);
+    }
+
     public static boolean isFuel(ItemStack stack) {
         return BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(FUEL);
     }
@@ -170,7 +177,7 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
         Chips.migrate(gear);
         if (chip.getItem() instanceof AmplifierItem amp) {
             if (!Chips.canAmplify(gear, targetChip(), amp.tier)) return CANT_AMP;
-            if (fuelRequired() && items.getStackInSlot(SLOT_FUEL).isEmpty()) return NO_FUEL;
+            if (needsFuel() && items.getStackInSlot(SLOT_FUEL).isEmpty()) return NO_FUEL;
             if (energy.getEnergyStored() < ENERGY_PER_IMPLANT && !running) return NO_ENERGY;
             if (!items.getStackInSlot(SLOT_OUT).isEmpty()) return OUT_FULL;
             return running ? WORKING : OK;
@@ -179,7 +186,7 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
         if (!socket && !(chip.getItem() instanceof ChipItem)) return NO_CHIP;
         if (!socket && !((ChipItem) chip.getItem()).type.fits(gear)) return NO_GEAR;
         if (socket ? Gear.socketed(gear) : !ChipType.canAdd(gear, ((ChipItem) chip.getItem()).type)) return HAS_CHIP;
-        if (fuelRequired() && items.getStackInSlot(SLOT_FUEL).isEmpty()) return NO_FUEL;
+        if (needsFuel() && items.getStackInSlot(SLOT_FUEL).isEmpty()) return NO_FUEL;
         if (energy.getEnergyStored() < ENERGY_PER_IMPLANT && !running) return NO_ENERGY;
         if (!items.getStackInSlot(SLOT_OUT).isEmpty()) return OUT_FULL;
         List<ChipType> current = ChipType.of(gear);
@@ -282,10 +289,11 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
     }
 
     private void done(Level level, BlockPos pos, ItemStack gear) {
+        boolean fuel = needsFuel();   // before the chip is used up
         running = false;
         progress = 0;
         items.getStackInSlot(SLOT_CHIP).shrink(1);
-        if (fuelRequired()) items.getStackInSlot(SLOT_FUEL).shrink(1);
+        if (fuel) items.getStackInSlot(SLOT_FUEL).shrink(1);
         items.setStackInSlot(SLOT_OUT, gear);                 // the finished piece moves to the output
         items.setStackInSlot(SLOT_GEAR, ItemStack.EMPTY);
         running = false;

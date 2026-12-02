@@ -13,14 +13,14 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-/** Steel gear never breaks: it stops at 1 durability and works again after a repair with steel ingots. */
+/** Steel, Titanium and Tungsten gear never breaks: it stops at 1 durability and works again after a repair with steel ingots. */
 @Mixin(ItemStack.class)
 public class ItemStackMixin {
     @Inject(method = "hurtAndBreak(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/LivingEntity;Ljava/util/function/Consumer;)V",
             at = @At("HEAD"), cancellable = true, require = 0)
     private void ctc$steelNeverBreaks(int amount, ServerLevel level, LivingEntity entity, Consumer<Item> onBreak, CallbackInfo ci) {
         ItemStack self = (ItemStack) (Object) this;
-        if (!self.is(Chips22.STEEL) || !self.isDamageableItem()) return;
+        if (!self.is(Chips22.STURDY) || !self.isDamageableItem()) return;
         int max = self.getMaxDamage();
         if (self.getDamageValue() + amount >= max - 1) {
             self.setDamageValue(max - 1);

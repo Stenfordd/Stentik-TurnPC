@@ -162,6 +162,10 @@ public class ClientSetup {
                 lines.add(Component.translatable("ctccore.gear.steel").withStyle(ChatFormatting.GRAY));
                 lines.add(Chips22.broken(st) ? Component.translatable("ctccore.gear.steel_broken").withStyle(ChatFormatting.RED)
                         : Component.translatable("ctccore.gear.steel_repair").withStyle(ChatFormatting.DARK_GRAY));
+            } else if (st.is(Chips22.STURDY)) {
+                lines.add(Component.translatable("ctccore.gear.sturdy").withStyle(ChatFormatting.GRAY));
+                lines.add(Chips22.broken(st) ? Component.translatable("ctccore.gear.sturdy_broken").withStyle(ChatFormatting.RED)
+                        : Component.translatable("ctccore.gear.sturdy_repair").withStyle(ChatFormatting.DARK_GRAY));
             }
         }
 
