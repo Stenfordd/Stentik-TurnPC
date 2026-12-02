@@ -110,7 +110,6 @@ public final class ArmorChips {
             if (lvl(target, CHEST, ChipType.DUST) > 0) fx(attacker, MobEffects.BLINDNESS, 40, 0);
             if ((n = lvl(target, CHEST, ChipType.ACID)) > 0) fx(attacker, MobEffects.POISON, 60, n - 1);
             if (Chips.anyArmor(target, ChipType.IGNIS)) attacker.igniteForSeconds(4);
-            if (Chips.anyArmor(target, ChipType.HARBINGER)) fx(attacker, MobEffects.WITHER, 60, 0);
             if (Chips.anyArmor(target, ChipType.MALEDICTUS)) ChipEvents.freeze(attacker);
         }
         return amount;

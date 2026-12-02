@@ -84,6 +84,9 @@ public class CtcCore {
 
     public static final Supplier<MenuType<StationMenu>> STATION_MENU = MENUS.register("research_station",
             () -> IMenuTypeExtension.create(StationMenu::new));
+    /** 2.5: Chip menu of the tool in hand (Void filter, Maledictus Silk Touch). */
+    public static final Supplier<MenuType<ChipToolMenu>> CHIP_TOOL_MENU = MENUS.register("chip_tool",
+            () -> IMenuTypeExtension.create((id, inv, buf) -> new ChipToolMenu(id, inv)));
 
     /** Chips implanted into a piece of gear, oldest first (ids of {@link ChipType}). */
     public static final Supplier<DataComponentType<List<String>>> CHIPS = COMPONENTS.register("chips",
@@ -128,6 +131,21 @@ public class CtcCore {
     public static final Supplier<DataComponentType<Integer>> TOOL_MODE = COMPONENTS.register("tool_mode",
             () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
 
+    /** 2.5: Void Chip tool: items it deletes instead of keeping (item ids, up to 9). */
+    public static final Supplier<DataComponentType<List<String>>> VOID_FILTER = COMPONENTS.register("void_filter",
+            () -> DataComponentType.<List<String>>builder().persistent(Codec.STRING.listOf())
+                    .networkSynchronized(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list())).build());
+    /** 2.5: Maledictus Chip tool: Silk Touch switched on. */
+    public static final Supplier<DataComponentType<Boolean>> SILK_MODE = COMPONENTS.register("silk_mode",
+            () -> DataComponentType.<Boolean>builder().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
+
+    /** 2.5: Harbinger Chip tool: Overclock (+100 % mining) and the Overheated pause after it. */
+    public static final DeferredRegister<net.minecraft.world.effect.MobEffect> EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, MODID);
+    public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.effect.MobEffect, BossChips.Fx> OVERCLOCK =
+            EFFECTS.register("overclock", () -> new BossChips.Fx(net.minecraft.world.effect.MobEffectCategory.BENEFICIAL, 0xFF8A2A));
+    public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.effect.MobEffect, BossChips.Fx> OVERHEATED =
+            EFFECTS.register("overheated", () -> new BossChips.Fx(net.minecraft.world.effect.MobEffectCategory.HARMFUL, 0xC8352A));
+
     /** Cataclysm armor upgraded with Voidsteel at a Smithing Table. */
     public static final Supplier<DataComponentType<Boolean>> VOIDFORGED = COMPONENTS.register("voidforged",
             () -> DataComponentType.<Boolean>builder().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
@@ -165,6 +183,7 @@ public class CtcCore {
         ITEMS.register(modBus);
         BLOCK_ENTITIES.register(modBus);
         MENUS.register(modBus);
+        EFFECTS.register(modBus);
         COMPONENTS.register(modBus);
         TABS.register(modBus);
         SERIALIZERS.register(modBus);
@@ -216,6 +235,7 @@ public class CtcCore {
         r.playToServer(Jetpack.Thrust.TYPE, Jetpack.Thrust.CODEC, Jetpack::handle);
         r.playToServer(ItemFinder.Find.TYPE, ItemFinder.Find.CODEC, ItemFinder::handleFind);
         r.playToClient(ItemFinder.Found.TYPE, ItemFinder.Found.CODEC, ItemFinder::handleFound);
+        r.playToServer(ChipToolMenu.Open.TYPE, ChipToolMenu.Open.CODEC, ChipToolMenu::handleOpen);
     }
 
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {

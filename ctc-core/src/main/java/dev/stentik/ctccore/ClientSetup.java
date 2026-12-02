@@ -19,6 +19,7 @@ public class ClientSetup {
         @SubscribeEvent
         public static void screens(RegisterMenuScreensEvent event) {
             event.register(CtcCore.STATION_MENU.get(), StationScreen::new);
+            event.register(CtcCore.CHIP_TOOL_MENU.get(), dev.stentik.ctccore.client.ChipToolScreen::new);
         }
 
         @SubscribeEvent

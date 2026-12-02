@@ -53,32 +53,88 @@ public class ChipEvents {
 
     /** What weapon chips do on a hit; also used for elite mobs and bosses. Returns the new damage. */
     public static float hit(java.util.Map<ChipType, Integer> counts, LivingEntity attacker, LivingEntity target, float amount) {
+        boolean player = attacker instanceof Player;
         for (var e : counts.entrySet()) {
             int n = e.getValue();
             switch (e.getKey()) {
                 case LUNAR -> effect(target, MobEffects.LEVITATION, 30 * n, 1);
                 case MARTIAN -> { target.igniteForSeconds(5); amount *= 1 + 0.10f * n; }
-                case MERCURY -> amount *= 1 + 0.20f * n;
+                case MERCURY -> { if (!player) amount *= 1 + 0.20f * n; }   // players: +15 % attack speed per level (BossChips)
                 case VOID -> amount += 3.0f * n;
                 case HARBINGER -> effect(target, MobEffects.WITHER, 100, n);
-                case IGNIS -> { target.igniteForSeconds(8); amount *= 1 + 0.15f * n; }
+                case IGNIS -> {
+                    target.igniteForSeconds(8);
+                    amount *= 1 + 0.15f * n;
+                    if (player) for (LivingEntity m : target.level().getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(3),
+                            x -> x != target && x instanceof net.minecraft.world.entity.monster.Enemy && x.isAlive())) m.igniteForSeconds(4);
+                }
                 case LEVIATHAN -> { effect(target, MobEffects.MOVEMENT_SLOWDOWN, 60, 1 + n); effect(target, MobEffects.WEAKNESS, 60, n - 1); }
                 case REMNANT -> attacker.heal(amount * 0.15f * n);
-                case MALEDICTUS -> freeze(target);
+                case MALEDICTUS -> {
+                    if (target.getTicksFrozen() > 0) amount *= 1.3f;   // shatter: already frozen
+                    freeze(target);
+                }
                 case GUARDIAN -> amount *= 1 + 0.35f * n;
-                case EMBER -> { if (attacker instanceof Player) amount *= 2; else target.igniteForSeconds(3 * n); }   // players: Chips22 charges the backlash
-                case TERRA -> amount += 1.5f * n;
-                case COPPER -> amount += 1.0f * n;
-                case IRON -> amount *= 1 + 0.10f * n;
-                case KINETIC -> { if (!(attacker instanceof Player)) target.knockback(1.2 * n, attacker.getX() - target.getX(), attacker.getZ() - target.getZ()); }   // players: combo in Chips22
-                case GRAVITY -> { target.setDeltaMovement(target.getDeltaMovement().add(0, 0.7 * n, 0)); target.hurtMarked = true; }
+                case EMBER -> { if (player) amount *= 2; else target.igniteForSeconds(3 * n); }   // players: Chips22 charges the backlash
+                case TERRA -> {
+                    if (player) effect(target, MobEffects.MOVEMENT_SLOWDOWN, 20 + 10 * n, 6);   // roots: can't walk away
+                    else amount += 1.5f * n;
+                }
+                case COPPER -> {
+                    amount += 1.0f * n;
+                    if (player) {
+                        var data = attacker.getPersistentData();
+                        int c = data.getInt("ctcCopperHits") + 1;
+                        if (c >= 5) {   // every 5th hit: a shock
+                            c = 0;
+                            amount += 2;
+                            effect(target, MobEffects.MOVEMENT_SLOWDOWN, 20, 6);
+                            if (target.level() instanceof net.minecraft.server.level.ServerLevel sl)
+                                sl.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, target.getX(), target.getY() + target.getBbHeight() / 2, target.getZ(), 16, 0.3, 0.4, 0.3, 0.1);
+                            target.level().playSound(null, target.blockPosition(), net.minecraft.sounds.SoundEvents.TRIDENT_THUNDER.value(), net.minecraft.sounds.SoundSource.PLAYERS, 0.25f, 2f);
+                        }
+                        data.putInt("ctcCopperHits", c);
+                    }
+                }
+                case IRON -> {
+                    if (player) amount = pierce(target, amount, Math.min(1f, 0.2f * n));
+                    else amount *= 1 + 0.10f * n;
+                }
+                case KINETIC -> { if (!player) target.knockback(1.2 * n, attacker.getX() - target.getX(), attacker.getZ() - target.getZ()); }   // players: combo in Chips22
+                case GRAVITY -> {
+                    if (player) {   // singularity: enemies around are pulled to the target
+                        for (LivingEntity m : target.level().getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(5),
+                                x -> x != target && x instanceof net.minecraft.world.entity.monster.Enemy && x.isAlive())) {
+                            net.minecraft.world.phys.Vec3 pull = target.position().subtract(m.position());
+                            if (pull.lengthSqr() < 1) continue;
+                            m.setDeltaMovement(m.getDeltaMovement().add(pull.normalize().scale(0.35 + 0.1 * n).add(0, 0.15, 0)));
+                            m.hurtMarked = true;
+                        }
+                    } else {
+                        target.setDeltaMovement(target.getDeltaMovement().add(0, 0.7 * n, 0));
+                        target.hurtMarked = true;
+                    }
+                }
                 case DUST -> effect(target, MobEffects.BLINDNESS, 50 * n, 0);
                 case ACID -> effect(target, MobEffects.POISON, 80, n);
-                case FLARE -> { target.igniteForSeconds(5 * n); effect(target, MobEffects.GLOWING, 100, 0); }
+                case FLARE -> {
+                    if (player) BossChips.mark(target);
+                    else { target.igniteForSeconds(5 * n); effect(target, MobEffects.GLOWING, 100, 0); }
+                }
                 default -> { }
             }
         }
         return amount;
+    }
+
+    /** Iron weapon: hits as if the target had part of its armor less. */
+    private static float pierce(LivingEntity target, float amount, float part) {
+        float armor = target.getArmorValue(), tough = (float) target.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS);
+        if (armor <= 0) return amount;
+        var src = target.damageSources().generic();
+        float full = net.minecraft.world.damagesource.CombatRules.getDamageAfterAbsorb(target, amount, src, armor, tough);
+        float less = net.minecraft.world.damagesource.CombatRules.getDamageAfterAbsorb(target, amount, src, armor * (1 - part), tough);
+        return full > 0 ? amount * less / full : amount;
     }
 
     @SubscribeEvent
@@ -124,18 +180,8 @@ public class ChipEvents {
         // boss chips in tools keep their old effects (the plain chips work through ToolChips)
         ItemStack held = player.getMainHandItem();
         if (Gear.of(held) != Gear.TOOL) return;
-        int haste = -1;
-        for (ChipType t : ChipType.of(held)) {
-            switch (t) {
-                case IGNIS -> haste = Math.max(haste, 1);
-                case HARBINGER, MALEDICTUS -> haste = Math.max(haste, 0);
-                case GUARDIAN -> haste = Math.max(haste, 2);
-                case LEVIATHAN -> effect(player, MobEffects.CONDUIT_POWER, 100, 0);
-                case REMNANT -> { if (held.isDamaged()) held.setDamageValue(Math.max(0, held.getDamageValue() - 1)); }
-                default -> { }
-            }
-        }
-        if (haste >= 0) effect(player, MobEffects.DIG_SPEED, 100, Math.min(haste, 3));
+        // 2.5: boss chips have their own tool abilities (BossChips); Ignis keeps you safe from fire while held
+        if (ChipType.has(held, ChipType.IGNIS)) effect(player, MobEffects.FIRE_RESISTANCE, 100, 0);
     }
 
     @SubscribeEvent

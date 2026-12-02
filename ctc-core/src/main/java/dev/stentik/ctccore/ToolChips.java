@@ -129,8 +129,13 @@ public final class ToolChips {
                 if ((d.getItem().is(Tags.Items.RAW_MATERIALS) || d.getItem().is(Tags.Items.GEMS)) && random.nextFloat() < 0.15f * n) d.getItem().grow(1);
         if (c.containsKey(ChipType.EMBER) && !GatherEvents.off(tool)) smelt(event, level, state);
         if (c.containsKey(ChipType.VOID) && event.getBreaker() instanceof Player p) {
+            java.util.List<String> filter = tool.getOrDefault(CtcCore.VOID_FILTER.get(), java.util.List.of());
             for (Iterator<ItemEntity> it = event.getDrops().iterator(); it.hasNext();) {
                 ItemStack st = it.next().getItem();
+                if (!filter.isEmpty() && filter.contains(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(st.getItem()).toString())) {
+                    it.remove();   // 2.5: the Chip menu filter deletes it
+                    continue;
+                }
                 p.getInventory().add(st);
                 if (st.isEmpty()) it.remove();
             }
