@@ -526,7 +526,7 @@
   "ctccore.perk.pickobulus": "Pickobulus",
   "ctccore.perk.pickobulus.desc": "G: breaks every ore within 4 blocks at once (60 s cooldown)",
   "ctccore.perk.excavator": "Excavator",
-  "ctccore.perk.excavator.desc": "G: a clone of you tunnels 2 blocks high where you look for 10 s, natural ground only (90 s cooldown)",
+  "ctccore.perk.excavator.desc": "G: a clone of you tunnels where you look for 10 s, natural ground only: 2 blocks high, or as wide as your Quarry (3x3 to 7x7) (90 s cooldown)",
   "ctccore.perk.heat_shield": "Heat Shield",
   "ctccore.perk.heat_shield.desc": "Lava around mined blocks turns to obsidian, Fire Resistance when it does (can be switched off)",
   "ctccore.perk.self_repair": "Self Repair",

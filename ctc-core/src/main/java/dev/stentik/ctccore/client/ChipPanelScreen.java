@@ -34,6 +34,7 @@ public class ChipPanelScreen extends Screen {
     private static final String[] TABS = { "gear", "mastery", "codex" };
     private static int tab;
     private static ChipType pickA, pickB;
+    private static int codexLvl = 1;
     private int scroll;
 
     private record Hit(int x, int y, int w, int h, Runnable click, List<Component> tip) {
@@ -332,6 +333,17 @@ public class ChipPanelScreen extends Screen {
             hits.add(new Hit(x, y, 20, 20, () -> pick(t), List.of(Component.translatable("item.ctccore." + t.id + "_chip").withStyle(st -> st.withColor(t.color)))));
         }
         int ty = y0 + ((CODEX.size() + perRow - 1) / perRow) * 22 + 4;
+        if (pickA != null && pickB == null && pickA.leveled()) {   // I-IV: the numbers at that level
+            int bx = left + 8;
+            g.drawString(font, "Level:", bx, ty + 3, 0xFF909098, false);
+            bx += font.width("Level:") + 4;
+            for (int l = 1; l <= pickA.maxLevel(); l++) {
+                final int lv = l;
+                bx = button(g, bx, ty, Component.literal(Chips.ROMAN[l]), l == codexLvl ? 0xFFE8C860 : 0xFF707080, () -> codexLvl = lv,
+                        Component.literal(l == 1 ? "The chip alone" : "With " + (l - 1) + " Amplifier" + (l > 2 ? "s" : "")));
+            }
+            ty += 17;
+        }
         int tw = W - 16, bottom = top + h - 6;
         List<FormattedCharSequence> lines = new ArrayList<>();
         List<Integer> colors = new ArrayList<>();
@@ -342,11 +354,13 @@ public class ChipPanelScreen extends Screen {
             ChipType t = pickA;
             add(lines, colors, Component.translatable("item.ctccore." + t.id + "_chip"), 0xFF000000 | t.color, tw);
             add(lines, colors, Component.translatable("ctccore.codex.source", Component.translatable("ctccore.codex.src." + t.id)), 0xFF909098, tw);
-            add(lines, colors, Component.translatable("ctccore.codex.weapon").append(": ").append(Component.translatable("ctccore.chip." + t.id + ".weapon")), 0xFFE0E0E0, tw);
-            add(lines, colors, Component.translatable("ctccore.codex.tool").append(": ").append(Component.translatable("ctccore.chip." + t.id + ".tool")), 0xFFE0E0E0, tw);
+            add(lines, colors, Component.translatable("ctccore.codex.weapon").append(": ").append(effect(t, "weapon")), 0xFFE0E0E0, tw);
+            add(lines, colors, Component.translatable("ctccore.codex.tool").append(": ").append(effect(t, "tool")), 0xFFE0E0E0, tw);
             if (t.leveled() && t != ChipType.QUARRY && t != ChipType.ENERGY && t != ChipType.JETPACK) {
                 for (String piece : new String[] { "helmet", "chest", "legs", "boots" })
-                    add(lines, colors, Component.translatable("ctccore.codex." + piece).append(": ").append(Component.translatable("ctccore.chip." + t.id + "." + piece)), 0xFFE0E0E0, tw);
+                    add(lines, colors, Component.translatable("ctccore.codex." + piece).append(": ").append(effect(t, piece)), 0xFFE0E0E0, tw);
+            } else if (t == ChipType.ENERGY || t == ChipType.JETPACK) {
+                add(lines, colors, Component.translatable("ctccore.codex.armor").append(": ").append(effect(t, "chest")), 0xFFE0E0E0, tw);
             } else {
                 add(lines, colors, Component.translatable("ctccore.codex.armor").append(": ").append(Component.translatable("ctccore.chip." + t.id + ".armor")), 0xFFE0E0E0, tw);
             }
@@ -374,6 +388,15 @@ public class ChipPanelScreen extends Screen {
             g.drawString(font, lines.get(i), left + 8, ty + (i - scroll) * 10, colors.get(i), false);
     }
 
+    /** The chip's effect in that part, with the numbers of the chosen level when it changes with the level. */
+    private static Component effect(ChipType t, String part) {
+        if (t.leveled()) {
+            String lv = dev.stentik.ctccore.CodexLevels.text(t, part, Math.min(codexLvl, t.maxLevel()));
+            if (lv != null) return Component.literal(lv);
+        }
+        return Component.translatable("ctccore.chip." + t.id + "." + part);
+    }
+
     private void add(List<FormattedCharSequence> lines, List<Integer> colors, Component c, int color, int w) {
         for (FormattedCharSequence l : font.split(c, w)) {
             lines.add(l);
@@ -383,6 +406,7 @@ public class ChipPanelScreen extends Screen {
 
     private void pick(ChipType t) {
         scroll = 0;
+        codexLvl = Math.max(1, Math.min(codexLvl, t.maxLevel()));
         if (t == pickA) { pickA = pickB; pickB = null; return; }
         if (t == pickB) { pickB = null; return; }
         if (pickA == null) pickA = t;

@@ -31,6 +31,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 
 /**
  * 2.7 Excavator (Tool Mastery level 7): a copy of you appears and tunnels 2 blocks high in the direction you look for 10 s.
+ * With a working Quarry Chip the tunnel is as wide as the Quarry (3x3 / 5x5 / 7x7).
  * It only takes natural ground (stone, dirt, sand, gravel, ores, planet rock), never anything with a block entity, never
  * liquids, and it stops at the first block it may not break (claims, builds). The blocks drop into your inventory and
  * wear your tool (or its battery) like normal mining.
@@ -101,6 +102,17 @@ public class MiningClone extends LivingEntity {
         if (!ok) {
             vanish();
             return;
+        }
+        // with a working Quarry the tunnel is 3x3 / 5x5 / 7x7 around your head height; blocks it may not take stay
+        if (VoidsteelGear.active(tool, ChipType.QUARRY) && !GatherEvents.off(tool)) {
+            int r = GatherEvents.quarryRadius(tool);
+            BlockPos c = front.above();
+            for (int a = -r; a <= r; a++) for (int b = -r; b <= r; b++) {
+                BlockPos q = dir.getAxis() == Direction.Axis.X ? c.offset(0, b, a) : c.offset(a, b, 0);
+                if (q.equals(front) || q.equals(front.above())) continue;
+                BlockState s = level().getBlockState(q);
+                if (!s.isAir()) dig(p, q, s);
+            }
         }
         swing(InteractionHand.MAIN_HAND);
         moveTo(front.getX() + 0.5, front.getY(), front.getZ() + 0.5, dir.toYRot(), 0);
