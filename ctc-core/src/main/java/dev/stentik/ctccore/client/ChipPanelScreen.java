@@ -327,10 +327,16 @@ public class ChipPanelScreen extends Screen {
             ChipType t = CODEX.get(i);
             int x = x0 + (i % perRow) * 22, y = y0 + (i / perRow) * 22;
             boolean sel = t == pickA || t == pickB;
-            g.fill(x, y, x + 20, y + 20, sel ? 0xFFE8C860 : 0xFF404050);
+            // 2.7.1: with one chip picked, the chips it has a combo with light up
+            boolean combo = pickA != null && pickB == null && t != pickA && Combos.find(pickA, t) != null;
+            g.fill(x, y, x + 20, y + 20, sel ? 0xFFE8C860 : combo ? 0xFF3FD6B0 : 0xFF404050);
             g.fill(x + 1, y + 1, x + 19, y + 19, 0xFF262630);
             g.renderItem(new ItemStack(CtcCore.CHIP_ITEMS.get(t).get()), x + 2, y + 2);
-            hits.add(new Hit(x, y, 20, 20, () -> pick(t), List.of(Component.translatable("item.ctccore." + t.id + "_chip").withStyle(st -> st.withColor(t.color)))));
+            if (pickA != null && pickB == null && t != pickA && !combo) g.fill(x + 1, y + 1, x + 19, y + 19, 0x80000000);   // no combo: dimmed
+            hits.add(new Hit(x, y, 20, 20, () -> pick(t), combo
+                    ? List.of(Component.translatable("item.ctccore." + t.id + "_chip").withStyle(st -> st.withColor(t.color)),
+                            Component.literal("Has a combo, click to see it").withStyle(ChatFormatting.AQUA))
+                    : List.of(Component.translatable("item.ctccore." + t.id + "_chip").withStyle(st -> st.withColor(t.color)))));
         }
         int ty = y0 + ((CODEX.size() + perRow - 1) / perRow) * 22 + 4;
         if (pickA != null && pickB == null && pickA.leveled()) {   // I-IV: the numbers at that level
