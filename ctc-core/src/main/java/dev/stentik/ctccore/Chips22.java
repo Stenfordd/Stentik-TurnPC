@@ -385,6 +385,9 @@ public final class Chips22 {
                 BlockState s = p.level().getBlockState(q);
                 if (s.isAir() || !tool.isCorrectToolForDrops(s) || s.getDestroySpeed(p.level(), q) < 0) continue;
                 if (t.equals("ctccore:tungsten_pickaxe") && !natural(s)) continue;
+                // 2.6.1: the second block of the Steel pickaxe / shovel is only natural ground, never a machine, shaft or building block
+                if ((t.equals("ctccore:steel_pickaxe") || t.equals("ctccore:steel_shovel"))
+                        && (p.level().getBlockEntity(q) != null || !(natural(s) || s.is(Tags.Blocks.ORES) || s.is(BlockTags.SAND) || s.is(BlockTags.SNOW)))) continue;
                 if (tool.is(STURDY) && broken(tool)) break;
                 p.gameMode.destroyBlock(q);
             }
