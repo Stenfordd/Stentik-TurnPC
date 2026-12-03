@@ -222,6 +222,8 @@ public final class Mastery {
         if (p.level().dimension() == CreativeWorld.DIM) return;
         int before = level(tool);
         int gain = worth(state, hardness);
+        // blocks that come along (Quarry, veins, trees, abilities) teach a quarter as much
+        if (GatherEvents.busy() && p.getRandom().nextInt(4) != 0) return;
         if (offWorld(p.level())) tool.set(CtcCore.MASTERY_FAR.get(), far(tool) + gain * 2);
         else {
             int h = home(tool);
