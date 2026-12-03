@@ -44,8 +44,21 @@ public class ChipPanelScreen extends Screen {
 
     private final List<Hit> hits = new ArrayList<>();
 
+    private final Screen parent;
+
     public ChipPanelScreen() {
+        this(null);
+    }
+
+    /** 2.7: opened from the inventory, closing it goes back there. */
+    public ChipPanelScreen(Screen parent) {
         super(Component.translatable("ctccore.panel.title"));
+        this.parent = parent;
+    }
+
+    @Override
+    public void onClose() {
+        minecraft.setScreen(parent);
     }
 
     @Override
