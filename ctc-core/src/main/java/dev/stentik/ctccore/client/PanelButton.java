@@ -12,8 +12,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 
 /**
- * 2.7: a small chip button in the top right corner of the inventory opens the Chip panel, and H works with the inventory
- * open too. Drawn and clicked through screen events, so it follows the inventory when the recipe book moves it.
+ * 2.7: a small chip button in the top right corner of the inventory opens the Chip panel. (2.7.1: H no longer
+ * works in the inventory, it took the letter from the JEI search field.) Drawn and clicked through screen events, so it follows the inventory when the recipe book moves it.
  */
 @EventBusSubscriber(modid = CtcCore.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.GAME)
 public final class PanelButton {
@@ -60,14 +60,6 @@ public final class PanelButton {
     @SubscribeEvent
     public static void click(ScreenEvent.MouseButtonPressed.Pre event) {
         if (event.getButton() == 0 && event.getScreen() instanceof InventoryScreen s && over(s, event.getMouseX(), event.getMouseY())) {
-            open(s);
-            event.setCanceled(true);
-        }
-    }
-
-    @SubscribeEvent
-    public static void key(ScreenEvent.KeyPressed.Pre event) {
-        if (event.getScreen() instanceof InventoryScreen s && ChipToolScreen.KEY.matches(event.getKeyCode(), event.getScanCode())) {
             open(s);
             event.setCanceled(true);
         }
