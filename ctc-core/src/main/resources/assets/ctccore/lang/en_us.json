@@ -75,7 +75,7 @@
   "item.ctccore.maledictus_chip": "Maledictus Chip",
   "ctccore.chip.maledictus.weapon": "Freezes the target; frozen targets take +30% damage",
   "ctccore.chip.maledictus.armor": "Attackers freeze",
-  "ctccore.chip.maledictus.tool": "Silk Touch you can switch on and off (Chip menu, K)",
+  "ctccore.chip.maledictus.tool": "Silk Touch you can switch on and off (Chip panel, H)",
   "item.ctccore.guardian_chip": "Guardian Chip",
   "ctccore.chip.guardian.weapon": "+35% damage per level",
   "ctccore.chip.guardian.armor": "25% less damage taken per chip",
