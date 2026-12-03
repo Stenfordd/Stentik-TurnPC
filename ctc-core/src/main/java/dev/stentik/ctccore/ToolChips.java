@@ -60,18 +60,7 @@ public final class ToolChips {
         if ((n = c.getOrDefault(ChipType.COPPER, 0)) > 0) speed *= 1 + 0.15f * n;
         if (c.containsKey(ChipType.KINETIC) && p.level().getGameTime() - p.getPersistentData().getLong("ctcMined") < 40)
             speed *= 1 + 0.03f * p.getPersistentData().getInt("ctcMomentum");
-        if (c.containsKey(ChipType.MERCURY) && p.isEyeInFluid(FluidTags.WATER)) {
-            double sub = p.getAttributeValue(Attributes.SUBMERGED_MINING_SPEED);
-            if (sub > 0 && sub < 1) speed /= (float) sub;
-        }
-        if (c.containsKey(ChipType.GRAVITY) && !p.onGround()) speed *= 5;
-        if (c.containsKey(ChipType.LUNAR)) speed *= p.level().isNight() ? 1.5f : 0.8f;   // night shift
-        if (c.containsKey(ChipType.DUST) && (state.is(BlockTags.SAND) || state.is(Tags.Blocks.GRAVELS) || state.is(BlockTags.DIRT) || soft(state)))
-            speed = Math.max(speed, 1000f);
-        if (c.containsKey(ChipType.ACID) && state.is(BlockTags.MINEABLE_WITH_PICKAXE) && event.getPosition().isPresent()) {
-            float h = state.getDestroySpeed(p.level(), event.getPosition().get());
-            if (h > 1.5f && h <= 5f) speed *= h / 1.5f;
-        }
+        // 2.7: Mercury, Gravity, Lunar, Dust and Acid do nothing in tools any more, their old effects are Mastery perks
         event.setNewSpeed(speed);
     }
 
@@ -91,26 +80,23 @@ public final class ToolChips {
         if ((n = c.getOrDefault(ChipType.KINETIC, 0)) > 0) {
             // Momentum: every block mined within 2 s of the last one adds +3 % mining speed (up to 20 stacks per level)
             long now = level.getGameTime();
-            int m = now - data.getLong("ctcMined") < 40 ? Math.min(20 * n, data.getInt("ctcMomentum") + 1) : 1;
+            int m = now - data.getLong("ctcMined") < 40 ? Math.min(20 * n, data.getInt("ctcMomentum") + Combos.momentumGain(tool)) : 1;
             data.putInt("ctcMomentum", m);
             data.putLong("ctcMined", now);
             Momentum.show(p, "Momentum", m, 0x7FD4FF);
         }
         BlockPos pos = event.getPos();
         BlockState state = event.getState();
-        if (c.containsKey(ChipType.GRAVITY)) {
-            BlockPos up = pos.above();
-            for (int i = 0; i < 32 && level.getBlockState(up).getBlock() instanceof FallingBlock; i++, up = up.above())
-                level.destroyBlock(up, true, p);
-        }
-        if ((n = c.getOrDefault(ChipType.FLARE, 0)) > 0 && state.is(Tags.Blocks.ORES) && p instanceof ServerPlayer sp) {
-            int r = 4 + 2 * n, shown = 0;
-            for (BlockPos q : BlockPos.betweenClosed(pos.offset(-r, -r, -r), pos.offset(r, r, r))) {
-                if (q.equals(pos) || !level.getBlockState(q).is(Tags.Blocks.ORES)) continue;
-                level.sendParticles(sp, ParticleTypes.WAX_ON, true, q.getX() + 0.5, q.getY() + 0.5, q.getZ() + 0.5, 6, 0.35, 0.35, 0.35, 0.0);
-                if (++shown >= 48) break;
-            }
-        }
+        Combos.toolBroken(p, tool, c, level, pos, state);
+    }
+
+    /** 2.7 Flare in a tool: dark places you walk through while holding it stay lit for a while (invisible light, no torches). */
+    @SubscribeEvent
+    public static void flare(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
+        Player p = event.getEntity();
+        if (p.level().isClientSide || p.tickCount % 5 != 0) return;
+        int n = chips(p.getMainHandItem()).getOrDefault(ChipType.FLARE, 0);
+        if (n > 0) ArmorChips.lightTrail(p, 400 + 400 * n);
     }
 
     /** Runs after the gathering chips' own drop changes (Harvest). */
@@ -124,15 +110,18 @@ public final class ToolChips {
         var random = level.getRandom();
         int n;
         // more drops first, so the smelting below counts them too
+        boolean martian = false, smelted = false;
         if ((n = c.getOrDefault(ChipType.MARTIAN, 0)) > 0 && state.is(Tags.Blocks.ORES))
             for (ItemEntity d : event.getDrops())
-                if ((d.getItem().is(Tags.Items.RAW_MATERIALS) || d.getItem().is(Tags.Items.GEMS)) && random.nextFloat() < 0.15f * n) d.getItem().grow(1);
-        if (c.containsKey(ChipType.EMBER) && !GatherEvents.off(tool)) smelt(event, level, state);
+                if ((d.getItem().is(Tags.Items.RAW_MATERIALS) || d.getItem().is(Tags.Items.GEMS)) && random.nextFloat() < 0.15f * n) { d.getItem().grow(1); martian = true; }
+        if (c.containsKey(ChipType.EMBER) && !GatherEvents.off(tool)) { smelt(event, level, state); smelted = true; }
+        Combos.toolDrops(event, tool, martian, smelted);
         if (c.containsKey(ChipType.VOID) && event.getBreaker() instanceof Player p) {
             java.util.List<String> filter = tool.getOrDefault(CtcCore.VOID_FILTER.get(), java.util.List.of());
             for (Iterator<ItemEntity> it = event.getDrops().iterator(); it.hasNext();) {
                 ItemStack st = it.next().getItem();
                 if (!filter.isEmpty() && filter.contains(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(st.getItem()).toString())) {
+                    Combos.burned(p, tool, st.getCount());   // 2.7 Ember + Void: it burns to XP
                     it.remove();   // 2.5: the Chip menu filter deletes it
                     continue;
                 }

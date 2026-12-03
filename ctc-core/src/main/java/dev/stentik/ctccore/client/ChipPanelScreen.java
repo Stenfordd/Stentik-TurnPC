@@ -7,25 +7,34 @@ import dev.stentik.ctccore.ChipPanel;
 import dev.stentik.ctccore.ChipToolMenu;
 import dev.stentik.ctccore.ChipType;
 import dev.stentik.ctccore.Chips;
+import dev.stentik.ctccore.Combos;
 import dev.stentik.ctccore.CtcCore;
 import dev.stentik.ctccore.GatherEvents;
 import dev.stentik.ctccore.Gear;
+import dev.stentik.ctccore.Mastery;
 import dev.stentik.ctccore.VoidsteelGear;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * 2.6 Chip panel (key H): one row per worn armor piece and per hand. Every chip is a small square, green = on,
- * red = off; click to switch it. Tools get a settings line under them: gathering, Quarry size, Silk Touch, Void filter.
- * It only draws what the player holds and wears, the server does every change (ChipPanel.Action).
+ * 2.6 Chip panel (key H), 2.7 with three tabs. Gear: one row per worn armor piece and per hand, every chip a small square
+ * (green = on, red = off, click to switch) and a settings line under tools. Mastery: the Tool Mastery tree of the tool in
+ * the main hand. Codex: every chip, where it comes from, what it does in each kind of gear, and what two chips do together.
+ * It only draws; the server does every change (ChipPanel.Action).
  */
 public class ChipPanelScreen extends Screen {
-    private static final int W = 300, ROW = 24, SET = 16;
+    private static final int W = 320, ROW = 24, SET = 16, MAIN = 4;
     private static final String[] SLOT_NAMES = { "Head", "Chest", "Legs", "Feet", "Main hand", "Off hand" };
+    private static final String[] TABS = { "gear", "mastery", "codex" };
+    private static int tab;
+    private static ChipType pickA, pickB;
+    private int scroll;
 
     private record Hit(int x, int y, int w, int h, Runnable click, List<Component> tip) {
         boolean in(double mx, double my) {
@@ -50,17 +59,56 @@ public class ChipPanelScreen extends Screen {
 
     private boolean hasSettings(ItemStack s) {
         return Gear.of(s) == Gear.TOOL && (ChipPanel.gatherSwitch(s) || ChipType.implanted(s, ChipType.QUARRY)
-                || ChipType.implanted(s, ChipType.MALEDICTUS) || ChipType.implanted(s, ChipType.VOID));
+                || ChipType.implanted(s, ChipType.MALEDICTUS) || ChipType.implanted(s, ChipType.VOID) || VoidsteelGear.builtin(s, ChipType.QUARRY));
+    }
+
+    // ================================================================== frame and tabs
+
+    private int frame(GuiGraphics g, int h) {
+        h = Math.min(h, height - 8);
+        int left = (width - W) / 2, top = Math.max(4, (height - h) / 2);
+        g.fill(left - 1, top - 1, left + W + 1, top + h + 1, 0xFF5A5A6A);
+        g.fill(left, top, left + W, top + h, 0xF0181820);
+        int x = left + 6;
+        for (int i = 0; i < TABS.length; i++) {
+            final int t = i;
+            Component label = Component.translatable("ctccore.panel.tab." + TABS[i]);
+            int w = font.width(label) + 12;
+            boolean on = tab == i;
+            g.fill(x, top + 4, x + w, top + 17, on ? 0xFFE8C860 : 0xFF404050);
+            g.fill(x + 1, top + 5, x + w - 1, top + 16, on ? 0xFF2A2618 : 0xFF202028);
+            g.drawString(font, label, x + 6, top + 7, on ? 0xFFE8C860 : 0xFFA0A0B0, false);
+            hits.add(new Hit(x, top + 4, w, 13, () -> { tab = t; scroll = 0; }, List.of(label)));
+            x += w + 3;
+        }
+        g.drawString(font, title, left + W - 6 - font.width(title), top + 7, 0xFF707080, false);
+        return top;
     }
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float partial) {
         super.render(g, mx, my, partial);
         hits.clear();
+        if (minecraft.player == null) return;
+        switch (tab) {
+            case 1 -> mastery(g);
+            case 2 -> codex(g);
+            default -> gear(g);
+        }
+        for (Hit hit : hits) {
+            if (hit.in(mx, my) && !hit.tip().isEmpty()) {
+                g.renderComponentTooltip(font, hit.tip(), mx, my);
+                break;
+            }
+        }
+    }
+
+    // ================================================================== Gear tab (2.6 panel)
+
+    private void gear(GuiGraphics g) {
         var p = minecraft.player;
-        if (p == null) return;
         List<Integer> rows = new ArrayList<>();
-        int h = 30;
+        int h = 36;
         for (int i = 0; i < ChipPanel.SLOTS.length; i++) {
             ItemStack s = p.getItemBySlot(ChipPanel.SLOTS[i]);
             if (s.isEmpty() || ChipType.of(s).isEmpty() && !hasSettings(s)) continue;
@@ -68,20 +116,18 @@ public class ChipPanelScreen extends Screen {
             h += ROW + (hasSettings(s) ? SET : 0);
         }
         if (rows.isEmpty()) h += 20;
-        int left = (width - W) / 2, top = Math.max(4, (height - h) / 2);
-        g.fill(left - 1, top - 1, left + W + 1, top + h + 1, 0xFF5A5A6A);
-        g.fill(left, top, left + W, top + h, 0xF0181820);
-        g.drawCenteredString(font, title, width / 2, top + 7, 0xFFE8C860);
+        int top = frame(g, h), left = (width - W) / 2;
         g.drawCenteredString(font, Component.translatable("ctccore.panel.hint"), width / 2, top + h - 11, 0xFF707080);
-        if (rows.isEmpty()) g.drawCenteredString(font, Component.translatable("ctccore.panel.empty"), width / 2, top + 26, 0xFFA0A0A0);
-        int y = top + 20;
+        if (rows.isEmpty()) g.drawCenteredString(font, Component.translatable("ctccore.panel.empty"), width / 2, top + 30, 0xFFA0A0A0);
+        int y = top + 24;
         for (int i : rows) {
             ItemStack s = p.getItemBySlot(ChipPanel.SLOTS[i]);
             g.renderItem(s, left + 6, y + 3);
             g.drawString(font, SLOT_NAMES[i], left + 26, y + 2, 0xFF9090A0, false);
             String name = s.getHoverName().getString();
             if (font.width(name) > 70) name = font.plainSubstrByWidth(name, 66) + "..";
-            g.drawString(font, name, left + 26, y + 12, 0xFFFFFFFF, false);
+            int lvl0 = Mastery.level(s);
+            g.drawString(font, name, left + 26, y + 12, lvl0 > 0 ? 0xFF000000 | Mastery.COLORS[lvl0] : 0xFFFFFFFF, false);
             int x = left + 100;
             for (ChipType t : ChipType.of(s)) {
                 boolean on = !ChipType.disabled(s, t);
@@ -89,11 +135,13 @@ public class ChipPanelScreen extends Screen {
                 g.fill(x, y + 1, x + 20, y + 21, on ? 0xFF3FB950 : 0xFFD0402F);
                 g.fill(x + 1, y + 2, x + 19, y + 20, 0xFF262630);
                 g.renderItem(new ItemStack(CtcCore.CHIP_ITEMS.get(t).get()), x + 2, y + 3);
-                int lvl = Chips.rawLevel(s, t);
+                int lvl = Chips.rawLevel(s, t) + Mastery.focusBonus(s, t);
+                if (t == ChipType.QUARRY) lvl = Math.min(lvl, t.maxLevel());
                 if (t.leveled() && lvl > 0) {
                     g.pose().pushPose();
                     g.pose().translate(0, 0, 200);
-                    g.drawString(font, Chips.ROMAN[lvl], x + 20 - font.width(Chips.ROMAN[lvl]), y + 13, 0xFFFFFFFF, true);
+                    g.drawString(font, Chips.ROMAN[lvl], x + 20 - font.width(Chips.ROMAN[lvl]), y + 13,
+                            Mastery.focusBonus(s, t) > 0 ? 0xFF6FE3FF : 0xFFFFFFFF, true);
                     g.pose().popPose();
                 }
                 if (!on) g.fill(x + 1, y + 2, x + 19, y + 20, 0x70000000);
@@ -104,15 +152,7 @@ public class ChipPanelScreen extends Screen {
                 x += 22;
             }
             y += ROW;
-            if (hasSettings(s)) {
-                y = settings(g, s, i, left + 26, y);
-            }
-        }
-        for (Hit hit : hits) {
-            if (hit.in(mx, my)) {
-                g.renderComponentTooltip(font, hit.tip(), mx, my);
-                break;
-            }
+            if (hasSettings(s)) y = settings(g, s, i, left + 26, y);
         }
     }
 
@@ -138,12 +178,17 @@ public class ChipPanelScreen extends Screen {
                         Component.translatable(can ? "ctccore.panel.quarry_tip" : "ctccore.panel.quarry_locked", Chips.ROMAN[r]));
             }
         }
+        if (q > 0 || VoidsteelGear.builtin(s, ChipType.QUARRY)) {   // 2.7: natural ground only, or everything
+            boolean all = Mastery.flag(s, "quarry_all");
+            x = button(g, x, y, Component.translatable(all ? "ctccore.panel.qall_on" : "ctccore.panel.qall_off"), all ? 0xFFE0A030 : 0xFF3FB950,
+                    () -> send(slot, ChipPanel.FLAG, 1), Component.translatable("ctccore.panel.qall_tip"));
+        }
         if (ChipType.implanted(s, ChipType.MALEDICTUS)) {
             boolean on = Boolean.TRUE.equals(s.get(CtcCore.SILK_MODE.get()));
             x = button(g, x, y, Component.translatable(on ? "ctccore.panel.silk_on" : "ctccore.panel.silk_off"), on ? 0xFF3FB950 : 0xFFD0402F,
                     () -> send(slot, ChipPanel.SILK, 0), Component.translatable("ctccore.panel.silk_tip"));
         }
-        if (ChipType.has(s, ChipType.VOID) && slot == 4) {
+        if (ChipType.has(s, ChipType.VOID) && slot == MAIN) {
             x = button(g, x, y, Component.translatable("ctccore.panel.void"), 0xFF9A5CFF, () -> {
                 onClose();
                 PacketDistributor.sendToServer(ChipToolMenu.Open.INSTANCE);
@@ -152,13 +197,193 @@ public class ChipPanelScreen extends Screen {
         return y + SET;
     }
 
-    private int button(GuiGraphics g, int x, int y, Component label, int col, Runnable click, Component tip) {
+    private int button(GuiGraphics g, int x, int y, Component label, int col, Runnable click, Component... tip) {
         int w = font.width(label) + 8;
         g.fill(x, y, x + w, y + 13, col);
         g.fill(x + 1, y + 1, x + w - 1, y + 12, 0xFF202028);
         g.drawString(font, label, x + 4, y + 3, click == null ? 0xFF606068 : col | 0xFF000000, false);
         hits.add(new Hit(x, y, w, 13, click == null ? () -> {} : click, List.of(tip)));
         return x + w + 3;
+    }
+
+    // ================================================================== Mastery tab
+
+    private void mastery(GuiGraphics g) {
+        ItemStack s = minecraft.player.getMainHandItem();
+        int top = frame(g, 214), left = (width - W) / 2;
+        if (!Mastery.tool(s)) {
+            g.drawCenteredString(font, Component.translatable("ctccore.mastery.hold"), width / 2, top + 40, 0xFFA0A0A0);
+            return;
+        }
+        int lvl = Mastery.level(s), xp = Mastery.xp(s), pts = Mastery.points(s);
+        int y = top + 24;
+        g.renderItem(s, left + 6, y);
+        g.drawString(font, s.getHoverName(), left + 26, y, 0xFF000000 | Mastery.COLORS[Math.max(1, lvl)], false);
+        g.drawString(font, Component.translatable("ctccore.mastery.level", lvl), left + 26, y + 10, 0xFFE8C860, false);
+        Component pc = Component.translatable("ctccore.mastery.points", pts);
+        g.drawString(font, pc, left + W - 8 - font.width(pc), y, pts > 0 ? 0xFF7FE07F : 0xFF808090, false);
+        // XP bar
+        int bx = left + 90, bw = W - 100, by = y + 11;
+        int from = lvl == 0 ? 0 : Mastery.XP[lvl - 1], to = lvl >= Mastery.MAX ? from : Mastery.XP[lvl];
+        float part = lvl >= Mastery.MAX ? 1f : (xp - from) / (float) Math.max(1, to - from);
+        g.fill(bx, by, bx + bw, by + 7, 0xFF000000);
+        g.fill(bx + 1, by + 1, bx + 1 + Math.round((bw - 2) * Math.max(0, Math.min(1, part))), by + 6, lvl >= 5 ? 0xFF6FB8FF : 0xFF7FE07F);
+        hits.add(new Hit(bx, by, bw, 7, () -> {}, List.of(
+                Component.translatable("ctccore.mastery.tip_xp", xp, lvl >= Mastery.MAX ? xp : to),
+                Component.translatable("ctccore.mastery.xp_rule").withStyle(ChatFormatting.GRAY))));
+        y += 26;
+        // fixed unlocks: Fail-Safe and Chip Focus
+        boolean fs = lvl >= Mastery.FAIL_SAFE;
+        int x = button(g, left + 6, y, Component.translatable("ctccore.mastery.fail_safe").append(fs ? " ✔" : ""), fs ? 0xFF3FB950 : 0xFF404048, null,
+                Component.translatable("ctccore.mastery.fail_safe_tip"));
+        boolean fo = lvl >= Mastery.FOCUS;
+        g.drawString(font, Component.translatable("ctccore.mastery.focus"), x + 2, y + 3, fo ? 0xFFC0C0D0 : 0xFF606068, false);
+        x += font.width(Component.translatable("ctccore.mastery.focus")) + 6;
+        ChipType focus = Mastery.focus(s);
+        boolean any = false;
+        for (ChipType t : ChipType.of(s)) {
+            if (!t.leveled()) continue;
+            any = true;
+            boolean sel = t == focus;
+            final int ord = t.ordinal();
+            g.fill(x, y - 2, x + 18, y + 16, sel ? 0xFF6FE3FF : 0xFF404048);
+            g.fill(x + 1, y - 1, x + 17, y + 15, 0xFF262630);
+            g.renderItem(new ItemStack(CtcCore.CHIP_ITEMS.get(t).get()), x + 1, y - 1);
+            if (!fo) g.fill(x + 1, y - 1, x + 17, y + 15, 0x90000000);
+            hits.add(new Hit(x, y - 2, 18, 18, fo ? () -> send(MAIN, ChipPanel.FOCUS, sel ? -1 : ord) : () -> {}, List.of(
+                    Component.translatable("item.ctccore." + t.id + "_chip").withStyle(st -> st.withColor(t.color)),
+                    Component.translatable(fo ? "ctccore.mastery.focus_tip" : "ctccore.mastery.needs", Mastery.FOCUS).withStyle(ChatFormatting.GRAY))));
+            x += 20;
+        }
+        if (!any) g.drawString(font, Component.translatable("ctccore.mastery.focus_empty"), x, y + 3, 0xFF606068, false);
+        y += 22;
+        // the tree, one row per unlock level
+        int[] rows = { 1, 3, 5, 7, 8, 10 };
+        for (int need : rows) {
+            boolean open = lvl >= need;
+            g.drawString(font, Component.translatable("ctccore.mastery.row", need), left + 8, y + 3, open ? 0xFFE8C860 : 0xFF606068, false);
+            x = left + 34;
+            for (Mastery.Perk perk : Mastery.Perk.values()) {
+                if (perk.unlock != need) continue;
+                int r = Mastery.rank(s, perk);
+                boolean taken = false;
+                if (perk.group != null) for (Mastery.Perk o : Mastery.Perk.values())
+                    if (o != perk && perk.group.equals(o.group) && Mastery.rank(s, o) > 0) taken = true;
+                boolean can = open && r < perk.max && pts > 0 && !taken;
+                int col = r >= perk.max ? 0xFF3FB950 : can ? 0xFFE0A030 : r > 0 ? 0xFF4F9F60 : 0xFF505058;
+                MutableComponent label = Component.translatable("ctccore.perk." + perk.id).append(" " + r + "/" + perk.max);
+                List<Component> tip = new ArrayList<>();
+                tip.add(Component.translatable("ctccore.perk." + perk.id).withStyle(ChatFormatting.GOLD));
+                tip.add(Component.translatable("ctccore.perk." + perk.id + ".desc").withStyle(ChatFormatting.GRAY));
+                tip.add(Component.translatable("ctccore.mastery.rank", r, perk.max).withStyle(ChatFormatting.DARK_GRAY));
+                if (perk.group != null) tip.add(Component.translatable("ctccore.mastery.choice").withStyle(ChatFormatting.DARK_AQUA));
+                if (perk == Mastery.Perk.PICKOBULUS || perk == Mastery.Perk.EXCAVATOR)
+                    tip.add(Component.translatable("ctccore.mastery.ability_key", MasteryClient.KEY.getTranslatedKeyMessage()).withStyle(ChatFormatting.DARK_AQUA));
+                tip.add(Component.translatable(!open ? "ctccore.mastery.needs" : "ctccore.mastery.buy", need).withStyle(can ? ChatFormatting.YELLOW : ChatFormatting.DARK_GRAY));
+                final int ord = perk.ordinal();
+                x = button(g, x, y, label, col, can ? () -> send(MAIN, ChipPanel.PERK, ord) : null, tip.toArray(Component[]::new));
+            }
+            y += 18;
+        }
+        y += 4;
+        x = left + 8;
+        if (Mastery.perk(s, Mastery.Perk.HEAT_SHIELD) > 0) {
+            boolean off = Mastery.flag(s, "heat_off");
+            x = button(g, x, y, Component.translatable(off ? "ctccore.panel.heat_off" : "ctccore.panel.heat_on"), off ? 0xFFD0402F : 0xFF3FB950,
+                    () -> send(MAIN, ChipPanel.FLAG, 0), Component.translatable("ctccore.panel.heat_tip"));
+        }
+        if (Mastery.spent(s) > 0)
+            button(g, x, y, Component.translatable("ctccore.mastery.respec"), 0xFFB05050, () -> send(MAIN, ChipPanel.RESPEC, 0),
+                    Component.translatable("ctccore.mastery.respec_tip"));
+    }
+
+    // ================================================================== Codex tab
+
+    private static final List<ChipType> CODEX = new ArrayList<>();
+
+    static {
+        for (ChipType t : ChipType.values()) if (t != ChipType.LUMBER && t != ChipType.VEIN && t != ChipType.HARVEST) CODEX.add(t);
+    }
+
+    private void codex(GuiGraphics g) {
+        int h = Math.min(260, height - 8);
+        int top = frame(g, h), left = (width - W) / 2;
+        int perRow = 13, x0 = left + (W - perRow * 22) / 2 + 2, y0 = top + 22;
+        for (int i = 0; i < CODEX.size(); i++) {
+            ChipType t = CODEX.get(i);
+            int x = x0 + (i % perRow) * 22, y = y0 + (i / perRow) * 22;
+            boolean sel = t == pickA || t == pickB;
+            g.fill(x, y, x + 20, y + 20, sel ? 0xFFE8C860 : 0xFF404050);
+            g.fill(x + 1, y + 1, x + 19, y + 19, 0xFF262630);
+            g.renderItem(new ItemStack(CtcCore.CHIP_ITEMS.get(t).get()), x + 2, y + 2);
+            hits.add(new Hit(x, y, 20, 20, () -> pick(t), List.of(Component.translatable("item.ctccore." + t.id + "_chip").withStyle(st -> st.withColor(t.color)))));
+        }
+        int ty = y0 + ((CODEX.size() + perRow - 1) / perRow) * 22 + 4;
+        int tw = W - 16, bottom = top + h - 6;
+        List<FormattedCharSequence> lines = new ArrayList<>();
+        List<Integer> colors = new ArrayList<>();
+        if (pickA == null) {
+            add(lines, colors, Component.translatable("ctccore.codex.pick"), 0xFFA0A0B0, tw);
+            add(lines, colors, Component.translatable("ctccore.codex.rule"), 0xFF707080, tw);
+        } else if (pickB == null) {
+            ChipType t = pickA;
+            add(lines, colors, Component.translatable("item.ctccore." + t.id + "_chip"), 0xFF000000 | t.color, tw);
+            add(lines, colors, Component.translatable("ctccore.codex.source", Component.translatable("ctccore.codex.src." + t.id)), 0xFF909098, tw);
+            add(lines, colors, Component.translatable("ctccore.codex.weapon").append(": ").append(Component.translatable("ctccore.chip." + t.id + ".weapon")), 0xFFE0E0E0, tw);
+            add(lines, colors, Component.translatable("ctccore.codex.tool").append(": ").append(Component.translatable("ctccore.chip." + t.id + ".tool")), 0xFFE0E0E0, tw);
+            if (t.leveled() && t != ChipType.QUARRY && t != ChipType.ENERGY && t != ChipType.JETPACK) {
+                for (String piece : new String[] { "helmet", "chest", "legs", "boots" })
+                    add(lines, colors, Component.translatable("ctccore.codex." + piece).append(": ").append(Component.translatable("ctccore.chip." + t.id + "." + piece)), 0xFFE0E0E0, tw);
+            } else {
+                add(lines, colors, Component.translatable("ctccore.codex.armor").append(": ").append(Component.translatable("ctccore.chip." + t.id + ".armor")), 0xFFE0E0E0, tw);
+            }
+            List<String> with = new ArrayList<>();
+            for (Combos.Combo c : Combos.ALL) if (c.a() == t || c.b() == t) with.add(Component.translatable("ctccore.chipname." + (c.a() == t ? c.b() : c.a()).id).getString());
+            if (!with.isEmpty()) add(lines, colors, Component.literal("Combos: " + String.join(", ", with)), 0xFF6FE3C9, tw);
+        } else {
+            add(lines, colors, Component.translatable("ctccore.codex.combo", Component.translatable("ctccore.chipname." + pickA.id),
+                    Component.translatable("ctccore.chipname." + pickB.id)), 0xFFE8C860, tw);
+            Combos.Combo c = Combos.find(pickA, pickB);
+            if (c == null) add(lines, colors, Component.translatable("ctccore.codex.no_combo"), 0xFF909098, tw);
+            else {
+                String[] gears = { "weapon", "tool", "armor" };
+                boolean[] has = { c.weapon(), c.tool(), c.armor() };
+                for (int i = 0; i < 3; i++) {
+                    Component text = has[i] ? Component.translatable("ctccore.combo." + c.key() + "." + gears[i]) : Component.translatable("ctccore.codex.none_here");
+                    add(lines, colors, Component.translatable("ctccore.codex." + gears[i]).append(": ").append(text), has[i] ? 0xFFE0E0E0 : 0xFF606068, tw);
+                }
+            }
+            add(lines, colors, Component.translatable("ctccore.codex.rule"), 0xFF707080, tw);
+        }
+        int visible = Math.max(1, (bottom - ty) / 10);
+        scroll = Math.max(0, Math.min(scroll, lines.size() - visible));
+        for (int i = scroll; i < lines.size() && i - scroll < visible; i++)
+            g.drawString(font, lines.get(i), left + 8, ty + (i - scroll) * 10, colors.get(i), false);
+    }
+
+    private void add(List<FormattedCharSequence> lines, List<Integer> colors, Component c, int color, int w) {
+        for (FormattedCharSequence l : font.split(c, w)) {
+            lines.add(l);
+            colors.add(color);
+        }
+    }
+
+    private void pick(ChipType t) {
+        scroll = 0;
+        if (t == pickA) { pickA = pickB; pickB = null; return; }
+        if (t == pickB) { pickB = null; return; }
+        if (pickA == null) pickA = t;
+        else if (pickB == null) pickB = t;
+        else { pickA = t; pickB = null; }
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double dx, double dy) {
+        if (tab == 2) {
+            scroll = Math.max(0, scroll - (int) Math.signum(dy));
+            return true;
+        }
+        return super.mouseScrolled(mx, my, dx, dy);
     }
 
     @Override

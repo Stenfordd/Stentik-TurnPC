@@ -2,5 +2,13 @@
   "parent": "minecraft:item/handheld",
   "textures": {
     "layer0": "ctccore:item/steel_axe"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "ctccore:mastery": 1.0
+      },
+      "model": "ctccore:item/steel_axe_mastered"
+    }
+  ]
 }

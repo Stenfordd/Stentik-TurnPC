@@ -105,6 +105,9 @@ public class ClientSetup {
                 // 2.3.4: charged gear can show another model ("ctccore:charged" in item model overrides)
                 net.minecraft.client.renderer.item.ItemProperties.registerGeneric(CtcCore.id("charged"),
                         (stack, level, entity, seed) -> Energy.charged(stack) ? 1.0f : 0.0f);
+                // 2.7: a mastered tool (Tool Mastery 10) can show another model ("ctccore:mastery" 1.0 = level 10)
+                net.minecraft.client.renderer.item.ItemProperties.registerGeneric(CtcCore.id("mastery"),
+                        (stack, level, entity, seed) -> Mastery.level(stack) / (float) Mastery.MAX);
                 for (var bow : new net.minecraft.world.item.Item[] { Ranged.TITANIUM_BOW.get(), Ranged.VOIDSTEEL_BOW.get() }) {
                     net.minecraft.client.renderer.item.ItemProperties.register(bow, net.minecraft.resources.ResourceLocation.withDefaultNamespace("pull"),
                             (stack, level, entity, seed) -> entity == null || entity.getUseItem() != stack ? 0.0f

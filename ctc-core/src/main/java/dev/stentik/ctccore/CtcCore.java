@@ -158,6 +158,20 @@ public class CtcCore {
     public static final Supplier<DataComponentType<Boolean>> VOIDFORGED = COMPONENTS.register("voidforged",
             () -> DataComponentType.<Boolean>builder().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
 
+    /** 2.7 Tool Mastery: XP mined in the Overworld and the Nether (counts up to level 5), XP mined off-world (levels 6 to 10). */
+    public static final Supplier<DataComponentType<Integer>> MASTERY_HOME = COMPONENTS.register("mastery_home",
+            () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+    public static final Supplier<DataComponentType<Integer>> MASTERY_FAR = COMPONENTS.register("mastery_far",
+            () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+    /** 2.7: bought perks ("efficient:2") and settings ("!heat_off", "!quarry_all", "@focus:terra"). */
+    public static final Supplier<DataComponentType<List<String>>> MASTERY = COMPONENTS.register("mastery",
+            () -> DataComponentType.<List<String>>builder().persistent(Codec.STRING.listOf())
+                    .networkSynchronized(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list())).build());
+    /** 2.7: the Excavator ability's clone that tunnels for 10 s. */
+    public static final Supplier<net.minecraft.world.entity.EntityType<MiningClone>> MINING_CLONE = ENTITY_TYPES.register("mining_clone",
+            () -> net.minecraft.world.entity.EntityType.Builder.<MiningClone>of(MiningClone::new, net.minecraft.world.entity.MobCategory.MISC)
+                    .sized(0.6f, 1.8f).fireImmune().noSummon().clientTrackingRange(8).updateInterval(2).build("mining_clone"));
+
     static {
         Materials.init();
         Armors.init();
@@ -199,6 +213,8 @@ public class CtcCore {
         NoTemplateLoot.SERIALIZERS.register(modBus);
         modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) ->
                 e.put(VOID_HERALD.get(), VoidHerald.attributes().build()));
+        modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) ->
+                e.put(MINING_CLONE.get(), net.minecraft.world.entity.LivingEntity.createLivingAttributes().build()));
         Armors.MATERIALS.register(modBus);
         modBus.addListener(CtcCore::registerPayloads);
         modBus.addListener(CtcCore::registerCapabilities);
@@ -247,6 +263,7 @@ public class CtcCore {
         r.playToServer(ChipPanel.Action.TYPE, ChipPanel.Action.CODEC, ChipPanel::handleAction);
         r.playToClient(ChipPanel.Counter.TYPE, ChipPanel.Counter.CODEC, ChipPanel::handleCounter);
         r.playToClient(ChipPanel.OreScan.TYPE, ChipPanel.OreScan.CODEC, ChipPanel::handleOreScan);
+        r.playToServer(Mastery.Ability.TYPE, Mastery.Ability.CODEC, Mastery::handleAbility);
     }
 
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {

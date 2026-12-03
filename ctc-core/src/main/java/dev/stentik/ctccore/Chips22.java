@@ -98,10 +98,10 @@ public final class Chips22 {
 
         // Kinetic legs: sprinting without a break ramps up to +(15 + 5 x level) % speed over 5 s
         if ((n = lvl(p, LEGS, ChipType.KINETIC)) > 0 && p.isSprinting()) {
-            int t = Math.min(100, data.getInt("ctcSprint") + 1);
+            int t = Math.min(100, data.getInt("ctcSprint") + Combos.sprintGain(p));
             data.putInt("ctcSprint", t);
             attr(p, Attributes.MOVEMENT_SPEED, SPRINT, (0.15 + 0.05 * n) * t / 100.0);
-        } else if (data.getInt("ctcSprint") > 0) {
+        } else if (data.getInt("ctcSprint") > 0 && !(lvl(p, LEGS, ChipType.KINETIC) > 0 && Combos.keepSprint(p))) {
             data.putInt("ctcSprint", 0);
             attr(p, Attributes.MOVEMENT_SPEED, SPRINT, 0);
         }
@@ -165,13 +165,14 @@ public final class Chips22 {
         int n;
 
         // broken steel does nothing
-        if (weapon.is(STURDY) && broken(weapon)) {
+        if (sturdy(weapon) && broken(weapon)) {
             event.setAmount(Math.min(amount, 1f));
             return;
         }
+        boolean backlash = false;
         if (Gear.of(weapon) == Gear.WEAPON) {
             if ((n = Chips.level(weapon, ChipType.KINETIC)) > 0) {
-                int c = now - data.getLong("ctcComboAt") <= 40 ? Math.min(10 * n, data.getInt("ctcCombo") + 1) : 1;
+                int c = now - data.getLong("ctcComboAt") <= 40 ? Math.min(10 * n, data.getInt("ctcCombo") + Combos.comboGain(p, weapon)) : 1;
                 data.putInt("ctcCombo", c);
                 data.putLong("ctcComboAt", now);
                 attr(p, Attributes.ATTACK_SPEED, COMBO, 0.02 * c);
@@ -181,10 +182,13 @@ public final class Chips22 {
                 int c = data.getInt("ctcBacklash") + 1;
                 if (c >= 8) {   // the counter-strike hits you
                     c = 0;
-                    ChipEvents.effect(p, MobEffects.MOVEMENT_SLOWDOWN, 60, 1);
-                    ChipEvents.effect(p, MobEffects.BLINDNESS, 50, 0);
-                    p.level().playSound(null, p.blockPosition(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.8f, 0.6f);
-                    Momentum.text(p, "Backlash!", 0xFF6A2A);
+                    backlash = true;
+                    if (!Combos.emberBlast(p, weapon)) {   // 2.7 Ember + Martian: an explosion instead
+                        ChipEvents.effect(p, MobEffects.MOVEMENT_SLOWDOWN, 60, 1);
+                        ChipEvents.effect(p, MobEffects.BLINDNESS, 50, 0);
+                        p.level().playSound(null, p.blockPosition(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.8f, 0.6f);
+                        Momentum.text(p, "Backlash!", 0xFF6A2A);
+                    }
                 } else Momentum.show(p, "Backlash", c, 0xFF8A3A);
                 data.putInt("ctcBacklash", c);
             }
@@ -197,7 +201,8 @@ public final class Chips22 {
                 s.sendParticles(ParticleTypes.ELECTRIC_SPARK, target.getX(), target.getY() + target.getBbHeight() / 2, target.getZ(), 16, 0.3, 0.4, 0.3, 0.1);
             p.level().playSound(null, target.blockPosition(), SoundEvents.TRIDENT_THUNDER.value(), SoundSource.PLAYERS, 0.3f, 2f);
         }
-        if (lvl(p, LEGS, ChipType.MARTIAN) > 0) amount *= 1 + 0.5f * (1 - p.getHealth() / p.getMaxHealth());
+        if (lvl(p, LEGS, ChipType.MARTIAN) > 0 && now >= data.getLong("ctcBerserkOff")) amount *= 1 + 0.5f * (1 - p.getHealth() / p.getMaxHealth());
+        if (Gear.of(weapon) == Gear.WEAPON) amount = Combos.weaponHit(p, weapon, target, amount, data.getInt("ctcCombo"), backlash);
 
         String w = id(weapon);
         if (w.equals("ctc:voidsteel_sword")) {   // Abyssal Blade: every 5th hit on the same target tears it open
@@ -290,6 +295,7 @@ public final class Chips22 {
     public static void jump(LivingEvent.LivingJumpEvent event) {
         if (!(event.getEntity() instanceof Player p) || p.level().isClientSide) return;
         var data = p.getPersistentData();
+        if (Combos.rootJump(p)) return;   // 2.7 Terra + Gravity
         if (lvl(p, CHEST, ChipType.GRAVITY) > 0) {   // heavy: no boosted jumps
             Vec3 v = p.getDeltaMovement();
             if (v.y > 0.42) { p.setDeltaMovement(v.x, 0.42, v.z); p.hurtMarked = true; }
@@ -303,6 +309,7 @@ public final class Chips22 {
             p.hurtMarked = true;
             data.putInt("ctcMoon", 0);
             data.putBoolean("ctcMoonFall", true);
+            Combos.moonJump(p);
             p.level().playSound(null, p.blockPosition(), SoundEvents.GOAT_LONG_JUMP, SoundSource.PLAYERS, 0.8f, 1.2f);
         }
     }
@@ -345,6 +352,7 @@ public final class Chips22 {
         data.putLong("ctcProspect", now);
         java.util.List<BlockPos> found = new java.util.ArrayList<>();
         BlockPos c = p.blockPosition();
+        final int SCAN = Combos.scanRadius(p, tool, Chips22.SCAN);   // 2.7 Iron + Kinetic: further with momentum
         for (BlockPos q : BlockPos.betweenClosed(c.offset(-SCAN, -SCAN, -SCAN), c.offset(SCAN, SCAN, SCAN))) {
             if (q.distSqr(c) > (SCAN + 0.5) * (SCAN + 0.5)) continue;
             if (p.level().getBlockState(q).is(Tags.Blocks.ORES) && found.size() < 1024) found.add(q.immutable());
@@ -388,7 +396,7 @@ public final class Chips22 {
                 // 2.6.1: the second block of the Steel pickaxe / shovel is only natural ground, never a machine, shaft or building block
                 if ((t.equals("ctccore:steel_pickaxe") || t.equals("ctccore:steel_shovel"))
                         && (p.level().getBlockEntity(q) != null || !(natural(s) || s.is(Tags.Blocks.ORES) || s.is(BlockTags.SAND) || s.is(BlockTags.SNOW)))) continue;
-                if (tool.is(STURDY) && broken(tool)) break;
+                if (sturdy(tool) && broken(tool)) break;
                 p.gameMode.destroyBlock(q);
             }
         } finally {
@@ -409,10 +417,15 @@ public final class Chips22 {
     @SubscribeEvent
     public static void speed(PlayerEvent.BreakSpeed event) {
         ItemStack tool = event.getEntity().getMainHandItem();
-        if (tool.is(STURDY) && broken(tool)) event.setNewSpeed(0.5f);
+        if (sturdy(tool) && broken(tool)) event.setNewSpeed(0.5f);
     }
 
     // ================================================================== Steel: never breaks, repaired with ingots
+
+    /** Gear that stops at 1 durability instead of breaking: Steel, Titanium, Tungsten, and 2.7 tools with Mastery 3+. */
+    public static boolean sturdy(ItemStack s) {
+        return s.is(STURDY) || Mastery.failSafe(s);
+    }
 
     public static boolean broken(ItemStack s) {
         return s.isDamageableItem() && s.getDamageValue() >= s.getMaxDamage() - 1;
@@ -427,7 +440,7 @@ public final class Chips22 {
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void repair(ItemStackedOnOtherEvent event) {
         ItemStack gear = event.getStackedOnItem(), ingot = event.getCarriedItem();
-        if (!gear.is(STURDY) || !gear.isDamaged() || !gear.getItem().isValidRepairItem(gear, ingot)) return;
+        if (!sturdy(gear) || !gear.isDamaged() || !gear.getItem().isValidRepairItem(gear, ingot)) return;
         gear.setDamageValue(Math.max(0, gear.getDamageValue() - gear.getMaxDamage() / 4));
         ingot.shrink(1);
         event.getPlayer().playSound(SoundEvents.ANVIL_USE, 0.5f, 1.4f);
@@ -437,7 +450,7 @@ public final class Chips22 {
     @SubscribeEvent
     public static void attributes(ItemAttributeModifierEvent event) {
         ItemStack s = event.getItemStack();
-        if (s.is(STURDY) && broken(s)) {   // worn out steel gives nothing until repaired
+        if (sturdy(s) && broken(s)) {   // worn out steel gives nothing until repaired
             event.clearModifiers();
             return;
         }

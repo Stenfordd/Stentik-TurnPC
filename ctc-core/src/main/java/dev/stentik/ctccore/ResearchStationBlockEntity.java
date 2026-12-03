@@ -145,7 +145,9 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
         if (!sameKind(from, gear)) return TRANSFER_KIND;
         for (ChipType t : ChipType.of(from)) if (!t.fits(gear)) return TRANSFER_KIND;
         if (!ChipType.of(gear).isEmpty() || !Chips.amps(gear).isEmpty()) return TRANSFER_NOT_EMPTY;
-        if (ChipType.of(from).size() > Gear.base(gear) + transferSockets(from, gear) || Chips.amps(from).size() > Gear.upgradeSlots(gear)) return TRANSFER_NO_ROOM;
+        // 2.7: the Tool Mastery moves too, with its extra socket / upgrade slot
+        if (ChipType.of(from).size() > Gear.base(gear) + transferSockets(from, gear) + Mastery.extraSockets(from)
+                || Chips.amps(from).size() > Gear.upgradeSlots(gear) + Mastery.extraAmps(from)) return TRANSFER_NO_ROOM;
         if (energy.getEnergyStored() < cost() && !running) return NO_ENERGY;
         if (!items.getStackInSlot(SLOT_OUT).isEmpty()) return OUT_FULL;
         return running ? WORKING : OK;
@@ -316,6 +318,12 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
             copy(from, gear, CtcCore.QUARRY_SIZE.get());
             copy(from, gear, CtcCore.VOID_FILTER.get());
             copy(from, gear, CtcCore.SILK_MODE.get());
+            if (Mastery.tool(from) && Mastery.tool(gear)) {   // 2.7: Tool Mastery moves with the chips
+                copy(from, gear, CtcCore.MASTERY_HOME.get());
+                copy(from, gear, CtcCore.MASTERY_FAR.get());
+                copy(from, gear, CtcCore.MASTERY.get());
+                if (Mastery.level(gear) >= 5) gear.set(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+            }
             done(level, pos, gear);   // the old piece in the chip slot is used up
             return;
         }

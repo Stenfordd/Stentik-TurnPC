@@ -77,7 +77,7 @@ public final class BossChips {
         if (p.getCooldowns().isOnCooldown(held.getItem()) || p.hasEffect(CtcCore.OVERCLOCK) || p.hasEffect(CtcCore.OVERHEATED)) return;
         p.addEffect(new net.minecraft.world.effect.MobEffectInstance(CtcCore.OVERCLOCK, OVERCLOCK_TICKS, 0, false, false, true));
         p.getPersistentData().putLong("ctcOverclockEnd", p.level().getGameTime() + OVERCLOCK_TICKS);
-        p.getCooldowns().addCooldown(held.getItem(), OVERCLOCK_COOLDOWN);
+        p.getCooldowns().addCooldown(held.getItem(), Mastery.cooldown(held, OVERCLOCK_COOLDOWN));   // 2.7: a charged battery cools down faster
         p.level().playSound(null, p.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.7f, 1.6f);
         Momentum.text(p, "Overclock!", 0xFF8A2A);
     }
@@ -100,12 +100,7 @@ public final class BossChips {
         // Leviathan armor: night vision under water
         if (Chips.anyArmor(p, ChipType.LEVIATHAN) && p.isEyeInFluid(FluidTags.WATER))
             p.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.NIGHT_VISION, 260, 0, true, false, true));
-        // Remnant tools repair themselves anywhere in the inventory
-        var inv = p.getInventory();
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            ItemStack s = inv.getItem(i);
-            if (s.isDamaged() && tool(s).containsKey(ChipType.REMNANT)) s.setDamageValue(Math.max(0, s.getDamageValue() - 1));
-        }
+        // 2.7: Remnant no longer repairs tools (that is the Self Repair perk of Tool Mastery now)
     }
 
     @SubscribeEvent(priority = EventPriority.LOW)
@@ -124,7 +119,7 @@ public final class BossChips {
     public static void liquids(BlockEvent.BreakEvent event) {
         Player p = event.getPlayer();
         Map<ChipType, Integer> c = tool(p.getMainHandItem());
-        boolean lava = c.containsKey(ChipType.IGNIS), water = c.containsKey(ChipType.LEVIATHAN);
+        boolean lava = false, water = false;   // 2.7: Ignis and Leviathan do nothing in tools (Heat Shield perk does the lava)
         if ((!lava && !water) || !(p.level() instanceof ServerLevel level)) return;
         BlockPos pos = event.getPos();
         int changed = 0;
@@ -181,8 +176,7 @@ public final class BossChips {
     public static void attributes(ItemAttributeModifierEvent event) {
         ItemStack s = event.getItemStack();
         Gear g = Gear.of(s);
-        if (g == Gear.TOOL && ChipType.has(s, ChipType.GUARDIAN))
-            event.addModifier(Attributes.BLOCK_INTERACTION_RANGE, new AttributeModifier(CtcCore.id("guardian_reach"), 4, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
+        // 2.7: Guardian gives no reach in tools any more (Long Reach perk)
         int n;
         if (g == Gear.WEAPON && (n = Chips.level(s, ChipType.MERCURY)) > 0)
             event.addModifier(Attributes.ATTACK_SPEED, new AttributeModifier(CtcCore.id("mercury_speed"), 0.15 * n, AttributeModifier.Operation.ADD_MULTIPLIED_BASE), EquipmentSlotGroup.MAINHAND);
@@ -216,6 +210,6 @@ public final class BossChips {
         }
         // Flare mark: +15 % damage from every player while it lasts
         if (event.getSource().getEntity() instanceof Player && now < target.getPersistentData().getLong("ctcMarked"))
-            event.setAmount(event.getAmount() * 1.15f);
+            event.setAmount(event.getAmount() * Combos.markBonus(target));
     }
 }

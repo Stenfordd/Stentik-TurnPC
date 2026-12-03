@@ -87,6 +87,11 @@ public class GatherEvents {
     private static boolean breakAll(ServerPlayer player, ItemStack tool, List<BlockPos> extra) {
         int terra = Chips.level(tool, ChipType.TERRA);
         float save = terra > 1 ? 0.25f * (terra - 1) : 0;   // Terra levels: less wear on the tool
+        // 2.7 Energy Chip: the extra blocks take FE from its battery instead of durability
+        boolean battery = ChipType.has(tool, ChipType.ENERGY);
+        // 2.7 Terra + Kinetic: a vein mined on full momentum costs no durability (and the momentum drops by half after it)
+        boolean free = Combos.freeVein(player, tool);
+        boolean wasBusy = busy;
         busy = true;
         try {
             for (BlockPos pos : extra) {
@@ -94,12 +99,32 @@ public class GatherEvents {
                 if (tool.isEmpty() || tool.isDamageableItem() && tool.getDamageValue() >= tool.getMaxDamage() - 1) return false;   // never break the tool
                 if (player.getFoodData().getFoodLevel() <= 0) return false;
                 if (player.gameMode.destroyBlock(pos)) player.causeFoodExhaustion(0.025f);
-                if (save > 0 && tool.getDamageValue() > before && player.getRandom().nextFloat() < save) tool.setDamageValue(before);
+                if (tool.getDamageValue() > before) {
+                    if (free || battery && Energy.use(tool, Energy.TOOL_BLOCK)) tool.setDamageValue(before);
+                    else if (save > 0 && player.getRandom().nextFloat() < save) tool.setDamageValue(before);
+                }
             }
         } finally {
-            busy = false;
+            busy = wasBusy;
         }
+        if (free) Combos.afterFreeVein(player);
         return true;
+    }
+
+    /** Runs code that breaks blocks without starting veins, quarries or wide digging. */
+    public static <T> T quietly(java.util.function.Supplier<T> r) {
+        boolean was = busy;
+        busy = true;
+        try {
+            return r.get();
+        } finally {
+            busy = was;
+        }
+    }
+
+    /** 2.7: Mastery abilities break their blocks the same way (chips, drops, claims), without starting veins or quarries. */
+    public static boolean breakAs(ServerPlayer player, ItemStack tool, List<BlockPos> blocks) {
+        return breakAll(player, tool, blocks);
     }
 
     /** True while lumber/vein/quarry break their extra blocks (2.6: Steel wide digging stays out of it). */
@@ -137,6 +162,8 @@ public class GatherEvents {
             BlockState s = level.getBlockState(p);
             float h = s.getDestroySpeed(level, p);
             if (s.isAir() || h < 0 || h > hardness * 2 + 0.5f || !tool.isCorrectToolForDrops(s) || level.getBlockEntity(p) != null) continue;
+            // 2.7: only natural ground unless the Chip panel says "everything" (building with a Quarry tool is safe now)
+            if (!Mastery.flag(tool, "quarry_all") && !natural(s)) continue;
             found.add(p);
         }
         return found;
@@ -161,6 +188,27 @@ public class GatherEvents {
         }
         event.getPlayer().playSound(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK.value(), 0.4f, off(tool) ? 0.7f : 1.3f);
         event.setCanceled(true);
+    }
+
+    /** 2.7: ground the world made: stone of every dimension, dirt, sand, gravel, ores, snow, ice, clay. */
+    public static boolean natural(BlockState s) {
+        return s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(BlockTags.BASE_STONE_NETHER) || s.is(net.neoforged.neoforge.common.Tags.Blocks.STONES)
+                || s.is(net.neoforged.neoforge.common.Tags.Blocks.NETHERRACKS) || s.is(net.neoforged.neoforge.common.Tags.Blocks.END_STONES)
+                || s.is(BlockTags.DIRT) || s.is(net.neoforged.neoforge.common.Tags.Blocks.GRAVELS) || s.is(BlockTags.SAND)
+                || s.is(net.neoforged.neoforge.common.Tags.Blocks.ORES) || s.is(BlockTags.SNOW) || s.is(BlockTags.ICE)
+                || s.is(net.minecraft.world.level.block.Blocks.CLAY) || s.is(BlockTags.NYLIUM)
+                || Mastery.soft(s) || planetRock(s);
+    }
+
+    /** Planet stone that the mods do not tag as stone (Northstar, Ad Astra style names). */
+    private static boolean planetRock(BlockState s) {
+        var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock());
+        if (id.getNamespace().equals("minecraft")) return false;
+        String p = id.getPath();
+        if (p.contains("brick") || p.contains("polished") || p.contains("smooth") || p.contains("chiseled") || p.contains("tile")
+                || p.contains("slab") || p.contains("stairs") || p.contains("wall") || p.contains("pillar") || p.contains("cut_")) return false;
+        return p.endsWith("stone") || p.endsWith("rock") || p.contains("regolith") || p.endsWith("_dirt") || p.endsWith("deepslate")
+                || p.contains("permafrost") || p.endsWith("_ice") || p.endsWith("basalt") || p.endsWith("cobblestone");
     }
 
     /** "minecraft:stripped_dark_oak_wood" -> "minecraft:dark_oak": logs of one tree share it. */
@@ -199,7 +247,7 @@ public class GatherEvents {
                 if (s.is(BlockTags.LOGS) && wood(s).equals(wood)) {
                     found.add(n);
                     todo.add(n);
-                } else if (natural(s)) {
+                } else if (leafy(s)) {
                     leaves.add(n);
                 }
             }
@@ -213,7 +261,7 @@ public class GatherEvents {
     private static final Set<String> LEAFLESS = Set.of("regions_unexplored:cobalt", "northstar:calorian");
 
     /** Leaves that grew on a tree; Nether fungi have wart blocks and shroomlights instead of leaves. */
-    private static boolean natural(BlockState s) {
+    private static boolean leafy(BlockState s) {
         if (s.getBlock() instanceof LeavesBlock || s.is(BlockTags.LEAVES))
             return !s.hasProperty(LeavesBlock.PERSISTENT) || !s.getValue(LeavesBlock.PERSISTENT);
         return s.is(BlockTags.WART_BLOCKS) || s.is(net.minecraft.world.level.block.Blocks.SHROOMLIGHT);

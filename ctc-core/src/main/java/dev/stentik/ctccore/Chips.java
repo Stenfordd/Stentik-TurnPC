@@ -18,7 +18,7 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class Chips {
     public static final int MAX_LEVEL = 4;
-    public static final String[] ROMAN = { "", "I", "II", "III", "IV" };
+    public static final String[] ROMAN = { "", "I", "II", "III", "IV", "V" };
     public static final EquipmentSlot[] ARMOR = { EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET };
 
     private Chips() {
@@ -39,7 +39,8 @@ public final class Chips {
     /** 0 = not in this piece, else 1 + its Amplifiers. */
     public static int level(ItemStack stack, ChipType type) {
         if (!ChipType.has(stack, type)) return 0;
-        return rawLevel(stack, type);
+        int l = rawLevel(stack, type) + Mastery.focusBonus(stack, type);   // 2.7 Chip Focus: one chip of a level 5 tool +1
+        return Math.min(type == ChipType.QUARRY ? type.maxLevel() : Chips.MAX_LEVEL + 1, l);
     }
 
     /** The level whether the chip is switched on or off. */

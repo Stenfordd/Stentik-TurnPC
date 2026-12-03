@@ -58,7 +58,7 @@ public enum Gear {
     /** Chip slots of this piece: 1 or 2 by quality, one more after a Chip Socket (Voidforging adds an upgrade slot since 3.0). */
     public static int slots(ItemStack stack) {
         Integer extra = stack.get(CtcCore.SOCKETS.get());
-        return base(stack) + (extra == null ? 0 : extra);
+        return base(stack) + (extra == null ? 0 : extra) + Mastery.extraSockets(stack);   // 2.7: Mastery level 10 can add one
     }
 
     public static final TagKey<Item> THREE_UPGRADES = TagKey.create(Registries.ITEM, CtcCore.id("three_upgrade_slots"));
@@ -69,7 +69,7 @@ public enum Gear {
      */
     public static int upgradeSlots(ItemStack stack) {
         int n = base(stack) <= 1 ? 1 : top(stack) ? 3 : 2;
-        return n + (Voidforge.is(stack) ? 1 : 0);
+        return n + (Voidforge.is(stack) ? 1 : 0) + Mastery.extraAmps(stack);
     }
 
     private static boolean top(ItemStack stack) {

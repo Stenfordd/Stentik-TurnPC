@@ -57,7 +57,7 @@ public class ChipEvents {
         for (var e : counts.entrySet()) {
             int n = e.getValue();
             switch (e.getKey()) {
-                case LUNAR -> effect(target, MobEffects.LEVITATION, 30 * n, 1);
+                case LUNAR -> { effect(target, MobEffects.LEVITATION, 30 * n, 1); Combos.lunar(attacker, target, n); }
                 case MARTIAN -> { target.igniteForSeconds(5); amount *= 1 + 0.10f * n; }
                 case MERCURY -> { if (!player) amount *= 1 + 0.20f * n; }   // players: +15 % attack speed per level (BossChips)
                 case VOID -> amount += 3.0f * n;
@@ -77,7 +77,7 @@ public class ChipEvents {
                 case GUARDIAN -> amount *= 1 + 0.35f * n;
                 case EMBER -> { if (player) amount *= 2; else target.igniteForSeconds(3 * n); }   // players: Chips22 charges the backlash
                 case TERRA -> {
-                    if (player) effect(target, MobEffects.MOVEMENT_SLOWDOWN, 20 + 10 * n, 6);   // roots: can't walk away
+                    if (player) effect(target, MobEffects.MOVEMENT_SLOWDOWN, Combos.rootTicks(attacker, 20 + 10 * n), 6);   // roots: can't walk away
                     else amount += 1.5f * n;
                 }
                 case COPPER -> {
@@ -92,6 +92,7 @@ public class ChipEvents {
                             if (target.level() instanceof net.minecraft.server.level.ServerLevel sl)
                                 sl.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, target.getX(), target.getY() + target.getBbHeight() / 2, target.getZ(), 16, 0.3, 0.4, 0.3, 0.1);
                             target.level().playSound(null, target.blockPosition(), net.minecraft.sounds.SoundEvents.TRIDENT_THUNDER.value(), net.minecraft.sounds.SoundSource.PLAYERS, 0.25f, 2f);
+                            Combos.shock(attacker, target);
                         }
                         data.putInt("ctcCopperHits", c);
                     }
@@ -103,13 +104,16 @@ public class ChipEvents {
                 case KINETIC -> { if (!player) target.knockback(1.2 * n, attacker.getX() - target.getX(), attacker.getZ() - target.getZ()); }   // players: combo in Chips22
                 case GRAVITY -> {
                     if (player) {   // singularity: enemies around are pulled to the target
-                        for (LivingEntity m : target.level().getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(5),
+                        java.util.List<LivingEntity> pulled = new java.util.ArrayList<>();
+                        for (LivingEntity m : target.level().getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(Combos.pullRange(attacker)),
                                 x -> x != target && x instanceof net.minecraft.world.entity.monster.Enemy && x.isAlive())) {
                             net.minecraft.world.phys.Vec3 pull = target.position().subtract(m.position());
                             if (pull.lengthSqr() < 1) continue;
                             m.setDeltaMovement(m.getDeltaMovement().add(pull.normalize().scale(0.35 + 0.1 * n).add(0, 0.15, 0)));
                             m.hurtMarked = true;
+                            pulled.add(m);
                         }
+                        Combos.pulled(attacker, target, pulled);
                     } else {
                         target.setDeltaMovement(target.getDeltaMovement().add(0, 0.7 * n, 0));
                         target.hurtMarked = true;
@@ -181,7 +185,7 @@ public class ChipEvents {
         ItemStack held = player.getMainHandItem();
         if (Gear.of(held) != Gear.TOOL) return;
         // 2.5: boss chips have their own tool abilities (BossChips); Ignis keeps you safe from fire while held
-        if (ChipType.has(held, ChipType.IGNIS)) effect(player, MobEffects.FIRE_RESISTANCE, 100, 0);
+        // 2.7: Ignis does nothing in tools (Heat Shield perk)
     }
 
     @SubscribeEvent

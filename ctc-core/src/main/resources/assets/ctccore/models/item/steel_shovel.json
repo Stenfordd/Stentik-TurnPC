@@ -2,5 +2,13 @@
   "parent": "minecraft:item/handheld",
   "textures": {
     "layer0": "ctccore:item/steel_shovel"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "ctccore:mastery": 1.0
+      },
+      "model": "ctccore:item/steel_shovel_mastered"
+    }
+  ]
 }

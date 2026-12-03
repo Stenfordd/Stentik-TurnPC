@@ -36,13 +36,13 @@ public record DashPayload() implements CustomPacketPayload {
             long last = data.getLong("ctcDash");
             // level 3+: a second dash right after the first one (before landing)
             boolean second = lvl >= 3 && data.getInt("ctcDashN") == 1 && now - last >= 6 && now - last < 40;
-            if (now - last < cooldown(lvl) && !second) return;
+            if (now - last < Combos.dashCooldown(player, cooldown(lvl)) && !second) return;
             data.putInt("ctcDashN", second ? 2 : 1);
             data.putLong("ctcDash", now);
             Vec3 look = player.getLookAngle();
             Vec3 flat = new Vec3(look.x, 0, look.z);
             if (flat.lengthSqr() < 1.0e-4) flat = new Vec3(0, 0, 1);
-            flat = flat.normalize().scale(1.25);
+            flat = flat.normalize().scale(Combos.dash(player));
             player.setDeltaMovement(flat.x, 0.42, flat.z);
             player.hurtMarked = true;
             player.fallDistance = 0;

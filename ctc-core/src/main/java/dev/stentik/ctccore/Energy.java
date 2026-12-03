@@ -218,7 +218,8 @@ public final class Energy {
         Player p = event.getEntity();
         ItemStack tool = p.getMainHandItem();
         float speed = event.getNewSpeed();
-        if (Gear.of(tool) == Gear.TOOL && charged(tool)) speed *= 1.5f;
+        // 2.7: only titanium tools overclock from their charge; the Energy Chip in a tool is a battery for the abilities now
+        if (Gear.of(tool) == Gear.TOOL && titanium(tool) && charged(tool)) speed *= 1.5f;
         if (powerSuit(p)) speed *= 1.2f;
         event.setNewSpeed(speed);
     }
@@ -226,7 +227,7 @@ public final class Energy {
     @SubscribeEvent
     public static void broken(BlockEvent.BreakEvent event) {
         ItemStack tool = event.getPlayer().getMainHandItem();
-        if (Gear.of(tool) == Gear.TOOL && !event.getPlayer().isCreative()) use(tool, TOOL_BLOCK);
+        if (Gear.of(tool) == Gear.TOOL && titanium(tool) && !event.getPlayer().isCreative()) use(tool, TOOL_BLOCK);
     }
 
     // ---------- Titanium Blade: chain lightning ----------

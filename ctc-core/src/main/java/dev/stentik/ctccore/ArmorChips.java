@@ -77,9 +77,11 @@ public final class ArmorChips {
     static float hurt(LivingIncomingDamageEvent event, LivingEntity target, LivingEntity attacker, float amount) {
         DamageSource src = event.getSource();
         int n;
+        if (!Combos.armorHurt(event, target, attacker)) return 0;   // 2.7 combos (Kinetic + Void phase, burning / poison roots)
         // chest: Void dodges
         if ((n = lvl(target, CHEST, ChipType.VOID)) > 0 && target.getRandom().nextFloat() < 0.08f * n) {
             target.level().playSound(null, target.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.4f, 1.8f);
+            Combos.dodged(target, attacker);
             event.setCanceled(true);
             return 0;
         }
@@ -175,7 +177,8 @@ public final class ArmorChips {
         var data = e.getPersistentData();
         int n;
         if (data.getBoolean("ctcPound") && lvl(e, FEET, ChipType.GRAVITY) > 0) {
-            event.setDamageMultiplier(event.getDamageMultiplier() * 0.25f);   // a ground pound takes 75% off your fall damage; the smash happens on landing (tick)
+            event.setDamageMultiplier(e instanceof Player pl && Combos.noPoundFall(pl) ? 0
+                    : event.getDamageMultiplier() * 0.25f);   // a ground pound takes 75% off your fall damage; the smash happens on landing (tick)
         }
         if ((n = lvl(e, FEET, ChipType.ACID)) > 0 && event.getDistance() > 1.5f) {
             for (LivingEntity m : e.level().getEntitiesOfClass(LivingEntity.class, e.getBoundingBox().inflate(1.5, 0.5, 1.5),
@@ -326,7 +329,8 @@ public final class ArmorChips {
                     p.setDeltaMovement(p.getDeltaMovement().x * 0.5, -2.0, p.getDeltaMovement().z * 0.5);
                     p.hurtMarked = true;
                 }
-            } else if (air && p.isShiftKeyDown() && p.fallDistance > 1.5f) {
+            } else if (air && p.isShiftKeyDown() && (p.fallDistance > 1.5f || Combos.poundAnytime(p))) {
+                Combos.poundStart(p);
                 data.putBoolean("ctcPound", true);
                 data.putFloat("ctcPoundH", p.fallDistance);
                 p.setDeltaMovement(p.getDeltaMovement().x * 0.2, -2.0, p.getDeltaMovement().z * 0.2);
@@ -359,7 +363,7 @@ public final class ArmorChips {
             p.level().playSound(null, safe, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0f, 0.8f);
         }
         if ((n = lvl(p, FEET, ChipType.MARTIAN)) > 0 && !p.isInLava()) coolLava(p, 1 + Math.min(n, 3));
-        if (p.tickCount % 5 == 0 && lvl(p, FEET, ChipType.FLARE) > 0) lightTrail(p);
+        if (p.tickCount % 5 == 0 && lvl(p, FEET, ChipType.FLARE) > 0) lightTrail(p, 120);
     }
 
     /** Boots Gravity: landing from a pound hurts and lifts everything around (more from higher up). */
@@ -369,6 +373,7 @@ public final class ArmorChips {
         data.remove("ctcPoundH");
         float dmg = 4 + 2 * n + Math.min(height, 24) * 0.5f;
         double r = 2.5 + n;
+        dmg = Combos.smash(p, r, dmg);
         for (LivingEntity m : p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(r, 1.5, r),
                 x -> x != p && x.isAlive() && !(x instanceof Player) && !(x instanceof net.minecraft.world.entity.TamableAnimal t && t.isTame()))) {
             m.hurt(p.damageSources().playerAttack(p), dmg);
@@ -440,11 +445,11 @@ public final class ArmorChips {
     }
 
     /** Boots Flare: dark places light up behind you. */
-    private static void lightTrail(Player p) {
+    static void lightTrail(Player p, int ticks) {
         Level level = p.level();
         BlockPos at = p.blockPosition();
         if (!level.getBlockState(at).isAir() || level.getMaxLocalRawBrightness(at) >= 10) return;
-        temp(level, at, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 12), 120);
+        temp(level, at, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 12), ticks);
     }
 
     @SubscribeEvent
