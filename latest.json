@@ -1,1 +1,1 @@
-{"version": "2.7.0", "sha256": "4fc962a6941361db2a49bcb1ae51d3a9454fe97fee5df63ec68f43b70cc94597", "size": 20988444, "notes": "Tool Mastery, chip combos, Codex, inventory Chip panel button, one-click server + game update"}
+{"version": "2.7.1", "sha256": "6e4c5cc75f606df1c056b0f288918af4c42cb68de8ab3ef46dc8152afde31ecc", "size": 20988956, "notes": "H no longer opens the Chip panel in the inventory (JEI search works again); Codex combo highlight"}
