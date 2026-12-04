@@ -613,5 +613,20 @@
   "ctccore.combo.gravity_flare.armor": "Ground pound is 30% stronger in sunlight",
   "ctccore.combo.dust_flare.weapon": "A blinded and marked target takes +30% damage from everyone instead of +15%",
   "ctccore.combo.acid_mercury.armor": "Running on water leaves a poison trail",
-  "ctccore.combo.flare_void.weapon": "When a marked target dies, the enemies around it are thrown a few blocks apart"
+  "ctccore.combo.flare_void.weapon": "When a marked target dies, the enemies around it are thrown a few blocks apart",
+  "ctccore.overflow.speed": "Speed",
+  "ctccore.overflow.speed.desc": "+1% mining speed per rank, no limit",
+  "ctccore.overflow.durability": "Durability",
+  "ctccore.overflow.durability.desc": "-1% wear on the tool per rank (up to 50)",
+  "ctccore.overflow.fortune": "Fortune",
+  "ctccore.overflow.fortune.desc": "+0.5% per rank for one more raw ore or gem from ores",
+  "ctccore.overflow.wisdom": "Wisdom",
+  "ctccore.overflow.wisdom.desc": "+1% Mastery XP and Shards per rank",
+  "ctccore.overflow.title": "Overflow (endless tree)",
+  "ctccore.overflow.how": "After level 5, XP mined at home turns into Mastery Shards (off-world XP counts too). Spend them on endless small upgrades. Respec keeps them.",
+  "ctccore.overflow.shards": "Shards: %s",
+  "ctccore.overflow.cost": "Click: %s Shards",
+  "ctccore.overflow.max": "Maxed",
+  "ctccore.mastery.rank_inf": "Rank %s",
+  "ctccore.mastery.no_shards": "Needs %s Mastery Shards"
 }

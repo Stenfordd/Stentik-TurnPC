@@ -322,6 +322,7 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
                 copy(from, gear, CtcCore.MASTERY_HOME.get());
                 copy(from, gear, CtcCore.MASTERY_FAR.get());
                 copy(from, gear, CtcCore.MASTERY.get());
+                copy(from, gear, CtcCore.MASTERY_SHARDS.get());
                 if (Mastery.level(gear) >= 5) gear.set(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
             }
             done(level, pos, gear);   // the old piece in the chip slot is used up

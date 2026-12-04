@@ -163,6 +163,9 @@ public class CtcCore {
             () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
     public static final Supplier<DataComponentType<Integer>> MASTERY_FAR = COMPONENTS.register("mastery_far",
             () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+    /** 2.7.2: Mastery Shards (XP mined after level 5) for the endless Overflow tree. */
+    public static final Supplier<DataComponentType<Integer>> MASTERY_SHARDS = COMPONENTS.register("mastery_shards",
+            () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
     /** 2.7: bought perks ("efficient:2") and settings ("!heat_off", "!quarry_all", "@focus:terra"). */
     public static final Supplier<DataComponentType<List<String>>> MASTERY = COMPONENTS.register("mastery",
             () -> DataComponentType.<List<String>>builder().persistent(Codec.STRING.listOf())

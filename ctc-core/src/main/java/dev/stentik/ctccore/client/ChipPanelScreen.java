@@ -224,7 +224,7 @@ public class ChipPanelScreen extends Screen {
 
     private void mastery(GuiGraphics g) {
         ItemStack s = minecraft.player.getMainHandItem();
-        int top = frame(g, 214), left = (width - W) / 2;
+        int top = frame(g, 236), left = (width - W) / 2;
         if (!Mastery.tool(s)) {
             g.drawCenteredString(font, Component.translatable("ctccore.mastery.hold"), width / 2, top + 40, 0xFFA0A0A0);
             return;
@@ -233,7 +233,8 @@ public class ChipPanelScreen extends Screen {
         int y = top + 24;
         g.renderItem(s, left + 6, y);
         g.drawString(font, s.getHoverName(), left + 26, y, 0xFF000000 | Mastery.COLORS[Math.max(1, lvl)], false);
-        g.drawString(font, Component.translatable("ctccore.mastery.level", lvl), left + 26, y + 10, 0xFFE8C860, false);
+        int stars = Mastery.stars(s);
+        g.drawString(font, Component.translatable("ctccore.mastery.level", lvl).append(stars > 0 ? " \u2605" + stars : ""), left + 26, y + 10, 0xFFE8C860, false);
         Component pc = Component.translatable("ctccore.mastery.points", pts);
         g.drawString(font, pc, left + W - 8 - font.width(pc), y, pts > 0 ? 0xFF7FE07F : 0xFF808090, false);
         // XP bar
@@ -299,7 +300,30 @@ public class ChipPanelScreen extends Screen {
             }
             y += 18;
         }
-        y += 4;
+        // 2.7.2 Overflow: endless small upgrades from Mastery Shards (after level 5)
+        boolean ov = lvl >= Mastery.FOCUS;
+        int sh = Mastery.shards(s);
+        g.drawString(font, Component.literal("\u2605"), left + 8, y + 3, ov ? 0xFFC77DFF : 0xFF606068, false);
+        x = left + 20;
+        for (Mastery.Overflow o : Mastery.Overflow.values()) {
+            int r = Mastery.overRank(s, o), cost = Mastery.overCost(r);
+            boolean maxed = o == Mastery.Overflow.DURABILITY && r >= 50;
+            boolean can = ov && !maxed && sh >= cost;
+            final int ord = o.ordinal();
+            x = button(g, x, y, Component.translatable("ctccore.overflow." + o.id).append(" " + r), maxed ? 0xFF3FB950 : can ? 0xFFC77DFF : 0xFF505058,
+                    can ? () -> send(MAIN, ChipPanel.OVERFLOW, ord) : null,
+                    Component.translatable("ctccore.overflow." + o.id).withStyle(ChatFormatting.LIGHT_PURPLE),
+                    Component.translatable("ctccore.overflow." + o.id + ".desc").withStyle(ChatFormatting.GRAY),
+                    Component.translatable("ctccore.mastery.rank_inf", r).withStyle(ChatFormatting.DARK_GRAY),
+                    Component.translatable(!ov ? "ctccore.mastery.needs" : maxed ? "ctccore.overflow.max" : "ctccore.overflow.cost", !ov ? Mastery.FOCUS : cost)
+                            .withStyle(can ? ChatFormatting.YELLOW : ChatFormatting.DARK_GRAY));
+        }
+        Component shc = Component.translatable("ctccore.overflow.shards", sh);
+        g.drawString(font, shc, left + W - 8 - font.width(shc), y - 15, ov ? 0xFFC77DFF : 0xFF606068, false);   // on the right of the Lv10 row
+        hits.add(new Hit(left + W - 8 - font.width(shc), y - 18, font.width(shc), 12, () -> {}, List.of(
+                Component.translatable("ctccore.overflow.title").withStyle(ChatFormatting.LIGHT_PURPLE),
+                Component.translatable("ctccore.overflow.how").withStyle(ChatFormatting.GRAY))));
+        y += 22;
         x = left + 8;
         if (Mastery.perk(s, Mastery.Perk.HEAT_SHIELD) > 0) {
             boolean off = Mastery.flag(s, "heat_off");

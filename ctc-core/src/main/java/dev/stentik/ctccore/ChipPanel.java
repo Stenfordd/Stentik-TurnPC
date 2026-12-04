@@ -27,7 +27,7 @@ public final class ChipPanel {
             EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND };
     public static final int TOGGLE_CHIP = 0, QUARRY_SIZE = 1, SILK = 2, GATHERING = 3;
     /** 2.7 Mastery tab: buy a perk rank (arg = perk), take the points back, switch a setting (arg = FLAGS index), Chip Focus (arg = chip, -1 none). */
-    public static final int PERK = 4, RESPEC = 5, FLAG = 6, FOCUS = 7;
+    public static final int PERK = 4, RESPEC = 5, FLAG = 6, FOCUS = 7, OVERFLOW = 8;
     public static final String[] FLAGS = { "heat_off", "quarry_all" };
 
     private ChipPanel() {
@@ -60,6 +60,7 @@ public final class ChipPanel {
                 case RESPEC -> Mastery.respec(p, gear);
                 case FLAG -> a.arg() >= 0 && a.arg() < FLAGS.length ? Mastery.toggle(gear, FLAGS[a.arg()]) : null;
                 case FOCUS -> Mastery.setFocus(gear, a.arg());
+                case OVERFLOW -> a.arg() >= 0 && a.arg() < Mastery.Overflow.values().length ? Mastery.buyOver(gear, Mastery.Overflow.values()[a.arg()]) : null;
                 default -> null;
             };
             if (msg == null) return;

@@ -224,12 +224,19 @@ public final class Mastery {
         int gain = worth(state, hardness);
         // blocks that come along (Quarry, veins, trees, abilities) teach a quarter as much
         if (GatherEvents.busy() && p.getRandom().nextInt(4) != 0) return;
-        if (offWorld(p.level())) tool.set(CtcCore.MASTERY_FAR.get(), far(tool) + gain * 2);
-        else {
+        // 2.7.2 Overflow: +1 % Mastery XP per rank of "Wisdom" (the rest of a point rolls by chance)
+        int wis = over(tool, Overflow.WISDOM);
+        if (wis > 0) {
+            float g = gain * (1 + 0.01f * wis);
+            gain = (int) g + (p.getRandom().nextFloat() < g - (int) g ? 1 : 0);
+        }
+        if (offWorld(p.level())) {
+            tool.set(CtcCore.MASTERY_FAR.get(), far(tool) + gain * 2);
+            if (before >= FOCUS) addShards(tool, gain * 2);
+        } else {
             int h = home(tool);
             if (h < HOME_CAP) tool.set(CtcCore.MASTERY_HOME.get(), Math.min(HOME_CAP, h + gain));
-            else if (!tool.has(CtcCore.MASTERY_FAR.get()) && before >= FOCUS && p.tickCount % 200 == 0)
-                Momentum.text(p, "Mastery 6+ needs XP from off-world (End, planets)", 0xAAAAAA);
+            else if (before >= FOCUS) addShards(tool, gain);   // 2.7.2: past level 5 home XP becomes Mastery Shards
         }
         int after = level(tool);
         if (after > before) levelUp(p, tool, after);
@@ -263,6 +270,7 @@ public final class Mastery {
         float speed = event.getNewSpeed();
         int r;
         if ((r = perk(tool, Perk.EFFICIENT)) > 0) speed *= 1 + 0.10f * r;
+        if ((r = over(tool, Overflow.SPEED)) > 0) speed *= 1 + 0.01f * r;   // 2.7.2 Overflow
         if (perk(tool, Perk.ALL_TERRAIN) > 0) {
             if (!p.onGround()) speed *= 5;
             if (p.isEyeInFluid(FluidTags.WATER)) {
@@ -369,11 +377,91 @@ public final class Mastery {
 
     /** Steady Hands: each point of wear has a 25 % (50 %) chance to be skipped. Called from ItemStackMixin. */
     public static int wear(ItemStack s, int amount, net.minecraft.util.RandomSource random) {
-        int r = perk(s, Perk.STEADY);
-        if (r <= 0 || amount <= 0) return amount;
+        int r = perk(s, Perk.STEADY), o = Math.min(50, over(s, Overflow.DURABILITY));   // 2.7.2: Overflow Durability -1 % per rank
+        if (r <= 0 && o <= 0 || amount <= 0) return amount;
+        float keep = (1 - 0.25f * r) * (1 - 0.01f * o);
         int out = 0;
-        for (int i = 0; i < amount; i++) if (random.nextFloat() >= 0.25f * r) out++;
+        for (int i = 0; i < amount; i++) if (random.nextFloat() < keep) out++;
         return out;
+    }
+
+    // ================================================================== 2.7.2 Overflow: the endless tree after level 5
+
+    /** Endless small upgrades bought with Mastery Shards (XP mined after level 5). Rank cost: 500 + 250 x rank. */
+    public enum Overflow {
+        SPEED("speed"), DURABILITY("durability"), FORTUNE("fortune"), WISDOM("wisdom");
+
+        public final String id;
+
+        Overflow(String id) {
+            this.id = id;
+        }
+    }
+
+    public static int shards(ItemStack s) {
+        return s.getOrDefault(CtcCore.MASTERY_SHARDS.get(), 0);
+    }
+
+    static void addShards(ItemStack s, int n) {
+        if (n > 0) s.set(CtcCore.MASTERY_SHARDS.get(), shards(s) + n);
+    }
+
+    public static int overRank(ItemStack s, Overflow o) {
+        for (String e : data(s)) {
+            if (e.startsWith("~" + o.id + ":")) {
+                try {
+                    return Integer.parseInt(e.substring(o.id.length() + 2));
+                } catch (NumberFormatException ex) {
+                    return 0;
+                }
+            }
+        }
+        return 0;
+    }
+
+    /** Overflow rank that works (the tool must still be a Mastery tool). */
+    public static int over(ItemStack s, Overflow o) {
+        return tool(s) ? overRank(s, o) : 0;
+    }
+
+    /** All Overflow ranks together, shown as the star next to the level. */
+    public static int stars(ItemStack s) {
+        int n = 0;
+        for (Overflow o : Overflow.values()) n += overRank(s, o);
+        return n;
+    }
+
+    public static int overCost(int rank) {
+        return 500 + 250 * rank;
+    }
+
+    public static Component buyOver(ItemStack tool, Overflow o) {
+        if (!tool(tool) || o == null) return null;
+        if (level(tool) < FOCUS) return Component.translatable("ctccore.mastery.locked", FOCUS).withStyle(ChatFormatting.RED);
+        int r = overRank(tool, o);
+        if (o == Overflow.DURABILITY && r >= 50) return null;
+        int cost = overCost(r);
+        if (shards(tool) < cost) return Component.translatable("ctccore.mastery.no_shards", cost).withStyle(ChatFormatting.RED);
+        tool.set(CtcCore.MASTERY_SHARDS.get(), shards(tool) - cost);
+        List<String> d = new ArrayList<>(data(tool));
+        d.removeIf(e -> e.startsWith("~" + o.id + ":"));
+        d.add("~" + o.id + ":" + (r + 1));
+        write(tool, d);
+        return Component.translatable("ctccore.mastery.bought", Component.translatable("ctccore.overflow." + o.id), r + 1).withStyle(ChatFormatting.LIGHT_PURPLE);
+    }
+
+    /** Fortune: +0.5 % per rank for one more raw ore or gem from an ore. */
+    @SubscribeEvent(priority = EventPriority.LOW)
+    public static void fortune(BlockDropsEvent event) {
+        int r = over(event.getTool(), Overflow.FORTUNE);
+        if (r <= 0 || !event.getState().is(Tags.Blocks.ORES)) return;
+        if (event.getLevel().getRandom().nextFloat() >= 0.005f * r) return;
+        for (ItemEntity d : event.getDrops()) {
+            if (d.getItem().is(Tags.Items.RAW_MATERIALS) || d.getItem().is(Tags.Items.GEMS) || d.getItem().is(Tags.Items.INGOTS)) {
+                d.getItem().grow(1);
+                return;
+            }
+        }
     }
 
     // ================================================================== Chip panel actions
@@ -406,7 +494,7 @@ public final class Mastery {
             p.giveExperienceLevels(-10);
         }
         List<String> d = new ArrayList<>(data(tool));
-        d.removeIf(e -> !e.startsWith("!") && !e.startsWith("@"));
+        d.removeIf(e -> !e.startsWith("!") && !e.startsWith("@") && !e.startsWith("~"));   // Overflow ranks stay
         write(tool, d);
         return Component.translatable("ctccore.mastery.respec_done").withStyle(ChatFormatting.GOLD);
     }

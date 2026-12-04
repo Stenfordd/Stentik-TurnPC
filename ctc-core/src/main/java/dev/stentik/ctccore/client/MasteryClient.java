@@ -72,7 +72,9 @@ public final class MasteryClient {
             if (lvl <= 0 && xp <= 0) return;
             List<Component> lines = event.getToolTip();
             if (!lines.isEmpty() && lvl > 0) lines.set(0, lines.get(0).copy().withStyle(st -> st.withColor(Mastery.COLORS[lvl])));
-            Component head = Component.translatable("ctccore.mastery.tip", lvl).withStyle(st -> st.withColor(Mastery.COLORS[Math.max(1, lvl)]));
+            int stars = Mastery.stars(s);
+            Component head = Component.translatable("ctccore.mastery.tip", lvl).append(stars > 0 ? " \u2605" + stars : "")
+                    .withStyle(st -> st.withColor(Mastery.COLORS[Math.max(1, lvl)]));
             Component tail = lvl >= Mastery.MAX ? Component.translatable("ctccore.mastery.tip_max").withStyle(ChatFormatting.GOLD)
                     : Component.translatable("ctccore.mastery.tip_xp", xp, Mastery.next(s)).withStyle(ChatFormatting.DARK_GRAY);
             int at = Math.min(1, lines.size());
