@@ -1,1 +1,1 @@
-{"version": "2.7.1", "sha256": "6e4c5cc75f606df1c056b0f288918af4c42cb68de8ab3ef46dc8152afde31ecc", "size": 20988956, "notes": "H no longer opens the Chip panel in the inventory (JEI search works again); Codex combo highlight"}
+{"version": "2.7.2", "sha256": "d0d67db91045bcef60a7765537d4a93960a95519fd85944c585f38539aa0ca0c", "size": 20992540, "notes": "Mastery Overflow: endless upgrades after level 5"}
