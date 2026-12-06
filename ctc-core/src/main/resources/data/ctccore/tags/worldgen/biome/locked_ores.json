@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:is_overworld",
+    { "id": "#ctccore:on_moon", "required": false },
+    { "id": "#ctccore:on_mercury", "required": false }
+  ]
+}

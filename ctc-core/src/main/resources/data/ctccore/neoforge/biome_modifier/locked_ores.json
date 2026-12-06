@@ -1,0 +1,16 @@
+{
+  "neoforge:conditions": [
+    { "type": "neoforge:mod_loaded", "modid": "northstar" },
+    { "type": "neoforge:mod_loaded", "modid": "createnuclear" }
+  ],
+  "type": "neoforge:remove_features",
+  "biomes": "#ctccore:locked_ores",
+  "features": [
+    "createnuclear:uranium_ore",
+    "createnuclear:thorium_ore",
+    "northstar:mercury_ore_tungsten",
+    "northstar:mercury_ore_tungsten_buried",
+    "northstar:mercury_ore_tungsten_small",
+    "northstar:moon_lunar_sapphire_geode"
+  ]
+}

@@ -94,7 +94,6 @@ public final class Armors {
     static void setBonus(Player player) {
         String set = fullSet(player);
         if (set == null) return;
-        switch (set) {
         // 2.8: each tier keeps the bonuses of the tiers below it (steel -> titanium -> tungsten -> voidsteel); Martian Steel stands apart
         if (set.equals("martian")) {
             player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 100, 0, true, false, true));

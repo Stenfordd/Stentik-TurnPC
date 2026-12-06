@@ -219,6 +219,7 @@ public class CtcCore {
         modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) ->
                 e.put(MINING_CLONE.get(), net.minecraft.world.entity.LivingEntity.createLivingAttributes().build()));
         Armors.MATERIALS.register(modBus);
+        OreLock.ATTACHMENTS.register(modBus);
         modBus.addListener(CtcCore::registerPayloads);
         modBus.addListener(CtcCore::registerCapabilities);
         if (net.neoforged.fml.ModList.get().isLoaded("bluemap") && net.neoforged.fml.loading.FMLEnvironment.dist.isDedicatedServer())

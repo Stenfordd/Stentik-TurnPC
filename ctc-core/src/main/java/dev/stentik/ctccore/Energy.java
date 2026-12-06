@@ -205,6 +205,10 @@ public final class Energy {
 
     @SubscribeEvent
     public static void fall(LivingFallEvent event) {
+        if (event.getEntity() instanceof Player v && "voidsteel".equals(Armors.fullSet(v))) {   // full Voidsteel: never any fall damage
+            event.setDamageMultiplier(0);
+            return;
+        }
         if (!(event.getEntity() instanceof Player p) || event.getDistance() > 10 || !powerSuit(p)) return;
         if (event.getDistance() > 3 && !p.level().isClientSide) usePool(p, EquipmentSlot.FEET, FALL);
         event.setDamageMultiplier(0);
