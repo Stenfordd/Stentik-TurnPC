@@ -49,12 +49,28 @@ public final class Seismic {
     public static final DeferredItem<Item> SHARD_CACHE = CtcCore.ITEMS.register("mastery_shard_cache",
             () -> new ShardCache(new Item.Properties().rarity(Rarity.RARE)));
     public static final DeferredItem<Item> TROPHY = info("rift_trophy", Rarity.EPIC, 16, "A trophy from a won Seismic Drill run.");
-    public static final DeferredItem<Item> RESONANT_CORE = info("resonant_core", Rarity.EPIC, 16,
-            "From the Wilds. Right-click an End portal frame to stabilize the portal for the whole server.");
-    public static final DeferredItem<Item> NAV_MARS = info("nav_data_mars", Rarity.RARE, 16, "From the Moon. Charts the route to Mars.");
-    public static final DeferredItem<Item> NAV_INNER = info("nav_data_inner", Rarity.RARE, 16, "From Mars. Charts the routes to Venus and Mercury.");
+    public static final DeferredItem<Item> RESONANT_CORE = listed(CtcCore.ITEMS.register("resonant_core",
+            () -> new Routes.ResonantCore(new Item.Properties().rarity(Rarity.EPIC).stacksTo(16))));
+    public static final DeferredItem<Item> NAV_MARS = listed(CtcCore.ITEMS.register("nav_data_mars",
+            () -> new Routes.RouteData(new Item.Properties().rarity(Rarity.RARE).stacksTo(16), false, "From a drill on the Moon. Charts the route to Mars.")));
+    public static final DeferredItem<Item> NAV_INNER = listed(CtcCore.ITEMS.register("nav_data_inner",
+            () -> new Routes.RouteData(new Item.Properties().rarity(Rarity.RARE).stacksTo(16), true, "From a drill on Mars. Charts the routes to Venus and Mercury.")));
+    public static final DeferredItem<Item> IRRADIATED_CORE = info("irradiated_core", Rarity.RARE, 64,
+            "Made in an Irradiation Chamber next to a running reactor. Fuel for Seismic Drills on Mars, Venus, Mercury and in the End.");
     public static final DeferredItem<Item> SKY_PART = info("sky_beacon_part", Rarity.EPIC, 16, "From Venus and Mercury. A part of the Sky Beacon (coming in 2.9).");
 
+    public static final DeferredBlock<IrradiationChamber> CHAMBER = CtcCore.BLOCKS.register("irradiation_chamber",
+            () -> new IrradiationChamber(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(4.0f, 8.0f)
+                    .requiresCorrectToolForDrops().sound(SoundType.METAL).lightLevel(st -> 6)));
+    public static final DeferredItem<BlockItem> CHAMBER_ITEM = CtcCore.ITEMS.register("irradiation_chamber",
+            () -> new BlockItem(CHAMBER.get(), new Item.Properties()) {
+                @Override
+                public void appendHoverText(ItemStack s, TooltipContext ctx, List<Component> lines, TooltipFlag f) {
+                    lines.add(Component.literal("Within 6 blocks of a running reactor: Lead Block -> Irradiated Core (60 s)").withStyle(ChatFormatting.GRAY));
+                }
+            });
+    public static final Supplier<BlockEntityType<IrradiationChamber.BE>> CHAMBER_BE = CtcCore.BLOCK_ENTITIES.register("irradiation_chamber",
+            () -> BlockEntityType.Builder.of(IrradiationChamber.BE::new, CHAMBER.get()).build(null));
     public static final Supplier<BlockEntityType<AnomalyCore.BE>> CORE_BE = CtcCore.BLOCK_ENTITIES.register("anomaly_core",
             () -> BlockEntityType.Builder.of(AnomalyCore.BE::new, CORE.get()).build(null));
     public static final Supplier<BlockEntityType<SupplyCrate.CrateBE>> CRATE_BE = CtcCore.BLOCK_ENTITIES.register("supply_crate",
@@ -63,12 +79,18 @@ public final class Seismic {
     static {
         Materials.ALL.add(SCANNER);
         Materials.ALL.add(SHARD_CACHE);
+        Materials.ALL.add(CHAMBER_ITEM);
     }
 
     private Seismic() {
     }
 
     static void init() {
+    }
+
+    private static DeferredItem<Item> listed(DeferredItem<Item> item) {
+        Materials.ALL.add(item);
+        return item;
     }
 
     private static DeferredItem<Item> info(String name, Rarity rarity, int stack, String text) {

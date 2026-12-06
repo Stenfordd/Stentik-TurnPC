@@ -313,6 +313,7 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
             gear.set(CtcCore.SOCKETS.get(), transferSockets(from, gear));
             if (Gear.sockets(gear) == 0) gear.remove(CtcCore.SOCKETS.get());
             copy(from, gear, CtcCore.CHIPS.get());
+            copy(from, gear, CtcCore.RELIC_CHIPS.get());
             copy(from, gear, CtcCore.AMPS.get());
             copy(from, gear, CtcCore.CHIPS_DISABLED.get());
             copy(from, gear, CtcCore.QUARRY_SIZE.get());
@@ -345,6 +346,7 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
         if (old != null) ids.addAll(old);
         if (ids.size() >= Gear.slots(gear)) {          // full: the oldest chip is replaced and part of its material comes back
             ChipType removed = ChipType.byId(ids.remove(0));
+            if (removed != null) Chips.removed(gear, removed);
             if (removed != null) {
                 ItemStack out = items.getStackInSlot(SLOT_REFUND), refund = removed.refund();
                 if (out.isEmpty()) items.setStackInSlot(SLOT_REFUND, refund);
@@ -353,6 +355,7 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
         }
         ids.add(chip.type.id);
         gear.set(CtcCore.CHIPS.get(), List.copyOf(ids));
+        Chips.implanted(gear, items.getStackInSlot(SLOT_CHIP), chip.type);
         done(level, pos, gear);
     }
 

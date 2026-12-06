@@ -61,6 +61,11 @@ public final class CreateMachines {
         if (level.getBlockEntity(p) instanceof GateWinch.WinchBE be) be.gate = gate;
     }
 
+    /** A Create machine block entity that is turning. */
+    static boolean turning(net.minecraft.world.level.block.entity.BlockEntity be) {
+        return be instanceof com.simibubi.create.content.kinetics.base.KineticBlockEntity k && k.getSpeed() != 0;
+    }
+
     static boolean isWinch(BlockState s) {
         return s.is(WINCH.get());
     }

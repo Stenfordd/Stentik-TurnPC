@@ -154,6 +154,13 @@ public class CtcCore {
     public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.effect.MobEffect, BossChips.Fx> OVERHEATED =
             EFFECTS.register("overheated", () -> new BossChips.Fx(net.minecraft.world.effect.MobEffectCategory.HARMFUL, 0xC8352A));
 
+    /** 2.8 Relic chips (only from Seismic Drill crates): on a chip item, and on gear the list of chips that went in as Relics (+1 level, up to V). */
+    public static final Supplier<DataComponentType<Boolean>> RELIC = COMPONENTS.register("relic",
+            () -> DataComponentType.<Boolean>builder().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
+    public static final Supplier<DataComponentType<List<String>>> RELIC_CHIPS = COMPONENTS.register("relic_chips",
+            () -> DataComponentType.<List<String>>builder().persistent(Codec.STRING.listOf())
+                    .networkSynchronized(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list())).build());
+
     /** Cataclysm armor upgraded with Voidsteel at a Smithing Table. */
     public static final Supplier<DataComponentType<Boolean>> VOIDFORGED = COMPONENTS.register("voidforged",
             () -> DataComponentType.<Boolean>builder().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
@@ -284,6 +291,7 @@ public class CtcCore {
         event.registerBlock(Capabilities.ItemHandler.BLOCK, (level, pos, state, be, side) ->
                 be instanceof net.minecraft.world.level.block.entity.HopperBlockEntity h ? new net.neoforged.neoforge.items.wrapper.InvWrapper(h) : null, ELECTRIC_HOPPER.get());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, STATION_BE.get(), (be, side) -> be.automation);
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, Seismic.CHAMBER_BE.get(), (be, side) -> be.handler);
         // every block of a complete frame is a port: cables and hoppers on the frame reach the core
         event.registerBlock(Capabilities.EnergyStorage.BLOCK, (level, pos, state, be, side) -> {
             ResearchStationBlockEntity core = ResearchStationBlockEntity.findCore(level, pos, state);

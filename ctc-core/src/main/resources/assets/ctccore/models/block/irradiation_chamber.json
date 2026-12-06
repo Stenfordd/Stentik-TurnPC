@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "ctccore:block/irradiation_chamber_side",
+    "top": "ctccore:block/irradiation_chamber_top",
+    "bottom": "ctccore:block/irradiation_chamber_top"
+  }
+}

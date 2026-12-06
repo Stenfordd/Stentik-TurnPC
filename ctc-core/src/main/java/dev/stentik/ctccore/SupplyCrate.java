@@ -198,9 +198,22 @@ public class SupplyCrate extends BaseEntityBlock {
             }
             add(out, "ctccore:mastery_shard_cache", tier + (overcharged ? 1 : 0) + (jackpot ? 2 : 0));
             if (jackpot || r.nextFloat() < (overcharged ? 0.2f : 0.1f)) add(out, "ctccore:rift_trophy", 1);
+            // Relic chips: a stronger copy of a chip of this place (+1 level in the gear), never craftable
+            if (r.nextFloat() < (jackpot ? 0.5f : overcharged ? 0.12f : 0.05f)) out.add(ChipItem.relicOf(relicPool()[r.nextInt(relicPool().length)]));
             String unlock = unlockItem(place);
             if (unlock != null && (first || r.nextFloat() < 0.2f)) add(out, unlock, 1);
             return out;
+        }
+
+        private ChipType[] relicPool() {
+            return switch (place) {
+                case "moon" -> new ChipType[] { ChipType.LUNAR, ChipType.GRAVITY };
+                case "mars" -> new ChipType[] { ChipType.MARTIAN, ChipType.DUST };
+                case "mercury" -> new ChipType[] { ChipType.MERCURY, ChipType.FLARE };
+                case "venus" -> new ChipType[] { ChipType.ACID, ChipType.EMBER };
+                case "end" -> new ChipType[] { ChipType.VOID };
+                default -> new ChipType[] { ChipType.COPPER, ChipType.IRON, ChipType.EMBER, ChipType.TERRA, ChipType.KINETIC };
+            };
         }
 
         @Override

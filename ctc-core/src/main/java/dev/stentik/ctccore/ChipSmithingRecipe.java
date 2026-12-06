@@ -53,6 +53,7 @@ public class ChipSmithingRecipe implements SmithingRecipe {
         List<String> chips = new ArrayList<>(out.getOrDefault(CtcCore.CHIPS.get(), List.of()));
         chips.add(((ChipItem) input.template().getItem()).type.id);
         out.set(CtcCore.CHIPS.get(), chips);
+        Chips.implanted(out, input.template(), ((ChipItem) input.template().getItem()).type);
         return out;
     }
 

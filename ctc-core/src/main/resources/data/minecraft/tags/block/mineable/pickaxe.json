@@ -12,6 +12,7 @@
     {
       "id": "ctccore:seismic_drill",
       "required": false
-    }
+    },
+    "ctccore:irradiation_chamber"
   ]
 }

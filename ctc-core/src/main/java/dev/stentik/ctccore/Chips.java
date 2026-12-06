@@ -39,8 +39,33 @@ public final class Chips {
     /** 0 = not in this piece, else 1 + its Amplifiers. */
     public static int level(ItemStack stack, ChipType type) {
         if (!ChipType.has(stack, type)) return 0;
-        int l = rawLevel(stack, type) + Mastery.focusBonus(stack, type);   // 2.7 Chip Focus: one chip of a level 5 tool +1
+        int l = rawLevel(stack, type) + Mastery.focusBonus(stack, type)   // 2.7 Chip Focus: one chip of a level 5 tool +1
+                + (relic(stack, type) ? 1 : 0);                             // 2.8 Relic chip: +1
         return Math.min(type == ChipType.QUARRY ? type.maxLevel() : Chips.MAX_LEVEL + 1, l);
+    }
+
+    /** 2.8: the chip went in as a Relic chip. */
+    public static boolean relic(ItemStack stack, ChipType type) {
+        List<String> r = stack.get(CtcCore.RELIC_CHIPS.get());
+        return r != null && r.contains(type.id);
+    }
+
+    /** 2.8: a chip went into gear: remember it when it was a Relic. */
+    public static void implanted(ItemStack gear, ItemStack chip, ChipType type) {
+        if (!Boolean.TRUE.equals(chip.get(CtcCore.RELIC.get()))) return;
+        List<String> r = new java.util.ArrayList<>(gear.getOrDefault(CtcCore.RELIC_CHIPS.get(), List.of()));
+        if (!r.contains(type.id)) r.add(type.id);
+        gear.set(CtcCore.RELIC_CHIPS.get(), List.copyOf(r));
+    }
+
+    /** 2.8: a chip came out of gear: it stops being a Relic there. */
+    public static void removed(ItemStack gear, ChipType type) {
+        List<String> r = gear.get(CtcCore.RELIC_CHIPS.get());
+        if (r == null || !r.contains(type.id)) return;
+        List<String> left = new java.util.ArrayList<>(r);
+        left.remove(type.id);
+        if (left.isEmpty()) gear.remove(CtcCore.RELIC_CHIPS.get());
+        else gear.set(CtcCore.RELIC_CHIPS.get(), List.copyOf(left));
     }
 
     /** The level whether the chip is switched on or off. */

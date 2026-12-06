@@ -120,11 +120,18 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (stack.isEmpty()) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         int fuel = fuelValue(stack);
-        boolean cake = isCake(stack);
-        if (fuel <= 0 && !cake) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        boolean cake = isCake(stack), core = stack.is(Seismic.IRRADIATED_CORE.get());
+        if (fuel <= 0 && !cake && !core) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (level.isClientSide) return ItemInteractionResult.SUCCESS;
         if (!(level.getBlockEntity(pos) instanceof DrillBE be)) return ItemInteractionResult.FAIL;
-        if (cake) {
+        if (core) {
+            if (be.cores >= 4) {
+                player.displayClientMessage(Component.literal("Enough Irradiated Cores loaded.").withStyle(ChatFormatting.GRAY), true);
+                return ItemInteractionResult.SUCCESS;
+            }
+            be.cores++;
+            if (!player.getAbilities().instabuild) stack.shrink(1);
+        } else if (cake) {
             if (be.cake) {
                 player.displayClientMessage(Component.literal("A Blaze Cake is already loaded.").withStyle(ChatFormatting.GRAY), true);
                 return ItemInteractionResult.SUCCESS;
@@ -171,7 +178,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
     // ================= block entity =================
 
     public static class DrillBE extends GeneratingKineticBlockEntity {
-        int fuel, state, t, wave, integrity = 100, noPlayers;
+        int fuel, cores, state, t, wave, integrity = 100, noPlayers;
         boolean cake, overcharged;
         final Set<UUID> fighters = new LinkedHashSet<>();
         final List<UUID> mobs = new ArrayList<>();
@@ -197,6 +204,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
         protected void write(CompoundTag tag, HolderLookup.Provider lookup, boolean clientPacket) {
             super.write(tag, lookup, clientPacket);
             tag.putInt("fuel", fuel);
+            tag.putInt("cores", cores);
             tag.putInt("runState", state);
             tag.putInt("t", t);
             tag.putInt("wave", wave);
@@ -218,6 +226,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
         protected void read(CompoundTag tag, HolderLookup.Provider lookup, boolean clientPacket) {
             super.read(tag, lookup, clientPacket);
             fuel = tag.getInt("fuel");
+            cores = tag.getInt("cores");
             state = tag.getInt("runState");
             t = tag.getInt("t");
             wave = tag.getInt("wave");
@@ -234,7 +243,8 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
         }
 
         void status(Player p) {
-            String run = cake ? "Blaze Cake loaded (overcharged run)" : "Fuel " + fuel + " / " + RUN_FUEL + " for a run";
+            String run = (cake ? "Blaze Cake loaded (overcharged run)" : "Fuel " + fuel + " / " + RUN_FUEL + " for a run")
+                    + (level != null && Rifts.tier(level) >= 3 ? ", Irradiated Cores " + cores + " (1 per run here)" : "");
             p.displayClientMessage(Component.literal("Seismic Drill: " + run).withStyle(ChatFormatting.GOLD), true);
         }
 
@@ -270,6 +280,11 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
                         + "), or a Blaze Cake for an overcharged run.").withStyle(ChatFormatting.RED), true);
                 return;
             }
+            if (Rifts.tier(sl()) >= 3 && cores < 1) {
+                p.displayClientMessage(Component.literal("Here the drill also needs an Irradiated Core per run (Irradiation Chamber next to a running reactor).").withStyle(ChatFormatting.RED), true);
+                return;
+            }
+            if (Rifts.tier(sl()) >= 3) cores--;
             overcharged = cake;
             if (cake) cake = false;
             else fuel -= RUN_FUEL;

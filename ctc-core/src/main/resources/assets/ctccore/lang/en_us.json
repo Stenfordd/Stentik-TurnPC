@@ -646,5 +646,7 @@
   "block.ctccore.wall_copper_band": "Wall Copper Band",
   "block.ctccore.wall_lamp": "Wall Lamp",
   "block.ctccore.wall_gate": "Wall Gate",
-  "block.ctccore.gate_winch": "Gate Winch"
+  "block.ctccore.gate_winch": "Gate Winch",
+  "block.ctccore.irradiation_chamber": "Irradiation Chamber",
+  "item.ctccore.irradiated_core": "Irradiated Core"
 }

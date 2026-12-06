@@ -18,6 +18,7 @@ public class ChipItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+        if (relic(stack)) lines.add(Component.literal("Relic: +1 level in the gear it goes into (up to V)").withStyle(ChatFormatting.GOLD));
         lines.add(Component.translatable(type.basic() ? "ctccore.chip.hint_basic" : "ctccore.chip.hint").withStyle(ChatFormatting.DARK_GRAY));
         if (type == ChipType.LUMBER || type == ChipType.VEIN || type == ChipType.HARVEST) {
             String g = type == ChipType.LUMBER ? "weapon" : "tool";
@@ -35,6 +36,23 @@ public class ChipItem extends Item {
 
     @Override
     public boolean isFoil(ItemStack stack) {
-        return type.boss;
+        return type.boss || relic(stack);
+    }
+
+    /** 2.8: Relic chips come only from Seismic Drill crates. */
+    public static boolean relic(ItemStack stack) {
+        return Boolean.TRUE.equals(stack.get(CtcCore.RELIC.get()));
+    }
+
+    public static ItemStack relicOf(ChipType type) {
+        ItemStack s = new ItemStack(CtcCore.CHIP_ITEMS.get(type).get());
+        s.set(CtcCore.RELIC.get(), true);
+        return s;
+    }
+
+    @Override
+    public Component getName(ItemStack stack) {
+        Component name = super.getName(stack);
+        return relic(stack) ? Component.literal("Relic ").append(name).withStyle(ChatFormatting.GOLD) : name;
     }
 }
