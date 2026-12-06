@@ -29,6 +29,17 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class Armors {
     public static final DeferredRegister<ArmorMaterial> MATERIALS = DeferredRegister.create(Registries.ARMOR_MATERIAL, CtcCore.MODID);
     public static final List<DeferredItem<?>> ALL = new ArrayList<>();
+    /** 2.8: with GeckoLib in the pack, these sets render as 3D GeckoLib armor (assets/ctccore/geo/armor). */
+    public static final boolean GEO = net.neoforged.fml.ModList.get().isLoaded("geckolib");
+    public static final List<String> GEO_SETS = List.of("steel", "titanium", "tungsten", "voidsteel");
+
+    /** Whether this stack is a piece of the GeckoLib armor (checked by id, no GeckoLib classes). */
+    public static boolean geo(net.minecraft.world.item.ItemStack s) {
+        if (!GEO || !(s.getItem() instanceof ArmorItem)) return false;
+        String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).toString();
+        for (String set : GEO_SETS) if (id.startsWith("ctccore:" + set + "_")) return true;
+        return false;
+    }
     public static final Map<String, DeferredItem<ArmorItem>[]> SETS = new java.util.LinkedHashMap<>();
 
     private static Ingredient repair(String id) {
@@ -50,7 +61,8 @@ public final class Armors {
         for (int i = 0; i < 4; i++) {
             ArmorItem.Type type = types[i];
             items[i] = CtcCore.ITEMS.register(name + "_" + suffix[i],
-                    () -> new ArmorItem(material, type, new Item.Properties().durability(type.getDurability(durability))));
+                    () -> GEO && GEO_SETS.contains(name) ? GeoArmors.item(material, type, new Item.Properties().durability(type.getDurability(durability)), name)
+                            : new ArmorItem(material, type, new Item.Properties().durability(type.getDurability(durability))));
             ALL.add(items[i]);
         }
         SETS.put(name, items);

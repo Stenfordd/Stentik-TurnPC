@@ -35,6 +35,8 @@ dependencies {
     compileOnly files('libs/jei.jar')
     compileOnly files('libs/bluemap.jar')
     compileOnly files('libs/flow-math.jar')
+    // GeckoLib for the 2.8 3D armor, downloaded by the workflow (in the pack at runtime)
+    compileOnly files('libs/geckolib.jar')
 }
 
 tasks.withType(JavaCompile).configureEach {

@@ -86,7 +86,7 @@ public class ClientSetup {
         public static void extensions(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
             for (String tier : dev.stentik.ctccore.client.ArmorModels.TIERS) {
                 var items = Armors.SETS.get(tier);
-                if (items == null) continue;
+                if (items == null || (Armors.GEO && Armors.GEO_SETS.contains(tier))) continue;   // 2.8: GeckoLib draws these
                 event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
                     @Override
                     public net.minecraft.client.model.HumanoidModel<?> getHumanoidArmorModel(net.minecraft.world.entity.LivingEntity entity,

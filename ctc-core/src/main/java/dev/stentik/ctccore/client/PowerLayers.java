@@ -86,7 +86,7 @@ public class PowerLayers extends RenderLayer<AbstractClientPlayer, PlayerModel<A
             float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
         if (p.isInvisible()) return;
         ItemStack chest = p.getItemBySlot(EquipmentSlot.CHEST);
-        if (ChipType.has(chest, ChipType.JETPACK)) {
+        if (ChipType.has(chest, ChipType.JETPACK) && !dev.stentik.ctccore.Armors.geo(chest)) {   // 2.8: GeckoLib armor has its own jetpack
             pose.pushPose();
             getParentModel().body.translateAndRotate(pose);
             jetpack.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(JET_TEX)), light, OverlayTexture.NO_OVERLAY);
@@ -94,7 +94,7 @@ public class PowerLayers extends RenderLayer<AbstractClientPlayer, PlayerModel<A
         }
         for (EquipmentSlot slot : new EquipmentSlot[] { EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET }) {
             ItemStack s = p.getItemBySlot(slot);
-            if (!(s.getItem() instanceof ArmorItem) || !Energy.titanium(s) || !Energy.charged(s)) continue;
+            if (!(s.getItem() instanceof ArmorItem) || !Energy.titanium(s) || !Energy.charged(s) || dev.stentik.ctccore.Armors.geo(s)) continue;
             HumanoidModel<AbstractClientPlayer> m = slot == EquipmentSlot.LEGS ? inner : outer;
             getParentModel().copyPropertiesTo(m);
             m.setAllVisible(false);

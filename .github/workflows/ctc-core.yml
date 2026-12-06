@@ -38,6 +38,9 @@ jobs:
           curl -fsSL "$url" -o ctc-core/libs/bluemap.jar
           unzip -j -o ctc-core/libs/bluemap.jar 'META-INF/jarjar/flow-math-*.jar' -d tmp-ponder
           mv tmp-ponder/flow-math-*.jar ctc-core/libs/flow-math.jar
+          # GeckoLib (2.8 3D armor), the same version as in the pack, compile only
+          url=$(curl -fsSL 'https://api.modrinth.com/v2/project/geckolib/version?loaders=%5B%22neoforge%22%5D&game_versions=%5B%221.21.1%22%5D' | jq -r '[.[].files[] | select(.filename == "geckolib-neoforge-1.21.1-4.9.3.jar")][0].url')
+          curl -fsSL "$url" -o ctc-core/libs/geckolib.jar
       - name: Check event subscribers (client classes are not loaded by the boot test)
         working-directory: ctc-core
         run: |

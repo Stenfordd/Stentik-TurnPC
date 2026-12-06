@@ -66,6 +66,16 @@ public final class CreateMachines {
         return be instanceof com.simibubi.create.content.kinetics.base.KineticBlockEntity k && k.getSpeed() != 0;
     }
 
+    /** /ctctest wave: the nearest running drill within 64 blocks sends its next wave now. */
+    static boolean skipWave(ServerLevel level, BlockPos at) {
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(-64, -16, -64), at.offset(64, 16, 64))) {
+            if (!(level.getBlockEntity(p) instanceof SeismicDrill.DrillBE be) || be.state != SeismicDrill.RUNNING) continue;
+            if (be.wave < SeismicDrill.WAVES) be.t = be.wave * SeismicDrill.WAVE_TICKS + 39;
+            return true;
+        }
+        return false;
+    }
+
     static boolean isWinch(BlockState s) {
         return s.is(WINCH.get());
     }
