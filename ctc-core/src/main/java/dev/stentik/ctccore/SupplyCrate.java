@@ -77,7 +77,7 @@ public class SupplyCrate extends BaseEntityBlock {
     }
 
     /** What each place unlocks with its first won run. */
-    static String unlock(String place) {
+    static String unlockItem(String place) {
         return switch (place) {
             case "wilds" -> "ctccore:resonant_core";
             case "moon" -> "ctccore:nav_data_mars";
@@ -198,7 +198,7 @@ public class SupplyCrate extends BaseEntityBlock {
             }
             add(out, "ctccore:mastery_shard_cache", tier + (overcharged ? 1 : 0) + (jackpot ? 2 : 0));
             if (jackpot || r.nextFloat() < (overcharged ? 0.2f : 0.1f)) add(out, "ctccore:rift_trophy", 1);
-            String unlock = unlock(place);
+            String unlock = unlockItem(place);
             if (unlock != null && (first || r.nextFloat() < 0.2f)) add(out, unlock, 1);
             return out;
         }
