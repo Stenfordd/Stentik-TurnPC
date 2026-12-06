@@ -1,0 +1,19 @@
+{
+  "display": {
+    "icon": {
+      "id": "ctccore:resonant_core"
+    },
+    "title": "Resonance",
+    "description": "Stabilize the End portal with a Resonant Core.",
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "ctccore:drill_defended"
+}

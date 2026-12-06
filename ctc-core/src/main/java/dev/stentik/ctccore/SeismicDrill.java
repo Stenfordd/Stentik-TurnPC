@@ -1,0 +1,584 @@
+package dev.stentik.ctccore;
+
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+import com.simibubi.create.content.kinetics.base.GeneratingKineticBlockEntity;
+import com.simibubi.create.content.kinetics.base.HorizontalKineticBlock;
+import com.simibubi.create.foundation.block.IBE;
+import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * 2.8 Seismic Drill: one block that goes on an Anomaly Core. Load it with fuel (16 coal / charcoal, 2 coal blocks or a
+ * diesel bucket for a run; a Blaze Cake for an overcharged run with more ore, a Relic chance and harder waves) and
+ * right-click it with an empty hand. A run is 6 waves, one a minute: a swarm for the turrets, Drill Breakers that go for
+ * the machine, snipers further out, Combo Elites (2 chips) from the Moon on or in overcharged runs, and a Rift Champion
+ * at the end. Kill the champion to finish the run. If the breakers wreck the drill (integrity 0) it overheats and the run
+ * fails, but nothing is destroyed. While running, the drill turns its side shafts (Create rotation) for turrets and traps.
+ * After a win a Supply Crate appears; sneak-right-click the drill within 30 s to Push Your Luck: one more hard wave,
+ * and if you hold out the crate gets a jackpot.
+ */
+public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicDrill.DrillBE> {
+    public static final int RPM = 32, CAPACITY = 64;   // 64 SU per RPM -> 2048 SU while running
+    public static final int RUN_FUEL = 16, WAVES = 6, WAVE_TICKS = 1200;
+    public static final int IDLE = 0, RUNNING = 1, PUSH_WINDOW = 2, BONUS = 3;
+
+    public SeismicDrill(Properties p) {
+        super(p);
+    }
+
+    @Override
+    public Direction.Axis getRotationAxis(BlockState state) {
+        return state.getValue(HORIZONTAL_FACING).getClockWise().getAxis();
+    }
+
+    @Override
+    public boolean hasShaftTowards(LevelReader level, BlockPos pos, BlockState state, Direction face) {
+        return face.getAxis() == getRotationAxis(state);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        BlockState below = ctx.getLevel().getBlockState(ctx.getClickedPos().below());
+        if (!below.is(Seismic.CORE.get())) {
+            if (ctx.getPlayer() != null && !ctx.getLevel().isClientSide)
+                ctx.getPlayer().displayClientMessage(Component.literal("The Seismic Drill only goes on an Anomaly Core.").withStyle(ChatFormatting.RED), true);
+            return null;
+        }
+        return defaultBlockState().setValue(HORIZONTAL_FACING, ctx.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+        return level.getBlockState(pos.below()).is(Seismic.CORE.get());
+    }
+
+    @Override
+    protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof DrillBE be && be.state != IDLE && be.state != PUSH_WINDOW) return 0;
+        return super.getDestroyProgress(state, player, level, pos);
+    }
+
+    @Override
+    public Class<DrillBE> getBlockEntityClass() {
+        return DrillBE.class;
+    }
+
+    @Override
+    public BlockEntityType<? extends DrillBE> getBlockEntityType() {
+        return Seismic.DRILL_BE.get();
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (stack.isEmpty()) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        int fuel = fuelValue(stack);
+        boolean cake = isCake(stack);
+        if (fuel <= 0 && !cake) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (level.isClientSide) return ItemInteractionResult.SUCCESS;
+        if (!(level.getBlockEntity(pos) instanceof DrillBE be)) return ItemInteractionResult.FAIL;
+        if (cake) {
+            if (be.cake) {
+                player.displayClientMessage(Component.literal("A Blaze Cake is already loaded.").withStyle(ChatFormatting.GRAY), true);
+                return ItemInteractionResult.SUCCESS;
+            }
+            be.cake = true;
+            if (!player.getAbilities().instabuild) stack.shrink(1);
+        } else {
+            if (be.fuel >= RUN_FUEL * 4) {
+                player.displayClientMessage(Component.literal("The fuel tank is full.").withStyle(ChatFormatting.GRAY), true);
+                return ItemInteractionResult.SUCCESS;
+            }
+            be.fuel += fuel;
+            if (!player.getAbilities().instabuild) {
+                ItemStack rest = stack.getCraftingRemainingItem();
+                stack.shrink(1);
+                if (!rest.isEmpty() && !player.getInventory().add(rest)) player.drop(rest, false);
+            }
+        }
+        level.playSound(null, pos, SoundEvents.BLAZE_SHOOT, SoundSource.BLOCKS, 0.4f, 1.6f);
+        be.status(player);
+        be.setChanged();
+        return ItemInteractionResult.SUCCESS;
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (level.isClientSide) return InteractionResult.SUCCESS;
+        if (level.getBlockEntity(pos) instanceof DrillBE be && player instanceof ServerPlayer sp) be.use(sp);
+        return InteractionResult.SUCCESS;
+    }
+
+    static int fuelValue(ItemStack s) {
+        if (s.is(Items.COAL) || s.is(Items.CHARCOAL)) return 1;
+        if (s.is(Items.COAL_BLOCK)) return 8;
+        String id = BuiltInRegistries.ITEM.getKey(s.getItem()).toString();
+        if (id.endsWith("_bucket") && (id.contains("diesel") || id.contains("gasoline") || id.contains("biodiesel"))) return RUN_FUEL;
+        return 0;
+    }
+
+    static boolean isCake(ItemStack s) {
+        return BuiltInRegistries.ITEM.getKey(s.getItem()).toString().equals("create:blaze_cake");
+    }
+
+    // ================= block entity =================
+
+    public static class DrillBE extends GeneratingKineticBlockEntity {
+        int fuel, state, t, wave, integrity = 100, noPlayers;
+        boolean cake, overcharged;
+        final Set<UUID> fighters = new LinkedHashSet<>();
+        final List<UUID> mobs = new ArrayList<>();
+        UUID champion;
+        BlockPos crate;
+        private ServerBossEvent bar;
+
+        public DrillBE(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+            super(type, pos, state);
+        }
+
+        @Override
+        public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+            super.addBehaviours(behaviours);
+        }
+
+        @Override
+        public float getGeneratedSpeed() {
+            return state == RUNNING || state == BONUS ? RPM : 0;
+        }
+
+        @Override
+        protected void write(CompoundTag tag, HolderLookup.Provider lookup, boolean clientPacket) {
+            super.write(tag, lookup, clientPacket);
+            tag.putInt("fuel", fuel);
+            tag.putInt("runState", state);
+            tag.putInt("t", t);
+            tag.putInt("wave", wave);
+            tag.putInt("integrity", integrity);
+            tag.putBoolean("cake", cake);
+            tag.putBoolean("overcharged", overcharged);
+            if (clientPacket) return;
+            ListTag f = new ListTag();
+            for (UUID u : fighters) f.add(NbtUtils.createUUID(u));
+            tag.put("fighters", f);
+            ListTag m = new ListTag();
+            for (UUID u : mobs) m.add(NbtUtils.createUUID(u));
+            tag.put("mobs", m);
+            if (champion != null) tag.putUUID("champion", champion);
+            if (crate != null) tag.putLong("crate", crate.asLong());
+        }
+
+        @Override
+        protected void read(CompoundTag tag, HolderLookup.Provider lookup, boolean clientPacket) {
+            super.read(tag, lookup, clientPacket);
+            fuel = tag.getInt("fuel");
+            state = tag.getInt("runState");
+            t = tag.getInt("t");
+            wave = tag.getInt("wave");
+            integrity = tag.contains("integrity") ? tag.getInt("integrity") : 100;
+            cake = tag.getBoolean("cake");
+            overcharged = tag.getBoolean("overcharged");
+            if (clientPacket) return;
+            fighters.clear();
+            for (Tag x : tag.getList("fighters", Tag.TAG_INT_ARRAY)) fighters.add(NbtUtils.loadUUID(x));
+            mobs.clear();
+            for (Tag x : tag.getList("mobs", Tag.TAG_INT_ARRAY)) mobs.add(NbtUtils.loadUUID(x));
+            champion = tag.hasUUID("champion") ? tag.getUUID("champion") : null;
+            crate = tag.contains("crate") ? BlockPos.of(tag.getLong("crate")) : null;
+        }
+
+        void status(Player p) {
+            String run = cake ? "Blaze Cake loaded (overcharged run)" : "Fuel " + fuel + " / " + RUN_FUEL + " for a run";
+            p.displayClientMessage(Component.literal("Seismic Drill: " + run).withStyle(ChatFormatting.GOLD), true);
+        }
+
+        private ServerLevel sl() {
+            return (ServerLevel) level;
+        }
+
+        private Vec3 centre() {
+            return Vec3.atCenterOf(worldPosition);
+        }
+
+        private void say(String text, ChatFormatting color) {
+            for (ServerPlayer p : sl().players())
+                if (p.distanceToSqr(centre()) < 80 * 80) p.sendSystemMessage(Component.literal(text).withStyle(color));
+        }
+
+        void use(ServerPlayer p) {
+            if (state == PUSH_WINDOW && p.isShiftKeyDown()) {
+                pushLuck();
+                return;
+            }
+            if (state == RUNNING || state == BONUS) {
+                p.displayClientMessage(Component.literal("Defend the drill! Integrity " + integrity + "%").withStyle(ChatFormatting.RED), true);
+                return;
+            }
+            Rifts.Rift rift = Rifts.at(sl(), worldPosition.below());
+            if (rift == null || rift.runs <= 0) {
+                p.displayClientMessage(Component.literal("This anomaly is exhausted. Find another one with the Seismic Scanner.").withStyle(ChatFormatting.GRAY), true);
+                return;
+            }
+            if (!cake && fuel < RUN_FUEL) {
+                p.displayClientMessage(Component.literal("Needs fuel: 16 coal or charcoal, 2 coal blocks or a diesel bucket (" + fuel + "/" + RUN_FUEL
+                        + "), or a Blaze Cake for an overcharged run.").withStyle(ChatFormatting.RED), true);
+                return;
+            }
+            overcharged = cake;
+            if (cake) cake = false;
+            else fuel -= RUN_FUEL;
+            state = RUNNING;
+            t = 0;
+            wave = 0;
+            integrity = 100;
+            noPlayers = 0;
+            champion = null;
+            fighters.clear();
+            mobs.clear();
+            fighters.add(p.getUUID());
+            sl().playSound(null, worldPosition, SoundEvents.WARDEN_SONIC_CHARGE, SoundSource.BLOCKS, 2f, 0.5f);
+            say(overcharged ? "The drill roars to life, overcharged! Defend it for 6 waves." : "The drill bites into the rift. Defend it for 6 waves!", ChatFormatting.GOLD);
+            updateGeneratedRotation();
+            sendData();
+            setChanged();
+        }
+
+        @Override
+        public void tick() {
+            super.tick();
+            if (level == null) return;
+            if (level.isClientSide) {
+                if ((state == RUNNING || state == BONUS) && level.getRandom().nextInt(3) == 0)
+                    level.addParticle(ParticleTypes.LARGE_SMOKE, worldPosition.getX() + 0.5, worldPosition.getY() + 1.1, worldPosition.getZ() + 0.5, 0, 0.05, 0);
+                return;
+            }
+            if (state == IDLE) {
+                hideBar();
+                return;
+            }
+            t++;
+            if (state == PUSH_WINDOW) {
+                if (t >= 600) {
+                    state = IDLE;
+                    setChanged();
+                }
+                return;
+            }
+            if (t % 20 == 0) second();
+            if (state == RUNNING && wave < WAVES && t >= wave * WAVE_TICKS + 40) {
+                spawnWave(wave);
+                wave++;
+                setChanged();
+            }
+        }
+
+        private void second() {
+            ServerLevel l = sl();
+            Vec3 c = centre();
+            int near = 0;
+            for (ServerPlayer p : l.players()) {
+                double d = p.distanceToSqr(c);
+                if (d < 48 * 48 && !p.isSpectator()) fighters.add(p.getUUID());
+                if (d < 64 * 64 && !p.isSpectator()) near++;
+            }
+            noPlayers = near == 0 ? noPlayers + 1 : 0;
+            if (noPlayers >= 30) {
+                fail("Nobody defended the drill. The run is lost.");
+                return;
+            }
+            mobs.removeIf(u -> !(l.getEntity(u) instanceof Mob m) || !m.isAlive());
+            for (UUID u : mobs) {
+                if (!(l.getEntity(u) instanceof Mob m)) continue;
+                if (m.getTags().contains(Seismic.BREAKER)) {
+                    if (m.distanceToSqr(c) <= 3.2 * 3.2) {
+                        integrity -= overcharged ? 4 : 3;
+                        m.swing(InteractionHand.MAIN_HAND);
+                        l.playSound(null, worldPosition, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.4f, 1.4f);
+                        l.sendParticles(ParticleTypes.CRIT, c.x, c.y + 0.5, c.z, 6, 0.4, 0.4, 0.4, 0.1);
+                    } else if (m.getTarget() == null || m.getTarget().distanceToSqr(m) > 36) {
+                        m.setTarget(null);
+                        m.getNavigation().moveTo(c.x, c.y, c.z, 1.1);
+                    }
+                } else if (m.getTarget() == null) {
+                    Player target = l.getNearestPlayer(m, 40);
+                    if (target != null && !target.isCreative() && !target.isSpectator()) m.setTarget(target);
+                }
+            }
+            updateBar(near);
+            if (integrity <= 0) {
+                l.sendParticles(ParticleTypes.LAVA, c.x, c.y + 0.5, c.z, 30, 0.5, 0.5, 0.5, 0.2);
+                l.playSound(null, worldPosition, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 1.5f, 0.8f);
+                fail("The drill overheated! The run failed, nothing was destroyed.");
+                return;
+            }
+            boolean champDead = champion == null ? mobs.isEmpty() : !(l.getEntity(champion) instanceof Mob m && m.isAlive());
+            if (state == RUNNING && wave >= WAVES && champDead) succeed();
+            else if (state == BONUS && champDead) jackpot();
+            else if (state == RUNNING && t > WAVES * WAVE_TICKS + 4 * 1200) fail("The rift closed before the champion fell. The run failed.");
+            else if (state == BONUS && t > 3 * 1200) fail("The bonus wave was too much. The crate keeps its normal loot.");
+            setChanged();
+        }
+
+        private void updateBar(int near) {
+            if (bar == null) bar = new ServerBossEvent(Component.literal("Seismic Drill"), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10);
+            String title = state == BONUS ? "Push Your Luck!" : "Seismic Drill  Wave " + Math.max(1, wave) + "/" + WAVES + (overcharged ? "  (overcharged)" : "");
+            bar.setName(Component.literal(title + "  Integrity " + Math.max(0, integrity) + "%"));
+            bar.setProgress(Math.max(0, integrity) / 100f);
+            Vec3 c = centre();
+            for (ServerPlayer p : sl().players()) {
+                if (p.distanceToSqr(c) < 64 * 64) bar.addPlayer(p);
+                else bar.removePlayer(p);
+            }
+        }
+
+        private void hideBar() {
+            if (bar != null) {
+                bar.removeAllPlayers();
+                bar = null;
+            }
+        }
+
+        @Override
+        public void remove() {
+            hideBar();
+            super.remove();
+        }
+
+        private void despawnMobs() {
+            ServerLevel l = sl();
+            for (UUID u : mobs) {
+                Entity e = l.getEntity(u);
+                if (e != null && e.isAlive()) {
+                    l.sendParticles(ParticleTypes.POOF, e.getX(), e.getY() + 1, e.getZ(), 8, 0.3, 0.5, 0.3, 0.02);
+                    e.discard();
+                }
+            }
+            mobs.clear();
+        }
+
+        private void fail(String why) {
+            despawnMobs();
+            if (state == BONUS && crate != null && level.getBlockEntity(crate) instanceof SupplyCrate.CrateBE cb) cb.unlock(false);
+            state = IDLE;
+            champion = null;
+            hideBar();
+            say(why, ChatFormatting.RED);
+            updateGeneratedRotation();
+            sendData();
+            setChanged();
+        }
+
+        private void succeed() {
+            ServerLevel l = sl();
+            despawnMobs();
+            Rifts.Rift rift = Rifts.at(l, worldPosition.below());
+            if (rift != null) Rifts.used(l, rift);
+            Rifts data = Rifts.get(l);
+            boolean first = !data.firstDone;
+            data.firstDone = true;
+            data.setDirty();
+            crate = placeCrate(first);
+            state = PUSH_WINDOW;
+            t = 0;
+            champion = null;
+            hideBar();
+            l.playSound(null, worldPosition, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.BLOCKS, 1f, 1f);
+            say("Run complete! Open the Supply Crate. Sneak + right-click the drill within 30 s to Push Your Luck: one more hard wave for a jackpot.", ChatFormatting.GREEN);
+            for (UUID u : fighters) if (l.getPlayerByUUID(u) instanceof ServerPlayer p) Seismic.advancement(p, "drill_defended");
+            updateGeneratedRotation();
+            sendData();
+            setChanged();
+        }
+
+        private BlockPos placeCrate(boolean first) {
+            ServerLevel l = sl();
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                BlockPos p = worldPosition.relative(d);
+                if (l.getBlockState(p).canBeReplaced() && l.getBlockState(p.below()).isSolid()) {
+                    l.setBlock(p, Seismic.CRATE.get().defaultBlockState(), Block.UPDATE_ALL);
+                    if (l.getBlockEntity(p) instanceof SupplyCrate.CrateBE cb) cb.setup(fighters, Rifts.place(l), Rifts.tier(l), overcharged, first);
+                    l.sendParticles(ParticleTypes.HAPPY_VILLAGER, p.getX() + 0.5, p.getY() + 0.8, p.getZ() + 0.5, 12, 0.4, 0.4, 0.4, 0);
+                    return p;
+                }
+            }
+            return null;
+        }
+
+        private void pushLuck() {
+            if (crate == null || !(level.getBlockEntity(crate) instanceof SupplyCrate.CrateBE cb)) return;
+            cb.locked = true;
+            cb.setChanged();
+            state = BONUS;
+            t = 0;
+            integrity = 100;
+            noPlayers = 0;
+            say("You pushed your luck! Hold out against one more wave...", ChatFormatting.DARK_RED);
+            sl().playSound(null, worldPosition, SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 1f, 1.2f);
+            spawnWave(WAVES);
+            updateGeneratedRotation();
+            sendData();
+            setChanged();
+        }
+
+        private void jackpot() {
+            despawnMobs();
+            if (crate != null && level.getBlockEntity(crate) instanceof SupplyCrate.CrateBE cb) cb.unlock(true);
+            state = IDLE;
+            champion = null;
+            hideBar();
+            sl().playSound(null, worldPosition, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 1f, 0.8f);
+            say("Jackpot! The Supply Crate got an extra roll.", ChatFormatting.GOLD);
+            updateGeneratedRotation();
+            sendData();
+            setChanged();
+        }
+
+        // ---------- waves ----------
+
+        private void spawnWave(int k) {
+            ServerLevel l = sl();
+            int tier = Math.max(1, Rifts.tier(l));
+            int players = (int) l.players().stream().filter(p -> p.distanceToSqr(centre()) < 64 * 64).count();
+            double scale = 1 + 0.5 * Math.max(0, players - 1);
+            boolean last = k == WAVES - 1, bonus = k >= WAVES;
+            int swarm = (int) Math.round((3 + k) * scale), breakers = (int) Math.round((1 + k / 2) * scale);
+            int snipers = k >= 1 ? (int) Math.round((1 + k / 3) * scale) : 0;
+            int elites = (tier >= 2 || overcharged) && k >= 2 ? (int) Math.round((1 + (overcharged ? 1 : 0)) * scale) : 0;
+            if (bonus) {
+                swarm = (int) Math.round(4 * scale);
+                breakers = (int) Math.round(2 * scale);
+                snipers = (int) Math.round(2 * scale);
+                elites = (int) Math.round(2 * scale);
+            }
+            String place = Rifts.place(l);
+            for (int i = 0; i < swarm; i++) spawn(pick(l.random, place.equals("moon") ? new EntityType<?>[] { EntityType.ZOMBIE, EntityType.STRAY, EntityType.SPIDER }
+                    : new EntityType<?>[] { EntityType.ZOMBIE, EntityType.HUSK, EntityType.SPIDER }), 12, 22, tier, 0, null);
+            for (int i = 0; i < breakers; i++) spawn(EntityType.VINDICATOR, 12, 20, tier, 0, Seismic.BREAKER);
+            for (int i = 0; i < snipers; i++) spawn(place.equals("moon") ? EntityType.STRAY : EntityType.SKELETON, 20, 28, tier, 0, null);
+            for (int i = 0; i < elites; i++) spawn(pick(l.random, new EntityType<?>[] { EntityType.ZOMBIE, EntityType.WITHER_SKELETON }), 14, 24, tier, 2, null);
+            if (last || bonus) {
+                Mob champ = spawn(place.equals("end") ? EntityType.WITHER_SKELETON : EntityType.RAVAGER, 14, 22, tier, 3, Seismic.CHAMPION);
+                if (champ != null) {
+                    champion = champ.getUUID();
+                    var hp = champ.getAttribute(Attributes.MAX_HEALTH);
+                    if (hp != null) {
+                        hp.addPermanentModifier(new AttributeModifier(CtcCore.id("rift_champion"), (bonus ? 1.5 : 1.0) * (1 + 0.5 * tier), AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+                        champ.setHealth(champ.getMaxHealth());
+                    }
+                    champ.setCustomName(Component.literal(bonus ? "Rift Overlord" : "Rift Champion").withStyle(ChatFormatting.GOLD));
+                    champ.setCustomNameVisible(true);
+                    champ.addEffect(new MobEffectInstance(MobEffects.GLOWING, 20 * 60 * 30, 0, false, false));
+                    say((bonus ? "The Rift Overlord" : "The Rift Champion") + " has appeared!", ChatFormatting.DARK_PURPLE);
+                }
+            }
+            l.playSound(null, worldPosition, SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 4f, 1f);
+        }
+
+        private static EntityType<?> pick(RandomSource r, EntityType<?>[] types) {
+            return types[r.nextInt(types.length)];
+        }
+
+        private Mob spawn(EntityType<?> type, int rmin, int rmax, int tier, int chips, String tag) {
+            ServerLevel l = sl();
+            BlockPos at = spot(rmin, rmax);
+            if (at == null) return null;
+            if (!(type.create(l) instanceof Mob m)) return null;
+            m.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, l.random.nextFloat() * 360, 0);
+            m.finalizeSpawn(l, l.getCurrentDifficultyAt(at), MobSpawnType.EVENT, null);
+            m.setPersistenceRequired();
+            m.addTag(Seismic.RIFT_MOB);
+            if (tag != null) m.addTag(tag);
+            m.getPersistentData().putLong("ctcRiftDrill", worldPosition.asLong());
+            // undead keep their helmet so the sun does not do the defending
+            if (m.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
+                m.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
+                m.setDropChance(EquipmentSlot.HEAD, 0);
+            }
+            double boost = 0.25 * (tier - 1) + (overcharged ? 0.25 : 0);
+            var hp = m.getAttribute(Attributes.MAX_HEALTH);
+            if (hp != null && boost > 0) {
+                hp.addPermanentModifier(new AttributeModifier(CtcCore.id("rift_mob"), boost, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+                m.setHealth(m.getMaxHealth());
+            }
+            if (chips > 0) {
+                ChipType[] pool = Elites.planet(l);
+                if (pool == null) pool = Rifts.place(l).equals("end") ? new ChipType[] { ChipType.VOID, ChipType.EMBER, ChipType.KINETIC }
+                        : new ChipType[] { ChipType.COPPER, ChipType.IRON, ChipType.EMBER, ChipType.TERRA, ChipType.KINETIC };
+                List<ChipType> pick = new ArrayList<>();
+                for (int i = 0; i < chips; i++) pick.add(pool[l.random.nextInt(pool.length)]);
+                Elites.equip(m, pick, true);
+            }
+            l.addFreshEntity(m);
+            Player target = l.getNearestPlayer(m, 48);
+            if (target != null && !target.isCreative() && !target.isSpectator() && (tag == null || !tag.equals(Seismic.BREAKER))) m.setTarget(target);
+            l.sendParticles(ParticleTypes.REVERSE_PORTAL, m.getX(), m.getY() + 1, m.getZ(), 20, 0.3, 0.6, 0.3, 0.05);
+            mobs.add(m.getUUID());
+            return m;
+        }
+
+        /** A safe spot rmin..rmax blocks away: solid ground, two blocks of air, no liquid, not far above or below the drill. */
+        private BlockPos spot(int rmin, int rmax) {
+            ServerLevel l = sl();
+            RandomSource r = l.random;
+            for (int i = 0; i < 32; i++) {
+                double a = r.nextDouble() * Math.PI * 2, d = rmin + r.nextDouble() * (rmax - rmin);
+                int x = worldPosition.getX() + (int) Math.round(Math.cos(a) * d), z = worldPosition.getZ() + (int) Math.round(Math.sin(a) * d);
+                if (!l.hasChunk(x >> 4, z >> 4)) continue;
+                int y = l.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+                BlockPos p = new BlockPos(x, y, z);
+                if (Math.abs(y - worldPosition.getY()) > 12) continue;
+                BlockState below = l.getBlockState(p.below());
+                if (!below.isFaceSturdy(l, p.below(), Direction.UP) || !below.getFluidState().isEmpty()) continue;
+                if (!l.getBlockState(p).isAir() || !l.getBlockState(p.above()).isAir()) continue;
+                return p;
+            }
+            return null;
+        }
+    }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=true": {
+      "model": "ctccore:block/anomaly_core"
+    },
+    "active=false": {
+      "model": "ctccore:block/anomaly_core_off"
+    }
+  }
+}

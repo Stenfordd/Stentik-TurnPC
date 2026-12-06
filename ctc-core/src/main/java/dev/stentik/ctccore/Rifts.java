@@ -1,0 +1,309 @@
+package dev.stentik.ctccore;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+/**
+ * 2.8 Seismic anomalies (rifts): a long tectonic crack in a stony basin with basalt / blackstone ridges and crystals,
+ * a crack lined with layered coloured glass, a 3x3 platform with the Anomaly Core for the Seismic Drill and a beam.
+ * They are found with the Seismic Scanner: the nearest one in the dimension, or a new one 350-800 blocks away
+ * (in the Overworld only outside the Wall, in the End only out on the outer islands). The rift is built in the world
+ * when a player comes near, fitted to the ground there. Each one lasts 2-3 drill runs.
+ */
+@EventBusSubscriber(modid = CtcCore.MODID, bus = EventBusSubscriber.Bus.GAME)
+public final class Rifts extends SavedData {
+    public static final class Rift {
+        public int x, y = Integer.MIN_VALUE, z, runs;
+        public boolean built, northSouth;
+
+        public BlockPos core() {
+            return new BlockPos(x, y, z);
+        }
+    }
+
+    public final List<Rift> list = new ArrayList<>();
+    /** The first successful run in this dimension unlocks something (Resonant Core, navigation data ...). */
+    public boolean firstDone;
+
+    private static final Factory<Rifts> FACTORY = new Factory<>(Rifts::new, Rifts::load, null);
+
+    public static Rifts get(ServerLevel level) {
+        return level.getDataStorage().computeIfAbsent(FACTORY, "ctccore_rifts");
+    }
+
+    private static Rifts load(CompoundTag tag, HolderLookup.Provider lookup) {
+        Rifts r = new Rifts();
+        for (Tag t : tag.getList("rifts", Tag.TAG_COMPOUND)) {
+            CompoundTag c = (CompoundTag) t;
+            Rift rift = new Rift();
+            rift.x = c.getInt("x");
+            rift.y = c.getInt("y");
+            rift.z = c.getInt("z");
+            rift.runs = c.getInt("runs");
+            rift.built = c.getBoolean("built");
+            rift.northSouth = c.getBoolean("ns");
+            r.list.add(rift);
+        }
+        r.firstDone = tag.getBoolean("firstDone");
+        return r;
+    }
+
+    @Override
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider lookup) {
+        ListTag l = new ListTag();
+        for (Rift rift : list) {
+            CompoundTag c = new CompoundTag();
+            c.putInt("x", rift.x);
+            c.putInt("y", rift.y);
+            c.putInt("z", rift.z);
+            c.putInt("runs", rift.runs);
+            c.putBoolean("built", rift.built);
+            c.putBoolean("ns", rift.northSouth);
+            l.add(c);
+        }
+        tag.put("rifts", l);
+        tag.putBoolean("firstDone", firstDone);
+        return tag;
+    }
+
+    // ---------- where ----------
+
+    /** "wilds", "moon", "mars", "venus", "mercury", "end", or null where there are no rifts. */
+    public static String place(Level level) {
+        if (level.dimension() == Level.OVERWORLD) return "wilds";
+        if (level.dimension() == Level.END) return "end";
+        String d = level.dimension().location().getPath();
+        for (String p : new String[] { "moon", "mars", "venus", "mercury" }) if (d.contains(p)) return p;
+        return null;
+    }
+
+    /** 1 Wilds, 2 Moon, 3 Mars, 4 Venus / Mercury, 5 End; 0 = no rifts here. */
+    public static int tier(Level level) {
+        String p = place(level);
+        if (p == null) return 0;
+        return switch (p) {
+            case "wilds" -> 1;
+            case "moon" -> 2;
+            case "mars" -> 3;
+            case "end" -> 5;
+            default -> 4;
+        };
+    }
+
+    /** The rift whose core is at this position. */
+    public static Rift at(ServerLevel level, BlockPos core) {
+        for (Rift r : get(level).list) if (r.built && r.x == core.getX() && r.y == core.getY() && r.z == core.getZ()) return r;
+        return null;
+    }
+
+    private static boolean allowed(String place, double x, double z) {
+        if (place.equals("wilds")) return !Wall.inside(x, z) && Wall.distance(x, z) > 64;
+        if (place.equals("end")) return Math.hypot(x, z) > 1100;   // the outer islands, not the dragon's island
+        return true;
+    }
+
+    /** The nearest rift with runs left, or a new one when there is none within 2500 blocks. */
+    public static Rift nearest(ServerLevel level, BlockPos from) {
+        String place = place(level);
+        if (place == null) return null;
+        Rifts data = get(level);
+        Rift best = null;
+        double bd = Double.MAX_VALUE;
+        for (Rift r : data.list) {
+            if (r.runs <= 0) continue;
+            double d = Math.hypot(r.x - from.getX(), r.z - from.getZ());
+            if (d < bd) {
+                bd = d;
+                best = r;
+            }
+        }
+        if (best != null && bd <= 2500) return best;
+        RandomSource rnd = level.getRandom();
+        for (int i = 0; i < 60; i++) {
+            double a = rnd.nextDouble() * Math.PI * 2, d = 350 + rnd.nextDouble() * 450;
+            int x = (int) (from.getX() + Math.cos(a) * d), z = (int) (from.getZ() + Math.sin(a) * d);
+            if (!allowed(place, x, z)) continue;
+            Rift r = new Rift();
+            r.x = x;
+            r.z = z;
+            r.runs = 2 + rnd.nextInt(2);
+            r.northSouth = rnd.nextBoolean();
+            data.list.add(r);
+            data.setDirty();
+            return r;
+        }
+        return best;
+    }
+
+    // ---------- building ----------
+
+    @SubscribeEvent
+    public static void tick(ServerTickEvent.Post event) {
+        if (event.getServer().getTickCount() % 40 != 0) return;
+        for (ServerLevel level : event.getServer().getAllLevels()) {
+            if (place(level) == null || level.players().isEmpty()) continue;
+            Rifts data = get(level);
+            for (Rift r : new ArrayList<>(data.list)) {
+                if (r.built) continue;
+                boolean near = false;
+                for (ServerPlayer p : level.players()) if (Math.hypot(p.getX() - r.x, p.getZ() - r.z) < 96) near = true;
+                if (!near || !loaded(level, r.x, r.z, 24)) continue;
+                build(level, data, r);
+            }
+        }
+    }
+
+    private static boolean loaded(ServerLevel level, int x, int z, int radius) {
+        for (int cx = (x - radius) >> 4; cx <= (x + radius) >> 4; cx++)
+            for (int cz = (z - radius) >> 4; cz <= (z + radius) >> 4; cz++)
+                if (!level.getChunkSource().hasChunk(cx, cz)) return false;
+        return true;
+    }
+
+    /** Block palette per place: floor, ridge A, ridge B, glass A, glass B, crystal, crack bottom, platform. */
+    private static String[] palette(String place) {
+        return switch (place) {
+            case "moon" -> new String[] { "minecraft:smooth_basalt", "minecraft:basalt", "minecraft:calcite", "minecraft:light_blue_stained_glass",
+                    "minecraft:white_stained_glass", "minecraft:amethyst_cluster", "minecraft:sea_lantern", "minecraft:polished_deepslate" };
+            case "mars" -> new String[] { "minecraft:smooth_basalt", "minecraft:blackstone", "minecraft:basalt", "minecraft:red_stained_glass",
+                    "minecraft:orange_stained_glass", "minecraft:amethyst_cluster", "minecraft:magma_block", "minecraft:polished_blackstone" };
+            case "venus" -> new String[] { "minecraft:smooth_basalt", "minecraft:blackstone", "minecraft:basalt", "minecraft:yellow_stained_glass",
+                    "minecraft:lime_stained_glass", "minecraft:amethyst_cluster", "minecraft:shroomlight", "minecraft:polished_blackstone" };
+            case "mercury" -> new String[] { "minecraft:smooth_basalt", "minecraft:blackstone", "minecraft:basalt", "minecraft:orange_stained_glass",
+                    "minecraft:yellow_stained_glass", "minecraft:amethyst_cluster", "minecraft:magma_block", "minecraft:polished_blackstone" };
+            case "end" -> new String[] { "minecraft:obsidian", "minecraft:blackstone", "minecraft:crying_obsidian", "minecraft:purple_stained_glass",
+                    "minecraft:magenta_stained_glass", "minecraft:amethyst_cluster", "minecraft:end_rod", "minecraft:polished_blackstone" };
+            default -> new String[] { "minecraft:tuff", "minecraft:basalt", "minecraft:blackstone", "minecraft:cyan_stained_glass",
+                    "minecraft:light_blue_stained_glass", "minecraft:amethyst_cluster", "minecraft:magma_block", "minecraft:polished_blackstone" };
+        };
+    }
+
+    private static BlockState st(String id) {
+        Block b = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(id));
+        return b == null ? Blocks.STONE.defaultBlockState() : b.defaultBlockState();
+    }
+
+    private static void build(ServerLevel level, Rifts data, Rift r) {
+        int min = level.getMinBuildHeight();
+        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, r.x, r.z) - 1;
+        if (y < min + 8) {
+            // nothing to stand on (an End void): look for ground nearby, else let the rift go
+            boolean found = false;
+            for (int d = 16; d <= 160 && !found; d += 16)
+                for (int k = 0; k < 8 && !found; k++) {
+                    int x = r.x + (int) (Math.cos(k * Math.PI / 4) * d), z = r.z + (int) (Math.sin(k * Math.PI / 4) * d);
+                    if (!loaded(level, x, z, 24)) continue;
+                    int yy = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
+                    if (yy >= min + 8) {
+                        r.x = x;
+                        r.z = z;
+                        y = yy;
+                        found = true;
+                    }
+                }
+            if (!found) {
+                data.list.remove(r);
+                data.setDirty();
+                return;
+            }
+        }
+        RandomSource rnd = level.getRandom();
+        String place = place(level);
+        String[] pal = palette(place);
+        BlockState floor = st(pal[0]), ridgeA = st(pal[1]), ridgeB = st(pal[2]), glassA = st(pal[3]), glassB = st(pal[4]);
+        BlockState crystal = st(pal[5]), bottom = st(pal[6]), platform = st(pal[7]), air = Blocks.AIR.defaultBlockState();
+        int flags = Block.UPDATE_CLIENTS;
+        // u runs along the crack, v across it
+        java.util.function.BiFunction<Integer, Integer, BlockPos> at = (u, v) -> r.northSouth ? new BlockPos(r.x + v, 0, r.z + u) : new BlockPos(r.x + u, 0, r.z + v);
+        // the basin: a slight bowl, cleared above and filled below
+        for (int u = -17; u <= 17; u++)
+            for (int v = -12; v <= 12; v++) {
+                double e = (u / 17.0) * (u / 17.0) + (v / 12.0) * (v / 12.0);
+                if (e > 1) continue;
+                BlockPos c = at.apply(u, v);
+                int h = y - (int) Math.round(2 * (1 - e));
+                for (int yy = h + 1; yy <= y + 12; yy++) level.setBlock(c.atY(yy), air, flags);
+                for (int yy = h - 3; yy <= h; yy++) {
+                    BlockState old = level.getBlockState(c.atY(yy));
+                    if (yy == h || old.isAir() || !old.getFluidState().isEmpty()) level.setBlock(c.atY(yy), floor, flags);
+                }
+            }
+        // the crack: deepest in the middle, lined with layered glass, glowing at the bottom
+        for (int u = -15; u <= 15; u++) {
+            double f = 1 - Math.abs(u) / 16.0;
+            int w = (int) Math.round(2 * (1 - (u / 16.0) * (u / 16.0)));
+            int depth = 6 + (int) Math.round(9 * f);
+            int top = y - 2;
+            for (int v = -w - 1; v <= w + 1; v++) {
+                BlockPos c = at.apply(u, v);
+                boolean wall = Math.abs(v) == w + 1;
+                for (int yy = top; yy >= top - depth; yy--) {
+                    BlockState s = wall ? (((top - yy) / 2) % 2 == 0 ? glassA : glassB) : air;
+                    level.setBlock(c.atY(yy), s, flags);
+                }
+                level.setBlock(c.atY(top - depth - 1), wall ? glassB : bottom, flags);
+                if (!wall) for (int yy = top + 1; yy <= y; yy++) level.setBlock(c.atY(yy), air, flags);
+            }
+            // the ridges thrown up on both sides, with crystals on top
+            if (Math.abs(u) <= 13)
+                for (int side : new int[] { -1, 1 })
+                    for (int k = 2; k <= 3; k++) {
+                        BlockPos c = at.apply(u, side * (w + k));
+                        int base = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, c.getX(), c.getZ());
+                        int hgt = 1 + rnd.nextInt(k == 2 ? 3 : 2) + (int) Math.round(2 * f);
+                        for (int yy = base; yy < base + hgt; yy++) level.setBlock(c.atY(yy), rnd.nextInt(3) == 0 ? ridgeB : ridgeA, flags);
+                        if (rnd.nextInt(4) == 0) level.setBlock(c.atY(base + hgt), crystal, flags);
+                    }
+        }
+        // the platform for the drill across the middle of the crack, the core in its centre
+        for (int u = -1; u <= 1; u++)
+            for (int v = -1; v <= 1; v++) {
+                BlockPos c = at.apply(u, v);
+                level.setBlock(c.atY(y), platform, flags);
+                for (int yy = y + 1; yy <= y + 4; yy++) level.setBlock(c.atY(yy), air, flags);
+            }
+        r.y = y;
+        level.setBlock(r.core(), Seismic.CORE.get().defaultBlockState().setValue(AnomalyCore.ACTIVE, r.runs > 0), Block.UPDATE_ALL);
+        r.built = true;
+        data.setDirty();
+        level.playSound(null, r.core(), net.minecraft.sounds.SoundEvents.WARDEN_EMERGE, net.minecraft.sounds.SoundSource.AMBIENT, 2f, 0.6f);
+    }
+
+    /** One drill run used up; the core goes dark when none are left. */
+    public static void used(ServerLevel level, Rift r) {
+        r.runs = Math.max(0, r.runs - 1);
+        get(level).setDirty();
+        if (r.runs == 0 && level.getBlockState(r.core()).is(Seismic.CORE.get()))
+            level.setBlock(r.core(), level.getBlockState(r.core()).setValue(AnomalyCore.ACTIVE, false), Block.UPDATE_ALL);
+    }
+
+    /** "523 blocks north-east" */
+    public static String direction(BlockPos from, int x, int z) {
+        double dx = x - from.getX(), dz = z - from.getZ();
+        int dist = (int) Math.round(Math.hypot(dx, dz));
+        String[] names = { "east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east" };
+        double ang = Math.toDegrees(Math.atan2(dz, dx));
+        int i = (int) Math.round(((ang % 360) + 360) % 360 / 45.0) % 8;
+        return dist + " blocks " + names[i];
+    }
+}

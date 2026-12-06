@@ -629,5 +629,15 @@
   "ctccore.overflow.max": "Maxed",
   "ctccore.mastery.rank_inf": "Rank %s",
   "ctccore.mastery.no_shards": "Needs %s Mastery Shards",
-  "ctccore.gear.power_armor_set2": "Full set: no fall dmg (10 blocks), +20% mining, 6 HP shield"
+  "ctccore.gear.power_armor_set2": "Full set: no fall dmg (10 blocks), +20% mining, 6 HP shield",
+  "block.ctccore.anomaly_core": "Anomaly Core",
+  "block.ctccore.seismic_drill": "Seismic Drill",
+  "block.ctccore.supply_crate": "Supply Crate",
+  "item.ctccore.seismic_scanner": "Seismic Scanner",
+  "item.ctccore.resonant_core": "Resonant Core",
+  "item.ctccore.rift_trophy": "Rift Trophy",
+  "item.ctccore.mastery_shard_cache": "Mastery Shard Cache",
+  "item.ctccore.nav_data_mars": "Navigation Data: Mars",
+  "item.ctccore.nav_data_inner": "Navigation Data: Venus & Mercury",
+  "item.ctccore.sky_beacon_part": "Sky Beacon Part"
 }

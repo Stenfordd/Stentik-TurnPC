@@ -1,0 +1,19 @@
+{
+  "display": {
+    "icon": {
+      "id": "ctccore:seismic_drill"
+    },
+    "title": "Hold the Line",
+    "description": "Defend a Seismic Drill through a whole run.",
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "ctccore:the_wall"
+}

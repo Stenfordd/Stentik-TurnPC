@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "ctccore:block/seismic_drill"
+    },
+    "facing=east": {
+      "model": "ctccore:block/seismic_drill",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "ctccore:block/seismic_drill",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "ctccore:block/seismic_drill",
+      "y": 270
+    }
+  }
+}

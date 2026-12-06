@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "ctccore:block/seismic_drill_side",
+    "north": "ctccore:block/seismic_drill_front",
+    "south": "ctccore:block/seismic_drill_side",
+    "east": "ctccore:block/seismic_drill_shaft",
+    "west": "ctccore:block/seismic_drill_shaft",
+    "up": "ctccore:block/seismic_drill_top",
+    "down": "ctccore:block/seismic_drill_side"
+  }
+}

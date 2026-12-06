@@ -69,13 +69,14 @@ public class ClientSetup {
             };
             for (var item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
                 var probe = new net.minecraft.world.item.ItemStack(item);
-                if (Gear.of(probe) != Gear.NONE || Energy.titanium(probe)) event.register(item, bar);
+                if (Gear.of(probe) != Gear.NONE || Energy.titanium(probe) || Energy.tungstenArmor(probe)) event.register(item, bar);
             }
         }
 
         @SubscribeEvent
         public static void renderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
             event.registerEntityRenderer(CtcCore.VOID_HERALD.get(), dev.stentik.ctccore.client.VoidHeraldRenderer::new);
+            event.registerBlockEntityRenderer(Seismic.CORE_BE.get(), dev.stentik.ctccore.client.AnomalyBeamRenderer::new);
         }
 
         private static final java.util.Map<String, net.minecraft.client.model.HumanoidModel<?>> ARMOR_MODELS = new java.util.HashMap<>();
