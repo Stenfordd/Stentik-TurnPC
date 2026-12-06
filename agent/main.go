@@ -27,7 +27,7 @@ import (
 )
 
 const (
-	version    = "2.7"
+	version    = "2.8"
 	defaultAPI = "https://script.google.com/macros/s/AKfycbx4XO5fIneyf4_Zb8sal9cAHtoVXo8vMankC1wGpRP39US6x7d4t4j2fzIDwwsMKX-C/exec"
 	panelURL   = "https://stenfordd.github.io/Stentik-TurnPC/"
 )
@@ -65,6 +65,7 @@ type srv struct {
 
 var (
 	shuttingDown bool
+	shutdownAt   time.Time // when the running shutdown started (a stuck one is given up after 10 minutes)
 	portOwner    = map[string]*srv{}
 	watch        string // server id someone is watching on the web console
 	dataDir      string
@@ -742,10 +743,10 @@ func run(c *command) {
 		return
 	}
 	if c.Cmd == "shutdown" {
-		if shuttingDown {
+		if shuttingDown && time.Since(shutdownAt) < 10*time.Minute {
 			return
 		}
-		shuttingDown = true
+		shuttingDown, shutdownAt = true, time.Now()
 		log.Printf("command shutdown PC by %s", c.By)
 		// in the background, so the loop keeps reporting (and acks the command before Windows goes down)
 		go func() {
@@ -768,7 +769,12 @@ func run(c *command) {
 			}
 			time.Sleep(5 * time.Second)
 			if shuttingDown {
-				powerOff()
+				// a shutdown the owner scheduled by hand (e.g. shutdown /s /t 10800) blocks a new one: cancel it first
+				abortPowerOff()
+				if err := powerOff(); err != nil {
+					log.Printf("PC shutdown failed: %v", err)
+					shuttingDown = false // the next "turn off" from the panel tries again
+				}
 			}
 		}()
 		return
