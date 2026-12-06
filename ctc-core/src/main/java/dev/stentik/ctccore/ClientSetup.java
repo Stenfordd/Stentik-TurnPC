@@ -75,7 +75,11 @@ public class ClientSetup {
 
         @SubscribeEvent
         public static void renderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
-            event.registerEntityRenderer(CtcCore.VOID_HERALD.get(), dev.stentik.ctccore.client.VoidHeraldRenderer::new);
+            event.registerEntityRenderer(CtcCore.VOID_HERALD.get(), dev.stentik.ctccore.client.GeoMobRenderer::herald);
+            for (var en : GeoMobs.TYPES.entrySet()) {
+                CtcGeoMob.Kind kind = en.getKey();
+                event.registerEntityRenderer(en.getValue().get(), ctx -> dev.stentik.ctccore.client.GeoMobRenderer.mob(ctx, kind));
+            }
             event.registerBlockEntityRenderer(Seismic.CORE_BE.get(), dev.stentik.ctccore.client.AnomalyBeamRenderer::new);
         }
 

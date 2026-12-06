@@ -648,5 +648,19 @@
   "block.ctccore.wall_gate": "Wall Gate",
   "block.ctccore.gate_winch": "Gate Winch",
   "block.ctccore.irradiation_chamber": "Irradiation Chamber",
-  "item.ctccore.irradiated_core": "Irradiated Core"
+  "item.ctccore.irradiated_core": "Irradiated Core",
+  "entity.ctccore.siege_warden": "Siege Warden",
+  "item.ctccore.siege_warden_spawn_egg": "Siege Warden Spawn Egg",
+  "entity.ctccore.drill_breaker": "Drill Breaker",
+  "item.ctccore.drill_breaker_spawn_egg": "Drill Breaker Spawn Egg",
+  "entity.ctccore.rift_disruptor": "Rift Disruptor",
+  "item.ctccore.rift_disruptor_spawn_egg": "Rift Disruptor Spawn Egg",
+  "entity.ctccore.lunar_sentinel": "Lunar Sentinel",
+  "item.ctccore.lunar_sentinel_spawn_egg": "Lunar Sentinel Spawn Egg",
+  "entity.ctccore.martian_warden": "Martian Warden",
+  "item.ctccore.martian_warden_spawn_egg": "Martian Warden Spawn Egg",
+  "entity.ctccore.venusian_oracle": "Venusian Oracle",
+  "item.ctccore.venusian_oracle_spawn_egg": "Venusian Oracle Spawn Egg",
+  "entity.ctccore.solar_herald": "Solar Herald",
+  "item.ctccore.solar_herald_spawn_egg": "Solar Herald Spawn Egg"
 }

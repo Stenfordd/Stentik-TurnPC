@@ -107,10 +107,24 @@ public final class EliteLayers {
         }
     }
 
+    /** 2.8: the 3D chip implants replace the painted chip (zombie / skeleton / ...) and the glow of the other mobs. */
+    private static ChipImplants.Style style(EntityType<?> type, String kind) {
+        if (kind == null) {
+            return List.of(EntityType.SPIDER, EntityType.CAVE_SPIDER, EntityType.RAVAGER, EntityType.HOGLIN, EntityType.ZOGLIN).contains(type)
+                    ? ChipImplants.Style.DORSAL : ChipImplants.Style.DRONES;
+        }
+        return switch (kind) {
+            case "skeleton" -> ChipImplants.Style.SKELETON;
+            case "creeper" -> ChipImplants.Style.DORSAL;
+            case "enderman" -> ChipImplants.Style.DRONES;
+            default -> ChipImplants.Style.HUMANOID;
+        };
+    }
+
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static void add(EntityRenderersEvent.AddLayers event, EntityType<?> type, String kind) {
         try {
-            if (event.getRenderer((EntityType) type) instanceof LivingEntityRenderer r) r.addLayer(new Elite(r, kind));
+            if (event.getRenderer((EntityType) type) instanceof LivingEntityRenderer r) r.addLayer(new ChipImplants(r, style(type, kind)));
         } catch (Throwable t) {
             LOG.warn("CtC: no elite layer for {}: {}", type, t.toString());
         }
@@ -134,7 +148,7 @@ public final class EliteLayers {
             String ns = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(t).getNamespace();
             if (!ns.equals("minecraft") && !ns.equals("northstar")) continue;
             try {
-                if (event.getRenderer((EntityType) t) instanceof LivingEntityRenderer r) r.addLayer(new Aura(r));
+                if (event.getRenderer((EntityType) t) instanceof LivingEntityRenderer r) r.addLayer(new ChipImplants(r, style(t, null)));
             } catch (Throwable ex) {
                 LOG.warn("CtC: no elite aura for {}: {}", t, ex.toString());
             }

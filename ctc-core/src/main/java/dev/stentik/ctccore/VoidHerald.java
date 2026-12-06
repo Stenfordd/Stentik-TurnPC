@@ -53,7 +53,30 @@ import net.minecraft.world.phys.Vec3;
  * Phase 1 teleports to its target and throws homing void orbs, phase 2 (below 2/3) also calls endermites and an
  * enderman, phase 3 (below 1/3) sends out pulses that throw players back. Every player who fought it gets a Void Heart.
  */
-public class VoidHerald extends Monster {
+public class VoidHerald extends Monster implements software.bernie.geckolib.animatable.GeoEntity {
+    // 2.8: drawn with GeckoLib (geo/entity/void_herald.geo.json): halo and robes idle, a slash when it attacks
+    private final software.bernie.geckolib.animatable.instance.AnimatableInstanceCache geoCache = software.bernie.geckolib.util.GeckoLibUtil.createInstanceCache(this);
+
+    @Override
+    public void registerControllers(software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new software.bernie.geckolib.animation.AnimationController<>(this, "main", 4,
+                state -> state.setAndContinue(software.bernie.geckolib.animation.RawAnimation.begin().thenLoop("animation.ctc.void_herald.idle"))));
+        controllers.add(new software.bernie.geckolib.animation.AnimationController<VoidHerald>(this, "action", 2,
+                state -> software.bernie.geckolib.animation.PlayState.STOP)
+                .triggerableAnim("attack", software.bernie.geckolib.animation.RawAnimation.begin().thenPlay("animation.ctc.void_herald.attack")));
+    }
+
+    @Override
+    public software.bernie.geckolib.animatable.instance.AnimatableInstanceCache getAnimatableInstanceCache() {
+        return geoCache;
+    }
+
+    @Override
+    public boolean doHurtTarget(net.minecraft.world.entity.Entity target) {
+        triggerAnim("action", "attack");
+        return super.doHurtTarget(target);
+    }
+
     private static final EntityDataAccessor<Boolean> CASTING = SynchedEntityData.defineId(VoidHerald.class, EntityDataSerializers.BOOLEAN);
     private final ServerBossEvent bar = new ServerBossEvent(Component.translatable("entity.ctccore.void_herald"),
             BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_10);
@@ -123,6 +146,7 @@ public class VoidHerald extends Monster {
         if (target == null || !(level() instanceof ServerLevel level)) return;
         if (tickCount % 40 == 0) {                         // homing void orb
             level.addFreshEntity(new ShulkerBullet(level, this, target, Direction.Axis.Y));
+            triggerAnim("action", "attack");
             playSound(SoundEvents.SHULKER_SHOOT, 2.0f, 0.5f);
         }
         if (tickCount % 70 == 0 && distanceToSqr(target) > 36) teleportNear(target);

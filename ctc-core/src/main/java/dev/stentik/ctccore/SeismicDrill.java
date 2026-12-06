@@ -354,6 +354,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
                     if (m.distanceToSqr(c) <= 3.2 * 3.2) {
                         integrity -= overcharged ? 4 : 3;
                         m.swing(InteractionHand.MAIN_HAND);
+                        if (m instanceof CtcGeoMob g) g.playSpecial();
                         l.playSound(null, worldPosition, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.4f, 1.4f);
                         l.sendParticles(ParticleTypes.CRIT, c.x, c.y + 0.5, c.z, 6, 0.4, 0.4, 0.4, 0.1);
                     } else if (m.getTarget() == null || m.getTarget().distanceToSqr(m) > 36) {
@@ -514,16 +515,20 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
             String place = Rifts.place(l);
             for (int i = 0; i < swarm; i++) spawn(pick(l.random, place.equals("moon") ? new EntityType<?>[] { EntityType.ZOMBIE, EntityType.STRAY, EntityType.SPIDER }
                     : new EntityType<?>[] { EntityType.ZOMBIE, EntityType.HUSK, EntityType.SPIDER }), 12, 22, tier, 0, null);
-            for (int i = 0; i < breakers; i++) spawn(EntityType.VINDICATOR, 12, 20, tier, 0, Seismic.BREAKER);
-            for (int i = 0; i < snipers; i++) spawn(place.equals("moon") ? EntityType.STRAY : EntityType.SKELETON, 20, 28, tier, 0, null);
+            // 2.8 Phase 2: Drill Breakers, Rift Disruptors (half of the snipers) and the Siege Warden when GeckoLib is there
+            boolean geo = GeoMobs.available();
+            for (int i = 0; i < breakers; i++) spawn(geo ? geoType(CtcGeoMob.Kind.DRILL_BREAKER) : EntityType.VINDICATOR, 12, 20, tier, 0, Seismic.BREAKER);
+            for (int i = 0; i < snipers; i++) spawn(geo && i % 2 == 0 ? geoType(CtcGeoMob.Kind.RIFT_DISRUPTOR)
+                    : place.equals("moon") ? EntityType.STRAY : EntityType.SKELETON, 20, 28, tier, 0, null);
             for (int i = 0; i < elites; i++) spawn(pick(l.random, new EntityType<?>[] { EntityType.ZOMBIE, EntityType.WITHER_SKELETON }), 14, 24, tier, 2, null);
             if (last || bonus) {
-                Mob champ = spawn(place.equals("end") ? EntityType.WITHER_SKELETON : EntityType.RAVAGER, 14, 22, tier, 3, Seismic.CHAMPION);
+                Mob champ = spawn(geo ? geoType(CtcGeoMob.Kind.SIEGE_WARDEN) : place.equals("end") ? EntityType.WITHER_SKELETON : EntityType.RAVAGER, 14, 22, tier, 3, Seismic.CHAMPION);
                 if (champ != null) {
                     champion = champ.getUUID();
                     var hp = champ.getAttribute(Attributes.MAX_HEALTH);
                     if (hp != null) {
-                        hp.addPermanentModifier(new AttributeModifier(CtcCore.id("rift_champion"), (bonus ? 1.5 : 1.0) * (1 + 0.5 * tier), AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+                        hp.addPermanentModifier(new AttributeModifier(CtcCore.id("rift_champion"), champ instanceof CtcGeoMob ? (bonus ? 0.5 : 0) + 0.2 * (tier - 1)
+                                : (bonus ? 1.5 : 1.0) * (1 + 0.5 * tier), AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
                         champ.setHealth(champ.getMaxHealth());
                     }
                     champ.setCustomName(Component.literal(bonus ? "Rift Overlord" : "Rift Champion").withStyle(ChatFormatting.GOLD));
@@ -533,6 +538,10 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
                 }
             }
             l.playSound(null, worldPosition, SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 4f, 1f);
+        }
+
+        private static EntityType<?> geoType(CtcGeoMob.Kind kind) {
+            return GeoMobs.TYPES.get(kind).get();
         }
 
         private static EntityType<?> pick(RandomSource r, EntityType<?>[] types) {
@@ -551,7 +560,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
             if (tag != null) m.addTag(tag);
             m.getPersistentData().putLong("ctcRiftDrill", worldPosition.asLong());
             // undead keep their helmet so the sun does not do the defending
-            if (m.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
+            if (!(m instanceof CtcGeoMob) && m.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
                 m.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
                 m.setDropChance(EquipmentSlot.HEAD, 0);
             }

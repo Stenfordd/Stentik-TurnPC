@@ -23,6 +23,13 @@ versionRange = "[1.21.1]"
 ordering = "NONE"
 side = "BOTH"
 
+[[dependencies.ctccore]]
+modId = "geckolib"
+type = "required"
+versionRange = "[4.7,)"
+ordering = "AFTER"
+side = "BOTH"
+
 [[mixins]]
 config = "ctccore.mixins.json"
 

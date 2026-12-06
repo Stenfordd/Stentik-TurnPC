@@ -215,6 +215,7 @@ public class CtcCore {
 
     public CtcCore(IEventBus modBus) {
         BLOCKS.register(modBus);
+        GeoMobs.init(modBus);
         ITEMS.register(modBus);
         BLOCK_ENTITIES.register(modBus);
         MENUS.register(modBus);
