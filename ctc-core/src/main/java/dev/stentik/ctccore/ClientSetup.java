@@ -148,10 +148,10 @@ public class ClientSetup {
             if (id.equals("ctccore:power_chip")) lines.add(Component.translatable("ctccore.power_chip.tip").withStyle(ChatFormatting.GOLD));
             if (Energy.capacity(st) > 0) {
                 lines.add(Energy.line(st));
-                if (Energy.titanium(st) && st.getItem() instanceof net.minecraft.world.item.ArmorItem)
+                if (Energy.powerArmor(st))
                 {
                     lines.add(Component.translatable("ctccore.gear.power_armor").withStyle(ChatFormatting.AQUA));
-                    lines.add(Component.translatable("ctccore.gear.power_armor_set").withStyle(ChatFormatting.AQUA));
+                    lines.add(Component.translatable(Energy.tungstenArmor(st) ? "ctccore.gear.power_armor_set2" : "ctccore.gear.power_armor_set").withStyle(ChatFormatting.AQUA));
                 }
                 else if (id.equals("ctc:titanium_blade")) lines.add(Component.translatable("ctccore.gear.titanium_blade").withStyle(ChatFormatting.AQUA));
                 else if (Gear.of(st) == Gear.TOOL) lines.add(Component.translatable("ctccore.gear.overclock").withStyle(ChatFormatting.AQUA));

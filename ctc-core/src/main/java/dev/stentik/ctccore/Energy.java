@@ -37,12 +37,12 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * any gear (bigger per level). Charge it like any FE item, e.g. on a Depot under a Tesla Coil.
  * Charged weapons deal +2 damage, charged armor with an Energy Chip gives +1 armor.
  * Charged titanium armor is Power Armor (+2 armor, +1 toughness per piece; full set: no fall damage up to 10 blocks,
- * +20% mining and a 4 HP shield that recharges). Any charged tool overclocks (+50% mining). A critical hit with a charged
+ * +20% mining and a 4 HP shield that recharges). 2.8: tungsten armor is Power Armor gen. 2 (250k FE, 6 HP shield). Any charged tool overclocks (+50% mining). A critical hit with a charged
  * Titanium Blade chains lightning to 3 more enemies. The Jetpack Chip (chestplate) flies on the chestplate's charge.
  */
 @EventBusSubscriber(modid = CtcCore.MODID, bus = EventBusSubscriber.Bus.GAME)
 public final class Energy {
-    public static final int TITANIUM = 100_000, PER_LEVEL = 50_000, RATE = 5_000;
+    public static final int TITANIUM = 100_000, TUNGSTEN = 250_000, PER_LEVEL = 50_000, RATE = 5_000;
     public static final int ARMOR_HIT = 250, WEAPON_HIT = 100, FALL = 500, TOOL_BLOCK = 40, BLADE = 1_000, SHIELD = 1_500, JET_TICK = 25;
 
     private Energy() {
@@ -59,7 +59,7 @@ public final class Energy {
 
     public static int capacity(ItemStack s) {
         if (s.isEmpty()) return 0;
-        int c = titanium(s) ? TITANIUM : 0;
+        int c = titanium(s) ? TITANIUM : tungstenArmor(s) ? TUNGSTEN : 0;
         int lvl = ChipType.has(s, ChipType.ENERGY) ? Math.max(1, Chips.level(s, ChipType.ENERGY)) : 0;
         return c + PER_LEVEL * lvl;
     }
@@ -115,7 +115,7 @@ public final class Energy {
     static void registerItems(RegisterCapabilitiesEvent event) {
         for (var item : BuiltInRegistries.ITEM) {
             ItemStack probe = new ItemStack(item);
-            if (Gear.of(probe) == Gear.NONE && !titanium(probe)) continue;
+            if (Gear.of(probe) == Gear.NONE && !titanium(probe) && !tungstenArmor(probe)) continue;
             event.registerItem(Capabilities.EnergyStorage.ITEM, (stack, ctx) -> storage(stack), item);
         }
     }
@@ -138,10 +138,31 @@ public final class Energy {
         return s.getItem() instanceof ArmorItem && id(s).startsWith("ctccore:titanium_");
     }
 
-    /** Every piece of titanium armor worn, and energy left in the armor. */
+    /** 2.8: tungsten armor is the second generation of Power Armor. */
+    public static boolean tungstenArmor(ItemStack s) {
+        return s.getItem() instanceof ArmorItem && id(s).startsWith("ctccore:tungsten_");
+    }
+
+    /** Titanium or tungsten armor: Power Armor while charged. */
+    public static boolean powerArmor(ItemStack s) {
+        return titaniumArmor(s) || tungstenArmor(s);
+    }
+
+    /** 0 = no Power Armor suit, 1 = full charged titanium, 2 = full charged tungsten. */
+    public static int suitTier(Player p) {
+        boolean ti = true, tu = true;
+        for (EquipmentSlot slot : Chips.ARMOR) {
+            ItemStack s = p.getItemBySlot(slot);
+            ti &= titaniumArmor(s);
+            tu &= tungstenArmor(s);
+        }
+        if (!ti && !tu) return 0;
+        return pool(p) > 0 ? (tu ? 2 : 1) : 0;
+    }
+
+    /** Every piece of titanium (or every piece of tungsten) armor worn, and energy left in the armor. */
     public static boolean powerSuit(Player p) {
-        for (EquipmentSlot slot : Chips.ARMOR) if (!titaniumArmor(p.getItemBySlot(slot))) return false;
-        return pool(p) > 0;
+        return suitTier(p) > 0;
     }
 
     // ---------- Power Armor ----------
@@ -155,13 +176,13 @@ public final class Energy {
             event.addModifier(Attributes.ATTACK_DAMAGE, new AttributeModifier(CtcCore.id("charged_weapon"), 2, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
             return;
         }
-        if (g == Gear.ARMOR && !titaniumArmor(s)) {   // Energy Chip in other armor: +1 armor while charged
+        if (g == Gear.ARMOR && !powerArmor(s)) {   // Energy Chip in other armor: +1 armor while charged
             ArmorItem a = (ArmorItem) s.getItem();
             event.addModifier(Attributes.ARMOR, new AttributeModifier(CtcCore.id("charged_armor_" + a.getType().getName()), 1, AttributeModifier.Operation.ADD_VALUE),
                     EquipmentSlotGroup.bySlot(a.getEquipmentSlot()));
             return;
         }
-        if (!titaniumArmor(s)) return;
+        if (!powerArmor(s)) return;
         EquipmentSlotGroup group = EquipmentSlotGroup.bySlot(((ArmorItem) s.getItem()).getEquipmentSlot());
         String piece = ((ArmorItem) s.getItem()).getType().getName();
         event.addModifier(Attributes.ARMOR, new AttributeModifier(CtcCore.id("power_armor_" + piece), 2, AttributeModifier.Operation.ADD_VALUE), group);
@@ -196,14 +217,21 @@ public final class Energy {
         if (!(event.getEntity() instanceof ServerPlayer p) || p.tickCount % 20 != 0) return;
         var max = p.getAttribute(Attributes.MAX_ABSORPTION);
         if (max == null) return;
-        if (powerSuit(p)) {
-            if (max.getModifier(SHIELD_ID) == null)
-                max.addTransientModifier(new AttributeModifier(SHIELD_ID, 4, AttributeModifier.Operation.ADD_VALUE));
+        // titanium suit 4 HP (10 s after the last hit), tungsten suit 6 HP (10 s), full Voidsteel set 8 HP without energy (5 s)
+        int tier = suitTier(p);
+        boolean voidSet = tier == 0 && "voidsteel".equals(Armors.fullSet(p));
+        int hp = tier == 2 ? 6 : tier == 1 ? 4 : voidSet ? 8 : 0;
+        if (hp > 0) {
+            AttributeModifier old = max.getModifier(SHIELD_ID);
+            if (old == null || old.amount() != hp) {
+                if (old != null) max.removeModifier(SHIELD_ID);
+                max.addTransientModifier(new AttributeModifier(SHIELD_ID, hp, AttributeModifier.Operation.ADD_VALUE));
+            }
             long since = p.level().getGameTime() - p.getPersistentData().getLong("ctcShieldHit");
-            // the shield comes back 10 s after the last hit
-            if (since >= 200 && p.getAbsorptionAmount() < 4 && usePool(p, EquipmentSlot.CHEST, SHIELD)) {
-                p.setAbsorptionAmount(4);
-                p.level().playSound(null, p.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.4f, 1.8f);
+            if (since >= (voidSet ? 100 : 200) && p.getAbsorptionAmount() < hp && (voidSet || usePool(p, EquipmentSlot.CHEST, SHIELD))) {
+                p.setAbsorptionAmount(hp);
+                if (voidSet) p.level().playSound(null, p.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.3f, 0.6f);
+                else p.level().playSound(null, p.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.4f, 1.8f);
             }
         } else if (max.getModifier(SHIELD_ID) != null) {
             max.removeModifier(SHIELD_ID);

@@ -73,7 +73,8 @@ public final class Armors {
         return BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals(id);
     }
 
-    private static String fullSet(Player player) {
+    /** The full set a player wears ("steel", "titanium", "tungsten", "voidsteel", "martian"), or null. */
+    public static String fullSet(Player player) {
         String found = null;
         EquipmentSlot[] slots = { EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET };
         for (var e : SETS.entrySet()) {
@@ -94,13 +95,16 @@ public final class Armors {
         String set = fullSet(player);
         if (set == null) return;
         switch (set) {
-            case "steel" -> player.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 100, 0, true, false, true));
-            case "titanium" -> player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 100, 0, true, false, true));
-            case "martian" -> player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 100, 0, true, false, true));
-            case "tungsten" -> player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 100, 0, true, false, true));
-            case "voidsteel" -> player.fallDistance = 0;
-            default -> {}
+        // 2.8: each tier keeps the bonuses of the tiers below it (steel -> titanium -> tungsten -> voidsteel); Martian Steel stands apart
+        if (set.equals("martian")) {
+            player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 100, 0, true, false, true));
+            return;
         }
+        int tier = List.of("steel", "titanium", "tungsten", "voidsteel").indexOf(set);
+        if (tier >= 0) player.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 100, 0, true, false, true));
+        if (tier >= 1) player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 100, 0, true, false, true));
+        if (tier >= 2) player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 100, 0, true, false, true));
+        if (tier >= 3) player.fallDistance = 0;
     }
 
     /** "Full set: ..." line for the tooltip, or null. */

@@ -156,17 +156,17 @@
   "item.ctccore.titanium_chestplate": "Titanium Chestplate",
   "item.ctccore.titanium_leggings": "Titanium Leggings",
   "item.ctccore.titanium_boots": "Titanium Boots",
-  "ctccore.armor.titanium.bonus": "Speed I",
+  "ctccore.armor.titanium.bonus": "Haste I, Speed I",
   "item.ctccore.tungsten_helmet": "Tungsten Helmet",
   "item.ctccore.tungsten_chestplate": "Tungsten Chestplate",
   "item.ctccore.tungsten_leggings": "Tungsten Leggings",
   "item.ctccore.tungsten_boots": "Tungsten Boots",
-  "ctccore.armor.tungsten.bonus": "Resistance I",
+  "ctccore.armor.tungsten.bonus": "Haste I, Speed I, Resistance I",
   "item.ctccore.voidsteel_helmet": "Voidsteel Helmet",
   "item.ctccore.voidsteel_chestplate": "Voidsteel Chestplate",
   "item.ctccore.voidsteel_leggings": "Voidsteel Leggings",
   "item.ctccore.voidsteel_boots": "Voidsteel Boots",
-  "ctccore.armor.voidsteel.bonus": "No fall damage",
+  "ctccore.armor.voidsteel.bonus": "Haste I, Speed I, Resistance I, no fall damage, 8 HP Void shield",
   "ctccore.armor.martian.bonus": "Fire Resistance",
   "item.ctccore.voidforge_template": "Voidforge Template",
   "ctccore.chips.off": "Gathering: OFF (right-click in inventory)",
@@ -628,5 +628,6 @@
   "ctccore.overflow.cost": "Click: %s Shards",
   "ctccore.overflow.max": "Maxed",
   "ctccore.mastery.rank_inf": "Rank %s",
-  "ctccore.mastery.no_shards": "Needs %s Mastery Shards"
+  "ctccore.mastery.no_shards": "Needs %s Mastery Shards",
+  "ctccore.gear.power_armor_set2": "Full set: no fall dmg (10 blocks), +20% mining, 6 HP shield"
 }
