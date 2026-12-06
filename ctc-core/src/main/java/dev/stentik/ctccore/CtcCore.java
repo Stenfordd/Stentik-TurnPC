@@ -181,6 +181,8 @@ public class CtcCore {
         Tools.init();
         Ranged.init();
         Seismic.init();
+        WallWorks.init();
+        if (Seismic.CREATE) CreateMachines.init();
     }
 
     public static final Supplier<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
@@ -221,7 +223,7 @@ public class CtcCore {
                 e.put(MINING_CLONE.get(), net.minecraft.world.entity.LivingEntity.createLivingAttributes().build()));
         Armors.MATERIALS.register(modBus);
         OreLock.ATTACHMENTS.register(modBus);
-        modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e) -> e.enqueueWork(Seismic::stress));
+        modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e) -> e.enqueueWork(() -> { if (Seismic.CREATE) { CreateMachines.stress(); GateWinch.stress(); } }));
         modBus.addListener(CtcCore::registerPayloads);
         modBus.addListener(CtcCore::registerCapabilities);
         if (net.neoforged.fml.ModList.get().isLoaded("bluemap") && net.neoforged.fml.loading.FMLEnvironment.dist.isDedicatedServer())

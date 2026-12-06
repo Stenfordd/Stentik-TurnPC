@@ -639,5 +639,12 @@
   "item.ctccore.mastery_shard_cache": "Mastery Shard Cache",
   "item.ctccore.nav_data_mars": "Navigation Data: Mars",
   "item.ctccore.nav_data_inner": "Navigation Data: Venus & Mercury",
-  "item.ctccore.sky_beacon_part": "Sky Beacon Part"
+  "item.ctccore.sky_beacon_part": "Sky Beacon Part",
+  "block.ctccore.wall_foundation": "Wall Foundation",
+  "block.ctccore.wall_plate": "Wall Plate",
+  "block.ctccore.wall_brass_band": "Wall Brass Band",
+  "block.ctccore.wall_copper_band": "Wall Copper Band",
+  "block.ctccore.wall_lamp": "Wall Lamp",
+  "block.ctccore.wall_gate": "Wall Gate",
+  "block.ctccore.gate_winch": "Gate Winch"
 }

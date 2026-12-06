@@ -33,26 +33,17 @@ import net.neoforged.neoforge.registries.DeferredItem;
 /** 2.8 Seismic content: registrations, the Seismic Scanner, the Mastery Shard Cache and the unlock items. */
 @EventBusSubscriber(modid = CtcCore.MODID, bus = EventBusSubscriber.Bus.GAME)
 public final class Seismic {
+    /** The drill and the gate winch are Create machines: without Create (the CI boot test) they are not registered. */
+    static final boolean CREATE = net.neoforged.fml.ModList.get().isLoaded("create");
     public static final String RIFT_MOB = "ctc_rift", BREAKER = "ctc_rift_breaker", CHAMPION = "ctc_rift_champion";
 
     public static final DeferredBlock<AnomalyCore> CORE = CtcCore.BLOCKS.register("anomaly_core",
             () -> new AnomalyCore(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(-1.0f, 3600000.0f)
                     .noLootTable().sound(SoundType.AMETHYST).lightLevel(st -> st.getValue(AnomalyCore.ACTIVE) ? 12 : 2)));
-    public static final DeferredBlock<SeismicDrill> DRILL = CtcCore.BLOCKS.register("seismic_drill",
-            () -> new SeismicDrill(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0f, 1200.0f)
-                    .requiresCorrectToolForDrops().sound(SoundType.METAL).noOcclusion()));
     public static final DeferredBlock<SupplyCrate> CRATE = CtcCore.BLOCKS.register("supply_crate",
             () -> new SupplyCrate(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(-1.0f, 3600000.0f)
                     .noLootTable().sound(SoundType.WOOD)));
 
-    public static final DeferredItem<BlockItem> DRILL_ITEM = CtcCore.ITEMS.register("seismic_drill",
-            () -> new BlockItem(DRILL.get(), new Item.Properties().rarity(Rarity.UNCOMMON)) {
-                @Override
-                public void appendHoverText(ItemStack s, TooltipContext ctx, List<Component> lines, TooltipFlag f) {
-                    lines.add(Component.literal("Place on an Anomaly Core. Fuel: coal, coal blocks or diesel; Blaze Cake = overcharged run").withStyle(ChatFormatting.GRAY));
-                    lines.add(Component.literal("Right-click to start, defend it for 6 waves. Side shafts give rotation while it runs").withStyle(ChatFormatting.GRAY));
-                }
-            });
     public static final DeferredItem<Item> SCANNER = CtcCore.ITEMS.register("seismic_scanner",
             () -> new Scanner(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<Item> SHARD_CACHE = CtcCore.ITEMS.register("mastery_shard_cache",
@@ -66,14 +57,11 @@ public final class Seismic {
 
     public static final Supplier<BlockEntityType<AnomalyCore.BE>> CORE_BE = CtcCore.BLOCK_ENTITIES.register("anomaly_core",
             () -> BlockEntityType.Builder.of(AnomalyCore.BE::new, CORE.get()).build(null));
-    public static final Supplier<BlockEntityType<SeismicDrill.DrillBE>> DRILL_BE = CtcCore.BLOCK_ENTITIES.register("seismic_drill",
-            () -> BlockEntityType.Builder.of((pos, state) -> new SeismicDrill.DrillBE(Seismic.DRILL_BE.get(), pos, state), DRILL.get()).build(null));
     public static final Supplier<BlockEntityType<SupplyCrate.CrateBE>> CRATE_BE = CtcCore.BLOCK_ENTITIES.register("supply_crate",
             () -> BlockEntityType.Builder.of(SupplyCrate.CrateBE::new, CRATE.get()).build(null));
 
     static {
         Materials.ALL.add(SCANNER);
-        Materials.ALL.add(DRILL_ITEM);
         Materials.ALL.add(SHARD_CACHE);
     }
 
@@ -92,13 +80,6 @@ public final class Seismic {
         });
         Materials.ALL.add(item);
         return item;
-    }
-
-    /** Create: the drill gives 64 SU per RPM at 32 RPM while running. Called from common setup. */
-    static void stress() {
-        com.simibubi.create.api.stress.BlockStressValues.CAPACITIES.register(DRILL.get(), () -> SeismicDrill.CAPACITY);
-        com.simibubi.create.api.stress.BlockStressValues.RPM.register(DRILL.get(),
-                new com.simibubi.create.api.stress.BlockStressValues.GeneratedRpm(SeismicDrill.RPM, false));
     }
 
     /** Grants one of our own advancements (criterion "done"). */

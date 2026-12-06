@@ -113,7 +113,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
 
     @Override
     public BlockEntityType<? extends DrillBE> getBlockEntityType() {
-        return Seismic.DRILL_BE.get();
+        return CreateMachines.DRILL_BE.get();
     }
 
     @Override

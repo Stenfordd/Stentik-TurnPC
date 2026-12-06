@@ -9,6 +9,9 @@
     "ctccore:creeper_totem",
     "ctccore:electric_hopper",
     "ctccore:floodlight",
-    "ctccore:seismic_drill"
+    {
+      "id": "ctccore:seismic_drill",
+      "required": false
+    }
   ]
 }
