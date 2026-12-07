@@ -62,6 +62,7 @@
   .console { background: #070a14; border: 1px solid var(--line); border-radius: 10px; height: 300px; overflow-y: auto; margin-top: 10px;
              padding: 8px 10px; font: 12px/1.45 ui-monospace, Consolas, "Cascadia Mono", monospace; white-space: pre-wrap; word-break: break-word; }
   .console .w { color: var(--warn); } .console .e { color: var(--bad); } .console .p { color: var(--brass); } .console .c { color: #9fd3ff; }
+  .console .j { color: var(--ok); } .console .a { color: #ffcf5a; } .console .s { color: #e9ecf5; font-weight: 600; } .console .m { color: #6f7891; }
   .conrow { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 8px; }
   .conrow input { font-family: ui-monospace, Consolas, monospace; }
   select { font: inherit; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; }
@@ -358,12 +359,18 @@ function lineClass(l) {
   if (l.startsWith('[panel]') || l.startsWith('[rcon]')) return 'p';
   if (/\/(WARN|WARNING)\]/.test(l)) return 'w';
   if (/\/(ERROR|FATAL)\]/.test(l)) return 'e';
-  if (/<[^>]+>/.test(l) || /joined the game|left the game/.test(l)) return 'c';
+  const mc = /\[(?:minecraft\/|net\.minecraft\.)/.test(l);
+  if (mc && /\]: <[^>]+> /.test(l)) return 'c';                                  // chat
+  if (mc && /(joined|left) the game/.test(l)) return 'j';                        // join / leave
+  if (mc && /has (made the advancement|completed the challenge|reached the goal)/.test(l)) return 'a';
+  if (mc && /Done \(|Stopping (the )?server|Starting minecraft server/.test(l)) return 's';
+  if (!mc) return 'm';                                                           // mods: gray
   return '';
 }
-// "[20:41:02] [Server thread/INFO] [minecraft/DedicatedServer]: Done" -> "20:41:02 Done"
+// "[20:41:02] [Server thread/INFO] [minecraft/DedicatedServer]: Done" and
+// "[08Dec2026 20:41:02.123] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Done" -> "20:41:02 Done"
 function shortLine(l) {
-  const m = l.match(/^\[(\d\d:\d\d:\d\d)\] \[[^\]]*\/(\w+)\](?: \[[^\]]*\])?:? ?(.*)$/);
+  const m = l.match(/^\[(?:\S+ )?(\d\d:\d\d:\d\d)(?:\.\d+)?\] \[[^\]]*\/(\w+)\](?: \[[^\]]*\])?:? ?(.*)$/);
   if (!m) return l;
   return m[1] + ' ' + (m[2] === 'INFO' ? '' : m[2] + ' ') + m[3];
 }
