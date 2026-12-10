@@ -184,6 +184,10 @@ public class CtcCore {
             () -> DataComponentType.<List<String>>builder().persistent(Codec.STRING.listOf())
                     .networkSynchronized(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list())).build());
     /** 2.7: the Excavator ability's clone that tunnels for 10 s. */
+    /** 2.8 Phase 3: the thrown Voidsteel Battle Axe. */
+    public static final Supplier<net.minecraft.world.entity.EntityType<ThrownAxe>> THROWN_AXE = ENTITY_TYPES.register("thrown_axe",
+            () -> net.minecraft.world.entity.EntityType.Builder.<ThrownAxe>of(ThrownAxe::new, net.minecraft.world.entity.MobCategory.MISC)
+                    .sized(0.6f, 0.6f).clientTrackingRange(6).updateInterval(1).build("thrown_axe"));
     public static final Supplier<net.minecraft.world.entity.EntityType<MiningClone>> MINING_CLONE = ENTITY_TYPES.register("mining_clone",
             () -> net.minecraft.world.entity.EntityType.Builder.<MiningClone>of(MiningClone::new, net.minecraft.world.entity.MobCategory.MISC)
                     .sized(0.6f, 1.8f).fireImmune().noSummon().clientTrackingRange(8).updateInterval(2).build("mining_clone"));

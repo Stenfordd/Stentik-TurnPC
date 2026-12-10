@@ -82,6 +82,7 @@ public class ClientSetup {
             }
             event.registerBlockEntityRenderer(Seismic.CORE_BE.get(), dev.stentik.ctccore.client.AnomalyBeamRenderer::new);
             event.registerBlockEntityRenderer(Seismic.TROPHY_BE.get(), dev.stentik.ctccore.client.TrophyRenderer::new);
+            event.registerEntityRenderer(CtcCore.THROWN_AXE.get(), dev.stentik.ctccore.client.AxeRenderer::new);
             if (Seismic.CREATE) drillRenderer(event);
         }
 
