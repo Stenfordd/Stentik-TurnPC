@@ -61,6 +61,7 @@ public final class DragonOverlay {
             attach(geo, "wing_r_overlay", l.x <= r.x ? r : l, pose, buffers, light, age);
         } catch (Throwable e) {
             failed = true;
+            com.mojang.logging.LogUtils.getLogger().warn("CtC: Ender Dragon chip overlay switched off", e);
         }
     }
 

@@ -326,7 +326,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
                 p.displayClientMessage(Component.literal("Here the drill also needs an Irradiated Core per run (Irradiation Chamber next to a running reactor).").withStyle(ChatFormatting.RED), true);
                 return;
             }
-            Rifts.walkway(sl(), rift);   // Phase 3 fix: old rifts get their bridge too
+            Rifts.walkway(sl(), rift, false);   // old rifts get their bridge too (only fills holes, never removes anything)
             if (Rifts.tier(sl()) >= 3) cores--;
             overcharged = cake;
             if (cake) cake = false;

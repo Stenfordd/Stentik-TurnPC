@@ -175,8 +175,12 @@ public final class Sanctums extends SavedData {
     static void build(ServerLevel end, Sanctum s) {
         StructureTemplate t = end.getStructureManager().get(CtcCore.id(s.spire ? "sanctum/b" : "sanctum/a")).orElse(null);
         if (t == null) return;
-        int ground = end.getHeight(Heightmap.Types.WORLD_SURFACE, s.x, s.z);
-        int base = ground > end.getMinBuildHeight() + 5 ? ground - 4 : 58;   // over the void it floats at about y 60
+        // 2.9 fix: above the highest ground under the whole arena (it used to sink into the island)
+        int ground = end.getMinBuildHeight();
+        int hx = t.getSize().getX() / 2, hz = t.getSize().getZ() / 2;
+        for (int dx = -hx; dx <= hx; dx += 4)
+            for (int dz = -hz; dz <= hz; dz += 4) ground = Math.max(ground, end.getHeight(Heightmap.Types.WORLD_SURFACE, s.x + dx, s.z + dz));
+        int base = ground > end.getMinBuildHeight() + 5 ? ground + 1 : 60;   // over the void it floats at about y 60
         BlockPos at = new BlockPos(s.x - t.getSize().getX() / 2, base, s.z - t.getSize().getZ() / 2);
         t.placeInWorld(end, at, at, new StructurePlaceSettings(), end.getRandom(), Block.UPDATE_CLIENTS);
         // the arena's floor level (for the sigil and the ring)

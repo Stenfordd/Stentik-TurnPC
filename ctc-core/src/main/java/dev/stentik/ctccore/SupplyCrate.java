@@ -138,11 +138,12 @@ public class SupplyCrate extends BaseEntityBlock {
             }
             claimed.add(p.getUUID());
             List<ItemStack> loot = loot(p.getRandom());
+            String text = describe(loot);   // before the stacks go into the inventory (that empties them)
             for (ItemStack s : loot) if (!p.getInventory().add(s)) p.drop(s, false);
             level.playSound(null, worldPosition, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 1f, 1f);
             level.playSound(null, worldPosition, SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6f, 1.4f);
             p.sendSystemMessage(Component.literal(jackpot ? "Supply Crate (jackpot!): " : "Supply Crate: ").withStyle(ChatFormatting.GOLD)
-                    .append(Component.literal(describe(loot)).withStyle(ChatFormatting.YELLOW)));
+                    .append(Component.literal(text).withStyle(ChatFormatting.YELLOW)));
             setChanged();
         }
 

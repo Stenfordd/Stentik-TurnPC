@@ -119,6 +119,8 @@ public final class WallWorks extends SavedData {
         w.clearing = tag.getBoolean("clearing");
         w.clearSegment = tag.getInt("clearSegment");
         w.clearOffset = tag.getInt("clearOffset");
+        for (long r : tag.getLongArray("redo")) w.redo.add(r);
+        w.winchesPending = tag.getBoolean("winchesPending");
         for (Tag t : tag.getList("gates", Tag.TAG_COMPOUND)) {
             CompoundTag c = (CompoundTag) t;
             Gate g = new Gate();
@@ -143,6 +145,8 @@ public final class WallWorks extends SavedData {
         tag.putBoolean("clearing", clearing);
         tag.putInt("clearSegment", clearSegment);
         tag.putInt("clearOffset", clearOffset);
+        tag.putLongArray("redo", redo.stream().mapToLong(Long::longValue).toArray());
+        tag.putBoolean("winchesPending", winchesPending);
         ListTag l = new ListTag();
         for (Gate g : gates) {
             CompoundTag c = new CompoundTag();
@@ -173,7 +177,9 @@ public final class WallWorks extends SavedData {
     // ---------- gates ----------
 
     /** Nominal gate spots: north, south, east, west, second west. */
-    private static final int[][] GATE_SPOTS = { { 975, -3050 }, { 800, 2600 }, { 1450, 400 }, { 150, 1800 }, { 500, -1700 } };
+    /** 2.9 (David): ten gates, about one every 1 500 blocks of wall. */
+    private static final int[][] GATE_SPOTS = { { 975, -3050 }, { 500, -2000 }, { 500, -800 }, { -350, 300 }, { 150, 1800 }, { 800, 2600 },
+            { 1450, 1500 }, { 1450, 200 }, { 1450, -1100 }, { 1450, -2400 } };
 
     /** Gemini's modules: the wall is 11 thick (5 each side of its line), a gate 32 long, a tower 24 x 24. */
     static final int HALF = 5, GATE_LEN = 32, TOWER = 24, BELT = 48;
@@ -191,10 +197,11 @@ public final class WallWorks extends SavedData {
                 int min = Integer.MAX_VALUE, max = Integer.MIN_VALUE;
                 boolean wet = false;
                 for (int a = -GATE_HALF - 2; a <= GATE_HALF + 2; a += 2)
-                    for (int p = -8; p <= 8; p += 4) {
+                    for (int p : new int[] { -14, -10, 10, 14 }) {   // beside the wall, not on it
                         int xx = alongX ? x + a : x + p, zz = alongX ? z + p : z + a;
                         level.getChunk(xx >> 4, zz >> 4);
                         int h = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, xx, zz) - 1;
+                        if (h >= TOP - 20) continue;   // a wall or a tower there
                         min = Math.min(min, h);
                         max = Math.max(max, h);
                         if (!level.getFluidState(new BlockPos(xx, h, zz)).isEmpty() || !level.getFluidState(new BlockPos(xx, h + 1, zz)).isEmpty()) wet = true;
@@ -206,12 +213,27 @@ public final class WallWorks extends SavedData {
                     best.x = x;
                     best.z = z;
                     best.alongX = alongX;
-                    best.ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
+                    best.ground = groundBeside(level, x, z, alongX);
                 }
             }
             if (best != null) gates.add(best);
         }
         setDirty();
+    }
+
+    /** The ground level at a gate spot, measured on both sides of the wall (the middle of the heights found there). */
+    private static int groundBeside(ServerLevel level, int x, int z, boolean alongX) {
+        List<Integer> hs = new ArrayList<>();
+        for (int a = -12; a <= 12; a += 4)
+            for (int p : new int[] { -14, -10, 10, 14 }) {
+                int xx = alongX ? x + a : x + p, zz = alongX ? z + p : z + a;
+                level.getChunk(xx >> 4, zz >> 4);
+                int h = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, xx, zz) - 1;
+                if (h < TOP - 20) hs.add(h);
+            }
+        if (hs.isEmpty()) return level.getSeaLevel();
+        hs.sort(null);
+        return hs.get(hs.size() / 2);
     }
 
     private static boolean segmentAlongX(int x, int z) {
@@ -386,6 +408,12 @@ public final class WallWorks extends SavedData {
             w.setDirty();
             return;
         }
+        if (!w.redo.isEmpty() || w.winchesPending) {
+            long end = System.nanoTime() + 20_000_000L;
+            while (System.nanoTime() < end) if (!w.redoStep(level)) break;
+            w.setDirty();
+            return;
+        }
         if (!w.started || w.built) return;
         if (w.gates.isEmpty()) w.planGates(level);
         long until = System.nanoTime() + 25_000_000L;   // 25 ms of every tick
@@ -456,19 +484,27 @@ public final class WallWorks extends SavedData {
             offset = -HALF;
             return true;
         }
-        int lx = f.lineX(offset), lz = f.lineZ(offset);
+        if (!slice(level, segment, offset, true)) return false;
+        offset++;
+        return true;
+    }
+
+    /** Builds the slice across the wall at an offset of a stretch (and its belt). False when it has to wait for chunks. */
+    private boolean slice(ServerLevel level, int seg, int off, boolean belt) {
+        Frame f = frame(seg);
+        int lx = f.lineX(off), lz = f.lineZ(off);
         // everything this slice touches must be loaded (Sable and the lighting would otherwise load it in the middle of the build)
         boolean ok = true;
         for (int t = -HALF - BELT - 8; t <= TOWER / 2 + 2; t += 12) ok &= ready(level, lx + f.nx * t, lz + f.nz * t);
         if (!ok) return false;
-        if (offset % 16 == 0) {   // ask for what comes next
-            int ax = f.lineX(offset + 40) - f.nx * 24, az = f.lineZ(offset + 40) - f.nz * 24;
+        if (off % 16 == 0) {   // ask for what comes next
+            int ax = f.lineX(off + 40) - f.nx * 24, az = f.lineZ(off + 40) - f.nz * 24;
             level.getChunkSource().addRegionTicket(TICKET, new ChunkPos(ax >> 4, az >> 4), 4, new ChunkPos(ax >> 4, az >> 4));
         }
         MinecraftServer server = level.getServer();
-        if (offset <= HALF) {
+        if (off <= HALF) {
             // the corner at the start of this stretch
-            Rotation r = cornerRotation(segment);
+            Rotation r = cornerRotation(seg);
             int[] xd = xdir(r), zd = zdir(r);
             WallModules.Module body = WallModules.get(server, "corner_body"), crown = WallModules.get(server, "corner_crown");
             for (int p = -HALF; p <= HALF; p++) {
@@ -482,13 +518,13 @@ public final class WallWorks extends SavedData {
             int gateAlong = 0;
             for (Gate g : gates) {
                 int rel = (lx - g.x) * f.xx + (lz - g.z) * f.xz;
-                if (segmentOf(g.x, g.z) == segment && rel >= -GATE_LEN / 2 && rel < GATE_LEN / 2 && Math.abs((lx - g.x) * f.nx + (lz - g.z) * f.nz) == 0) {
+                if (segmentOf(g.x, g.z) == seg && rel >= -GATE_LEN / 2 && rel < GATE_LEN / 2 && Math.abs((lx - g.x) * f.nx + (lz - g.z) * f.nz) == 0) {
                     gate = g;
                     gateAlong = rel + GATE_LEN / 2;
                 }
             }
             int tower = Integer.MIN_VALUE;
-            if (gate == null) for (int c : towers(segment)) {
+            if (gate == null) for (int c : towers(seg)) {
                 int rel = (lx - f.lineX(c)) * f.xx + (lz - f.lineZ(c)) * f.xz;
                 if (rel >= -TOWER / 2 && rel < TOWER / 2) tower = rel + TOWER / 2;
             }
@@ -506,13 +542,26 @@ public final class WallWorks extends SavedData {
                 for (int p = -HALF; p <= HALF; p++) column(level, lx + f.nx * p, lz + f.nz * p, found, body, crown, mx, HALF + p, f.rot, TOP);
             }
             // the scarred belt on the Wilds side
-            for (int d = beltFrom; d <= HALF + BELT; d++) Scar.surface(level, lx - f.nx * d, lz - f.nz * d, d - HALF - 1);
-            Scar.decorate(level, lx, lz, f.nx, f.nz, HALF, segment * 100_000L + offset);
-            if (offset % 64 == 0) Scar.flush(level);
+            if (!belt && tower == Integer.MIN_VALUE) {
+                // fixgates: a tower that stood here before (towers move away from the new gates) goes
+                for (int p = -11; p <= 12; p++) {
+                    if (Math.abs(p) <= HALF) continue;
+                    int x = lx + f.nx * p, z = lz + f.nz * p;
+                    int g0 = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x + f.nx * Integer.signum(p) * 4, z + f.nz * Integer.signum(p) * 4);
+                    BlockPos.MutableBlockPos mp = new BlockPos.MutableBlockPos();
+                    for (int y = Math.max(g0, level.getMinBuildHeight() + 1); y <= TOP + 4; y++)
+                        if (!level.getBlockState(mp.set(x, y, z)).isAir()) level.setBlock(mp, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                }
+            }
+            if (belt) {
+                for (int d = beltFrom; d <= HALF + BELT; d++) Scar.surface(level, lx - f.nx * d, lz - f.nz * d, d - HALF - 1);
+                Scar.decorate(level, lx, lz, f.nx, f.nz, HALF, seg * 100_000L + off);
+                if (off % 64 == 0) Scar.flush(level);
+            }
         }
-        offset++;
         return true;
     }
+
 
     /**
      * One column of a module stack: the crown at the top (its top row at {@code top}), the body below it repeating every
@@ -572,18 +621,57 @@ public final class WallWorks extends SavedData {
         }
     }
 
+    /** 2.9 (David): the Gate Winch stands right in front of its gate on the base side, on the ground, next to the opening. */
+    private void placeWinch(ServerLevel level, Gate g) {
+        Frame f = frame(segmentOf(g.x, g.z));
+        int x = g.x + f.xx * 8 + f.nx * (HALF + 3), z = g.z + f.xz * 8 + f.nz * (HALF + 3);
+        level.getChunk(x >> 4, z >> 4);
+        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        BlockPos p = new BlockPos(x, y, z);
+        if (Seismic.CREATE) CreateMachines.placeWinch(level, p, gates.indexOf(g));
+        else level.setBlock(p, Blocks.LODESTONE.defaultBlockState(), Block.UPDATE_ALL);
+    }
+
+    // ---------- /ctcwall fixgates: new gate plan on a finished wall ----------
+
+    /** Slices still to rebuild (stretch << 32 | offset), then the winches. */
+    public final java.util.ArrayDeque<Long> redo = new java.util.ArrayDeque<>();
+    public boolean winchesPending;
+
+    private void queueGate(Gate g) {
+        int seg = segmentOf(g.x, g.z);
+        Frame f = frame(seg);
+        int o = (g.x - f.ax) * f.dx + (g.z - f.az) * f.dz;
+        for (int off = Math.max(HALF + 1, o - GATE_LEN / 2 - TOWER); off <= Math.min(f.len - HALF - 1, o + GATE_LEN / 2 + TOWER); off++) redo.add(((long) seg << 32) | (off & 0xffffffffL));
+    }
+
+    void fixGates(ServerLevel level) {
+        List<Gate> old = new ArrayList<>(gates);
+        planGates(level);
+        for (Gate g : old) queueGate(g);   // the old gates become wall again
+        for (Gate g : gates) queueGate(g);
+        winchesPending = true;
+        setDirty();
+    }
+
+    private boolean redoStep(ServerLevel level) {
+        Long k = redo.peek();
+        if (k == null) {
+            if (winchesPending) {
+                winchesPending = false;
+                for (Gate g : gates) placeWinch(level, g);
+                for (ServerPlayer p : level.getServer().getPlayerList().getPlayers())
+                    if (p.hasPermissions(2)) p.sendSystemMessage(Component.literal("The gates are rebuilt (" + gates.size() + ").").withStyle(ChatFormatting.GOLD));
+            }
+            return false;
+        }
+        if (!slice(level, (int) (k >> 32), (int) (long) k, false)) return false;
+        redo.poll();
+        return true;
+    }
+
     private void finish(ServerLevel level) {
-        // a winch on both sides of every gate, where Gemini's gate has its lodestones
-        WallModules.Module m = WallModules.get(level.getServer(), "wall_gate");
-        for (Gate g : gates)
-            for (int x = 0; x < m.sx; x++)
-                for (int y = 0; y < m.sy; y++)
-                    for (int z = 0; z < m.sz; z++) {
-                        if (!m.is(x, y, z, Blocks.LODESTONE)) continue;
-                        BlockPos p = gateSpot(g, x, y, z);
-                        if (Seismic.CREATE) CreateMachines.placeWinch(level, p, gates.indexOf(g));
-                        else level.setBlock(p, Blocks.LODESTONE.defaultBlockState(), Block.UPDATE_ALL);
-                    }
+        for (Gate g : gates) placeWinch(level, g);
         Scar.flush(level);
         built = true;
         setDirty();
@@ -716,6 +804,12 @@ public final class WallWorks extends SavedData {
                     if (w.gates.stream().anyMatch(g -> Wall.distance(g.x, g.z) > 0.5)) w.gates.clear();
                     w.setDirty();
                     return reply(c, "Rebuilding the Wall in the background. Best with nobody online; it takes a while (/ctcwall status).");
+                }))
+                .then(Commands.literal("fixgates").executes(c -> {
+                    WallWorks w = get(c.getSource().getServer());
+                    if (!w.built) return reply(c, "Only on a finished Wall (the build plans the gates itself).");
+                    w.fixGates(c.getSource().getServer().overworld());
+                    return reply(c, "Planning the gates again (" + w.gates.size() + ") and rebuilding them in the background.");
                 }))
                 .then(Commands.literal("clearold").executes(c -> {
                     WallWorks w = get(c.getSource().getServer());

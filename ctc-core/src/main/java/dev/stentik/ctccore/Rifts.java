@@ -185,6 +185,11 @@ public final class Rifts extends SavedData {
      * sides, so the drill's mobs (and players) can walk up to the drill. Also laid on old rifts when a run starts.
      */
     public static void walkway(ServerLevel level, Rift r) {
+        walkway(level, r, true);
+    }
+
+    /** With clear = false (when a run starts) it only fills holes and never removes anything (shafts, machines...). */
+    public static void walkway(ServerLevel level, Rift r, boolean clear) {
         if (r.y == Integer.MIN_VALUE) return;
         String[] pal = palette(place(level));
         BlockState platform = st(pal[7]), floor = st(pal[0]);
@@ -199,10 +204,10 @@ public final class Rifts extends SavedData {
                 if (av >= 7 && ground >= wy) continue;   // the basin floor is already high enough
                 for (int yy = wy; yy >= Math.min(wy - 3, ground); yy--) {
                     BlockState old = level.getBlockState(c.atY(yy));
-                    if (yy == wy || old.isAir() || !old.getFluidState().isEmpty() || old.canBeReplaced())
+                    if ((yy == wy && clear) || old.isAir() || !old.getFluidState().isEmpty() || old.canBeReplaced())
                         level.setBlock(c.atY(yy), av <= 4 ? platform : floor, flags);
                 }
-                for (int yy = wy + 1; yy <= wy + 3; yy++) if (!level.getBlockState(c.atY(yy)).isAir()) level.setBlock(c.atY(yy), Blocks.AIR.defaultBlockState(), flags);
+                if (clear) for (int yy = wy + 1; yy <= wy + 3; yy++) if (!level.getBlockState(c.atY(yy)).isAir()) level.setBlock(c.atY(yy), Blocks.AIR.defaultBlockState(), flags);
             }
     }
 
