@@ -180,6 +180,32 @@ public final class Rifts extends SavedData {
         return true;
     }
 
+    /**
+     * Phase 3 fix: a 3 wide bridge over the crack to the platform with one-block steps down to the basin floor on both
+     * sides, so the drill's mobs (and players) can walk up to the drill. Also laid on old rifts when a run starts.
+     */
+    public static void walkway(ServerLevel level, Rift r) {
+        if (r.y == Integer.MIN_VALUE) return;
+        String[] pal = palette(place(level));
+        BlockState platform = st(pal[7]), floor = st(pal[0]);
+        int y = r.y, flags = Block.UPDATE_CLIENTS;
+        for (int u = -1; u <= 1; u++)
+            for (int v = -9; v <= 9; v++) {
+                int av = Math.abs(v);
+                if (av <= 1 && Math.abs(u) <= 1) continue;   // the platform itself
+                BlockPos c = r.northSouth ? new BlockPos(r.x + v, 0, r.z + u) : new BlockPos(r.x + u, 0, r.z + v);
+                int wy = av <= 4 ? y : av <= 6 ? y - 1 : y - 2;
+                int ground = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, c.getX(), c.getZ()) - 1;
+                if (av >= 7 && ground >= wy) continue;   // the basin floor is already high enough
+                for (int yy = wy; yy >= Math.min(wy - 3, ground); yy--) {
+                    BlockState old = level.getBlockState(c.atY(yy));
+                    if (yy == wy || old.isAir() || !old.getFluidState().isEmpty() || old.canBeReplaced())
+                        level.setBlock(c.atY(yy), av <= 4 ? platform : floor, flags);
+                }
+                for (int yy = wy + 1; yy <= wy + 3; yy++) if (!level.getBlockState(c.atY(yy)).isAir()) level.setBlock(c.atY(yy), Blocks.AIR.defaultBlockState(), flags);
+            }
+    }
+
     /** Block palette per place: floor, ridge A, ridge B, glass A, glass B, crystal, crack bottom, platform. */
     private static String[] palette(String place) {
         return switch (place) {
@@ -283,6 +309,7 @@ public final class Rifts extends SavedData {
                 for (int yy = y + 1; yy <= y + 4; yy++) level.setBlock(c.atY(yy), air, flags);
             }
         r.y = y;
+        walkway(level, r);
         level.setBlock(r.core(), Seismic.CORE.get().defaultBlockState().setValue(AnomalyCore.ACTIVE, r.runs > 0), Block.UPDATE_ALL);
         r.built = true;
         data.setDirty();
