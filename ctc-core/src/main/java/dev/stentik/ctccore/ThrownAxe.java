@@ -34,19 +34,22 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 /**
- * 2.8 Phase 3: the Voidsteel Battle Axe can be thrown like the Leviathan Axe (Gemini's model and spin). Right-click
- * (not sneaking) throws it; it spins, bites into the first mob or block it meets, and then flies back to your hand by
- * itself. Sneak + right-click with an empty hand calls it back at once. It never gets lost: if its owner is gone it
- * drops as an item.
+ * 2.8 Phase 3B: the Voidsteel Battle Axe is thrown like the Leviathan Axe (Gemini's model and spin). Right-click (not
+ * sneaking) throws it. It bites into the first mob it hits and stays in it (Void Frost: Slowness III, a little damage
+ * every second and -4 armor) or sticks in a block. Right-click into the air with an empty hand (or sneak + right-click
+ * anything with an empty hand) calls it back: it rips out of the mob for extra damage and cuts every mob on its way
+ * back. It never gets lost: after 90 s it comes back by itself, and if its owner is gone it drops as an item.
  */
 @EventBusSubscriber(modid = CtcCore.MODID, bus = EventBusSubscriber.Bus.GAME)
 public class ThrownAxe extends AbstractArrow implements GeoEntity {
     public static final String AXE = "ctc:voidsteel_battle_axe";
     private static final EntityDataAccessor<Boolean> RETURNING = SynchedEntityData.defineId(ThrownAxe.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> IN_MOB = SynchedEntityData.defineId(ThrownAxe.class, EntityDataSerializers.BOOLEAN);
+    private static final net.minecraft.resources.ResourceLocation SHRED = CtcCore.id("axe_shred");
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+    private final java.util.Set<Integer> cut = new java.util.HashSet<>();
     private float damage = 10;
-    private boolean hit;
-    private int flying;
+    private int out, stuckIn = -1;
 
     public ThrownAxe(EntityType<? extends ThrownAxe> type, Level level) {
         super(type, level);
@@ -62,10 +65,15 @@ public class ThrownAxe extends AbstractArrow implements GeoEntity {
     protected void defineSynchedData(SynchedEntityData.Builder b) {
         super.defineSynchedData(b);
         b.define(RETURNING, false);
+        b.define(IN_MOB, false);
     }
 
     public boolean returning() {
         return entityData.get(RETURNING);
+    }
+
+    public boolean stuck() {
+        return inGround || entityData.get(IN_MOB);
     }
 
     @Override
@@ -75,12 +83,29 @@ public class ThrownAxe extends AbstractArrow implements GeoEntity {
 
     @Override
     public void tick() {
-        if (!level().isClientSide) {
-            flying++;
-            // bites in, waits a moment, then comes back; also if it flew too far
-            if (!returning() && ((inGroundTime > 8) || (hit && flying > 6) || flying > 40)) startReturn();
-        }
         Entity owner = getOwner();
+        if (level().isClientSide && entityData.get(IN_MOB) && !returning()) return;   // sits in a mob (the server moves it)
+        if (!level().isClientSide) {
+            entityData.set(IN_MOB, stuckIn >= 0);
+            out++;
+            if (!returning() && out > 90 * 20) startReturn();   // never lost
+            if (stuckIn >= 0 && !returning()) {
+                // Void Frost while it sits in the mob
+                if (level().getEntity(stuckIn) instanceof LivingEntity l && l.isAlive()) {
+                    setPos(l.getX(), l.getY() + l.getBbHeight() * 0.6, l.getZ());
+                    setDeltaMovement(Vec3.ZERO);
+                    l.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 30, 2));
+                    if (out % 20 == 0) {
+                        l.invulnerableTime = 0;
+                        l.hurt(damageSources().trident(this, owner == null ? this : owner), 1.5f);
+                        if (level() instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.SNOWFLAKE, l.getX(), l.getY() + 1, l.getZ(), 6, 0.3, 0.4, 0.3, 0.02);
+                    }
+                    return;   // no flying while stuck
+                }
+                stuckIn = -1;   // the mob died: the axe drops to the ground
+                setNoGravity(false);
+            }
+        }
         if (returning()) {
             if (!(owner instanceof Player p) || !p.isAlive() || p.level() != level()) {
                 if (!level().isClientSide) dropAxe();
@@ -89,18 +114,43 @@ public class ThrownAxe extends AbstractArrow implements GeoEntity {
             noPhysics = true;
             Vec3 to = p.getEyePosition().subtract(position());
             setPos(getX(), getY() + to.y * 0.015, getZ());
-            setDeltaMovement(getDeltaMovement().scale(0.9).add(to.normalize().scale(0.25)));
-            if (!level().isClientSide && to.length() < 1.6) give(p);
+            setDeltaMovement(getDeltaMovement().scale(0.85).add(to.normalize().scale(0.35)));
+            if (!level().isClientSide) {
+                // it cuts through every mob on its way back
+                for (LivingEntity l : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.6), e -> e != p && e.isAlive() && cut.add(e.getId()))) {
+                    l.invulnerableTime = 0;
+                    l.hurt(damageSources().trident(this, p), damage * 0.8f);
+                    if (level() instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.SWEEP_ATTACK, l.getX(), l.getY() + 1, l.getZ(), 1, 0, 0, 0, 0);
+                }
+                if (to.length() < 1.6) give(p);
+            }
         }
         super.tick();
         if (level() instanceof ServerLevel sl && !inGround && tickCount % 2 == 0)
             sl.sendParticles(ParticleTypes.REVERSE_PORTAL, getX(), getY(), getZ(), 2, 0.1, 0.1, 0.1, 0.01);
     }
 
+    /** Called back: rips out of the mob it sits in (extra damage) and flies home. */
     void startReturn() {
+        if (returning()) return;
+        if (level().getEntity(stuckIn) instanceof LivingEntity l && l.isAlive()) {
+            Entity owner = getOwner();
+            l.invulnerableTime = 0;
+            l.hurt(damageSources().trident(this, owner == null ? this : owner), damage * 0.6f);
+            unshred(l);
+            if (level() instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.DAMAGE_INDICATOR, l.getX(), l.getY() + 1, l.getZ(), 8, 0.3, 0.4, 0.3, 0.1);
+            cut.add(l.getId());
+        }
+        stuckIn = -1;
+        setNoGravity(false);
         entityData.set(RETURNING, true);
         inGround = false;
         level().playSound(null, blockPosition(), SoundEvents.TRIDENT_RETURN, SoundSource.PLAYERS, 1f, 0.7f);
+    }
+
+    private static void unshred(LivingEntity l) {
+        var armor = l.getAttribute(Attributes.ARMOR);
+        if (armor != null) armor.removeModifier(SHRED);
     }
 
     private void give(Player p) {
@@ -112,6 +162,7 @@ public class ThrownAxe extends AbstractArrow implements GeoEntity {
     }
 
     private void dropAxe() {
+        if (level().getEntity(stuckIn) instanceof LivingEntity l) unshred(l);
         spawnAtLocation(getPickupItemStackOrigin().copy(), 0.1f);
         discard();
     }
@@ -119,15 +170,19 @@ public class ThrownAxe extends AbstractArrow implements GeoEntity {
     @Override
     protected void onHitEntity(EntityHitResult result) {
         Entity target = result.getEntity();
-        if (hit || target == getOwner()) return;
+        if (stuckIn >= 0 || returning() || target == getOwner()) return;
         Entity owner = getOwner();
         var src = damageSources().trident(this, owner == null ? this : owner);
-        if (target.hurt(src, damage)) {
-            if (target instanceof LivingEntity l) l.knockback(0.6, -getDeltaMovement().x, -getDeltaMovement().z);
-            if (level() instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.REVERSE_PORTAL, target.getX(), target.getY() + 1, target.getZ(), 20, 0.4, 0.6, 0.4, 0.05);
-        }
-        hit = true;
-        setDeltaMovement(getDeltaMovement().multiply(-0.05, -0.1, -0.05));
+        if (target.hurt(src, damage) && target instanceof LivingEntity l && l.isAlive()) {
+            // it bites in and stays: Void Frost
+            stuckIn = l.getId();
+            setNoGravity(true);
+            var armor = l.getAttribute(Attributes.ARMOR);
+            if (armor != null && armor.getModifier(SHRED) == null)
+                armor.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(SHRED, -4,
+                        net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
+            if (level() instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.REVERSE_PORTAL, l.getX(), l.getY() + 1, l.getZ(), 20, 0.4, 0.6, 0.4, 0.05);
+        } else setDeltaMovement(getDeltaMovement().multiply(-0.05, -0.1, -0.05));
         playSound(SoundEvents.TRIDENT_HIT, 1f, 0.7f);
     }
 
@@ -138,9 +193,7 @@ public class ThrownAxe extends AbstractArrow implements GeoEntity {
 
     @Override
     public void playerTouch(Player p) {
-        if (ownedBy(p) || getOwner() == null) {
-            if (!level().isClientSide && (inGround || returning())) give(p);
-        }
+        if ((ownedBy(p) || getOwner() == null) && !level().isClientSide && (returning() || inGround && stuckIn < 0 && out > 10)) give(p);
     }
 
     @Override
@@ -158,7 +211,7 @@ public class ThrownAxe extends AbstractArrow implements GeoEntity {
     public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         damage = tag.contains("axeDamage") ? tag.getFloat("axeDamage") : 10;
-        flying = 100;   // after a reload it comes straight back
+        out = 90 * 20;   // after a reload it comes straight back
     }
 
     // ---------- GeckoLib: spinning in flight, the return animation on the way back ----------
@@ -166,7 +219,7 @@ public class ThrownAxe extends AbstractArrow implements GeoEntity {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar c) {
         c.add(new AnimationController<>(this, "spin", 0, s -> s.setAndContinue(RawAnimation.begin().thenLoop(
-                returning() ? "animation.voidsteel_battle_axe.return" : inGround ? "animation.voidsteel_battle_axe.idle" : "animation.voidsteel_battle_axe.spin"))));
+                returning() ? "animation.voidsteel_battle_axe.return" : stuck() ? "animation.voidsteel_battle_axe.idle" : "animation.voidsteel_battle_axe.spin"))));
     }
 
     @Override
@@ -193,16 +246,48 @@ public class ThrownAxe extends AbstractArrow implements GeoEntity {
         p.swing(InteractionHand.MAIN_HAND, true);
     }
 
-    /** Sneak + right-click on a block with an empty hand: your thrown axes come back at once. */
-    @SubscribeEvent
-    public static void recall(PlayerInteractEvent.RightClickBlock event) {
-        Player p = event.getEntity();
-        if (!p.isShiftKeyDown() || !event.getItemStack().isEmpty() || !(p.level() instanceof ServerLevel level)) return;
+    /** Calls back all of a player's thrown axes nearby; true if there was one. */
+    static boolean recall(ServerPlayer p) {
         boolean any = false;
-        for (ThrownAxe a : level.getEntitiesOfClass(ThrownAxe.class, p.getBoundingBox().inflate(64), a -> a.ownedBy(p) && !a.returning())) {
+        for (ThrownAxe a : p.serverLevel().getEntitiesOfClass(ThrownAxe.class, p.getBoundingBox().inflate(96), a -> a.ownedBy(p) && !a.returning())) {
             a.startReturn();
             any = true;
         }
-        if (any) p.displayClientMessage(Component.literal("Your axe flies back.").withStyle(ChatFormatting.DARK_PURPLE), true);
+        return any;
+    }
+
+    /** Right-click into the air with an empty hand (the client tells the server). */
+    public record Recall() implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+        public static final Type<Recall> TYPE = new Type<>(CtcCore.id("axe_recall"));
+        public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, Recall> CODEC = net.minecraft.network.codec.StreamCodec.unit(new Recall());
+
+        @Override
+        public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public static void handle(Recall r, net.neoforged.neoforge.network.handling.IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer p && p.getMainHandItem().isEmpty()) recall(p);
+        });
+    }
+
+    @SubscribeEvent
+    public static void recallAir(PlayerInteractEvent.RightClickEmpty event) {
+        if (event.getHand() == InteractionHand.MAIN_HAND && event.getItemStack().isEmpty())
+            net.neoforged.neoforge.network.PacketDistributor.sendToServer(new Recall());
+    }
+
+    /** Sneak + right-click a block or a mob with an empty hand also calls it. */
+    @SubscribeEvent
+    public static void recall(PlayerInteractEvent.RightClickBlock event) {
+        if (event.getEntity() instanceof ServerPlayer p && p.isShiftKeyDown() && event.getItemStack().isEmpty() && event.getHand() == InteractionHand.MAIN_HAND && recall(p))
+            p.displayClientMessage(Component.literal("Your axe flies back.").withStyle(ChatFormatting.DARK_PURPLE), true);
+    }
+
+    @SubscribeEvent
+    public static void recallEntity(PlayerInteractEvent.EntityInteract event) {
+        if (event.getEntity() instanceof ServerPlayer p && p.isShiftKeyDown() && event.getItemStack().isEmpty() && event.getHand() == InteractionHand.MAIN_HAND) recall(p);
     }
 }
