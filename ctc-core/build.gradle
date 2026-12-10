@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.78'
 }
 
-version = "0.24.0"
+version = "0.24.1"
 // 2.8 beta 4
 group = 'dev.stentik.ctccore'
 base { archivesName = 'ctccore' }
