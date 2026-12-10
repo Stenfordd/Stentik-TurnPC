@@ -220,7 +220,6 @@ public class ClientSetup {
             String bonus = Armors.bonusKey(event.getItemStack());
             if (bonus != null) lines.add(Component.translatable("ctccore.armor.set", Component.translatable(bonus)).withStyle(ChatFormatting.GOLD));
             ItemStack st = event.getItemStack();
-            if (VoidRapier.is(st)) lines.add(VoidRapier.info(st).withStyle(ChatFormatting.LIGHT_PURPLE));
             // compact chip block: a header with the free slots, then each chip with its level and, under it, what it does here
             lines.add(Component.translatable("ctccore.chips", chips.size(), Gear.slots(st)).withStyle(ChatFormatting.DARK_AQUA)
                     .append(Component.literal("  \u00B7  ").withStyle(ChatFormatting.DARK_GRAY))

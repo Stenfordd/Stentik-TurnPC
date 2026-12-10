@@ -6,7 +6,6 @@ import dev.stentik.ctccore.Chips22;
 import dev.stentik.ctccore.Gear;
 import dev.stentik.ctccore.CtcCore;
 import dev.stentik.ctccore.GatherEvents;
-import dev.stentik.ctccore.VoidRapier;
 import dev.stentik.ctccore.VoidsteelGear;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -25,7 +24,6 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
  * 2.0 HUD:
  * - right of the hotbar (2.6): small chip lights for the held tool (gathering chips, Terra, Ember, Silk, Overclock, wide dig),
  *   green on, red off / cooling down, orange running; then the counters (Combo, Momentum, Static, Moon jump)
- * - under the crosshair: the Voidstep Rapier blink recharging (violet bar), "ready" flash when it is back
  */
 @EventBusSubscriber(modid = CtcCore.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public final class Hud {
@@ -35,7 +33,6 @@ public final class Hud {
     @SubscribeEvent
     public static void layers(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.HOTBAR, ResourceLocation.fromNamespaceAndPath(CtcCore.MODID, "gather_mode"), Hud::gatherMode);
-        event.registerAbove(VanillaGuiLayers.CROSSHAIR, ResourceLocation.fromNamespaceAndPath(CtcCore.MODID, "rapier"), Hud::rapier);
     }
 
     // ------------------------------------------------------------------ 2.6 chip indicators next to the hotbar
@@ -123,29 +120,6 @@ public final class Hud {
             String t = c[0] < 0 ? e.getKey() : e.getKey() + " \u00d7" + c[0];
             g.drawString(mc.font, t, x, y + 3, (int) c[1] | 0xFF000000, true);
             x += mc.font.width(t) + 6;
-        }
-    }
-
-    private static void rapier(GuiGraphics g, DeltaTracker delta) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.options.hideGui || !mc.options.getCameraType().isFirstPerson()) return;
-        ItemStack stack = mc.player.getMainHandItem();
-        if (!VoidRapier.is(stack)) { wasCooling = false; return; }
-        float left = mc.player.getCooldowns().getCooldownPercent(stack.getItem(), delta.getGameTimeDeltaPartialTick(true));
-        int cx = g.guiWidth() / 2, cy = g.guiHeight() / 2 + 9;
-        long now = mc.level == null ? 0 : mc.level.getGameTime();
-        if (left > 0) {
-            wasCooling = true;
-            int w = 24, filled = Math.round(w * (1 - left));
-            g.fill(cx - w / 2 - 1, cy - 1, cx + w / 2 + 1, cy + 3, 0xA0000000);
-            g.fill(cx - w / 2, cy, cx - w / 2 + filled, cy + 2, 0xFFB278F6);
-        } else if (wasCooling) {
-            wasCooling = false;
-            readyFlash = now + 12;
-        }
-        if (now < readyFlash) {
-            Component t = Component.translatable("ctccore.hud.blink_ready");
-            g.drawString(mc.font, t, cx - mc.font.width(t) / 2, cy, 0xDCBCFF, true);
         }
     }
 }

@@ -229,7 +229,6 @@
   "ctccore.voidsteel.mode.on": "Ability: on (right-click in inventory to switch)",
   "ctccore.voidsteel.mode.off": "Ability: off (right-click in inventory to switch)",
   "ctccore.chips.on.msg": "Gathering / smelting chips: ON",
-  "ctccore.rapier.info": "Blink: %s blocks, cooldown %s s (Kinetic Chips: range, Void Chips: cooldown)",
   "ctccore.chip.stack_hint": "One per piece; Amplifiers raise the level",
   "ctccore.ponder.voidsteel_processing.header": "Processing Voidsteel",
   "ctccore.ponder.voidsteel_processing.text_1": "Raw Voidsteel goes through Crushing Wheels: one piece becomes two Crushed Voidsteel",

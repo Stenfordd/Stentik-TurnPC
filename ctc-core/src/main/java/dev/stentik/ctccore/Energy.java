@@ -65,7 +65,7 @@ public final class Energy {
 
     public static int capacity(ItemStack s) {
         if (s.isEmpty()) return 0;
-        int c = titanium(s) ? TITANIUM : tungstenArmor(s) ? TUNGSTEN : tungstenTool(s) ? TITANIUM * 2 : 0;
+        int c = titanium(s) ? TITANIUM : tungstenArmor(s) ? TUNGSTEN : tungstenTool(s) ? TITANIUM * 2 : id(s).equals("ctc:titanium_blade") ? 100_000 : 0;
         int lvl = ChipType.has(s, ChipType.ENERGY) ? Math.max(1, Chips.level(s, ChipType.ENERGY)) : 0;
         return c + PER_LEVEL * lvl;
     }
@@ -121,7 +121,7 @@ public final class Energy {
     static void registerItems(RegisterCapabilitiesEvent event) {
         for (var item : BuiltInRegistries.ITEM) {
             ItemStack probe = new ItemStack(item);
-            if (Gear.of(probe) == Gear.NONE && !titanium(probe) && !tungstenArmor(probe)) continue;
+            if (Gear.of(probe) == Gear.NONE && !titanium(probe) && !tungstenArmor(probe) && !id(probe).equals("ctc:titanium_blade")) continue;
             event.registerItem(Capabilities.EnergyStorage.ITEM, (stack, ctx) -> storage(stack), item);
         }
     }

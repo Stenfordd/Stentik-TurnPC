@@ -32,8 +32,8 @@ public class CtcPonderPlugin implements PonderPlugin {
                         rl("ctccore:cracked_voidsteel_leggings"), rl("ctccore:cracked_voidsteel_boots"),
                         rl("ctc:unfinished_cracked_voidsteel_helmet"), rl("ctc:unfinished_cracked_voidsteel_chestplate"),
                         rl("ctc:unfinished_cracked_voidsteel_leggings"), rl("ctc:unfinished_cracked_voidsteel_boots"),
-                        rl("ctc:voidsteel_sword"), rl("ctc:voidsteel_rapier"), rl("ctc:voidsteel_battle_axe"),
-                        rl("ctc:unfinished_voidsteel_sword"), rl("ctc:unfinished_voidsteel_rapier"), rl("ctc:unfinished_voidsteel_battle_axe"),
+                        rl("ctc:voidsteel_sword"), rl("ctc:voidsteel_battle_axe"),
+                        rl("ctc:unfinished_voidsteel_sword"), rl("ctc:unfinished_voidsteel_battle_axe"),
                         rl("ctccore:void_tipped_arrow"), rl("ctccore:diamond_tipped_arrow"),
                         rl("ctccore:voidforge_template"), rl("ctccore:void_sigil"))
                 .addStoryBoard("voidsteel_finishing", VoidsteelScenes::finishing);
