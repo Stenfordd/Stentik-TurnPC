@@ -112,6 +112,12 @@ public class ClientSetup {
             }
         }
 
+        /** 2.9: the drill and trophy parts (drawn by their block entity renderers). */
+        @SubscribeEvent
+        public static void models(net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional event) {
+            for (String id : dev.stentik.ctccore.client.Parts.all()) event.register(dev.stentik.ctccore.client.Parts.loc(id));
+        }
+
         @SubscribeEvent
         public static void setup(FMLClientSetupEvent event) {
             event.enqueueWork(() -> {
@@ -121,6 +127,10 @@ public class ClientSetup {
                 // 2.7: a mastered tool (Tool Mastery 10) can show another model ("ctccore:mastery" 1.0 = level 10)
                 net.minecraft.client.renderer.item.ItemProperties.registerGeneric(CtcCore.id("mastery"),
                         (stack, level, entity, seed) -> Mastery.level(stack) / (float) Mastery.MAX);
+                // 2.9: the Rift Trophy's icon by place ("ctccore:place" 0.0 wilds ... 0.5 end)
+                net.minecraft.client.renderer.item.ItemProperties.register(Seismic.TROPHY.get(), CtcCore.id("place"),
+                        (stack, level, entity, seed) -> java.util.List.of(dev.stentik.ctccore.client.Parts.PLACES).indexOf(
+                                stack.getOrDefault(RiftTrophy.PLACE.get(), "wilds")) / 10.0f);
                 for (var bow : new net.minecraft.world.item.Item[] { Ranged.TITANIUM_BOW.get(), Ranged.VOIDSTEEL_BOW.get() }) {
                     net.minecraft.client.renderer.item.ItemProperties.register(bow, net.minecraft.resources.ResourceLocation.withDefaultNamespace("pull"),
                             (stack, level, entity, seed) -> entity == null || entity.getUseItem() != stack ? 0.0f

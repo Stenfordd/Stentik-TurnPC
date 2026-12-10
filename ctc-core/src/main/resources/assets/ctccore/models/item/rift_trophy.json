@@ -1,6 +1,44 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "ctccore:item/rift_trophy"
-  }
+    "layer0": "ctccore:item/rift_trophy_wilds"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "ctccore:place": 0.0
+      },
+      "model": "ctccore:item/rift_trophy_wilds"
+    },
+    {
+      "predicate": {
+        "ctccore:place": 0.1
+      },
+      "model": "ctccore:item/rift_trophy_moon"
+    },
+    {
+      "predicate": {
+        "ctccore:place": 0.2
+      },
+      "model": "ctccore:item/rift_trophy_mars"
+    },
+    {
+      "predicate": {
+        "ctccore:place": 0.3
+      },
+      "model": "ctccore:item/rift_trophy_venus"
+    },
+    {
+      "predicate": {
+        "ctccore:place": 0.4
+      },
+      "model": "ctccore:item/rift_trophy_mercury"
+    },
+    {
+      "predicate": {
+        "ctccore:place": 0.5
+      },
+      "model": "ctccore:item/rift_trophy_end"
+    }
+  ]
 }

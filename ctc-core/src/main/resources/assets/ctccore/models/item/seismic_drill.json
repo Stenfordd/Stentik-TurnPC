@@ -1,3 +1,6 @@
 {
-  "parent": "ctccore:block/seismic_drill"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "ctccore:item/seismic_drill"
+  }
 }

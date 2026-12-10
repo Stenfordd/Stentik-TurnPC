@@ -128,7 +128,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
     /** Phase 3: drawn by GeckoLib (Gemini's 3 x 3 x 4 drill), the block itself has no model of its own. */
     @Override
     protected RenderShape getRenderShape(BlockState state) {
-        return RenderShape.ENTITYBLOCK_ANIMATED;
+        return RenderShape.INVISIBLE;   // 2.9: drawn by DrillRenderer (Gemini's 3 x 3 x 4 Create rig)
     }
 
     @Override

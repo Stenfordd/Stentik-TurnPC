@@ -62,7 +62,7 @@ public class RiftTrophy extends BaseEntityBlock {
 
     @Override
     protected RenderShape getRenderShape(BlockState state) {
-        return RenderShape.ENTITYBLOCK_ANIMATED;
+        return RenderShape.INVISIBLE;   // 2.9: drawn by TrophyRenderer from Gemini's part models
     }
 
     @Override
