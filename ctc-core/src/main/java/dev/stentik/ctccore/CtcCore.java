@@ -286,6 +286,7 @@ public class CtcCore {
         r.playToServer(Jetpack.Thrust.TYPE, Jetpack.Thrust.CODEC, Jetpack::handle);
         r.playToServer(ThrownAxe.Recall.TYPE, ThrownAxe.Recall.CODEC, ThrownAxe::handle);
         r.playToClient(WildsAtmosphere.State.TYPE, WildsAtmosphere.State.CODEC, WildsAtmosphere::handle);
+        r.playToClient(Sanctums.Trail.TYPE, Sanctums.Trail.CODEC, Sanctums::handle);
         r.playToServer(ItemFinder.Find.TYPE, ItemFinder.Find.CODEC, ItemFinder::handleFind);
         r.playToClient(ItemFinder.Found.TYPE, ItemFinder.Found.CODEC, ItemFinder::handleFound);
         r.playToServer(ChipToolMenu.Open.TYPE, ChipToolMenu.Open.CODEC, ChipToolMenu::handleOpen);

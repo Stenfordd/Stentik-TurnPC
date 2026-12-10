@@ -279,7 +279,8 @@ public class VoidHerald extends Monster implements software.bernie.geckolib.anim
             Player player = ctx.getPlayer();
             if (level.isClientSide) return InteractionResult.SUCCESS;
             BlockPos at = ctx.getClickedPos().above();
-            if (level.dimension() != Level.END || Math.hypot(at.getX(), at.getZ()) < MIN_DISTANCE) {
+            // Phase 3B: only in a Void Herald Sanctum (far out on the End islands)
+            if (level.dimension() != Level.END || !Sanctums.inSanctum((ServerLevel) level, at)) {
                 if (player != null) player.displayClientMessage(Component.translatable("ctccore.void_sigil.where"), true);
                 return InteractionResult.FAIL;
             }
