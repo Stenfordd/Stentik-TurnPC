@@ -552,8 +552,10 @@ public final class WallWorks extends SavedData {
         for (int y = min; y <= TOP; y++) {
             BlockState s;
             int gy = y - base;
-            if (y >= crownFrom) s = crown.get(bx, y - crownFrom, mz, rot);
-            else if (gy >= 0 && gy < gate.sy) {
+            if (y >= crownFrom) {
+                s = crown.get(bx, y - crownFrom, mz, rot);
+                if (s == null) s = Blocks.AIR.defaultBlockState();   // the gaps of the battlements
+            } else if (gy >= 0 && gy < gate.sy) {
                 if (gate.is(mx, gy, mz, Blocks.IRON_BARS) || tunnelDoor(mx, gy, mz))
                     s = g.open ? Blocks.AIR.defaultBlockState() : GATE.get().defaultBlockState();
                 else if (gate.is(mx, gy, mz, Blocks.LODESTONE)) s = Blocks.AIR.defaultBlockState();   // the winches go here
@@ -566,7 +568,7 @@ public final class WallWorks extends SavedData {
                 s = (gy >= gate.sy ? body : found).get(bx, by, mz, rot);
                 if (s == null) s = gy >= gate.sy ? Blocks.AIR.defaultBlockState() : Blocks.DEEPSLATE.defaultBlockState();
             }
-            level.setBlock(pos.set(x, y, z), s, flags);
+            level.setBlock(pos.set(x, y, z), s == null ? Blocks.AIR.defaultBlockState() : s, flags);
         }
     }
 
