@@ -23,38 +23,47 @@ public class AnomalyBeamRenderer implements BlockEntityRenderer<AnomalyCore.BE> 
     public void render(AnomalyCore.BE be, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         if (be.getLevel() == null || !be.getBlockState().getValue(AnomalyCore.ACTIVE)) return;
         String place = Rifts.place(be.getLevel());
+        // Phase 3B (Gemini): a soft see-through pillar from Gemini's beam textures: a narrow core and a wider aura turning the
+        // other way, tinted per place, fading out towards the top
         int color = switch (place == null ? "" : place) {
-            case "moon" -> 0xFFB8E4FF;
-            case "mars" -> 0xFFFF5A2A;
-            case "venus" -> 0xFFD6FF3A;
-            case "mercury" -> 0xFFFFA62A;
-            case "end" -> 0xFFC04AFF;
-            default -> 0xFF3AFFD6;
+            case "moon" -> 0x9FC4FF;
+            case "mars" -> 0xFF8A4C;
+            case "venus" -> 0x9BE04A;
+            case "mercury" -> 0xFFD84A;
+            case "end" -> 0xB46BFF;
+            default -> 0x6FE3FF;
         };
-        // Phase 3 (Gemini): a soft, see-through pillar instead of the hard beacon beam: a thin core and a wide slowly
-        // turning aura, both fading out on the way up
-        float time = (be.getLevel().getGameTime() % 4000) + partial;
-        VertexConsumer vc = buffers.getBuffer(RenderType.beaconBeam(BeaconRenderer.BEAM_LOCATION, true));
+        float time = (be.getLevel().getGameTime() % 24000) + partial;
+        float pulse = 0.30f + 0.06f * (float) Math.sin(time * 0.08f);
         pose.pushPose();
         pose.translate(0.5, 0, 0.5);
-        prism(pose, vc, color, 0.18f, 1, 64, 0.32f, time * 0.02f, time * -0.05f);
-        prism(pose, vc, color, 0.45f, 1, 48, 0.12f, time * 0.0035f, time * -0.02f);
+        prism(pose, buffers.getBuffer(RenderType.beaconBeam(CORE, true)), color, 0.24f, 1, 96, 0.78f, 0, time * -0.045f);
+        prism(pose, buffers.getBuffer(RenderType.beaconBeam(AURA, true)), color, 0.58f, 1, 80, pulse, (float) Math.toRadians(-time * 1.4f), time * -0.022f);
         pose.popPose();
     }
 
-    /** Four sides of a turning pillar, alpha going from {@code alpha} at the bottom to nothing at the top. */
+    private static final net.minecraft.resources.ResourceLocation CORE = dev.stentik.ctccore.CtcCore.id("textures/entity/anomaly_beam_core.png"),
+            AURA = dev.stentik.ctccore.CtcCore.id("textures/entity/anomaly_beam_aura.png");
+
+    /** An 8-sided turning pillar; full {@code alpha} in the lower 60 %, then fading to nothing at the top. */
     private static void prism(PoseStack pose, VertexConsumer vc, int color, float r, float y0, float y1, float alpha, float turn, float scroll) {
+        float yf = y0 + (y1 - y0) * 0.6f;
+        side(pose, vc, color, r, y0, yf, alpha, alpha, turn, scroll);
+        side(pose, vc, color, r, yf, y1, alpha, 0, turn, scroll + (yf - y0) / 16f);
+    }
+
+    private static void side(PoseStack pose, VertexConsumer vc, int color, float r, float y0, float y1, float a0, float a1, float turn, float scroll) {
         float cr = (color >> 16 & 255) / 255f, cg = (color >> 8 & 255) / 255f, cb = (color & 255) / 255f;
         PoseStack.Pose last = pose.last();
-        float v0 = scroll, v1 = scroll + (y1 - y0) / 8f;
-        for (int i = 0; i < 4; i++) {
-            double a = turn + i * Math.PI / 2, b = a + Math.PI / 2;
-            float x1 = (float) Math.cos(a) * r * 1.414f, z1 = (float) Math.sin(a) * r * 1.414f;
-            float x2 = (float) Math.cos(b) * r * 1.414f, z2 = (float) Math.sin(b) * r * 1.414f;
-            vc.addVertex(last, x1, y0, z1).setColor(cr, cg, cb, alpha).setUv(0, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(last, 0, 1, 0);
-            vc.addVertex(last, x1, y1, z1).setColor(cr, cg, cb, 0f).setUv(0, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(last, 0, 1, 0);
-            vc.addVertex(last, x2, y1, z2).setColor(cr, cg, cb, 0f).setUv(1, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(last, 0, 1, 0);
-            vc.addVertex(last, x2, y0, z2).setColor(cr, cg, cb, alpha).setUv(1, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(last, 0, 1, 0);
+        float v0 = scroll, v1 = scroll + (y1 - y0) / 16f;
+        for (int i = 0; i < 8; i++) {
+            double a = turn + i * Math.PI / 4, b = a + Math.PI / 4;
+            float x1 = (float) Math.cos(a) * r, z1 = (float) Math.sin(a) * r, x2 = (float) Math.cos(b) * r, z2 = (float) Math.sin(b) * r;
+            float u0 = i / 8f, u1 = (i + 1) / 8f;
+            vc.addVertex(last, x1, y0, z1).setColor(cr, cg, cb, a0).setUv(u0, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(last, 0, 1, 0);
+            vc.addVertex(last, x1, y1, z1).setColor(cr, cg, cb, a1).setUv(u0, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(last, 0, 1, 0);
+            vc.addVertex(last, x2, y1, z2).setColor(cr, cg, cb, a1).setUv(u1, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(last, 0, 1, 0);
+            vc.addVertex(last, x2, y0, z2).setColor(cr, cg, cb, a0).setUv(u1, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(last, 0, 1, 0);
         }
     }
 
@@ -65,7 +74,7 @@ public class AnomalyBeamRenderer implements BlockEntityRenderer<AnomalyCore.BE> 
 
     @Override
     public int getViewDistance() {
-        return 256;
+        return 192;
     }
 
     @Override

@@ -155,7 +155,8 @@ public final class EliteLayers {
             }
         }
         try {
-            if (event.getRenderer(EntityType.WITHER) instanceof LivingEntityRenderer r) r.addLayer(new WitherPhase(r));
+            // Phase 3B: Gemini's 3D chip overlay instead of the painted second-phase layer
+            if (event.getRenderer(EntityType.WITHER) instanceof LivingEntityRenderer r) r.addLayer(new WitherOverlay(r));
         } catch (Throwable t) {
             LOG.warn("CtC: no wither phase layer: {}", t.toString());
         }

@@ -1,0 +1,50 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.ender_dragon_chip_overlay.idle": {
+      "loop": true,
+      "animation_length": 2.4,
+      "bones": {
+        "phase2_gravity_overlay": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.2": [
+              0,
+              -0.8,
+              0
+            ],
+            "2.4": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.ender_dragon_chip_overlay.phase2_pulse": {
+      "loop": true,
+      "animation_length": 1.2,
+      "bones": {
+        "phase2_gravity_overlay": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.2": [
+              0,
+              360,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

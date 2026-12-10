@@ -200,7 +200,17 @@ public final class Energy {
             ItemStack s = p.getItemBySlot(slot);
             if (Gear.of(s) == Gear.ARMOR && capacity(s) > 0) use(s, ARMOR_HIT);
         }
-        p.getPersistentData().putLong("ctcShieldHit", p.level().getGameTime());
+    }
+
+    /**
+     * Phase 3 fix: the shield waits for a real break in the fight. Every incoming hit counts (also one the shield
+     * soaks up completely) and so does every hit the player lands.
+     */
+    @SubscribeEvent
+    public static void inFight(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
+        if (event.getEntity() instanceof ServerPlayer p && event.getAmount() > 0) p.getPersistentData().putLong("ctcShieldHit", p.level().getGameTime());
+        if (event.getSource().getEntity() instanceof ServerPlayer a && event.getEntity() instanceof Enemy)
+            a.getPersistentData().putLong("ctcShieldHit", a.level().getGameTime());
     }
 
     @SubscribeEvent
@@ -221,7 +231,7 @@ public final class Energy {
         if (!(event.getEntity() instanceof ServerPlayer p) || p.tickCount % 20 != 0) return;
         var max = p.getAttribute(Attributes.MAX_ABSORPTION);
         if (max == null) return;
-        // titanium suit 4 HP (10 s after the last hit), tungsten suit 6 HP (10 s), full Voidsteel set 8 HP without energy (5 s)
+        // titanium suit 4 HP (15 s out of the fight), tungsten suit 6 HP (15 s), full Voidsteel set 8 HP without energy (8 s)
         int tier = suitTier(p);
         boolean voidSet = tier == 0 && "voidsteel".equals(Armors.fullSet(p));
         int hp = tier == 2 ? 6 : tier == 1 ? 4 : voidSet ? 8 : 0;
@@ -232,7 +242,7 @@ public final class Energy {
                 max.addTransientModifier(new AttributeModifier(SHIELD_ID, hp, AttributeModifier.Operation.ADD_VALUE));
             }
             long since = p.level().getGameTime() - p.getPersistentData().getLong("ctcShieldHit");
-            if (since >= (voidSet ? 100 : 200) && p.getAbsorptionAmount() < hp && (voidSet || usePool(p, EquipmentSlot.CHEST, SHIELD))) {
+            if (since >= (voidSet ? 160 : 300) && p.getAbsorptionAmount() < hp && (voidSet || usePool(p, EquipmentSlot.CHEST, SHIELD))) {
                 p.setAbsorptionAmount(hp);
                 if (voidSet) p.level().playSound(null, p.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.3f, 0.6f);
                 else p.level().playSound(null, p.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.4f, 1.8f);

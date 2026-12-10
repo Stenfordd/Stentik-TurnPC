@@ -15,6 +15,15 @@
         "projection": "rigid",
         "processors": "minecraft:empty"
       }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "ctccore:outpost/moon_arena_b",
+        "projection": "rigid",
+        "processors": "minecraft:empty"
+      }
     }
   ]
 }
