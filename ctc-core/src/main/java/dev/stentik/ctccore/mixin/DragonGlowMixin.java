@@ -34,13 +34,16 @@ public abstract class DragonGlowMixin {
     @Inject(method = "render(Lnet/minecraft/world/entity/boss/enderdragon/EnderDragon;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
             at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;popPose()V", ordinal = 0), require = 0)
     private void ctccore$phaseGlow(EnderDragon dragon, float yaw, float partial, PoseStack pose, MultiBufferSource buf, int light, CallbackInfo ci) {
-        if (ctccore$failed || dragon.dragonDeathTime > 0 || dragon.getHealth() > dragon.getMaxHealth() * 0.5f) return;
+        if (ctccore$failed || dragon.dragonDeathTime > 0) return;
         try {
             if (ctccore$model == null) {
                 for (Field f : EnderDragonRenderer.class.getDeclaredFields())
                     if (EntityModel.class.isAssignableFrom(f.getType())) { f.setAccessible(true); ctccore$model = f; break; }
                 if (ctccore$model == null) { ctccore$failed = true; return; }
             }
+            // Phase 3B: Gemini's 3D chip overlay, always on
+            dev.stentik.ctccore.client.DragonOverlay.draw(ctccore$model.get(this), dragon, partial, pose, buf, light);
+            if (dragon.getHealth() > dragon.getMaxHealth() * 0.5f) return;
             if (ctccore$glow == null)
                 ctccore$glow = RenderType.eyes(ResourceLocation.fromNamespaceAndPath(CtcCore.MODID, "textures/entity/elite/dragon_glow.png"));
             EntityModel<?> model = (EntityModel<?>) ctccore$model.get(this);
