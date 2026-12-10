@@ -16,5 +16,12 @@ public abstract class FurnaceMixin {
     @Inject(method = "serverTick", at = @At("HEAD"))
     private static void ctc$power(Level level, BlockPos pos, BlockState state, AbstractFurnaceBlockEntity be, CallbackInfo ci) {
         dev.stentik.ctccore.PoweredFurnace.tick(level, state, be);
+        dev.stentik.ctccore.FurnaceMastery.before(be);
+    }
+
+    /** 2.8 Phase 3B: Furnace Mastery (faster, saves fuel, bonus output for ores and food). */
+    @Inject(method = "serverTick", at = @At("TAIL"))
+    private static void ctc$mastery(Level level, BlockPos pos, BlockState state, AbstractFurnaceBlockEntity be, CallbackInfo ci) {
+        dev.stentik.ctccore.FurnaceMastery.after(level, pos, level.getBlockState(pos), be);
     }
 }

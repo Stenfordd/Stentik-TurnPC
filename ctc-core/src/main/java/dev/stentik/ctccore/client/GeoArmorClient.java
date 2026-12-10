@@ -53,7 +53,16 @@ public final class GeoArmorClient {
                 baked.getBone("jetpack").ifPresent(b -> b.setHidden(!jet));
             }
         };
-        r.addRenderLayer(new AutoGlowingGeoLayer<>(r));
+        // Phase 3 fix: titanium and tungsten only glow while they hold energy
+        boolean needsCharge = set.equals("titanium") || set.equals("tungsten");
+        r.addRenderLayer(new AutoGlowingGeoLayer<>(r) {
+            @Override
+            public void render(PoseStack pose, GeoArmors.Item item, BakedGeoModel baked, RenderType type, MultiBufferSource buffers, VertexConsumer buffer,
+                    float partialTick, int light, int overlay) {
+                if (needsCharge && (r.getCurrentStack() == null || !dev.stentik.ctccore.Energy.charged(r.getCurrentStack()))) return;
+                super.render(pose, item, baked, type, buffers, buffer, partialTick, light, overlay);
+            }
+        });
         return r;
     }
 }

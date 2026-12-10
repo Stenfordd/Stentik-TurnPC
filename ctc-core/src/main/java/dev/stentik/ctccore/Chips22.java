@@ -405,9 +405,29 @@ public final class Chips22 {
     }
 
     private static boolean natural(BlockState s) {
-        return s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(BlockTags.BASE_STONE_NETHER) || s.is(Tags.Blocks.STONES)
-                || s.is(Tags.Blocks.NETHERRACKS) || s.is(Tags.Blocks.END_STONES) || s.is(BlockTags.DIRT) || s.is(Tags.Blocks.GRAVELS);
+        if (s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(BlockTags.BASE_STONE_NETHER) || s.is(Tags.Blocks.STONES)
+                || s.is(Tags.Blocks.NETHERRACKS) || s.is(Tags.Blocks.END_STONES) || s.is(BlockTags.DIRT) || s.is(Tags.Blocks.GRAVELS)
+                || s.is(BlockTags.TERRACOTTA) || s.is(Tags.Blocks.SANDSTONE_BLOCKS) || s.is(BlockTags.SAND) || s.is(BlockTags.SNOW) || s.is(BlockTags.ICE))
+            return true;
+        // Phase 3 fix: the other natural ground (calcite, dripstone, basalt, Create's stones, the planets' stone...)
+        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(s.getBlock());
+        if (NATURAL.contains(id.toString())) return true;
+        String path = id.getPath();
+        boolean worked = path.contains("brick") || path.contains("polished") || path.contains("cut_") || path.contains("smooth_stone") || path.contains("chiseled")
+                || path.contains("pillar") || path.contains("tile") || path.endsWith("_slab") || path.endsWith("_stairs") || path.endsWith("_wall") || path.contains("ore");
+        if (worked) return false;
+        if (id.getNamespace().equals("create")) return NATURAL_CREATE.contains(path);
+        return id.getNamespace().equals("northstar") && (path.contains("stone") || path.contains("rock") || path.contains("regolith") || path.contains("soil")
+                || path.contains("sand") || path.contains("basalt") || path.contains("slate") || path.contains("ice") || path.contains("frost"));
     }
+
+    private static final java.util.Set<String> NATURAL = java.util.Set.of("minecraft:calcite", "minecraft:dripstone_block", "minecraft:pointed_dripstone",
+            "minecraft:mud", "minecraft:packed_mud", "minecraft:moss_block", "minecraft:magma_block", "minecraft:soul_sand", "minecraft:soul_soil",
+            "minecraft:clay", "minecraft:basalt", "minecraft:smooth_basalt", "minecraft:blackstone", "minecraft:tuff", "minecraft:deepslate",
+            "minecraft:cobbled_deepslate", "minecraft:cobblestone", "minecraft:mossy_cobblestone", "minecraft:snow_block", "minecraft:powder_snow",
+            "minecraft:sculk");
+    private static final java.util.Set<String> NATURAL_CREATE = java.util.Set.of("asurine", "crimsite", "ochrum", "veridium", "limestone", "scoria",
+            "scorchia");
 
     public static boolean digToggle(ItemStack tool) {
         String t = id(tool);

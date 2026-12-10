@@ -48,9 +48,16 @@ public final class Jetpack {
             int ticks = Math.max(1, Math.min(10, t.ticks()));
             Energy.usePool(p, EquipmentSlot.CHEST, Energy.JET_TICK * ticks);
             p.fallDistance = 0;
-            Vec3 back = p.getLookAngle().multiply(1, 0, 1).normalize().scale(-0.3);
-            p.serverLevel().sendParticles(ParticleTypes.FLAME, p.getX() + back.x, p.getY() + 0.7, p.getZ() + back.z, 3, 0.08, 0.05, 0.08, 0.01);
-            p.serverLevel().sendParticles(ParticleTypes.SMOKE, p.getX() + back.x, p.getY() + 0.5, p.getZ() + back.z, 2, 0.08, 0.05, 0.08, 0.01);
+            // Phase 3 fix: two nozzles with a proper flame, smoke and a faint trail
+            Vec3 look = p.getLookAngle().multiply(1, 0, 1).normalize(), back = look.scale(-0.32), side = new Vec3(-look.z, 0, look.x).scale(0.18);
+            for (int s = -1; s <= 1; s += 2) {
+                double x = p.getX() + back.x + side.x * s, z = p.getZ() + back.z + side.z * s;
+                p.serverLevel().sendParticles(ParticleTypes.FLAME, x, p.getY() + 0.75, z, 4, 0.04, 0.12, 0.04, 0.02);
+                p.serverLevel().sendParticles(ParticleTypes.SMALL_FLAME, x, p.getY() + 0.55, z, 3, 0.03, 0.1, 0.03, 0.03);
+                p.serverLevel().sendParticles(ParticleTypes.SMOKE, x, p.getY() + 0.4, z, 3, 0.06, 0.08, 0.06, 0.02);
+            }
+            if (p.tickCount % 3 == 0)
+                p.serverLevel().sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, p.getX() + back.x, p.getY() + 0.3, p.getZ() + back.z, 1, 0.05, 0.02, 0.05, 0.005);
         });
     }
 

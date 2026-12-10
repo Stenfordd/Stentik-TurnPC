@@ -122,6 +122,9 @@ public class CtcCore {
 
     /** Gathering chips (Lumber, Vein, Quarry, Harvest) of this tool switched off: right-click it in the inventory. */
     /** 2.3: Forge Energy stored in gear (titanium built-in battery, Energy Chip). */
+    /** 2.8 Phase 3B: nuggets a tool's Prospector perk has found (it grows through 9 tiers). */
+    public static final Supplier<DataComponentType<Integer>> PROSPECTOR_NUGGETS = COMPONENTS.register("prospector_nuggets",
+            () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
     public static final Supplier<DataComponentType<Integer>> ENERGY = COMPONENTS.register("energy",
             () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
     public static final Supplier<DataComponentType<Boolean>> CHIPS_OFF = COMPONENTS.register("chips_off",

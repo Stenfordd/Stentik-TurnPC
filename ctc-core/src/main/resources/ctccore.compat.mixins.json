@@ -9,5 +9,9 @@
   ],
   "injectors": {
     "defaultRequire": 0
-  }
+  },
+  "client": [
+    "BackpackHideMixin",
+    "GogglesHideMixin"
+  ]
 }

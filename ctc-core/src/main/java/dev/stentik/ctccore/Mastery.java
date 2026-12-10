@@ -355,10 +355,51 @@ public final class Mastery {
             Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
             if (item == Items.AIR) continue;
             BlockPos pos = event.getPos();
-            event.getDrops().add(new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, new ItemStack(item)));
+            // Phase 3B: the perk grows with the nuggets it finds (Tier 1-9), more nuggets per find up to a whole ingot's worth
+            boolean nugget = id.endsWith("_nugget");
+            int tier = prospectorTier(tool);
+            int count = nugget ? prospectorCount(tier, level.getRandom()) : 1;
+            event.getDrops().add(new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, new ItemStack(item, count)));
             level.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 4, 0.25, 0.25, 0.25, 0);
+            if (nugget) {
+                int found = tool.getOrDefault(CtcCore.PROSPECTOR_NUGGETS.get(), 0) + count;
+                tool.set(CtcCore.PROSPECTOR_NUGGETS.get(), found);
+                int now = prospectorTier(tool);
+                if (now > tier && event.getBreaker() instanceof ServerPlayer sp) {
+                    level.playSound(null, pos, net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP, net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 1.2f);
+                    level.playSound(null, pos, net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, net.minecraft.sounds.SoundSource.PLAYERS, 1f, 1f);
+                    level.sendParticles(ParticleTypes.CRIT, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 12, 0.4, 0.4, 0.4, 0.15);
+                    sp.displayClientMessage(net.minecraft.network.chat.Component.literal("\u2605 Prospector evolved to Tier " + ROMAN[now] + "!")
+                            .withStyle(net.minecraft.ChatFormatting.GOLD), true);
+                }
+            }
             return;
         }
+    }
+
+    /** Nuggets found to reach each Prospector tier (index = tier). */
+    public static final int[] PROSPECTOR_TIERS = { 0, 0, 25, 75, 180, 400, 800, 1500, 2800, 5000 };
+    public static final String[] ROMAN = { "", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX" };
+
+    public static int prospectorTier(ItemStack tool) {
+        int n = tool.getOrDefault(CtcCore.PROSPECTOR_NUGGETS.get(), 0), t = 1;
+        while (t < 9 && n >= PROSPECTOR_TIERS[t + 1]) t++;
+        return t;
+    }
+
+    /** Nuggets per find: 1, 1-2, 2, 2-3, 3, 4, 5, 6, and 9 (a whole ingot) at Tier IX. */
+    static int prospectorCount(int tier, net.minecraft.util.RandomSource r) {
+        return switch (tier) {
+            case 2 -> 1 + r.nextInt(2);
+            case 3 -> 2;
+            case 4 -> 2 + r.nextInt(2);
+            case 5 -> 3;
+            case 6 -> 4;
+            case 7 -> 5;
+            case 8 -> 6;
+            case 9 -> 9;
+            default -> 1;
+        };
     }
 
     /** Self Repair: the tool mends itself anywhere in the inventory (1 point every 2 s, rank 2 every 1 s). */

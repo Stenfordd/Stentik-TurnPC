@@ -57,9 +57,15 @@ public final class Energy {
         return id.startsWith("ctccore:titanium_") || id.equals("ctc:titanium_blade");
     }
 
+    /** 2.8 Phase 3 fix: tungsten tools run on FE too (like titanium), with a bigger battery. */
+    public static boolean tungstenTool(ItemStack s) {
+        String id = id(s);
+        return id.startsWith("ctccore:tungsten_") && !tungstenArmor(s) && Gear.of(s) != Gear.NONE;
+    }
+
     public static int capacity(ItemStack s) {
         if (s.isEmpty()) return 0;
-        int c = titanium(s) ? TITANIUM : tungstenArmor(s) ? TUNGSTEN : 0;
+        int c = titanium(s) ? TITANIUM : tungstenArmor(s) ? TUNGSTEN : tungstenTool(s) ? TITANIUM * 2 : 0;
         int lvl = ChipType.has(s, ChipType.ENERGY) ? Math.max(1, Chips.level(s, ChipType.ENERGY)) : 0;
         return c + PER_LEVEL * lvl;
     }
@@ -262,6 +268,7 @@ public final class Energy {
         float speed = event.getNewSpeed();
         // 2.7: only titanium tools overclock from their charge; the Energy Chip in a tool is a battery for the abilities now
         if (Gear.of(tool) == Gear.TOOL && titanium(tool) && charged(tool)) speed *= 1.5f;
+        if (Gear.of(tool) == Gear.TOOL && tungstenTool(tool) && charged(tool)) speed *= 1.75f;
         if (powerSuit(p)) speed *= 1.2f;
         event.setNewSpeed(speed);
     }
@@ -269,7 +276,7 @@ public final class Energy {
     @SubscribeEvent
     public static void broken(BlockEvent.BreakEvent event) {
         ItemStack tool = event.getPlayer().getMainHandItem();
-        if (Gear.of(tool) == Gear.TOOL && titanium(tool) && !event.getPlayer().isCreative()) use(tool, TOOL_BLOCK);
+        if (Gear.of(tool) == Gear.TOOL && (titanium(tool) || tungstenTool(tool)) && !event.getPlayer().isCreative()) use(tool, TOOL_BLOCK);
     }
 
     // ---------- Titanium Blade: chain lightning ----------

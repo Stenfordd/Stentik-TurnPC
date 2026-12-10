@@ -82,6 +82,12 @@ public final class MasteryClient {
             int pts = Mastery.points(s);
             if (pts > 0) lines.add(at + 1, Component.translatable("ctccore.mastery.tip_points", pts).withStyle(ChatFormatting.YELLOW));
             if (Mastery.failSafe(s)) lines.add(at + 1, Component.translatable("ctccore.mastery.tip_failsafe").withStyle(ChatFormatting.DARK_AQUA));
+            // Phase 3B: the growing Prospector
+            if (Mastery.perk(s, Mastery.Perk.PROSPECTOR) > 0 || s.has(dev.stentik.ctccore.CtcCore.PROSPECTOR_NUGGETS.get())) {
+                int t = Mastery.prospectorTier(s), n = s.getOrDefault(dev.stentik.ctccore.CtcCore.PROSPECTOR_NUGGETS.get(), 0);
+                lines.add(at + 1, Component.literal("Prospector Tier " + Mastery.ROMAN[t] + (t >= 9 ? "  (max: an ingot's worth per find)"
+                        : "  [" + n + " / " + Mastery.PROSPECTOR_TIERS[t + 1] + " nuggets]")).withStyle(ChatFormatting.GOLD));
+            }
             if (lvl == Mastery.FOCUS && Mastery.home(s) >= Mastery.HOME_CAP && Mastery.far(s) <= 0)
                 lines.add(at + 1, Component.translatable("ctccore.mastery.tip_far").withStyle(ChatFormatting.GRAY));
         }
