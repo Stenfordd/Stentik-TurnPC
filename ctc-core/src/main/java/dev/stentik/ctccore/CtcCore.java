@@ -241,6 +241,7 @@ public class CtcCore {
                 e.put(MINING_CLONE.get(), net.minecraft.world.entity.LivingEntity.createLivingAttributes().build()));
         Armors.MATERIALS.register(modBus);
         OreLock.ATTACHMENTS.register(modBus);
+        WildsScar.FEATURES.register(modBus);
         modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e) -> e.enqueueWork(() -> { if (Seismic.CREATE) { CreateMachines.stress(); GateWinch.stress(); } }));
         modBus.addListener(CtcCore::registerPayloads);
         modBus.addListener(CtcCore::registerCapabilities);
@@ -284,6 +285,7 @@ public class CtcCore {
         r.playToServer(DashPayload.TYPE, DashPayload.CODEC, DashPayload::handle);
         r.playToServer(Jetpack.Thrust.TYPE, Jetpack.Thrust.CODEC, Jetpack::handle);
         r.playToServer(ThrownAxe.Recall.TYPE, ThrownAxe.Recall.CODEC, ThrownAxe::handle);
+        r.playToClient(WildsAtmosphere.State.TYPE, WildsAtmosphere.State.CODEC, WildsAtmosphere::handle);
         r.playToServer(ItemFinder.Find.TYPE, ItemFinder.Find.CODEC, ItemFinder::handleFind);
         r.playToClient(ItemFinder.Found.TYPE, ItemFinder.Found.CODEC, ItemFinder::handleFound);
         r.playToServer(ChipToolMenu.Open.TYPE, ChipToolMenu.Open.CODEC, ChipToolMenu::handleOpen);

@@ -508,6 +508,7 @@ public final class WallWorks extends SavedData {
             // the scarred belt on the Wilds side
             for (int d = beltFrom; d <= HALF + BELT; d++) Scar.surface(level, lx - f.nx * d, lz - f.nz * d, d - HALF - 1);
             Scar.decorate(level, lx, lz, f.nx, f.nz, HALF, segment * 100_000L + offset);
+            if (offset % 64 == 0) Scar.flush(level);
         }
         offset++;
         return true;
@@ -581,8 +582,10 @@ public final class WallWorks extends SavedData {
                         if (Seismic.CREATE) CreateMachines.placeWinch(level, p, gates.indexOf(g));
                         else level.setBlock(p, Blocks.LODESTONE.defaultBlockState(), Block.UPDATE_ALL);
                     }
+        Scar.flush(level);
         built = true;
         setDirty();
+        WildsAtmosphere.sendAll(level.getServer());
         for (ServerPlayer p : level.getServer().getPlayerList().getPlayers())
             if (p.hasPermissions(2)) p.sendSystemMessage(Component.literal("The Wall is finished (" + gates.size() + " gates).").withStyle(ChatFormatting.GOLD));
     }
@@ -697,6 +700,7 @@ public final class WallWorks extends SavedData {
                     if (w.built) return reply(c, "The Wall is already built (/ctcwall rebuild builds it again).");
                     if (!w.started && w.segment == 0 && w.offset == 0) w.offset = -HALF;
                     w.started = true;
+                    WildsAtmosphere.sendAll(c.getSource().getServer());
                     w.setDirty();
                     return reply(c, "Building the Wall in the background. Best with nobody online; it takes a long while (/ctcwall status shows how far it is).");
                 }))

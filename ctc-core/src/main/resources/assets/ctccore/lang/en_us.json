@@ -664,5 +664,6 @@
   "entity.ctccore.solar_herald": "Solar Herald",
   "item.ctccore.solar_herald_spawn_egg": "Solar Herald Spawn Egg",
   "item.ctccore.void_herald_spawn_egg": "Void Herald Spawn Egg",
-  "block.ctccore.drill_casing": "Seismic Drill"
+  "block.ctccore.drill_casing": "Seismic Drill",
+  "biome.ctccore.scarred_wilds": "Scarred Wilds"
 }

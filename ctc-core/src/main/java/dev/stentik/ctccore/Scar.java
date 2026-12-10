@@ -23,9 +23,34 @@ import net.neoforged.neoforge.common.Tags;
 final class Scar {
     private static final int SCARRED = 24, FADE = 40;
 
+    /** Chunks whose biomes changed and still have to be sent to the players. */
+    private static final java.util.Set<net.minecraft.world.level.chunk.LevelChunk> CHANGED = new java.util.HashSet<>();
+
+    /** Phase 3B: the belt is its own biome (dark fog and sky, grey-brown grass and water, falling ash). */
+    private static void biome(ServerLevel level, int x, int z) {
+        if ((x & 3) != 0 || (z & 3) != 0) return;   // one call per 4 x 4 biome cell is enough
+        var holder = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME).getHolder(
+                net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME, CtcCore.id("scarred_wilds"))).orElse(null);
+        if (holder == null) return;
+        net.minecraft.world.level.chunk.LevelChunk chunk = level.getChunk(x >> 4, z >> 4);
+        for (net.minecraft.world.level.chunk.LevelChunkSection section : chunk.getSections())
+            if (section.getBiomes() instanceof net.minecraft.world.level.chunk.PalettedContainer<net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>> biomes)
+                for (int qy = 0; qy < 4; qy++) biomes.getAndSetUnchecked((x >> 2) & 3, qy, (z >> 2) & 3, holder);
+        chunk.setUnsaved(true);
+        CHANGED.add(chunk);
+    }
+
+    /** Sends the changed biomes to the players (now and then while building, and at the end). */
+    static void flush(ServerLevel level) {
+        if (CHANGED.isEmpty()) return;
+        level.getChunkSource().chunkMap.resendBiomesForChunks(new java.util.ArrayList<net.minecraft.world.level.chunk.ChunkAccess>(CHANGED));
+        CHANGED.clear();
+    }
+
     /** Turns the surface of one column; dist = blocks from the wall's face (0-47). */
     static void surface(ServerLevel level, int x, int z, int dist) {
         boolean a = dist < SCARRED;
+        biome(level, x, z);
         if (dist >= FADE && hash(x, 0, z) % 8 < dist - FADE) return;   // fades out over the last 8 blocks
         int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
         int min = level.getMinBuildHeight() + 1;
