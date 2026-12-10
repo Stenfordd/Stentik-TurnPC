@@ -10,6 +10,12 @@ import com.simibubi.create.content.kinetics.base.GeneratingKineticBlockEntity;
 import com.simibubi.create.content.kinetics.base.HorizontalKineticBlock;
 import com.simibubi.create.foundation.block.IBE;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import software.bernie.geckolib.animatable.GeoBlockEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -49,6 +55,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -67,7 +74,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicDrill.DrillBE> {
     public static final int RPM = 32, CAPACITY = 64;   // 64 SU per RPM -> 2048 SU while running
-    public static final int RUN_FUEL = 16, WAVES = 6, WAVE_TICKS = 1200;
+    public static final int RUN_FUEL = 16, WAVES = 6, WAVE_TICKS = 900;
     public static final int IDLE = 0, RUNNING = 1, PUSH_WINDOW = 2, BONUS = 3;
 
     public SeismicDrill(Properties p) {
@@ -104,6 +111,12 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
     protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
         if (level.getBlockEntity(pos) instanceof DrillBE be && be.state != IDLE && be.state != PUSH_WINDOW) return 0;
         return super.getDestroyProgress(state, player, level, pos);
+    }
+
+    /** Phase 3: drawn by GeckoLib (Gemini's 3 x 3 x 4 drill), the block itself has no model of its own. */
+    @Override
+    protected RenderShape getRenderShape(BlockState state) {
+        return RenderShape.ENTITYBLOCK_ANIMATED;
     }
 
     @Override
@@ -177,7 +190,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
 
     // ================= block entity =================
 
-    public static class DrillBE extends GeneratingKineticBlockEntity {
+    public static class DrillBE extends GeneratingKineticBlockEntity implements GeoBlockEntity {
         int fuel, cores, state, t, wave, integrity = 100, noPlayers;
         boolean cake, overcharged;
         final Set<UUID> fighters = new LinkedHashSet<>();
@@ -188,6 +201,23 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
 
         public DrillBE(BlockEntityType<?> type, BlockPos pos, BlockState state) {
             super(type, pos, state);
+        }
+
+        // ---------- GeckoLib (Gemini's model): idle, running, overheat when badly damaged, success after a win ----------
+
+        private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+
+        @Override
+        public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+            controllers.add(new AnimationController<>(this, "main", 8, s -> {
+                String a = state == RUNNING || state == BONUS ? (integrity < 35 ? "overheat" : "running") : state == PUSH_WINDOW ? "success" : "idle";
+                return s.setAndContinue(RawAnimation.begin().thenLoop("animation.seismic_drill." + a));
+            }));
+        }
+
+        @Override
+        public AnimatableInstanceCache getAnimatableInstanceCache() {
+            return geoCache;
         }
 
         @Override
@@ -310,7 +340,10 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
             if (level == null) return;
             if (level.isClientSide) {
                 if ((state == RUNNING || state == BONUS) && level.getRandom().nextInt(3) == 0)
-                    level.addParticle(ParticleTypes.LARGE_SMOKE, worldPosition.getX() + 0.5, worldPosition.getY() + 1.1, worldPosition.getZ() + 0.5, 0, 0.05, 0);
+                    level.addParticle(integrity < 35 ? ParticleTypes.LARGE_SMOKE : ParticleTypes.CAMPFIRE_COSY_SMOKE, worldPosition.getX() + 0.5,
+                            worldPosition.getY() + 3.95, worldPosition.getZ() + 0.5, 0, 0.04, 0);
+                if ((state == RUNNING || state == BONUS) && integrity < 35 && level.getRandom().nextInt(4) == 0)
+                    level.addParticle(ParticleTypes.FLAME, worldPosition.getX() + 0.5, worldPosition.getY() + 3.9, worldPosition.getZ() + 0.5, 0, 0.03, 0);
                 return;
             }
             if (state == IDLE) {
@@ -361,12 +394,15 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
                         m.setTarget(null);
                         m.getNavigation().moveTo(c.x, c.y, c.z, 1.1);
                     }
-                } else if (m.getTarget() == null) {
-                    Player target = l.getNearestPlayer(m, 40);
-                    if (target != null && !target.isCreative() && !target.isSpectator()) m.setTarget(target);
+                } else if (m.getTarget() == null || !m.getTarget().isAlive() || m.getTarget().distanceToSqr(m) > 28 * 28
+                        || m.getTarget() instanceof Player tp && (tp.isCreative() || tp.isSpectator())) {
+                    Player target = l.getNearestPlayer(m.getX(), m.getY(), m.getZ(), 56, p -> p instanceof Player pp && !pp.isCreative() && !pp.isSpectator());
+                    if (target != null) m.setTarget(target);
+                    else m.getNavigation().moveTo(c.x, c.y, c.z, 1.0);   // nobody near: go for the drill
                 }
             }
             updateBar(near);
+            sendData();   // integrity for the model's overheat look
             if (integrity <= 0) {
                 l.sendParticles(ParticleTypes.LAVA, c.x, c.y + 0.5, c.z, 30, 0.5, 0.5, 0.5, 0.2);
                 l.playSound(null, worldPosition, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 1.5f, 0.8f);
@@ -503,7 +539,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
             int players = (int) l.players().stream().filter(p -> p.distanceToSqr(centre()) < 64 * 64).count();
             double scale = 1 + 0.5 * Math.max(0, players - 1);
             boolean last = k == WAVES - 1, bonus = k >= WAVES;
-            int swarm = (int) Math.round((3 + k) * scale), breakers = (int) Math.round((1 + k / 2) * scale);
+            int swarm = (int) Math.round((5 + k * 1.5) * scale), breakers = (int) Math.round((2 + k / 2) * scale);
             int snipers = k >= 1 ? (int) Math.round((1 + k / 3) * scale) : 0;
             int elites = (tier >= 2 || overcharged) && k >= 2 ? (int) Math.round((1 + (overcharged ? 1 : 0)) * scale) : 0;
             if (bonus) {
@@ -517,12 +553,16 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
                     : new EntityType<?>[] { EntityType.ZOMBIE, EntityType.HUSK, EntityType.SPIDER }), 12, 22, tier, 0, null);
             // 2.8 Phase 2: Drill Breakers, Rift Disruptors (half of the snipers) and the Siege Warden when GeckoLib is there
             boolean geo = GeoMobs.available();
-            for (int i = 0; i < breakers; i++) spawn(geo ? geoType(CtcGeoMob.Kind.DRILL_BREAKER) : EntityType.VINDICATOR, 12, 20, tier, 0, Seismic.BREAKER);
+            // Phase 3: from the Moon on (or overcharged) the breakers carry a chip, later waves more often
+            int breakerChips = tier >= 2 || overcharged ? 1 : 0;
+            for (int i = 0; i < breakers; i++) spawn(geo ? geoType(CtcGeoMob.Kind.DRILL_BREAKER) : EntityType.VINDICATOR, 12, 20, tier,
+                    breakerChips > 0 && (k >= 3 || i % 2 == 0) ? 1 : 0, Seismic.BREAKER);
             for (int i = 0; i < snipers; i++) spawn(geo && i % 2 == 0 ? geoType(CtcGeoMob.Kind.RIFT_DISRUPTOR)
                     : place.equals("moon") ? EntityType.STRAY : EntityType.SKELETON, 20, 28, tier, 0, null);
             for (int i = 0; i < elites; i++) spawn(pick(l.random, new EntityType<?>[] { EntityType.ZOMBIE, EntityType.WITHER_SKELETON }), 14, 24, tier, 2, null);
             if (last || bonus) {
-                Mob champ = spawn(geo ? geoType(CtcGeoMob.Kind.SIEGE_WARDEN) : place.equals("end") ? EntityType.WITHER_SKELETON : EntityType.RAVAGER, 14, 22, tier, 3, Seismic.CHAMPION);
+                Mob champ = spawn(geo ? geoType(CtcGeoMob.Kind.SIEGE_WARDEN) : place.equals("end") ? EntityType.WITHER_SKELETON : EntityType.RAVAGER, 14, 22, tier,
+                        geo ? 2 : 3, Seismic.CHAMPION);
                 if (champ != null) {
                     champion = champ.getUUID();
                     var hp = champ.getAttribute(Attributes.MAX_HEALTH);
@@ -531,13 +571,24 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
                                 : (bonus ? 1.5 : 1.0) * (1 + 0.5 * tier), AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
                         champ.setHealth(champ.getMaxHealth());
                     }
-                    champ.setCustomName(Component.literal(bonus ? "Rift Overlord" : "Rift Champion").withStyle(ChatFormatting.GOLD));
+                    // keep the chip words in front (the client reads the implant colours from them)
+                    String chipWords = champ.getCustomName() == null ? "" : chipPrefix(champ.getCustomName().getString());
+                    champ.setCustomName(Component.literal(chipWords + (bonus ? "Rift Overlord" : "Rift Champion")).withStyle(ChatFormatting.GOLD));
                     champ.setCustomNameVisible(true);
                     champ.addEffect(new MobEffectInstance(MobEffects.GLOWING, 20 * 60 * 30, 0, false, false));
                     say((bonus ? "The Rift Overlord" : "The Rift Champion") + " has appeared!", ChatFormatting.DARK_PURPLE);
                 }
             }
             l.playSound(null, worldPosition, SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 4f, 1f);
+        }
+
+        private static String chipPrefix(String name) {
+            StringBuilder sb = new StringBuilder();
+            for (String w : name.split(" ")) {
+                if (ChipType.byId(w.toLowerCase(java.util.Locale.ROOT)) == null) break;
+                sb.append(w).append(' ');
+            }
+            return sb.toString();
         }
 
         private static EntityType<?> geoType(CtcGeoMob.Kind kind) {
@@ -578,6 +629,10 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
                 for (int i = 0; i < chips; i++) pick.add(pool[l.random.nextInt(pool.length)]);
                 Elites.equip(m, pick, true);
             }
+            // Phase 3: every rift mob glows (easy to find in the dark) and follows players from far away
+            m.addEffect(new MobEffectInstance(MobEffects.GLOWING, 20 * 60 * 30, 0, false, false));
+            var follow = m.getAttribute(Attributes.FOLLOW_RANGE);
+            if (follow != null && follow.getBaseValue() < 48) follow.setBaseValue(48);
             l.addFreshEntity(m);
             Player target = l.getNearestPlayer(m, 48);
             if (target != null && !target.isCreative() && !target.isSpectator() && (tag == null || !tag.equals(Seismic.BREAKER))) m.setTarget(target);

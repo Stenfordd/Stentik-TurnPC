@@ -110,8 +110,9 @@ public final class EliteLayers {
     /** 2.8: the 3D chip implants replace the painted chip (zombie / skeleton / ...) and the glow of the other mobs. */
     private static ChipImplants.Style style(EntityType<?> type, String kind) {
         if (kind == null) {
-            return List.of(EntityType.SPIDER, EntityType.CAVE_SPIDER, EntityType.RAVAGER, EntityType.HOGLIN, EntityType.ZOGLIN).contains(type)
-                    ? ChipImplants.Style.DORSAL : ChipImplants.Style.DRONES;
+            if (List.of(EntityType.RAVAGER, EntityType.HOGLIN, EntityType.ZOGLIN).contains(type)) return ChipImplants.Style.QUAD_LARGE;
+            if (List.of(EntityType.SLIME, EntityType.MAGMA_CUBE).contains(type)) return ChipImplants.Style.CUBE;
+            return List.of(EntityType.SPIDER, EntityType.CAVE_SPIDER).contains(type) ? ChipImplants.Style.DORSAL : ChipImplants.Style.DRONES;
         }
         return switch (kind) {
             case "skeleton" -> ChipImplants.Style.SKELETON;

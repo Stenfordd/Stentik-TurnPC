@@ -81,6 +81,12 @@ public class ClientSetup {
                 event.registerEntityRenderer(en.getValue().get(), ctx -> dev.stentik.ctccore.client.GeoMobRenderer.mob(ctx, kind));
             }
             event.registerBlockEntityRenderer(Seismic.CORE_BE.get(), dev.stentik.ctccore.client.AnomalyBeamRenderer::new);
+            if (Seismic.CREATE) drillRenderer(event);
+        }
+
+        /** Phase 3: the drill's GeckoLib model (kept apart: the drill is a Create block). */
+        private static void drillRenderer(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
+            event.registerBlockEntityRenderer(CreateMachines.DRILL_BE.get(), dev.stentik.ctccore.client.DrillRenderer::new);
         }
 
         private static final java.util.Map<String, net.minecraft.client.model.HumanoidModel<?>> ARMOR_MODELS = new java.util.HashMap<>();

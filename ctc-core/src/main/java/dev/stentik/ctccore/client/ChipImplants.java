@@ -38,7 +38,9 @@ import software.bernie.geckolib.util.RenderUtil;
 public class ChipImplants<T extends LivingEntity, M extends EntityModel<T>> extends RenderLayer<T, M> {
     /** scout / assault: humanoids, combo: 2 chips, dorsal: four-legged, drones: everything else. */
     public enum Style {
-        HUMANOID("chip_humanoid_scout", false), SKELETON("chip_humanoid_assault", false), DORSAL("chip_dorsal_node", true), DRONES("chip_orbital_drones", true);
+        HUMANOID("chip_humanoid_scout", false), SKELETON("chip_humanoid_assault", false), DORSAL("chip_dorsal_node", true), DRONES("chip_orbital_drones", true),
+        /** Phase 3: on the back of big four-legged mobs (Ravager, Hoglin, Zoglin) and a core inside slimes and magma cubes. */
+        QUAD_LARGE("chip_quadruped_large", false), CUBE("chip_cube_core", false);
 
         final String id;
         final boolean twoTints;
@@ -56,11 +58,11 @@ public class ChipImplants<T extends LivingEntity, M extends EntityModel<T>> exte
         this.style = style;
     }
 
-    private static ResourceLocation geo(String id) {
+    static ResourceLocation geo(String id) {
         return CtcCore.id("geo/entity/" + id + ".geo.json");
     }
 
-    private static ResourceLocation tex(String id) {
+    static ResourceLocation tex(String id) {
         return CtcCore.id("textures/entity/" + id + ".png");
     }
 
@@ -79,6 +81,10 @@ public class ChipImplants<T extends LivingEntity, M extends EntityModel<T>> exte
         if (getParentModel() instanceof HumanoidModel<?> h) model.getBone("body").ifPresent(b -> RenderUtil.matchModelPartRot(h.body, b));
         model.getBone("orbital_ring").ifPresent(b -> b.setRotY(age * 0.06f));
         model.getBone("combo_halo").ifPresent(b -> b.setRotZ(age * 0.05f));
+        model.getBone("core").ifPresent(b -> {
+            b.setRotX(age * 0.035f);
+            b.setRotY(age * 0.035f);
+        });
         int c1 = chips.get(0).color, c2 = chips.get(chips.size() > 1 ? 1 : 0).color;
         float k = 0.85f + 0.15f * (float) Math.sin(age * 0.12f);
         pose.pushPose();
@@ -92,7 +98,7 @@ public class ChipImplants<T extends LivingEntity, M extends EntityModel<T>> exte
         pose.popPose();
     }
 
-    private static int shade(int color, float k) {
+    static int shade(int color, float k) {
         int r = (int) ((color >> 16 & 255) * k), g = (int) ((color >> 8 & 255) * k), b = (int) ((color & 255) * k);
         return 0xFF000000 | r << 16 | g << 8 | b;
     }
@@ -101,7 +107,7 @@ public class ChipImplants<T extends LivingEntity, M extends EntityModel<T>> exte
         for (GeoBone bone : model.topLevelBones()) bone(pose, bone, vc, light, overlay, color);
     }
 
-    private static void bone(PoseStack pose, GeoBone bone, VertexConsumer vc, int light, int overlay, int color) {
+    static void bone(PoseStack pose, GeoBone bone, VertexConsumer vc, int light, int overlay, int color) {
         if (bone.isHidden()) return;
         pose.pushPose();
         RenderUtil.prepMatrixForBone(pose, bone);
