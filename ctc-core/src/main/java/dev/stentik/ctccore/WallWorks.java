@@ -1,6 +1,7 @@
 package dev.stentik.ctccore;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -22,6 +23,9 @@ import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.BucketItem;
@@ -40,23 +44,27 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.ExplosionEvent;
+import net.neoforged.neoforge.event.level.PistonEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 
 /**
- * 2.8 The Wall: an unbreakable wall (3 thick, from bedrock to Y 245, Create style: dark foundation, grey plates, brass
- * and copper bands, a walkway with a lit parapet on top, towers every ~250 blocks) along {@link Wall#POINTS}.
+ * 2.8 The Wall: an unbreakable wall from bedrock to Y 245 along {@link Wall#POINTS}, built from Gemini's modules
+ * ({@link WallModules}): 11 thick, two-faced (Create style towards the base, scarred and burnt towards the Wilds), a
+ * walkway with battlements on top, a 24 x 24 tower every ~250 blocks and a bastion at every corner. In front of it on
+ * the Wilds side lies the 48 blocks wide scarred belt ({@link Scar}), where nothing can be built or dug.
  * Five gates (each moved up to 200 blocks along the wall to dry, flat ground) with a tunnel below; they start closed
  * and open with their Gate Winch (hand crank, Create rotation or right-clicks). Once open, a right-click on the winch
- * closes / opens it. No blocks, scaffolding or buckets within 8 blocks of the wall (except at the gates).
+ * closes / opens it. No blocks or buckets within 8 blocks of the wall's base side (except at the gates).
  * The wall is built once in the background with /ctcwall build (operators; best with nobody online).
  * Coming within 70 blocks of it the first time shows THE WALL and gives the hidden advancement.
  */
 @EventBusSubscriber(modid = CtcCore.MODID, bus = EventBusSubscriber.Bus.GAME)
 public final class WallWorks extends SavedData {
-    public static final int TOP = 245, NO_BUILD = 8, TOWER_EVERY = 250, GATE_HALF = 3, GATE_HEIGHT = 7;
+    public static final int TOP = 245, NO_BUILD = 8, TOWER_EVERY = 250, GATE_HALF = 16, GATE_HEIGHT = 8;
 
     private static BlockBehaviour.Properties wallProps(MapColor color) {
         return BlockBehaviour.Properties.of().mapColor(color).strength(-1.0f, 3600000.0f).noLootTable().sound(SoundType.NETHERITE_BLOCK);
@@ -159,6 +167,9 @@ public final class WallWorks extends SavedData {
     /** Nominal gate spots: north, south, east, west, second west. */
     private static final int[][] GATE_SPOTS = { { 1275, -3050 }, { 500, 3000 }, { 2000, 0 }, { -1000, 2150 }, { 550, -1500 } };
 
+    /** Gemini's modules: the wall is 11 thick (5 each side of its line), a gate 32 long, a tower 24 x 24. */
+    static final int HALF = 5, GATE_LEN = 32, TOWER = 24, BELT = 48;
+
     /** Finds dry, flat ground within 200 blocks along the wall for each gate. */
     private void planGates(ServerLevel level) {
         gates.clear();
@@ -169,11 +180,10 @@ public final class WallWorks extends SavedData {
             for (int d = -200; d <= 200; d += 8) {
                 int x = alongX ? spot[0] + d : spot[0], z = alongX ? spot[1] : spot[1] + d;
                 if (!onWall(x, z)) continue;
-                level.getChunk(x >> 4, z >> 4);
                 int min = Integer.MAX_VALUE, max = Integer.MIN_VALUE;
                 boolean wet = false;
-                for (int a = -GATE_HALF - 2; a <= GATE_HALF + 2; a++)
-                    for (int p = -3; p <= 3; p += 3) {
+                for (int a = -GATE_HALF - 2; a <= GATE_HALF + 2; a += 2)
+                    for (int p = -8; p <= 8; p += 4) {
                         int xx = alongX ? x + a : x + p, zz = alongX ? z + p : z + a;
                         level.getChunk(xx >> 4, zz >> 4);
                         int h = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, xx, zz) - 1;
@@ -208,15 +218,134 @@ public final class WallWorks extends SavedData {
         return Wall.distance(x, z) < 0.5;
     }
 
-    /** Opens (air) or closes (gate blocks) a gate's openings: the big one at ground level and the tunnel below. */
+    // ---------- where the modules go ----------
+
+    /**
+     * One straight stretch of the wall: start, direction, the normal pointing into the base, and the rotation that turns a
+     * module (laid out along X with the Wilds side at z = 0) so its base side faces the base. (xx, xz) is the world
+     * direction of the module's X axis.
+     */
+    record Frame(int ax, int az, int dx, int dz, int nx, int nz, int xx, int xz, Rotation rot, int len) {
+        int lineX(int o) {
+            return ax + dx * o;
+        }
+
+        int lineZ(int o) {
+            return az + dz * o;
+        }
+    }
+
+    private static final Frame[] FRAMES = new Frame[Wall.POINTS.length];
+
+    static Frame frame(int i) {
+        if (FRAMES[i] != null) return FRAMES[i];
+        int[] a = Wall.POINTS[i], b = Wall.POINTS[(i + 1) % Wall.POINTS.length];
+        int dx = Integer.signum(b[0] - a[0]), dz = Integer.signum(b[1] - a[1]);
+        int len = Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]);
+        int mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
+        int nx = -dz, nz = dx;
+        if (!Wall.inside(mx + nx * 12, mz + nz * 12)) {
+            nx = -nx;
+            nz = -nz;
+        }
+        Rotation rot;
+        int xx, xz;
+        if (nz == 1) {
+            rot = Rotation.NONE;
+            xx = 1;
+            xz = 0;
+        } else if (nx == -1) {
+            rot = Rotation.CLOCKWISE_90;
+            xx = 0;
+            xz = 1;
+        } else if (nz == -1) {
+            rot = Rotation.CLOCKWISE_180;
+            xx = -1;
+            xz = 0;
+        } else {
+            rot = Rotation.COUNTERCLOCKWISE_90;
+            xx = 0;
+            xz = -1;
+        }
+        return FRAMES[i] = new Frame(a[0], a[1], dx, dz, nx, nz, xx, xz, rot, len);
+    }
+
+    /** The stretch a point on the wall line belongs to. */
+    static int segmentOf(int x, int z) {
+        for (int i = 0; i < Wall.POINTS.length; i++) {
+            Frame f = frame(i);
+            int o = (x - f.ax) * f.dx + (z - f.az) * f.dz;
+            if (o >= 0 && o <= f.len && f.lineX(o) == x && f.lineZ(o) == z) return i;
+        }
+        return 0;
+    }
+
+    /** Tower centres on a stretch (offsets from its start), every 250 blocks, not near its ends or a gate. */
+    private List<Integer> towers(int seg) {
+        Frame f = frame(seg);
+        List<Integer> out = new ArrayList<>();
+        for (int c = TOWER_EVERY / 2; c <= f.len - 40; c += TOWER_EVERY) {
+            if (c < 40) continue;
+            boolean nearGate = false;
+            for (Gate g : gates)
+                if (segmentOf(g.x, g.z) == seg && Math.abs((g.x - f.ax) * f.dx + (g.z - f.az) * f.dz - c) < 50) nearGate = true;
+            if (!nearGate) out.add(c);
+        }
+        return out;
+    }
+
+    /** Rotation of the corner module at a corner of the wall: its Wilds faces (-X, -Z) outwards, its base faces inwards. */
+    private static Rotation cornerRotation(int i) {
+        int cx = Wall.POINTS[i][0], cz = Wall.POINTS[i][1];
+        Rotation best = Rotation.NONE;
+        int bestScore = -1;
+        for (Rotation r : Rotation.values()) {
+            int[] x = xdir(r), z = zdir(r);
+            int score = (Wall.inside(cx - x[0] * 9, cz - x[1] * 9) ? 0 : 1) + (Wall.inside(cx - z[0] * 9, cz - z[1] * 9) ? 0 : 1)
+                    + (Wall.inside(cx + x[0] * 9, cz + x[1] * 9) ? 1 : 0) + (Wall.inside(cx + z[0] * 9, cz + z[1] * 9) ? 1 : 0);
+            if (score > bestScore) {
+                bestScore = score;
+                best = r;
+            }
+        }
+        return best;
+    }
+
+    private static int[] xdir(Rotation r) {
+        return switch (r) {
+            case NONE -> new int[] { 1, 0 };
+            case CLOCKWISE_90 -> new int[] { 0, 1 };
+            case CLOCKWISE_180 -> new int[] { -1, 0 };
+            case COUNTERCLOCKWISE_90 -> new int[] { 0, -1 };
+        };
+    }
+
+    private static int[] zdir(Rotation r) {
+        return switch (r) {
+            case NONE -> new int[] { 0, 1 };
+            case CLOCKWISE_90 -> new int[] { -1, 0 };
+            case CLOCKWISE_180 -> new int[] { 0, -1 };
+            case COUNTERCLOCKWISE_90 -> new int[] { 1, 0 };
+        };
+    }
+
+    // ---------- gates ----------
+
+    /** A spot of a gate given in the gate module's coordinates (x along, y with the ground at 17, z across). */
+    static BlockPos gateSpot(Gate g, int mx, int my, int mz) {
+        Frame f = frame(segmentOf(g.x, g.z));
+        int along = mx - GATE_LEN / 2, across = mz - HALF;
+        return new BlockPos(g.x + f.xx * along + f.nx * across, g.ground - 17 + my, g.z + f.xz * along + f.nz * across);
+    }
+
+    /** Opens (air) or closes (gate blocks) a gate: the big opening (Gemini's iron bars) and the tunnel below. */
     static void setGate(ServerLevel level, Gate g, boolean open) {
         BlockState fill = open ? Blocks.AIR.defaultBlockState() : GATE.get().defaultBlockState();
-        for (int a = -GATE_HALF; a <= GATE_HALF; a++)
-            for (int p = -1; p <= 1; p++) {
-                for (int y = g.ground + 1; y <= g.ground + GATE_HEIGHT; y++) level.setBlock(at(g, a, p, y), fill, Block.UPDATE_ALL);
-                if (Math.abs(a) <= 1 && tunnelY(level, g) != Integer.MIN_VALUE)
-                    for (int y = tunnelY(level, g); y < tunnelY(level, g) + 3; y++) level.setBlock(at(g, a, p, y), fill, Block.UPDATE_ALL);
-            }
+        WallModules.Module m = WallModules.get(level.getServer(), "wall_gate");
+        for (int x = 0; x < m.sx; x++)
+            for (int y = 0; y < m.sy; y++)
+                for (int z = 0; z < m.sz; z++)
+                    if (m.is(x, y, z, Blocks.IRON_BARS) || tunnelDoor(x, y, z)) level.setBlock(gateSpot(g, x, y, z), fill, Block.UPDATE_ALL);
         g.open = open;
         if (open) g.everOpened = true;
         get(level.getServer()).setDirty();
@@ -224,9 +353,9 @@ public final class WallWorks extends SavedData {
         if (open) for (ServerPlayer p : level.players()) if (p.blockPosition().closerThan(g.centre(), 24)) Seismic.advancement(p, "gate_opened");
     }
 
-    static int tunnelY(ServerLevel level, Gate g) {
-        int y = g.ground - 20;
-        return y > level.getMinBuildHeight() + 6 ? y : Integer.MIN_VALUE;
+    /** The 3 x 3 door in the tunnel under the gate (module x 15-17, y 1-3, in the middle of the wall). */
+    private static boolean tunnelDoor(int x, int y, int z) {
+        return x >= 15 && x <= 17 && y >= 1 && y <= 3 && z == HALF;
     }
 
     /** a = along the wall, p = across it. */
@@ -236,6 +365,8 @@ public final class WallWorks extends SavedData {
 
     // ---------- building ----------
 
+    private static final TicketType<ChunkPos> TICKET = TicketType.create("ctccore_wall", Comparator.comparingLong(ChunkPos::toLong), 600);
+
     @SubscribeEvent
     public static void build(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
@@ -243,84 +374,159 @@ public final class WallWorks extends SavedData {
         if (!w.started || w.built) return;
         ServerLevel level = server.overworld();
         if (w.gates.isEmpty()) w.planGates(level);
-        long until = System.nanoTime() + 35_000_000L;   // 35 ms of every tick
-        while (System.nanoTime() < until && !w.built) w.step(level);
+        long until = System.nanoTime() + 25_000_000L;   // 25 ms of every tick
+        while (System.nanoTime() < until && !w.built) if (!w.step(level)) break;
         w.setDirty();
     }
 
-    private void step(ServerLevel level) {
+    /** Whether the chunks around a spot are loaded; if not, asks for them (loaded in the background) and says no. */
+    private static boolean ready(ServerLevel level, int x, int z) {
+        boolean ok = true;
+        for (int cx = (x >> 4) - 1; cx <= (x >> 4) + 1; cx++)
+            for (int cz = (z >> 4) - 1; cz <= (z >> 4) + 1; cz++)
+                if (level.getChunkSource().getChunkNow(cx, cz) == null) ok = false;
+        if (!ok) level.getChunkSource().addRegionTicket(TICKET, new ChunkPos(x >> 4, z >> 4), 3, new ChunkPos(x >> 4, z >> 4));
+        return ok;
+    }
+
+    /** Builds one slice across the wall (and the scarred belt in front of it). False when it has to wait for chunks. */
+    private boolean step(ServerLevel level) {
         if (segment >= Wall.POINTS.length) {
             finish(level);
-            return;
+            return true;
         }
-        int[] a = Wall.POINTS[segment], b = Wall.POINTS[(segment + 1) % Wall.POINTS.length];
-        int len = Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]);
-        if (offset > len) {
+        Frame f = frame(segment);
+        if (offset < -HALF) offset = -HALF;
+        if (offset > f.len - HALF - 1) {
             segment++;
-            offset = 0;
-            return;
+            offset = -HALF;
+            return true;
         }
-        int dx = Integer.signum(b[0] - a[0]), dz = Integer.signum(b[1] - a[1]);
-        int x = a[0] + dx * offset, z = a[1] + dz * offset;
-        boolean alongX = dx != 0;
-        long along = 0;
-        for (int i = 0; i < segment; i++) {
-            int[] p = Wall.POINTS[i], q = Wall.POINTS[(i + 1) % Wall.POINTS.length];
-            along += Math.abs(q[0] - p[0]) + Math.abs(q[1] - p[1]);
+        int lx = f.lineX(offset), lz = f.lineZ(offset);
+        // everything this slice touches must be loaded (Sable and the lighting would otherwise load it in the middle of the build)
+        boolean ok = true;
+        for (int t = -HALF - BELT - 8; t <= TOWER / 2 + 2; t += 12) ok &= ready(level, lx + f.nx * t, lz + f.nz * t);
+        if (!ok) return false;
+        if (offset % 16 == 0) {   // ask for what comes next
+            int ax = f.lineX(offset + 40) - f.nx * 24, az = f.lineZ(offset + 40) - f.nz * 24;
+            level.getChunkSource().addRegionTicket(TICKET, new ChunkPos(ax >> 4, az >> 4), 4, new ChunkPos(ax >> 4, az >> 4));
         }
-        along += offset;
-        boolean tower = along % TOWER_EVERY < 7 && offset > 3 && offset < len - 3;
-        for (int p = tower ? -3 : -1; p <= (tower ? 3 : 1); p++) {
-            int cx = alongX ? x : x + p, cz = alongX ? z + p : z;
-            column(level, cx, cz, p, tower, along);
+        MinecraftServer server = level.getServer();
+        if (offset <= HALF) {
+            // the corner at the start of this stretch
+            Rotation r = cornerRotation(segment);
+            int[] xd = xdir(r), zd = zdir(r);
+            WallModules.Module body = WallModules.get(server, "corner_body"), crown = WallModules.get(server, "corner_crown");
+            for (int p = -HALF; p <= HALF; p++) {
+                int x = lx + f.nx * p, z = lz + f.nz * p;
+                int dx = x - f.ax, dz = z - f.az;
+                int mx = HALF + dx * xd[0] + dz * xd[1], mz = HALF + dx * zd[0] + dz * zd[1];
+                column(level, x, z, body, body, crown, mx, mz, r, TOP);
+            }
+        } else {
+            Gate gate = null;
+            int gateAlong = 0;
+            for (Gate g : gates) {
+                int rel = (lx - g.x) * f.xx + (lz - g.z) * f.xz;
+                if (segmentOf(g.x, g.z) == segment && rel >= -GATE_LEN / 2 && rel < GATE_LEN / 2 && Math.abs((lx - g.x) * f.nx + (lz - g.z) * f.nz) == 0) {
+                    gate = g;
+                    gateAlong = rel + GATE_LEN / 2;
+                }
+            }
+            int tower = Integer.MIN_VALUE;
+            if (gate == null) for (int c : towers(segment)) {
+                int rel = (lx - f.lineX(c)) * f.xx + (lz - f.lineZ(c)) * f.xz;
+                if (rel >= -TOWER / 2 && rel < TOWER / 2) tower = rel + TOWER / 2;
+            }
+            int beltFrom = HALF + 1;
+            if (gate != null) {
+                for (int p = -HALF; p <= HALF; p++) gateColumn(level, lx + f.nx * p, lz + f.nz * p, gate, gateAlong, HALF + p, f.rot);
+            } else if (tower != Integer.MIN_VALUE) {
+                WallModules.Module body = WallModules.get(server, "tower_body"), crown = WallModules.get(server, "tower_crown");
+                for (int p = -11; p <= 12; p++) column(level, lx + f.nx * p, lz + f.nz * p, body, body, crown, tower, p + 11, f.rot, TOP + 3);
+                beltFrom = 12;
+            } else {
+                WallModules.Module found = WallModules.get(server, "wall_foundation"), body = WallModules.get(server, "wall_body"),
+                        crown = WallModules.get(server, "wall_crown");
+                int mx = Math.floorMod(lx * f.xx + lz * f.xz, 16);
+                for (int p = -HALF; p <= HALF; p++) column(level, lx + f.nx * p, lz + f.nz * p, found, body, crown, mx, HALF + p, f.rot, TOP);
+            }
+            // the scarred belt on the Wilds side
+            for (int d = beltFrom; d <= HALF + BELT; d++) Scar.surface(level, lx - f.nx * d, lz - f.nz * d, d - HALF - 1);
+            Scar.decorate(level, lx, lz, f.nx, f.nz, HALF, segment * 100_000L + offset);
         }
         offset++;
+        return true;
     }
 
-    private void column(ServerLevel level, int x, int z, int across, boolean tower, long along) {
-        level.getChunk(x >> 4, z >> 4);   // loads (or generates) the chunk
+    /**
+     * One column of a module stack: the crown at the top (its top row at {@code top}), the body below it repeating every
+     * 16 blocks down to the ground, and the foundation (repeating the same way) below the ground. Gaps in a module are
+     * air above the ground and deepslate below it.
+     */
+    private static void column(ServerLevel level, int x, int z, WallModules.Module found, WallModules.Module body, WallModules.Module crown,
+            int mx, int mz, Rotation rot, int top) {
         int min = level.getMinBuildHeight() + 1;
-        int top = tower ? TOP + 7 : TOP;
-        Gate g = gateNear(x, z, GATE_HALF + 0.5);
-        boolean edge = Math.abs(across) == (tower ? 3 : 1);
+        int ground = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) - 1;
+        int crownFrom = top - crown.sy + 1;
         int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int y = min; y <= top; y++) {
             BlockState s;
-            if (y < 72) s = FOUNDATION.get().defaultBlockState();
-            else if (y == top || (y - 72) % 24 == 0) s = BRASS.get().defaultBlockState();
-            else if ((y - 72) % 24 == 12) s = COPPER.get().defaultBlockState();
-            else s = PLATE.get().defaultBlockState();
-            if (tower && y >= top - 1 && edge && along % 3 == 0) s = LAMP.get().defaultBlockState();
-            if (g != null && Math.abs(across) <= 1) {
-                // the gate: closed doors in the opening and in the tunnel below
-                int tunnel = tunnelY(level, g);
-                boolean inGate = y > g.ground && y <= g.ground + GATE_HEIGHT;
-                boolean inTunnel = tunnel != Integer.MIN_VALUE && y >= tunnel && y < tunnel + 3 && Math.abs(along(g, x, z)) <= 1;
-                if (inGate || inTunnel) s = g.open ? Blocks.AIR.defaultBlockState() : GATE.get().defaultBlockState();
+            if (y >= crownFrom) s = crown.get(mx, y - crownFrom, mz, rot);
+            else {
+                int by = body.sy - 1 - Math.floorMod(crownFrom - 1 - y, body.sy);
+                s = (y > ground ? body : found).get(mx, Math.min(by, (y > ground ? body : found).sy - 1), mz, rot);
             }
-            level.setBlock(new BlockPos(x, y, z), s, flags);
+            if (s == null) s = y > ground ? Blocks.AIR.defaultBlockState() : Blocks.DEEPSLATE.defaultBlockState();
+            level.setBlock(pos.set(x, y, z), s, flags);
         }
-        // parapet with lamps on both edges of the walkway
-        if (edge) {
-            level.setBlock(new BlockPos(x, top + 1, z), along % 16 == 0 ? LAMP.get().defaultBlockState() : PLATE.get().defaultBlockState(), flags);
-        }
-        for (int y = top + (edge ? 2 : 1); y <= top + 6; y++) level.setBlock(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState(), flags);
+        // nothing grows or stands on the walkway
+        for (int y = top + 1; y <= top + 4; y++) if (!level.getBlockState(pos.set(x, y, z)).isAir()) level.setBlock(pos, Blocks.AIR.defaultBlockState(), flags);
     }
 
-    private static int along(Gate g, int x, int z) {
-        return g.alongX ? x - g.x : z - g.z;
+    /** One column of a gate: Gemini's gate (ground at its row 17), the normal wall above it, foundation below. */
+    private static void gateColumn(ServerLevel level, int x, int z, Gate g, int mx, int mz, Rotation rot) {
+        MinecraftServer server = level.getServer();
+        WallModules.Module gate = WallModules.get(server, "wall_gate"), body = WallModules.get(server, "wall_body"),
+                crown = WallModules.get(server, "wall_crown"), found = WallModules.get(server, "wall_foundation");
+        int min = level.getMinBuildHeight() + 1, base = g.ground - 17, crownFrom = TOP - crown.sy + 1;
+        int bx = Math.floorMod(mx, 16);
+        int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int y = min; y <= TOP; y++) {
+            BlockState s;
+            int gy = y - base;
+            if (y >= crownFrom) s = crown.get(bx, y - crownFrom, mz, rot);
+            else if (gy >= 0 && gy < gate.sy) {
+                if (gate.is(mx, gy, mz, Blocks.IRON_BARS) || tunnelDoor(mx, gy, mz))
+                    s = g.open ? Blocks.AIR.defaultBlockState() : GATE.get().defaultBlockState();
+                else if (gate.is(mx, gy, mz, Blocks.LODESTONE)) s = Blocks.AIR.defaultBlockState();   // the winches go here
+                else {
+                    s = gate.get(mx, gy, mz, rot);
+                    if (s == null) s = Blocks.AIR.defaultBlockState();
+                }
+            } else {
+                int by = body.sy - 1 - Math.floorMod(crownFrom - 1 - y, body.sy);
+                s = (gy >= gate.sy ? body : found).get(bx, by, mz, rot);
+                if (s == null) s = gy >= gate.sy ? Blocks.AIR.defaultBlockState() : Blocks.DEEPSLATE.defaultBlockState();
+            }
+            level.setBlock(pos.set(x, y, z), s, flags);
+        }
     }
 
     private void finish(ServerLevel level) {
-        // a winch on both sides of every gate, next to the opening
-        for (Gate g : gates) {
-            if (!Seismic.CREATE) break;
-            for (int side : new int[] { -2, 2 }) {
-                BlockPos p = at(g, GATE_HALF + 2, side, g.ground + 1);
-                level.setBlock(p.below(), PLATE.get().defaultBlockState(), Block.UPDATE_ALL);
-                CreateMachines.placeWinch(level, p, gates.indexOf(g));
-            }
-        }
+        // a winch on both sides of every gate, where Gemini's gate has its lodestones
+        WallModules.Module m = WallModules.get(level.getServer(), "wall_gate");
+        for (Gate g : gates)
+            for (int x = 0; x < m.sx; x++)
+                for (int y = 0; y < m.sy; y++)
+                    for (int z = 0; z < m.sz; z++) {
+                        if (!m.is(x, y, z, Blocks.LODESTONE)) continue;
+                        BlockPos p = gateSpot(g, x, y, z);
+                        if (Seismic.CREATE) CreateMachines.placeWinch(level, p, gates.indexOf(g));
+                        else level.setBlock(p, Blocks.LODESTONE.defaultBlockState(), Block.UPDATE_ALL);
+                    }
         built = true;
         setDirty();
         for (ServerPlayer p : level.getServer().getPlayerList().getPlayers())
@@ -329,11 +535,29 @@ public final class WallWorks extends SavedData {
 
     // ---------- rules near the wall ----------
 
-    /** No building within 8 blocks of the wall, except around the gates. */
+    /** Inside the wall itself (and its towers). */
+    static boolean inWall(BlockPos pos) {
+        return Wall.distance(pos.getX() + 0.5, pos.getZ() + 0.5) <= 12.5;
+    }
+
+    /**
+     * No building near the wall: 8 blocks in front of its base side, and the whole scarred belt on the Wilds side
+     * (except around the gates).
+     */
     public static boolean protectedSpot(Level level, BlockPos pos) {
         if (level.isClientSide || level.dimension() != Level.OVERWORLD || level.getServer() == null || !active(level.getServer())) return false;
-        double d = Wall.distance(pos.getX() + 0.5, pos.getZ() + 0.5);
-        if (d > NO_BUILD + 1.5) return false;
+        double x = pos.getX() + 0.5, z = pos.getZ() + 0.5, d = Wall.distance(x, z);
+        if (d > HALF + BELT + 1.5) return false;
+        if (Wall.inside(x, z) && d > HALF + NO_BUILD + 0.5) return false;
+        return get(level.getServer()).gateNear(pos.getX(), pos.getZ(), GATE_HALF + 6) == null;
+    }
+
+    /** No breaking the wall, nor mining in the scarred belt (except around the gates). */
+    static boolean unbreakable(Level level, BlockPos pos) {
+        if (level.isClientSide || level.dimension() != Level.OVERWORLD || level.getServer() == null || !active(level.getServer())) return false;
+        if (inWall(pos)) return true;
+        double x = pos.getX() + 0.5, z = pos.getZ() + 0.5;
+        if (Wall.inside(x, z) || Wall.distance(x, z) > HALF + BELT + 1.5) return false;
         return get(level.getServer()).gateNear(pos.getX(), pos.getZ(), GATE_HALF + 6) == null;
     }
 
@@ -342,7 +566,7 @@ public final class WallWorks extends SavedData {
         if (!(event.getLevel() instanceof Level level)) return;
         if (event.getEntity() instanceof ServerPlayer p && p.isCreative()) return;
         if (Seismic.CREATE && CreateMachines.isWinch(event.getPlacedBlock())) return;
-        if (protectedSpot(level, event.getPos())) {
+        if (protectedSpot(level, event.getPos()) || inWall(event.getPos()) && active(level.getServer())) {
             event.setCanceled(true);
             if (event.getEntity() instanceof ServerPlayer p)
                 p.displayClientMessage(Component.literal("Nothing can be built this close to the Wall.").withStyle(ChatFormatting.RED), true);
@@ -350,10 +574,45 @@ public final class WallWorks extends SavedData {
     }
 
     @SubscribeEvent
+    public static void breakBlock(BlockEvent.BreakEvent event) {
+        if (!(event.getLevel() instanceof Level level) || event.getPlayer().isCreative()) return;
+        if (unbreakable(level, event.getPos())) {
+            event.setCanceled(true);
+            event.getPlayer().displayClientMessage(Component.literal(inWall(event.getPos()) ? "The Wall does not break."
+                    : "The scarred ground in front of the Wall cannot be dug.").withStyle(ChatFormatting.RED), true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void explosion(ExplosionEvent.Detonate event) {
+        if (event.getLevel().isClientSide || event.getLevel().dimension() != Level.OVERWORLD) return;
+        event.getAffectedBlocks().removeIf(p -> unbreakable(event.getLevel(), p));
+    }
+
+    @SubscribeEvent
+    public static void piston(PistonEvent.Pre event) {
+        if (event.getLevel() instanceof Level level && !level.isClientSide && level.getServer() != null && active(level.getServer())
+                && Wall.distance(event.getPos().getX() + 0.5, event.getPos().getZ() + 0.5) < 15) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
     public static void bucket(PlayerInteractEvent.RightClickBlock event) {
         ItemStack s = event.getItemStack();
         if (!(s.getItem() instanceof BucketItem) || event.getEntity().isCreative()) return;
-        if (protectedSpot(event.getLevel(), event.getPos().relative(event.getFace() == null ? net.minecraft.core.Direction.UP : event.getFace()))) {
+        BlockPos at = event.getPos().relative(event.getFace() == null ? net.minecraft.core.Direction.UP : event.getFace());
+        if (protectedSpot(event.getLevel(), at) || protectedSpot(event.getLevel(), event.getPos())) {
+            event.setCanceled(true);
+            if (!event.getLevel().isClientSide)
+                event.getEntity().displayClientMessage(Component.literal("Nothing can be poured this close to the Wall.").withStyle(ChatFormatting.RED), true);
+        }
+    }
+
+    /** A bucket used into the air (no block aimed at) near the wall. */
+    @SubscribeEvent
+    public static void bucketAir(PlayerInteractEvent.RightClickItem event) {
+        ItemStack s = event.getItemStack();
+        if (!(s.getItem() instanceof BucketItem) || event.getEntity().isCreative()) return;
+        if (protectedSpot(event.getLevel(), event.getEntity().blockPosition()) || protectedSpot(event.getLevel(), event.getEntity().blockPosition().relative(event.getEntity().getDirection(), 3))) {
             event.setCanceled(true);
             if (!event.getLevel().isClientSide)
                 event.getEntity().displayClientMessage(Component.literal("Nothing can be poured this close to the Wall.").withStyle(ChatFormatting.RED), true);
@@ -381,10 +640,20 @@ public final class WallWorks extends SavedData {
         event.getDispatcher().register(Commands.literal("ctcwall").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("build").executes(c -> {
                     WallWorks w = get(c.getSource().getServer());
-                    if (w.built) return reply(c, "The Wall is already built.");
+                    if (w.built) return reply(c, "The Wall is already built (/ctcwall rebuild builds it again).");
+                    if (!w.started && w.segment == 0 && w.offset == 0) w.offset = -HALF;
                     w.started = true;
                     w.setDirty();
-                    return reply(c, "Building the Wall in the background. Best with nobody online; it takes a few minutes.");
+                    return reply(c, "Building the Wall in the background. Best with nobody online; it takes a long while (/ctcwall status shows how far it is).");
+                }))
+                .then(Commands.literal("rebuild").executes(c -> {
+                    WallWorks w = get(c.getSource().getServer());
+                    w.built = false;
+                    w.started = true;
+                    w.segment = 0;
+                    w.offset = -HALF;
+                    w.setDirty();
+                    return reply(c, "Rebuilding the Wall (same gates) in the background. Best with nobody online; it takes a while.");
                 }))
                 .then(Commands.literal("pause").executes(c -> {
                     WallWorks w = get(c.getSource().getServer());
