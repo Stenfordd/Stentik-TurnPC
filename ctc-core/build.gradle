@@ -4,6 +4,7 @@ plugins {
 }
 
 version = "0.24.0"
+// 2.8 beta 4
 group = 'dev.stentik.ctccore'
 base { archivesName = 'ctccore' }
 
