@@ -51,12 +51,18 @@ public class DrillCasing extends Block {
         return level.getBlockState(d).useItemOn(stack, level, player, hand, new BlockHitResult(hit.getLocation(), hit.getDirection(), d, false));
     }
 
-    /** Spots of the casing around a drill at {@code drill}. */
+    /**
+     * Spots of the casing around a drill at {@code drill}. On the drill's own level the four sides stay open, so a Create
+     * shaft can still reach the drill (and its casing never blocks it).
+     */
     static java.util.List<BlockPos> spots(BlockPos drill) {
         java.util.List<BlockPos> out = new java.util.ArrayList<>();
         for (int dx = -1; dx <= 1; dx++)
             for (int dz = -1; dz <= 1; dz++)
-                for (int dy = 0; dy <= 1; dy++) if (dx != 0 || dz != 0 || dy != 0) out.add(drill.offset(dx, dy, dz));
+                for (int dy = 0; dy <= 1; dy++) {
+                    if (dy == 0 && (dx == 0 || dz == 0)) continue;   // the drill itself and its four shaft sides
+                    out.add(drill.offset(dx, dy, dz));
+                }
         out.add(drill.above(2));
         out.add(drill.above(3));
         return out;
