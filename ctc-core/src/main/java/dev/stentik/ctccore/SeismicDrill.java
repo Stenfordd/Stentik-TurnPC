@@ -103,6 +103,18 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
     }
 
     @Override
+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
+        super.onPlace(state, level, pos, old, moved);
+        if (!level.isClientSide && !old.is(state.getBlock())) DrillCasing.build(level, pos);
+    }
+
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState now, boolean moved) {
+        if (!level.isClientSide && !now.is(state.getBlock())) DrillCasing.remove(level, pos);
+        super.onRemove(state, level, pos, now, moved);
+    }
+
+    @Override
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         return level.getBlockState(pos.below()).is(Seismic.CORE.get());
     }
@@ -492,7 +504,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
         private BlockPos placeCrate(boolean first) {
             ServerLevel l = sl();
             for (Direction d : Direction.Plane.HORIZONTAL) {
-                BlockPos p = worldPosition.relative(d);
+                BlockPos p = worldPosition.relative(d, 2);   // Phase 3B: next to the drill's casing
                 if (l.getBlockState(p).canBeReplaced() && l.getBlockState(p.below()).isSolid()) {
                     l.setBlock(p, Seismic.CRATE.get().defaultBlockState(), Block.UPDATE_ALL);
                     if (l.getBlockEntity(p) instanceof SupplyCrate.CrateBE cb) cb.setup(fighters, Rifts.place(l), Rifts.tier(l), overcharged, first);

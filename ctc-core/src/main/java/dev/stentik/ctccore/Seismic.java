@@ -44,6 +44,16 @@ public final class Seismic {
             () -> new SupplyCrate(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(-1.0f, 3600000.0f)
                     .noLootTable().sound(SoundType.WOOD)));
 
+    /** Phase 3B: the invisible body of the 3 x 3 x 4 drill model. */
+    public static final DeferredBlock<DrillCasing> CASING = CtcCore.BLOCKS.register("drill_casing",
+            () -> new DrillCasing(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(-1.0f, 3600000.0f).noLootTable()
+                    .noOcclusion().sound(SoundType.METAL).isViewBlocking((st, l, p) -> false).isSuffocating((st, l, p) -> false)));
+
+    /** Whether a block is the Seismic Drill (by id, so this works without Create). */
+    static boolean isDrill(net.minecraft.world.level.block.state.BlockState s) {
+        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).toString().equals("ctccore:seismic_drill");
+    }
+
     public static final DeferredItem<Item> SCANNER = CtcCore.ITEMS.register("seismic_scanner",
             () -> new Scanner(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<Item> SHARD_CACHE = CtcCore.ITEMS.register("mastery_shard_cache",

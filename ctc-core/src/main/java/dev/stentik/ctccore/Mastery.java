@@ -342,7 +342,11 @@ public final class Mastery {
         int r = perk(tool, Perk.PROSPECTOR);
         if (r <= 0 || GatherEvents.busy() || !(event.getBreaker() instanceof Player)) return;
         BlockState s = event.getState();
-        if (s.is(Tags.Blocks.ORES) || !(s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(Tags.Blocks.STONES))) return;
+        // Phase 3B (David): only plain stone and deepslate, and never with Silk Touch (no placing the same stone again and again)
+        if (!(s.is(net.minecraft.world.level.block.Blocks.STONE) || s.is(net.minecraft.world.level.block.Blocks.DEEPSLATE))) return;
+        var silk = event.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                .getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH);
+        if (tool.getEnchantmentLevel(silk) > 0) return;
         ServerLevel level = event.getLevel();
         if (level.getRandom().nextFloat() >= 0.01f * r) return;
         var biome = level.getBiome(event.getPos());

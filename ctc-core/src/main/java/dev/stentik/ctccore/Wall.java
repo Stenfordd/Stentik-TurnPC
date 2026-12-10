@@ -5,7 +5,12 @@ package dev.stentik.ctccore;
  * Inside it is the old world; outside are the Wilds with the Seismic anomalies.
  */
 public final class Wall {
-    public static final int[][] POINTS = { { 550, -3050 }, { 550, 0 }, { -380, 0 }, { -380, 1300 }, { -1000, 1300 },
+    /** Phase 3B: the smaller wall (14 900 blocks around, about 7 km2); spawn (0, 0) is no longer on it. */
+    public static final int[][] POINTS = { { 500, -3050 }, { 500, -350 }, { -350, -350 }, { -350, 900 }, { 150, 900 },
+            { 150, 2600 }, { 1450, 2600 }, { 1450, -3050 } };
+
+    /** Where the wall of beta 3 ran (only for /ctcwall clearold, which takes its remains away). */
+    public static final int[][] OLD_POINTS = { { 550, -3050 }, { 550, 0 }, { -380, 0 }, { -380, 1300 }, { -1000, 1300 },
             { -1000, 3000 }, { 2000, 3000 }, { 2000, -3050 } };
 
     private Wall() {

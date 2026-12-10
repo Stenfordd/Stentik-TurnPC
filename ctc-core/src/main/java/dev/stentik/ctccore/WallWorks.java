@@ -100,6 +100,8 @@ public final class WallWorks extends SavedData {
 
     public boolean started, built;
     public int segment, offset;    // build progress
+    public boolean clearing;
+    public int clearSegment, clearOffset;   // /ctcwall clearold progress
     public final List<Gate> gates = new ArrayList<>();
 
     private static final Factory<WallWorks> FACTORY = new Factory<>(WallWorks::new, WallWorks::load, null);
@@ -114,6 +116,9 @@ public final class WallWorks extends SavedData {
         w.built = tag.getBoolean("built");
         w.segment = tag.getInt("segment");
         w.offset = tag.getInt("offset");
+        w.clearing = tag.getBoolean("clearing");
+        w.clearSegment = tag.getInt("clearSegment");
+        w.clearOffset = tag.getInt("clearOffset");
         for (Tag t : tag.getList("gates", Tag.TAG_COMPOUND)) {
             CompoundTag c = (CompoundTag) t;
             Gate g = new Gate();
@@ -135,6 +140,9 @@ public final class WallWorks extends SavedData {
         tag.putBoolean("built", built);
         tag.putInt("segment", segment);
         tag.putInt("offset", offset);
+        tag.putBoolean("clearing", clearing);
+        tag.putInt("clearSegment", clearSegment);
+        tag.putInt("clearOffset", clearOffset);
         ListTag l = new ListTag();
         for (Gate g : gates) {
             CompoundTag c = new CompoundTag();
@@ -165,7 +173,7 @@ public final class WallWorks extends SavedData {
     // ---------- gates ----------
 
     /** Nominal gate spots: north, south, east, west, second west. */
-    private static final int[][] GATE_SPOTS = { { 1275, -3050 }, { 500, 3000 }, { 2000, 0 }, { -1000, 2150 }, { 550, -1500 } };
+    private static final int[][] GATE_SPOTS = { { 975, -3050 }, { 800, 2600 }, { 1450, 400 }, { 150, 1800 }, { 500, -1700 } };
 
     /** Gemini's modules: the wall is 11 thick (5 each side of its line), a gate 32 long, a tower 24 x 24. */
     static final int HALF = 5, GATE_LEN = 32, TOWER = 24, BELT = 48;
@@ -371,8 +379,14 @@ public final class WallWorks extends SavedData {
     public static void build(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
         WallWorks w = get(server);
-        if (!w.started || w.built) return;
         ServerLevel level = server.overworld();
+        if (w.clearing) {
+            long end = System.nanoTime() + 20_000_000L;
+            while (System.nanoTime() < end && w.clearing) if (!w.clearStep(level)) break;
+            w.setDirty();
+            return;
+        }
+        if (!w.started || w.built) return;
         if (w.gates.isEmpty()) w.planGates(level);
         long until = System.nanoTime() + 25_000_000L;   // 25 ms of every tick
         while (System.nanoTime() < until && !w.built) if (!w.step(level)) break;
@@ -387,6 +401,46 @@ public final class WallWorks extends SavedData {
                 if (level.getChunkSource().getChunkNow(cx, cz) == null) ok = false;
         if (!ok) level.getChunkSource().addRegionTicket(TICKET, new ChunkPos(x >> 4, z >> 4), 3, new ChunkPos(x >> 4, z >> 4));
         return ok;
+    }
+
+    /**
+     * /ctcwall clearold: walks the beta 3 wall line and turns its blocks (only the old wall's own blocks) into the ground
+     * around it: stone below the neighbours' surface, air above. The new wall is not touched.
+     */
+    private boolean clearStep(ServerLevel level) {
+        int[][] pts = Wall.OLD_POINTS;
+        if (clearSegment >= pts.length) {
+            clearing = false;
+            for (ServerPlayer p : level.getServer().getPlayerList().getPlayers())
+                if (p.hasPermissions(2)) p.sendSystemMessage(Component.literal("The old wall is gone.").withStyle(ChatFormatting.GOLD));
+            return true;
+        }
+        int[] a = pts[clearSegment], b = pts[(clearSegment + 1) % pts.length];
+        int len = Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]);
+        if (clearOffset > len) {
+            clearSegment++;
+            clearOffset = 0;
+            return true;
+        }
+        int dx = Integer.signum(b[0] - a[0]), dz = Integer.signum(b[1] - a[1]);
+        int x = a[0] + dx * clearOffset, z = a[1] + dz * clearOffset;
+        if (!ready(level, x, z)) return false;
+        int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int p = -4; p <= 4; p++) {
+            int cx = x + (dz != 0 ? p : 0), cz = z + (dx != 0 ? p : 0);
+            if (Wall.distance(cx, cz) < HALF + 14) continue;   // the new wall stays
+            // the ground level from a little further away
+            int g = Math.min(level.getHeight(Heightmap.Types.OCEAN_FLOOR, cx + (dz != 0 ? 0 : 0) + (dx == 0 ? 7 : 0), cz + (dz == 0 ? 7 : 0)),
+                    level.getHeight(Heightmap.Types.OCEAN_FLOOR, cx - (dx == 0 ? 7 : 0), cz - (dz == 0 ? 7 : 0))) - 1;
+            for (int y = level.getMinBuildHeight() + 1; y <= TOP + 8; y++) {
+                BlockState s = level.getBlockState(pos.set(cx, y, cz));
+                if (!(s.is(FOUNDATION.get()) || s.is(PLATE.get()) || s.is(BRASS.get()) || s.is(COPPER.get()) || s.is(LAMP.get()) || s.is(GATE.get()))) continue;
+                level.setBlock(pos, y <= g ? (y < 0 ? Blocks.DEEPSLATE : Blocks.STONE).defaultBlockState() : Blocks.AIR.defaultBlockState(), flags);
+            }
+        }
+        clearOffset++;
+        return true;
     }
 
     /** Builds one slice across the wall (and the scarred belt in front of it). False when it has to wait for chunks. */
@@ -652,8 +706,18 @@ public final class WallWorks extends SavedData {
                     w.started = true;
                     w.segment = 0;
                     w.offset = -HALF;
+                    // gates that are no longer on the wall's line are planned again
+                    if (w.gates.stream().anyMatch(g -> Wall.distance(g.x, g.z) > 0.5)) w.gates.clear();
                     w.setDirty();
-                    return reply(c, "Rebuilding the Wall (same gates) in the background. Best with nobody online; it takes a while.");
+                    return reply(c, "Rebuilding the Wall in the background. Best with nobody online; it takes a while (/ctcwall status).");
+                }))
+                .then(Commands.literal("clearold").executes(c -> {
+                    WallWorks w = get(c.getSource().getServer());
+                    w.clearing = true;
+                    w.clearSegment = 0;
+                    w.clearOffset = 0;
+                    w.setDirty();
+                    return reply(c, "Taking away what is left of the old (beta 3) wall in the background.");
                 }))
                 .then(Commands.literal("pause").executes(c -> {
                     WallWorks w = get(c.getSource().getServer());
