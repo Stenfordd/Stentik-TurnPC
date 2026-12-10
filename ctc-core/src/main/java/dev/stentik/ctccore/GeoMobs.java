@@ -39,9 +39,10 @@ public final class GeoMobs {
                     .<CtcGeoMob>of((t, l) -> new CtcGeoMob(t, l, k), MobCategory.MONSTER).sized(k.width, k.height).clientTrackingRange(10).build(k.id));
             TYPES.put(k, type);
             DeferredItem<Item> egg = CtcCore.ITEMS.register(k.id + "_spawn_egg",
-                    () -> new DeferredSpawnEggItem(type::get, EGG[k.ordinal()][0], EGG[k.ordinal()][1], new Item.Properties()));
+                    () -> new DeferredSpawnEggItem(type::get, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));   // Phase 3: Gemini's own egg textures, untinted
             Materials.ALL.add(egg);
         }
+        Materials.ALL.add(CtcCore.ITEMS.register("void_herald_spawn_egg", () -> new DeferredSpawnEggItem(CtcCore.VOID_HERALD, 0xFFFFFF, 0xFFFFFF, new Item.Properties())));
         modBus.addListener((EntityAttributeCreationEvent e) -> {
             for (var en : TYPES.entrySet()) e.put(en.getValue().get(), en.getKey().attributes().build());
         });
@@ -86,5 +87,16 @@ public final class GeoMobs {
         boss.finalizeSpawn(level, level.getCurrentDifficultyAt(boss.blockPosition()), MobSpawnType.STRUCTURE, null);
         event.setCanceled(true);
         level.getServer().execute(() -> level.addFreshEntity(boss));
+    }
+
+    /** Phase 3: the Venusian Oracle's acid totems and the Solar Herald's clones drop nothing. */
+    @SubscribeEvent
+    public static void noTotemLoot(net.neoforged.neoforge.event.entity.living.LivingDropsEvent event) {
+        if (event.getEntity().getTags().contains(CtcGeoMob.TOTEM) || event.getEntity().getTags().contains(CtcGeoMob.CLONE)) event.getDrops().clear();
+    }
+
+    @SubscribeEvent
+    public static void noTotemXp(net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent event) {
+        if (event.getEntity().getTags().contains(CtcGeoMob.TOTEM) || event.getEntity().getTags().contains(CtcGeoMob.CLONE)) event.setCanceled(true);
     }
 }

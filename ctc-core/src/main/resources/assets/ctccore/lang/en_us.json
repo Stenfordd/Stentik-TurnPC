@@ -662,5 +662,6 @@
   "entity.ctccore.venusian_oracle": "Venusian Oracle",
   "item.ctccore.venusian_oracle_spawn_egg": "Venusian Oracle Spawn Egg",
   "entity.ctccore.solar_herald": "Solar Herald",
-  "item.ctccore.solar_herald_spawn_egg": "Solar Herald Spawn Egg"
+  "item.ctccore.solar_herald_spawn_egg": "Solar Herald Spawn Egg",
+  "item.ctccore.void_herald_spawn_egg": "Void Herald Spawn Egg"
 }

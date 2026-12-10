@@ -49,13 +49,14 @@ import software.bernie.geckolib.util.GeckoLibUtil;
  */
 public class CtcGeoMob extends Monster implements GeoEntity {
     public enum Kind {
-        SIEGE_WARDEN("siege_warden", 260, 14, 0.22, 12, 1.0, 1.6f, 3.2f, true),
+        // Phase 3 (Gemini): more HP for 4-10 players, and per extra player nearby (see party())
+        SIEGE_WARDEN("siege_warden", 450, 14, 0.22, 12, 1.0, 1.6f, 3.2f, true),
         DRILL_BREAKER("drill_breaker", 40, 6, 0.26, 4, 0.4, 0.9f, 2.2f, false),
         RIFT_DISRUPTOR("rift_disruptor", 30, 4, 0.27, 2, 0.0, 0.8f, 2.2f, false),
-        LUNAR_SENTINEL("lunar_sentinel", 180, 10, 0.25, 8, 0.8, 1.0f, 2.8f, true),
-        MARTIAN_WARDEN("martian_warden", 200, 11, 0.24, 10, 0.8, 1.2f, 2.8f, true),
-        VENUSIAN_ORACLE("venusian_oracle", 160, 6, 0.24, 6, 0.6, 1.0f, 2.6f, true),
-        SOLAR_HERALD("solar_herald", 170, 10, 0.28, 8, 0.6, 1.0f, 2.6f, true);
+        LUNAR_SENTINEL("lunar_sentinel", 380, 12, 0.25, 8, 0.8, 1.0f, 2.8f, true),
+        MARTIAN_WARDEN("martian_warden", 420, 13, 0.24, 10, 0.8, 1.2f, 2.8f, true),
+        VENUSIAN_ORACLE("venusian_oracle", 360, 10, 0.24, 6, 0.6, 1.0f, 2.6f, true),
+        SOLAR_HERALD("solar_herald", 460, 14, 0.28, 8, 0.6, 1.0f, 2.6f, true);
 
         public final String id;
         final double hp, damage, speed, armor, knockback;
@@ -91,6 +92,12 @@ public class CtcGeoMob extends Monster implements GeoEntity {
     private final ServerBossEvent bar;
     private int special = 100, vent, wellTicks, chargeTicks, beamTicks, bucklerTicks, hitsTaken, markTicks;
     private Vec3[] marks = new Vec3[0];
+    // Phase 3: second phase and the two new attacks of every boss
+    private boolean phase2, leaping;
+    private int step, s2Ticks, s3Ticks, ringTicks;
+    private final java.util.Set<java.util.UUID> ringHit = new java.util.HashSet<>();
+    private final java.util.List<java.util.UUID> totems = new java.util.ArrayList<>();
+    private final java.util.List<Vec3[]> orbs = new java.util.ArrayList<>();   // position, velocity
 
     public CtcGeoMob(EntityType<? extends CtcGeoMob> type, Level level, Kind kind) {
         super(type, level);
@@ -117,7 +124,10 @@ public class CtcGeoMob extends Monster implements GeoEntity {
         }));
         controllers.add(new AnimationController<CtcGeoMob>(this, "action", 2, state -> software.bernie.geckolib.animation.PlayState.STOP)
                 .triggerableAnim("melee", RawAnimation.begin().thenPlay(anim("attack_melee")))
-                .triggerableAnim("special", RawAnimation.begin().thenPlay(anim("attack_special"))));
+                .triggerableAnim("special", RawAnimation.begin().thenPlay(anim("attack_special")))
+                .triggerableAnim("special2", RawAnimation.begin().thenPlay(anim(kind.boss ? "attack_special_2" : "attack_special")))
+                .triggerableAnim("special3", RawAnimation.begin().thenPlay(anim(kind.boss ? "attack_special_3" : "attack_special")))
+                .triggerableAnim("phase", RawAnimation.begin().thenPlay(anim(kind.boss ? "phase_change" : "attack_special"))));
     }
 
     @Override
@@ -220,6 +230,11 @@ public class CtcGeoMob extends Monster implements GeoEntity {
     }
 
     private int specialCooldown() {
+        int base = baseCooldown();
+        return phase2 ? base * 3 / 4 : base;
+    }
+
+    private int baseCooldown() {
         return switch (kind) {
             case SIEGE_WARDEN -> getHealth() < getMaxHealth() * 0.4f ? 180 : 280;
             case LUNAR_SENTINEL -> 240;
@@ -237,6 +252,11 @@ public class CtcGeoMob extends Monster implements GeoEntity {
         if (!(level() instanceof ServerLevel sl)) return;
         if (bar != null) bar.setProgress(getHealth() / getMaxHealth());
         LivingEntity t = getTarget();
+        if (getTags().contains(CLONE)) {
+            cloneTick(sl, t);
+            return;
+        }
+        if (kind.boss) bossTick(sl);
         if (kind == Kind.VENUSIAN_ORACLE) hover();
         if (bucklerTicks > 0) bucklerTicks--;
         if (kind == Kind.LUNAR_SENTINEL && tickCount % 300 == 0) {
@@ -251,8 +271,18 @@ public class CtcGeoMob extends Monster implements GeoEntity {
         if (special > 0) special--;
         if (special <= 0 && t != null && t.isAlive() && distanceTo(t) < 24) {
             special = specialCooldown();
-            triggerAnim("action", "special");
-            startSpecial(sl, t);
+            // bosses: the old special and the new one take turns, in the second phase the third joins in
+            int pick = !kind.boss ? 1 : 1 + step++ % (phase2 ? 3 : 2);
+            if (pick == 1) {
+                triggerAnim("action", "special");
+                startSpecial(sl, t);
+            } else if (pick == 2) {
+                triggerAnim("action", "special2");
+                special2(sl, t);
+            } else {
+                triggerAnim("action", "special3");
+                special3(sl, t);
+            }
         }
     }
 
@@ -357,7 +387,7 @@ public class CtcGeoMob extends Monster implements GeoEntity {
             }
         for (ServerPlayer p : players(sl, 6))
             if (p.onGround()) {
-                p.hurt(damageSources().mobAttack(this), 10);
+                p.hurt(damageSources().mobAttack(this), 14);
                 p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
             }
     }
@@ -428,6 +458,7 @@ public class CtcGeoMob extends Monster implements GeoEntity {
     @Override
     public void die(DamageSource source) {
         super.die(source);
+        if (level() instanceof ServerLevel sl) for (java.util.UUID u : totems) if (sl.getEntity(u) instanceof Entity e) e.discard();
         // Drill Breakers burst when they die (no blocks broken)
         if (kind == Kind.DRILL_BREAKER && level() instanceof ServerLevel sl)
             sl.explode(this, getX(), getY() + 1, getZ(), 1.5f, Level.ExplosionInteraction.NONE);
@@ -443,7 +474,7 @@ public class CtcGeoMob extends Monster implements GeoEntity {
     @Override
     public void startSeenByPlayer(ServerPlayer p) {
         super.startSeenByPlayer(p);
-        if (bar != null) bar.addPlayer(p);
+        if (bar != null && !getTags().contains(CLONE)) bar.addPlayer(p);
     }
 
     @Override
@@ -461,5 +492,320 @@ public class CtcGeoMob extends Monster implements GeoEntity {
     @Override
     public boolean removeWhenFarAway(double distance) {
         return !kind.boss && super.removeWhenFarAway(distance);
+    }
+
+    // ================= Phase 3 (Gemini): second phase, two more attacks, scaling with the party =================
+
+    static final String CLONE = "ctc_clone", TOTEM = "ctc_totem";
+
+    /** Extra HP per player beyond the first within 40 blocks (Gemini: +40-45 %). */
+    private double party() {
+        return kind == Kind.SIEGE_WARDEN || kind == Kind.SOLAR_HERALD ? 0.45 : 0.40;
+    }
+
+    private float phaseAt() {
+        return kind == Kind.SIEGE_WARDEN || kind == Kind.MARTIAN_WARDEN ? 0.45f : 0.5f;
+    }
+
+    private void bossTick(ServerLevel sl) {
+        if (tickCount % 100 == 1) {
+            int n = Math.max(1, players(sl, 40).size());
+            var hp = getAttribute(Attributes.MAX_HEALTH);
+            if (hp != null) {
+                double want = party() * (n - 1);
+                var old = hp.getModifier(CtcCore.id("ctc_party"));
+                if (old == null || old.amount() < want) {   // only ever grows during a fight
+                    float ratio = getHealth() / getMaxHealth();
+                    hp.removeModifier(CtcCore.id("ctc_party"));
+                    if (want > 0) hp.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(CtcCore.id("ctc_party"), want,
+                            net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+                    setHealth(ratio * getMaxHealth());
+                }
+            }
+        }
+        if (!phase2 && getHealth() < getMaxHealth() * phaseAt()) phaseChange(sl);
+        tickPhase3(sl);
+    }
+
+    private void phaseChange(ServerLevel sl) {
+        phase2 = true;
+        special = Math.min(special, 40);
+        triggerAnim("action", "phase");
+        if (bar != null) bar.setColor(BossEvent.BossBarColor.RED);
+        double y = getY() + getBbHeight() * 0.7;
+        switch (kind) {
+            case SIEGE_WARDEN -> {
+                playSound(SoundEvents.WARDEN_SONIC_BOOM, 3f, 0.7f);
+                sl.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, getX(), getY() + 3.2, getZ(), 20, 0.9, 0.3, 0.9, 0.02);
+                sl.sendParticles(ParticleTypes.HAPPY_VILLAGER, getX(), y, getZ(), 15, 1, 1, 1, 0);
+            }
+            case LUNAR_SENTINEL -> {
+                playSound(SoundEvents.BEACON_POWER_SELECT, 3f, 0.8f);
+                sl.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 2.9, getZ(), 20, 0.8, 0.2, 0.8, 0.05);
+            }
+            case MARTIAN_WARDEN -> {
+                playSound(SoundEvents.BLAZE_SHOOT, 3f, 0.6f);
+                playSound(SoundEvents.GENERIC_EXPLODE.value(), 2f, 1f);
+                sl.sendParticles(ParticleTypes.FLAME, getX(), y, getZ(), 20, 0.8, 0.6, 0.8, 0.06);
+            }
+            case VENUSIAN_ORACLE -> {
+                playSound(SoundEvents.BREWING_STAND_BREW, 3f, 0.6f);
+                sl.sendParticles(ParticleTypes.SNEEZE, getX(), y, getZ(), 20, 1, 1, 1, 0.05);
+                sl.sendParticles(ParticleTypes.ITEM_SLIME, getX(), y, getZ(), 12, 1, 1, 1, 0.05);
+            }
+            case SOLAR_HERALD -> {
+                playSound(SoundEvents.WITHER_SPAWN, 2f, 1.4f);
+                sl.sendParticles(ParticleTypes.FLAME, getX(), y, getZ(), 25, 1, 1, 1, 0.08);
+                sl.sendParticles(ParticleTypes.END_ROD, getX(), y, getZ(), 12, 1, 1, 1, 0.08);
+            }
+            default -> { }
+        }
+        Component name = getCustomName() != null ? getCustomName() : Component.literal(kind.title());
+        for (ServerPlayer p : players(sl, 48)) p.displayClientMessage(name.copy().append(Component.literal(" is enraged!").withStyle(ChatFormatting.RED)), true);
+    }
+
+    private void special2(ServerLevel sl, LivingEntity t) {
+        switch (kind) {
+            case SIEGE_WARDEN -> {   // Bulwark Charge: shield up, run them over
+                s2Ticks = 24;
+                playSound(SoundEvents.ANVIL_LAND, 1.5f, 0.6f);
+            }
+            case LUNAR_SENTINEL -> {   // Orbital Lance Barrage: three lances in a fan
+                playSound(SoundEvents.TRIDENT_THROW.value(), 2f, 0.7f);
+                Vec3 eye = getEyePosition(), dir = t.getEyePosition().subtract(eye).normalize();
+                for (int i = -1; i <= 1; i++) {
+                    Vec3 d = dir.yRot((float) Math.toRadians(15 * i));
+                    for (int k = 1; k <= 24; k += 2) sl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, eye.x + d.x * k, eye.y + d.y * k, eye.z + d.z * k, 1, 0, 0, 0, 0);
+                    for (ServerPlayer p : players(sl, 24)) {
+                        Vec3 to = p.getEyePosition().subtract(eye);
+                        double along = to.dot(d);
+                        if (along > 0 && along < 24 && to.subtract(d.scale(along)).length() < 1.3 && hasLineOfSight(p)) {
+                            p.hurt(damageSources().mobAttack(this), 10);
+                            p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1));
+                        }
+                    }
+                }
+            }
+            case MARTIAN_WARDEN -> {   // Dust Storm Vortex
+                s2Ticks = 60;
+                playSound(SoundEvents.SAND_BREAK, 2f, 0.5f);
+            }
+            case VENUSIAN_ORACLE -> {   // Corrosive Orbs: four slow homing orbs
+                playSound(SoundEvents.EVOKER_CAST_SPELL, 2f, 0.8f);
+                for (int i = 0; i < 4; i++) {
+                    double a = i * Math.PI / 2;
+                    orbs.add(new Vec3[] { position().add(Math.cos(a) * 1.5, getBbHeight() * 0.7, Math.sin(a) * 1.5), Vec3.ZERO, new Vec3(120, 0, 0) });
+                }
+            }
+            case SOLAR_HERALD -> {   // Solar Nova Ring: jump over it
+                ringTicks = 20;
+                ringHit.clear();
+                playSound(SoundEvents.FIREWORK_ROCKET_BLAST, 2f, 0.6f);
+            }
+            default -> startSpecial(sl, t);
+        }
+    }
+
+    private void special3(ServerLevel sl, LivingEntity t) {
+        switch (kind) {
+            case SIEGE_WARDEN -> {   // Uranium Overload: 3 s charge, then a poison blast 7 blocks around
+                s3Ticks = 60;
+                playSound(SoundEvents.BEACON_AMBIENT, 3f, 1.4f);
+            }
+            case LUNAR_SENTINEL -> {   // Zero-G Field: everyone near floats up and falls, again and again
+                s3Ticks = 120;
+                playSound(SoundEvents.SHULKER_BULLET_HIT, 2f, 0.6f);
+            }
+            case MARTIAN_WARDEN -> {   // Rocket Leap Slam on the farthest player
+                ServerPlayer far = null;
+                for (ServerPlayer p : players(sl, 24)) if (far == null || p.distanceToSqr(this) > far.distanceToSqr(this)) far = p;
+                if (far == null) return;
+                Vec3 d = far.position().subtract(position());
+                setDeltaMovement(d.x / 16, 1.1, d.z / 16);
+                hurtMarked = true;
+                leaping = true;
+                s3Ticks = 60;
+                playSound(SoundEvents.FIRECHARGE_USE, 2f, 0.5f);
+                sl.sendParticles(ParticleTypes.FLAME, getX(), getY(), getZ(), 20, 0.4, 0.1, 0.4, 0.05);
+            }
+            case VENUSIAN_ORACLE -> {   // Temple Ward: two acid totems heal her until they are broken
+                playSound(SoundEvents.EVOKER_PREPARE_SUMMON, 2f, 0.7f);
+                totems.removeIf(u -> !(sl.getEntity(u) instanceof LivingEntity e) || !e.isAlive());
+                for (int i = totems.size(); i < 2; i++) {
+                    net.minecraft.world.entity.Mob m = EntityType.BLAZE.create(sl);
+                    if (m == null) continue;
+                    double a = random.nextDouble() * Math.PI * 2;
+                    m.moveTo(getX() + Math.cos(a) * 5, getY(), getZ() + Math.sin(a) * 5, 0, 0);
+                    m.setNoAi(true);
+                    m.setSilent(true);
+                    m.addTag(TOTEM);
+                    m.setCustomName(Component.literal("Acid Totem").withStyle(ChatFormatting.GREEN));
+                    var hp = m.getAttribute(Attributes.MAX_HEALTH);
+                    if (hp != null) hp.setBaseValue(15);
+                    m.setHealth(15);
+                    m.addEffect(new MobEffectInstance(MobEffects.GLOWING, 20 * 120, 0, false, false));
+                    sl.addFreshEntity(m);
+                    totems.add(m.getUUID());
+                }
+            }
+            case SOLAR_HERALD -> {   // Mercury Clones: two 1-HP illusions for 6 s that shoot light
+                playSound(SoundEvents.ENDERMAN_TELEPORT, 2f, 1.4f);
+                for (int i = 0; i < 2; i++) {
+                    CtcGeoMob c = GeoMobs.create(Kind.SOLAR_HERALD, sl);
+                    if (c == null) continue;
+                    double a = random.nextDouble() * Math.PI * 2;
+                    c.moveTo(getX() + Math.cos(a) * 4, getY(), getZ() + Math.sin(a) * 4, getYRot(), 0);
+                    c.addTag(CLONE);
+                    var hp = c.getAttribute(Attributes.MAX_HEALTH);
+                    if (hp != null) hp.setBaseValue(1);
+                    c.setHealth(1);
+                    c.setTarget(t);
+                    c.setCustomName(getCustomName());
+                    sl.addFreshEntity(c);
+                    sl.sendParticles(ParticleTypes.FLASH, c.getX(), c.getY() + 1, c.getZ(), 1, 0, 0, 0, 0);
+                }
+            }
+            default -> startSpecial(sl, t);
+        }
+    }
+
+    private void tickPhase3(ServerLevel sl) {
+        // Siege Warden: Bulwark Charge
+        if (kind == Kind.SIEGE_WARDEN && s2Ticks > 0) {
+            s2Ticks--;
+            LivingEntity t = getTarget();
+            if (t != null) {
+                Vec3 dir = t.position().subtract(position()).normalize();
+                setDeltaMovement(dir.x * 0.75, getDeltaMovement().y, dir.z * 0.75);
+            }
+            sl.sendParticles(ParticleTypes.CRIT, getX(), getY() + 1.5, getZ(), 3, 0.6, 0.6, 0.6, 0.1);
+            for (ServerPlayer p : players(sl, 2.6)) {
+                p.hurt(damageSources().mobAttack(this), 20);
+                Vec3 push = p.position().subtract(position()).normalize().scale(2);
+                p.push(push.x, 0.6, push.z);
+                p.hurtMarked = true;
+                s2Ticks = 0;
+                playSound(SoundEvents.ANVIL_LAND, 2f, 0.8f);
+            }
+        }
+        // Siege Warden: Uranium Overload
+        if (kind == Kind.SIEGE_WARDEN && s3Ticks > 0) {
+            s3Ticks--;
+            sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX(), getY() + 2.2, getZ(), 3, 0.4, 0.4, 0.4, 0.1);
+            if (s3Ticks == 0) {
+                for (int a = 0; a < 36; a++) {
+                    double ang = a * Math.PI / 18;
+                    sl.sendParticles(new DustParticleOptions(new Vector3f(0.3f, 1f, 0.2f), 2f), getX() + Math.cos(ang) * 7, getY() + 0.3, getZ() + Math.sin(ang) * 7, 1, 0, 0, 0, 0);
+                }
+                playSound(SoundEvents.GENERIC_EXPLODE.value(), 2f, 1.3f);
+                for (ServerPlayer p : players(sl, 7)) {
+                    p.hurt(damageSources().magic(), 16);
+                    p.addEffect(new MobEffectInstance(MobEffects.POISON, 100, 1));
+                }
+            }
+        }
+        // Lunar Sentinel: Zero-G Field
+        if (kind == Kind.LUNAR_SENTINEL && s3Ticks > 0) {
+            s3Ticks--;
+            sl.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 0.3, getZ(), 2, 4.5, 0.1, 4.5, 0.01);
+            if (s3Ticks % 40 == 0) for (ServerPlayer p : players(sl, 9)) p.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 30, 0));
+        }
+        // Martian Warden: Dust Storm Vortex
+        if (kind == Kind.MARTIAN_WARDEN && s2Ticks > 0) {
+            s2Ticks--;
+            sl.sendParticles(new DustParticleOptions(new Vector3f(0.8f, 0.4f, 0.2f), 1.6f), getX(), getY() + 1, getZ(), 6, 4, 1.2, 4, 0);
+            if (s2Ticks % 10 == 0) for (ServerPlayer p : players(sl, 8)) {
+                p.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 60, 0));
+                Vec3 pull = position().subtract(p.position()).normalize().scale(0.25);
+                p.push(pull.x, 0, pull.z);
+                p.hurtMarked = true;
+                if (s2Ticks % 20 == 0) p.hurt(damageSources().mobAttack(this), 3);
+            }
+        }
+        // Martian Warden: Rocket Leap Slam lands
+        if (kind == Kind.MARTIAN_WARDEN && leaping) {
+            s3Ticks--;
+            sl.sendParticles(ParticleTypes.FLAME, getX(), getY(), getZ(), 3, 0.2, 0.1, 0.2, 0.01);
+            if ((onGround() && s3Ticks < 50) || s3Ticks <= 0) {
+                leaping = false;
+                sl.sendParticles(ParticleTypes.LAVA, getX(), getY() + 0.2, getZ(), 18, 2, 0.2, 2, 0);
+                sl.sendParticles(ParticleTypes.EXPLOSION, getX(), getY() + 0.5, getZ(), 2, 1, 0.2, 1, 0);
+                playSound(SoundEvents.GENERIC_EXPLODE.value(), 2f, 0.7f);
+                for (ServerPlayer p : players(sl, 4)) {
+                    p.hurt(damageSources().mobAttack(this), 19);
+                    p.igniteForSeconds(4);
+                }
+            }
+        }
+        // Venusian Oracle: Corrosive Orbs home in slowly
+        if (!orbs.isEmpty()) {
+            java.util.Iterator<Vec3[]> it = orbs.iterator();
+            while (it.hasNext()) {
+                Vec3[] o = it.next();
+                int life = (int) o[2].x - 1;
+                o[2] = new Vec3(life, 0, 0);
+                ServerPlayer near = null;
+                for (ServerPlayer p : players(sl, 24)) if (near == null || p.position().distanceToSqr(o[0]) < near.position().distanceToSqr(o[0])) near = p;
+                if (near != null) o[1] = o[1].scale(0.85).add(near.getEyePosition().add(0, -0.4, 0).subtract(o[0]).normalize().scale(0.05));
+                o[0] = o[0].add(o[1]);
+                sl.sendParticles(ParticleTypes.ITEM_SLIME, o[0].x, o[0].y, o[0].z, 2, 0.1, 0.1, 0.1, 0);
+                if (near != null && near.getBoundingBox().inflate(0.4).contains(o[0])) {
+                    near.hurt(damageSources().magic(), 8);
+                    near.addEffect(new MobEffectInstance(MobEffects.POISON, 100, 1));
+                    sl.sendParticles(ParticleTypes.SNEEZE, o[0].x, o[0].y, o[0].z, 12, 0.3, 0.3, 0.3, 0.05);
+                    it.remove();
+                } else if (life <= 0) it.remove();
+            }
+        }
+        // Venusian Oracle: the totems heal her (4 HP a second) while they stand
+        if (kind == Kind.VENUSIAN_ORACLE && !totems.isEmpty() && tickCount % 20 == 0) {
+            totems.removeIf(u -> !(sl.getEntity(u) instanceof LivingEntity e) || !e.isAlive());
+            for (java.util.UUID u : totems) if (sl.getEntity(u) instanceof LivingEntity e && e.distanceTo(this) < 24) {
+                heal(4);
+                Vec3 a = e.position().add(0, 1, 0), b = position().add(0, 1.5, 0), d = b.subtract(a);
+                for (int i = 0; i < 8; i++) {
+                    Vec3 q = a.add(d.scale(i / 8.0));
+                    sl.sendParticles(ParticleTypes.SNEEZE, q.x, q.y, q.z, 1, 0, 0, 0, 0);
+                }
+            }
+        }
+        // Solar Herald: Solar Nova Ring grows outwards
+        if (ringTicks > 0) {
+            ringTicks--;
+            double r = (20 - ringTicks) * 0.5;
+            for (int a = 0; a < 18; a++) {
+                double ang = a * Math.PI / 9 + ringTicks;
+                sl.sendParticles(ParticleTypes.FLAME, getX() + Math.cos(ang) * r, getY() + 0.3, getZ() + Math.sin(ang) * r, 1, 0, 0, 0, 0);
+            }
+            for (ServerPlayer p : players(sl, r + 1))
+                if (Math.abs(p.distanceTo(this) - r) < 0.9 && p.onGround() && ringHit.add(p.getUUID())) {
+                    p.hurt(damageSources().mobAttack(this), 14);
+                    p.igniteForSeconds(3);
+                }
+        }
+    }
+
+    /** A Mercury Clone: shoots light now and then, fades after 6 s. */
+    private void cloneTick(ServerLevel sl, LivingEntity t) {
+        if (tickCount > 120) {
+            sl.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 1.2, getZ(), 12, 0.3, 0.6, 0.3, 0.05);
+            discard();
+            return;
+        }
+        if (t != null && t.isAlive() && tickCount % 30 == 15 && hasLineOfSight(t)) {
+            Vec3 from = getEyePosition(), d = t.getEyePosition().subtract(from);
+            int steps = (int) (d.length() * 2);
+            for (int i = 0; i < steps; i++) {
+                Vec3 q = from.add(d.scale(i / (double) steps));
+                sl.sendParticles(ParticleTypes.END_ROD, q.x, q.y, q.z, 1, 0, 0, 0, 0);
+            }
+            t.hurt(damageSources().mobAttack(this), 4);
+            playSound(SoundEvents.ARROW_SHOOT, 1f, 1.6f);
+        }
+    }
+
+    @Override
+    protected boolean shouldDropLoot() {
+        return !getTags().contains(CLONE) && super.shouldDropLoot();
     }
 }
