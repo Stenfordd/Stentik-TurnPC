@@ -1,7 +1,5 @@
 package dev.stentik.ctccore;
 
-import java.util.ArrayList;
-import java.util.List;
 
 import io.netty.buffer.ByteBuf;
 import net.minecraft.ChatFormatting;
@@ -38,8 +36,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
- * 2.8 Phase 3B (David + Gemini): the Void Herald Sanctums. Only three in the whole End, far out on the outer islands
- * (3 500 - 6 000 blocks from the centre, fixed by the world seed), Gemini's arena in two kinds. The Void Sigil works only
+ * 2.8 Phase 3B (David + Gemini): the Void Herald Sanctums, Gemini's arena in two kinds, far out on the End islands:
+ * one in every 5 000 x 5 000 block cell of the End (like Draconic Evolution's Chaos Islands), none in the centre cell. The Void Sigil works only
  * inside a sanctum. Around each one hangs a "Saturn ring" of floating obsidian, crying obsidian and amethyst shards that
  * gets denser towards the arena, and from far away (up to 2 500 blocks) the player sees rift particles thickening in the
  * sanctum's direction (drawn on the player's own computer, client/SanctumTrail). A sanctum is built the first time a
@@ -47,50 +45,62 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  */
 @EventBusSubscriber(modid = CtcCore.MODID, bus = EventBusSubscriber.Bus.GAME)
 public final class Sanctums extends SavedData {
-    public static final int COUNT = 3, MIN_R = 3500, MAX_R = 6000, BUILD_AT = 220, SIGIL_RANGE = 30;
+    /**
+     * Like Draconic Evolution's Chaos Islands: one sanctum in every cell of a 5 000 block grid over the whole End (the
+     * centre cell has none), placed somewhere in the middle of its cell by the world seed. The nearest are about
+     * 4 400 - 7 000 blocks out; the farther you fly, the more there are.
+     */
+    public static final int GRID = 5000, JITTER = 600, BUILD_AT = 220, SIGIL_RANGE = 30;
 
     public static final class Sanctum {
-        public int x, z, y;
+        public int gx, gz, x, z, y;
         public boolean built, spire;
     }
 
-    public final List<Sanctum> list = new ArrayList<>();
+    /** Sanctums that were built (by grid cell). */
+    public final java.util.Map<Long, Sanctum> built = new java.util.HashMap<>();
+    private long seed;
 
     private static final Factory<Sanctums> FACTORY = new Factory<>(Sanctums::new, Sanctums::load, null);
 
     public static Sanctums get(ServerLevel end) {
         Sanctums s = end.getDataStorage().computeIfAbsent(FACTORY, "ctccore_sanctums");
-        if (s.list.isEmpty()) s.plan(end.getSeed());
+        s.seed = end.getSeed();
         return s;
     }
 
-    /** Three spots far apart on the outer islands, the same for the same world seed. */
-    private void plan(long seed) {
-        RandomSource r = RandomSource.create(seed ^ 0x5A9C7D3E1F2BL);
-        double start = r.nextDouble() * Math.PI * 2;
-        for (int i = 0; i < COUNT; i++) {
-            double a = start + i * Math.PI * 2 / COUNT + (r.nextDouble() - 0.5) * 0.8;
-            double d = MIN_R + r.nextDouble() * (MAX_R - MIN_R);
-            Sanctum s = new Sanctum();
-            s.x = (int) Math.round(Math.cos(a) * d);
-            s.z = (int) Math.round(Math.sin(a) * d);
-            s.spire = r.nextBoolean();
-            list.add(s);
-        }
-        setDirty();
+    private static long key(int gx, int gz) {
+        return ((long) gx << 32) ^ (gz & 0xffffffffL);
+    }
+
+    /** The sanctum of a grid cell (null for the centre cell). */
+    public Sanctum at(int gx, int gz) {
+        if (gx == 0 && gz == 0) return null;
+        Sanctum b = built.get(key(gx, gz));
+        if (b != null) return b;
+        RandomSource r = RandomSource.create(seed ^ 0x5A9C7D3E1F2BL ^ key(gx, gz) * 0x9E3779B97F4A7C15L);
+        Sanctum s = new Sanctum();
+        s.gx = gx;
+        s.gz = gz;
+        s.x = gx * GRID + r.nextInt(JITTER * 2 + 1) - JITTER;
+        s.z = gz * GRID + r.nextInt(JITTER * 2 + 1) - JITTER;
+        s.spire = r.nextBoolean();
+        return s;
     }
 
     private static Sanctums load(CompoundTag tag, HolderLookup.Provider lookup) {
         Sanctums s = new Sanctums();
-        for (Tag t : tag.getList("list", Tag.TAG_COMPOUND)) {
+        for (Tag t : tag.getList("built", Tag.TAG_COMPOUND)) {
             CompoundTag c = (CompoundTag) t;
             Sanctum x = new Sanctum();
+            x.gx = c.getInt("gx");
+            x.gz = c.getInt("gz");
             x.x = c.getInt("x");
             x.z = c.getInt("z");
             x.y = c.getInt("y");
-            x.built = c.getBoolean("built");
+            x.built = true;
             x.spire = c.getBoolean("spire");
-            s.list.add(x);
+            s.built.put(key(x.gx, x.gz), x);
         }
         return s;
     }
@@ -98,22 +108,28 @@ public final class Sanctums extends SavedData {
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider lookup) {
         ListTag l = new ListTag();
-        for (Sanctum s : list) {
+        for (Sanctum s : built.values()) {
             CompoundTag c = new CompoundTag();
+            c.putInt("gx", s.gx);
+            c.putInt("gz", s.gz);
             c.putInt("x", s.x);
             c.putInt("z", s.z);
             c.putInt("y", s.y);
-            c.putBoolean("built", s.built);
             c.putBoolean("spire", s.spire);
             l.add(c);
         }
-        tag.put("list", l);
+        tag.put("built", l);
         return tag;
     }
 
     public Sanctum nearest(double x, double z) {
+        int cx = (int) Math.round(x / GRID), cz = (int) Math.round(z / GRID);
         Sanctum best = null;
-        for (Sanctum s : list) if (best == null || dist(s, x, z) < dist(best, x, z)) best = s;
+        for (int gx = cx - 1; gx <= cx + 1; gx++)
+            for (int gz = cz - 1; gz <= cz + 1; gz++) {
+                Sanctum s = at(gx, gz);
+                if (s != null && (best == null || dist(s, x, z) < dist(best, x, z))) best = s;
+            }
         return best;
     }
 
@@ -152,6 +168,7 @@ public final class Sanctums extends SavedData {
             return;
         }
         build(end, s);
+        data.built.put(key(s.gx, s.gz), s);
         data.setDirty();
     }
 
@@ -222,9 +239,15 @@ public final class Sanctums extends SavedData {
         event.getDispatcher().register(Commands.literal("ctcsanctum").requires(c -> c.hasPermission(2)).executes(c -> {
             ServerLevel end = c.getSource().getServer().getLevel(Level.END);
             if (end == null) return 0;
-            StringBuilder sb = new StringBuilder("Void Herald Sanctums (End):");
-            for (Sanctum s : get(end).list)
-                sb.append("\n").append(s.x).append(" ").append(s.z).append(s.spire ? " (spire)" : "").append(s.built ? " built" : " not built yet");
+            StringBuilder sb = new StringBuilder("Nearest Void Herald Sanctums (End, one in every 5000 x 5000 cell):");
+            var pos = c.getSource().getPosition();
+            Sanctums data = get(end);
+            int cx = (int) Math.round(pos.x / GRID), cz = (int) Math.round(pos.z / GRID);
+            for (int gx = cx - 1; gx <= cx + 1; gx++)
+                for (int gz = cz - 1; gz <= cz + 1; gz++) {
+                    Sanctum s = data.at(gx, gz);
+                    if (s != null) sb.append("\n").append(s.x).append(" ").append(s.z).append(s.spire ? " (spire)" : "").append(s.built ? " built" : "");
+                }
             c.getSource().sendSuccess(() -> Component.literal(sb.toString()).withStyle(ChatFormatting.LIGHT_PURPLE), false);
             return 1;
         }));
