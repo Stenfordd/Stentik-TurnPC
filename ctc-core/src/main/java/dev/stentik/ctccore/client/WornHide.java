@@ -24,12 +24,14 @@ public final class WornHide {
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void pre(RenderLivingEvent.Pre<?, ?> event) {
+    @SuppressWarnings("rawtypes")
+    public static void pre(RenderLivingEvent.Pre event) {
         current = event.getEntity();
     }
 
     @SubscribeEvent
-    public static void post(RenderLivingEvent.Post<?, ?> event) {
+    @SuppressWarnings("rawtypes")
+    public static void post(RenderLivingEvent.Post event) {
         current = null;
     }
 

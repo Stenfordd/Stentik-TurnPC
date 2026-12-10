@@ -197,7 +197,11 @@ public class SupplyCrate extends BaseEntityBlock {
                 add(out, f[0], roll(r, Integer.parseInt(f[1]), Integer.parseInt(f[2])));
             }
             add(out, "ctccore:mastery_shard_cache", tier + (overcharged ? 1 : 0) + (jackpot ? 2 : 0));
-            if (jackpot || r.nextFloat() < (overcharged ? 0.2f : 0.1f)) add(out, "ctccore:rift_trophy", 1);
+            if (jackpot || r.nextFloat() < (overcharged ? 0.2f : 0.1f)) {
+                ItemStack trophy = new ItemStack(Seismic.TROPHY.get());
+                trophy.set(RiftTrophy.PLACE.get(), place);
+                out.add(trophy);
+            }
             // Relic chips: a stronger copy of a chip of this place (+1 level in the gear), never craftable
             if (r.nextFloat() < (jackpot ? 0.5f : overcharged ? 0.12f : 0.05f)) out.add(ChipItem.relicOf(relicPool()[r.nextInt(relicPool().length)]));
             String unlock = unlockItem(place);

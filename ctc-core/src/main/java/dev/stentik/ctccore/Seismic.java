@@ -48,7 +48,22 @@ public final class Seismic {
             () -> new Scanner(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<Item> SHARD_CACHE = CtcCore.ITEMS.register("mastery_shard_cache",
             () -> new ShardCache(new Item.Properties().rarity(Rarity.RARE)));
-    public static final DeferredItem<Item> TROPHY = info("rift_trophy", Rarity.EPIC, 16, "A trophy from a won Seismic Drill run.");
+    // Phase 3B: the trophy is a block for the shelf now (same item id), coloured by the place of the run
+    public static final DeferredBlock<RiftTrophy> TROPHY_BLOCK = CtcCore.BLOCKS.register("rift_trophy",
+            () -> new RiftTrophy(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(1.0f, 6.0f).noOcclusion()
+                    .sound(SoundType.AMETHYST).lightLevel(st -> 7)));
+    public static final DeferredItem<BlockItem> TROPHY = listed(CtcCore.ITEMS.register("rift_trophy",
+            () -> new BlockItem(TROPHY_BLOCK.get(), new Item.Properties().rarity(Rarity.EPIC).stacksTo(16)) {
+                @Override
+                public void appendHoverText(ItemStack s, TooltipContext ctx, List<Component> lines, TooltipFlag f) {
+                    String place = s.get(RiftTrophy.PLACE.get());
+                    lines.add(Component.literal("A trophy from a won Seismic Drill run" + (place == null ? "." : " (" + place.substring(0, 1).toUpperCase()
+                            + place.substring(1) + ").")).withStyle(ChatFormatting.GRAY));
+                    lines.add(Component.literal("Place it on your trophy shelf.").withStyle(ChatFormatting.DARK_GRAY));
+                }
+            }));
+    public static final Supplier<BlockEntityType<RiftTrophy.BE>> TROPHY_BE = CtcCore.BLOCK_ENTITIES.register("rift_trophy",
+            () -> BlockEntityType.Builder.of(RiftTrophy.BE::new, TROPHY_BLOCK.get()).build(null));
     public static final DeferredItem<Item> RESONANT_CORE = listed(CtcCore.ITEMS.register("resonant_core",
             () -> new Routes.ResonantCore(new Item.Properties().rarity(Rarity.EPIC).stacksTo(16))));
     public static final DeferredItem<Item> NAV_MARS = listed(CtcCore.ITEMS.register("nav_data_mars",
@@ -88,7 +103,7 @@ public final class Seismic {
     static void init() {
     }
 
-    private static DeferredItem<Item> listed(DeferredItem<Item> item) {
+    private static <T extends Item> DeferredItem<T> listed(DeferredItem<T> item) {
         Materials.ALL.add(item);
         return item;
     }

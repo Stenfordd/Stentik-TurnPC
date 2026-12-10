@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "ctccore:block/rift_trophy"
+    },
+    "facing=south": {
+      "model": "ctccore:block/rift_trophy"
+    },
+    "facing=east": {
+      "model": "ctccore:block/rift_trophy"
+    },
+    "facing=west": {
+      "model": "ctccore:block/rift_trophy"
+    }
+  }
+}

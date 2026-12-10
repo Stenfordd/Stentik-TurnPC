@@ -122,6 +122,9 @@ public class CtcCore {
 
     /** Gathering chips (Lumber, Vein, Quarry, Harvest) of this tool switched off: right-click it in the inventory. */
     /** 2.3: Forge Energy stored in gear (titanium built-in battery, Energy Chip). */
+    /** 2.8 Phase 3B: where a Rift Trophy was won (its colour). */
+    public static final Supplier<DataComponentType<String>> TROPHY_PLACE = COMPONENTS.register("trophy_place",
+            () -> DataComponentType.<String>builder().persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8).build());
     /** 2.8 Phase 3B: nuggets a tool's Prospector perk has found (it grows through 9 tiers). */
     public static final Supplier<DataComponentType<Integer>> PROSPECTOR_NUGGETS = COMPONENTS.register("prospector_nuggets",
             () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());

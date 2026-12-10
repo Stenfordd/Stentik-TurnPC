@@ -81,6 +81,7 @@ public class ClientSetup {
                 event.registerEntityRenderer(en.getValue().get(), ctx -> dev.stentik.ctccore.client.GeoMobRenderer.mob(ctx, kind));
             }
             event.registerBlockEntityRenderer(Seismic.CORE_BE.get(), dev.stentik.ctccore.client.AnomalyBeamRenderer::new);
+            event.registerBlockEntityRenderer(Seismic.TROPHY_BE.get(), dev.stentik.ctccore.client.TrophyRenderer::new);
             if (Seismic.CREATE) drillRenderer(event);
         }
 
