@@ -100,7 +100,7 @@ public class ThrownAxe extends AbstractArrow implements GeoEntity {
     void startReturn() {
         entityData.set(RETURNING, true);
         inGround = false;
-        level().playSound(null, blockPosition(), SoundEvents.TRIDENT_RETURN.value(), SoundSource.PLAYERS, 1f, 0.7f);
+        level().playSound(null, blockPosition(), SoundEvents.TRIDENT_RETURN, SoundSource.PLAYERS, 1f, 0.7f);
     }
 
     private void give(Player p) {
