@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stentik RoR2 Command průvodce</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #0a0b1a; --bg2: #11132a; --panel: #151833; --panel2: #1c2044; --line: #2b3062;
+    --text: #eceefb; --muted: #9096bf; --gold: #f0b84e; --gold2: #c07f2a;
+    --ok: #4fd08a; --bad: #ef6b6b; --warn: #f0c45c; --mid: #8d7bff; --raw: #46c2b0;
+    --r: 16px; --r2: 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { min-height: 100vh; color: var(--text); font: 15px/1.55 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: radial-gradient(900px 500px at 80% -10%, rgba(141,123,255,.18), transparent 60%),
+                     radial-gradient(700px 420px at -10% 10%, rgba(70,194,176,.10), transparent 60%), var(--bg); }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 24px 16px 56px; }
+  header { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+  header img { width: 48px; height: 48px; }
+  header h1 { margin: 0; font-size: 22px; font-weight: 800; } header h1 b { color: var(--gold); }
+  header p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  nav { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  nav a { color: var(--muted); text-decoration: none; padding: 8px 16px; border-radius: 99px; border: 1px solid var(--line); font-size: 14px; }
+  nav a.on { color: #1a1206; background: linear-gradient(#ffd07a, var(--gold2)); border-color: transparent; font-weight: 700; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; margin-bottom: 16px; }
+  h2 { margin: 0 0 10px; font-size: 18px; } h3 { margin: 16px 0 6px; font-size: 15px; color: var(--gold); }
+  p { margin: 8px 0; } ul { margin: 6px 0; padding-left: 20px; } li { margin: 4px 0; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .note { background: var(--bg2); border: 1px solid var(--line); border-left: 3px solid var(--warn); border-radius: 10px; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+  .note.ok { border-left-color: var(--ok); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .tabs button { font: inherit; font-weight: 600; border: 1px solid var(--line); border-radius: 99px; padding: 8px 16px; cursor: pointer; color: var(--muted); background: var(--panel2); }
+  .tabs button.on { color: #1a1206; background: linear-gradient(#ffd07a, var(--gold2)); border-color: transparent; }
+  .tabs button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  section[hidden] { display: none; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--panel2); border: 1px solid var(--line); color: var(--muted); }
+  .tag.v { color: var(--ok); border-color: var(--ok); } .tag.o { color: var(--warn); border-color: var(--warn); }
+  textarea { width: 100%; min-height: 330px; font: 12px/1.45 ui-monospace, Consolas, monospace; background: #0c0e22; color: var(--text); border: 1px solid var(--line); border-radius: var(--r2); padding: 10px; resize: vertical; }
+  button.copy { font: inherit; font-weight: 600; border: 0; border-radius: var(--r2); padding: 8px 16px; cursor: pointer; color: #1a1206; background: linear-gradient(#ffd07a, var(--gold2)); margin-top: 8px; }
+  a { color: var(--gold); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="icon.svg" alt="">
+    <div>
+      <h1><b>Stentik</b> RoR2 Command</h1>
+      <p>Artifact of Command průvodce: stackování, kategorie, postup po stagích</p>
+    </div>
+  </header>
+  <nav aria-label="Stránky"><a href="./">Servery</a><a href="calc.html">Kalkulačka</a><a href="skyblock.html">SkyBlock</a><a class="on" href="ror2.html" aria-current="page">RoR2</a></nav>
+
+  <div class="note">
+    <b>Co je ověřené a co ne.</b> Tag <span class="tag v">ověřeno</span> = z roritems.com, wiki nebo patch notes. Tag <span class="tag o">mechanika</span> = obecná mechanika hry nebo můj úsudek, čísla si u konkrétních itemů zkontroluj v inspect okně. Jedno konkrétní „velký item rework" patch jsem nenašel; z patchů mám: SotS roadmapa (12/2024, 3/2025), Alloyed Collective (11/2025), balance 12/2025 a Hallowed Concepts 1.21 (10/2026).
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Sekce">
+    <button class="on" data-t="stack" role="tab" aria-selected="true">Stackování</button>
+    <button data-t="cats" role="tab" aria-selected="false">Kategorie</button>
+    <button data-t="run" role="tab" aria-selected="false">Postup hrou</button>
+    <button data-t="bleed" role="tab" aria-selected="false">Proč ne bleed</button>
+    <button data-t="img" role="tab" aria-selected="false">Prompt na infografiku</button>
+  </div>
+
+  <section id="stack">
+    <div class="card">
+      <h2>Jak funguje stackování <span class="tag o">mechanika</span></h2>
+      <table>
+        <tr><th>Typ</th><th>Co to znamená</th><th>Kolik brát</th></tr>
+        <tr><td>Lineární</td><td>Každý kus přidá stejně (Lens-Maker's, Soldier's Syringe, Ukulele, Hopoo Feather).</td><td>Do stropu. Crit: 10× Lens-Maker's = 100 %. Ukulele 25 %/kus = 100 % při 4.</td></tr>
+        <tr><td>Hyperbolický</td><td>Klesající výnos (Tougher Times, Tentabauble, Hex of Pain).</td><td>Tougher Times blok = 1 − 1/(1+0,15·n): 5 kusů ≈ 43 %, 10 ≈ 60 %, 15 ≈ 69 %.</td></tr>
+        <tr><td>Exponenciální</td><td>Každý kus zkracuje recharge o podíl (Safer Spaces).</td><td>Pár kusů stačí.</td></tr>
+      </table>
+      <p class="muted">Přesný počet pro jiné itemy: v inspect okně sleduj přírůstek a přestaň, když je zanedbatelný.</p>
+    </div>
+    <div class="card">
+      <h2>Sale Star <span class="tag v">ověřeno (wiki)</span></h2>
+      <ul>
+        <li>Otevření <b>první</b> platné truhly spotřebuje <b>všechny</b> stacky, na začátku dalšího stage se vrátí.</li>
+        <li>1 kus = garantovaný +1 item. 2 kusy: navíc rolly 30 % / 15 % / 1 % na 3. až 5. item. Každý další kus +5 % ke každému rollu.</li>
+        <li>Platí: běžná truhla, Equipment Barrel, Rusty Lockbox, Legendary Chest, Adaptive Chest. Neplatí: Shrine of Chance, Multishop, Lunar Pod, Void Cradle, Void Potential.</li>
+        <li><b>Závěr:</b> první otevřená truhla na stage ať je ta nejlepší. Malou neotvírej první.</li>
+      </ul>
+      <div class="note">Wiki nepopisuje, jak Sale Star funguje s Command kostkou. Vyzkoušej na stage 1. Žádný rework Sale Star jsem nenašel, patch z 12/2025 uvádí „bez změn".</div>
+    </div>
+  </section>
+
+  <section id="cats" hidden>
+    <div class="card">
+      <h2>Počty (roritems.com, celkem 252) <span class="tag v">ověřeno</span></h2>
+      <p>Common 36 · Uncommon 42 · Legendary 36 · Boss 25 · Lunar 20 · Void 14 · Hallowed 11 · Hex 14 · N'tormat Page 8 · Equipment 46</p>
+    </div>
+    <div class="card">
+      <h2>Kdy co brát <span class="tag o">mechanika</span></h2>
+      <table>
+        <tr><th>Kategorie</th><th>Kdy</th><th>Poznámka</th></tr>
+        <tr><td>Common, Uncommon</td><td>Stage 1–5, jádro</td><td>Lineární do stropu, hyperbolické do rozumné hodnoty</td></tr>
+        <tr><td>Legendary</td><td>Od stage 3, po základu</td><td>Dios Best Friend jako záloha</td></tr>
+        <tr><td>Boss</td><td>Hned, jak padnou</td><td>Jeden kus, nestackuje se</td></tr>
+        <tr><td>Lunar</td><td>Late game, jen cíleně</td><td>Každý má cenu, nebrat ze zvědavosti</td></tr>
+        <tr><td>Void</td><td>Pozdě</td><td>Korupce nahradí běžný item Void verzí a nevrací se. Nekorumpuj jádro buildu.</td></tr>
+        <tr><td>Equipment</td><td>Dle survivora</td><td>Jeden slot</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Hallowed Concepts <span class="tag v">ověřeno</span></h2>
+      <p><b>Hexy</b> (14) jsou čistý downside. Drží se, aby je Hallowed Shrine u teleporteru vyměnil za Hallowed item. Nelze vybrat, který Hex odejde. Sedm Hexů není potřeba, menší výměna dá častěji běžný item. Pokud penalizace začnou ohrožovat run, nech to být.</p>
+      <p><b>Hallowed itemy</b> (11): Corpse Lily, Dream Crucible, Earthbound Vessel, Infernal Mark, Nightmare Demon, Ritual Helmet, Sanguine Chalice, Stained Scimitar, Totem of Avarice, Vengeful Spirit, Vile Censer.</p>
+      <p><b>N'tormat</b> je Curio, nezabírá equipment slot. Získá se z Wake, Shrine of Compulsion, Trialu nebo jako pickup po Page. Pages (8, včetně Shredded Page, která nedělá nic): Clarity, Dark Alchemy, Fanatic Summons, Purify, Reincarnation, Shadow Cloak, Warp Gate.</p>
+      <p><b>Void itemy</b> (14 podle roritems): Benthic Bloom, Encrusted Key, Lost Seer's Lenses, Lysate Cell, Needletick, Newly Hatched Zoea, Plasma Shrimp, Pluripotent Larva, Polylute, Safer Spaces, Singularity Band, Tentabauble, Voidsent Flame, Weeping Fungus.</p>
+    </div>
+    <div class="card">
+      <h2>Změny po patchích <span class="tag v">ověřeno</span></h2>
+      <ul>
+        <li>11/2025: Spare Drone Parts −50 %, Barrier ubývá exponenciálně, 18 nových itemů (bílé Eclipse Lite, Hiker's Boots; zelené Box of Dynamite, Collectors Compulsion, Faraday Spurs, Kinetic Dampener; červené Substandard Duplicator, Orphaned Core, Networked Suffering).</li>
+        <li>12/2025: Networked Suffering sdílí 45 % (dříve 50 %); v Commandu Computational Exchange nemá printery.</li>
+        <li>10/2026: Hallowed Concepts, 3 nové standardní itemy; číselný item rework v poznámkách není.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="run" hidden>
+    <div class="card"><h2>Stage 1–2: základ a čistění <span class="tag o">mechanika</span></h2>
+      <ul><li>Sale Star (pokud máš DLC) nech na první velkou truhlu.</li><li>Lineární damage a přežití (Lens-Maker's, Soldier's Syringe, Crowbar), mobilita (Hopoo Feather), základní heal.</li><li>V Commandu raději vybírej přímo než printuj.</li></ul></div>
+    <div class="card"><h2>Stage 3–5: damage, proc, burst, mobilita</h2>
+      <ul><li>Doplň proc itemy (Ukulele a spol.), burst podle survivora.</li><li>První Boss itemy z teleporter bossů.</li><li>Equipment podle survivora.</li></ul></div>
+    <div class="card"><h2>Loop, late game, God run</h2>
+      <ul><li>Dolaď Legendary, Void korupce jen na nepodstatné itemy.</li><li>Lunar jen když ho build opravdu potřebuje.</li><li>Hallowed a Hexy jsou volitelné; bez nich run funguje.</li></ul></div>
+  </section>
+
+  <section id="bleed" hidden>
+    <div class="card">
+      <h2>Proč se v Commandu netlačit do čistého bleedu <span class="tag o">názor</span></h2>
+      <ul>
+        <li>Bleed je pomalý a nedeterministický, potřebuje hodně proc zdrojů a čas na tikání.</li>
+        <li>Command dává přímou volbu, takže crit a lineární damage fungují hned a předvídatelněji.</li>
+        <li>Bleed má smysl jako doplněk (Sanguine Chalice z Hallowed ho využívá), ne jako hlavní cesta.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="img" hidden>
+    <div class="card">
+      <h2>Prompt pro infografiku</h2>
+      <textarea id="prompt" readonly>Create a clean dark-mode vertical infographic, 9:16, titled "RISK OF RAIN 2: COMMAND GUIDE".
+Style: flat vector, dark charcoal background (#14161a), accent colors teal and amber, generous spacing, no photos, no game screenshots, no character art, no real game item icons.
+
+Layout (top to bottom, 5 clear blocks with thin dividers):
+1. HEADER: the title only.
+2. RUN STAGES: a horizontal timeline with 4 labeled nodes:
+   "STAGE 1-2  Core + Cleanup", "STAGE 3-5  Damage / Proc / Mobility", "LOOP  Legendary + Boss", "LATE  Void + Lunar (careful)".
+3. STACKING: three small cards, each with one simple line graph:
+   "LINEAR - stack to cap", "HYPERBOLIC - diminishing", "EXPONENTIAL - few is enough".
+4. CATEGORIES: a 2x4 grid of plain colored squares (no icons) with labels:
+   "COMMON", "UNCOMMON", "LEGENDARY", "BOSS", "LUNAR", "VOID", "HALLOWED", "HEX".
+5. FOOTER: one line: "Sale Star: first big chest each stage".
+
+Rules for text: use ONLY the exact words in quotes above, in a clean sans-serif font, large and high contrast. Do not add any other words, numbers, logos or watermarks. Every word must be spelled exactly as given. Use simple geometric shapes instead of icons.</textarea>
+      <button class="copy" id="copy">Kopírovat prompt</button> <span class="muted" id="cmsg"></span>
+      <div class="note">Generátory obrázků často zkomolí text. Nejspolehlivější je nechat vygenerovat rozvržení bez textu a popisky dopsat v editoru (Canva, Figma).</div>
+    </div>
+  </section>
+
+  <p class="muted">Zdroje: roritems.com/items, riskofrain2.wiki.gg (Sale Star), support.2k.com (patch notes 11/2025 a 12/2025), mp1st.com (Hallowed Concepts 1.21).</p>
+</div>
+<script>
+  var tabs = document.querySelectorAll('.tabs button');
+  tabs.forEach(function (b) {
+    b.addEventListener('click', function () {
+      tabs.forEach(function (x) { x.classList.remove('on'); x.setAttribute('aria-selected', 'false'); });
+      b.classList.add('on'); b.setAttribute('aria-selected', 'true');
+      document.querySelectorAll('section').forEach(function (s) { s.hidden = s.id !== b.dataset.t; });
+    });
+  });
+  document.getElementById('copy').addEventListener('click', function () {
+    var t = document.getElementById('prompt');
+    t.select();
+    var m = document.getElementById('cmsg');
+    (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(
+      function () { m.textContent = 'Zkopírováno.'; },
+      function () { document.execCommand('copy'); m.textContent = 'Zkopírováno.'; });
+  });
+</script>
+</body>
+</html>
