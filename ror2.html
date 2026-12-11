@@ -101,6 +101,7 @@
 
   <div class="tabs" role="tablist" aria-label="Sekce">
     <button class="on" data-t="viz" role="tab">Přehled</button>
+    <button data-t="art" role="tab">Artifacty</button>
     <button data-t="surv" role="tab">Postavy</button>
     <button data-t="build" role="tab">Vlastní build</button>
     <button data-t="cat" role="tab">Katalog itemů</button>
@@ -148,6 +149,22 @@
     <div class="card noprint">
       <h2>Dál</h2>
       <div class="row"><button class="act" data-go="surv">Vybrat postavu a build</button><button class="ghost" data-go="build">Skládat itemy sám</button><button class="ghost" data-go="cat">Katalog itemů</button></div>
+    </div>
+  </section>
+
+
+  <!-- ARTIFACTY -->
+  <section id="art" hidden>
+    <div class="card">
+      <h2>Artifact of Command: co přesně dělá <span class="tag w">wiki</span></h2>
+      <ul id="cmdFacts"></ul>
+      <div class="note">Wiki nepopisuje všechny zdroje dropů ani odemykání Commandu v načtené části. Jak se chová Sale Star s Command kostkou, jsem nenašel: vyzkoušej na stage 1.</div>
+    </div>
+    <div class="card">
+      <h2>Všechny Artifacty</h2>
+      <p class="muted">Artifacty se odemykají zadáním jejich kódu (symbolů) po nalezení kamenné tabule; Artifact Key z Bulwark's Ambry vyžaduje zničit Artifact Reliquary. Kódy tady neuvádím, aby se nezkomolily: najdeš je ve hře nebo na wiki.</p>
+      <div class="row" id="artFilter" style="margin:8px 0"></div>
+      <div class="scroll"><table><thead><tr><th>Artifact</th><th>DLC</th><th>Co dělá</th><th>S Commandem</th></tr></thead><tbody id="artBody"></tbody></table></div>
     </div>
   </section>
 
@@ -255,6 +272,7 @@ Rules for text: use ONLY the exact words in quotes above, in a clean sans-serif 
 
 <script src="ror2-items.js"></script>
 <script src="ror2-survivors.js"></script>
+<script src="ror2-artifacts.js"></script>
 <script>
 (function () {
   'use strict';
@@ -496,6 +514,21 @@ Rules for text: use ONLY the exact words in quotes above, in a clean sans-serif 
   $('vizCats').innerHTML = cats;
   $('vizPrint').addEventListener('click', function () { window.print(); });
   document.querySelectorAll('[data-go]').forEach(function (b) { b.addEventListener('click', function () { showTab(b.dataset.go); window.scrollTo({ top: 0, behavior: 'smooth' }); }); });
+
+  /* ---------- artifacty ---------- */
+  var artDlc = 'all';
+  $('cmdFacts').innerHTML = COMMAND_FACTS.map(function (f) { return '<li>' + esc(f[1]) + '</li>'; }).join('');
+  function renderArt() {
+    var f = '<button class="chip' + (artDlc === 'all' ? ' on' : '') + '" data-d="all">Všechny (' + ARTIFACTS.length + ')</button>';
+    Object.keys(DLC).forEach(function (k) { var n = ARTIFACTS.filter(function (a) { return a[1] === k; }).length; if (n) f += '<button class="chip' + (artDlc === k ? ' on' : '') + '" data-d="' + k + '">' + esc(DLC[k]) + ' (' + n + ')</button>'; });
+    $('artFilter').innerHTML = f;
+    $('artFilter').querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { artDlc = b.dataset.d; renderArt(); }); });
+    $('artBody').innerHTML = ARTIFACTS.filter(function (a) { return artDlc === 'all' || a[1] === artDlc; }).map(function (a) {
+      var cmd = a[3] === '—' ? '<span class="muted">–</span>' : esc(a[3]) + ' <span class="tag ' + a[4] + '">' + (a[4] === 'w' ? 'wiki' : 'úsudek') + '</span>';
+      return '<tr><td><b' + (a[0] === 'Command' ? ' style="color:var(--gold)"' : '') + '>' + esc(a[0]) + '</b></td><td class="muted">' + esc(DLC[a[1]]) + '</td><td>' + esc(a[2]) + '</td><td>' + cmd + '</td></tr>';
+    }).join('');
+  }
+  renderArt();
 
   renderDlcFilter(); renderGrid(); renderDetail(); renderBuildTierFilter(); renderBuild(); renderCatFilter(); renderCat();
 })();
