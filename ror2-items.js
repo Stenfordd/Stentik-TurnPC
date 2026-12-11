@@ -240,3 +240,20 @@ var EQUIP = [
   ["Helfire Tincture (Lunar)",45,"Zapálí okolní postavy"],["Spinel Tonic (Lunar)",60,"20 s buff dmg, HP, rychlosti; může způsobit Tonic Affliction"],
   ["Totem of Sacrifice (Lunar)",0,"Dočasný oltář s odměnou po 60 s"]
 ];
+
+/* "Perfektní build" základ pro Command: [item, počet, poznámka, zdroj]. Zdroj "w" = číslo plyne z wiki (cap), "u" = můj odhad.
+   Reds/Boss/Void jsou omezené počtem dropů: plň shora dolů. */
+var PERFECT_BASE = [
+  ["Lens-Maker's Glasses",10,"100 % crit šance při 10 kusech (wiki: +10 %/stack)","w"],
+  ["Soldier's Syringe",10,"+15 % attack speed za kus","u"],
+  ["Tougher Times",10,"hyperbolický blok: 10 kusů ≈ 60 % šance blokovat zásah (vzorec z wiki)","w"],
+  ["Paul's Goat Hoof",5,"+14 % rychlost za kus, 5 kusů = +70 %","u"],
+  ["Hopoo Feather",3,"+1 skok za kus","u"],
+  ["Predatory Instincts",3,"attack speed z critů, strop +24 % na kus (wiki)","u"],
+  ["Alien Head",5,"exponenciální −25 % cooldown: 5 kusů ≈ −76 %","u"],
+  ["Brilliant Behemoth",2,"dmg výbuchu se nezvyšuje, roste jen dosah","u"],
+  ["Laser Scope",2,"+100 % crit dmg za kus, dává smysl při 100 % critu","u"],
+  ["Irradiant Pearl",3,"+10 % všech statů za kus","u"],
+  ["Lysate Cell",1,"+1 charge Special skillu (Void, riziko korupce)","u"]
+];
+var PERFECT_DEFAULT = { W:5, G:3, R:2, B:1, L:1, V:1, H:1 };
