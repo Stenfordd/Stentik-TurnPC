@@ -272,9 +272,9 @@ Rules for text: use ONLY the exact words in quotes above, in a clean sans-serif 
   <p class="muted">Zdroje: riskofrain2.wiki.gg (Items, stránky postav, Sale Star), roritems.com/items, support.2k.com (patch notes 11/2025 a 12/2025), mp1st.com (Hallowed Concepts 1.21).</p>
 </div>
 
-<script src="ror2-items.js"></script>
-<script src="ror2-survivors.js"></script>
-<script src="ror2-artifacts.js"></script>
+<script src="ror2-items.js?v=20261211b"></script>
+<script src="ror2-survivors.js?v=20261211b"></script>
+<script src="ror2-artifacts.js?v=20261211b"></script>
 <script>
 (function () {
   'use strict';
@@ -347,7 +347,7 @@ Rules for text: use ONLY the exact words in quotes above, in a clean sans-serif 
     if (!s) { el.innerHTML = '<div class="card muted">Vyber postavu.</div>'; return; }
     var h = '<div class="card"><h2>' + esc(s.n) + ' <span class="tag">' + esc(DLC[s.dlc]) + '</span></h2><p>' + esc(s.role) + '</p><p class="muted">Odemknutí: ' + esc(s.unlock) + '</p>' + (s.stats ? '<p class="muted">' + esc(s.stats) + '</p>' : '') + '</div>';
 
-    var pf = perfect(s), total = 0; pf.base.concat(pf.extra).forEach(function (b) { total += b[1]; });
+    var pf = (typeof PERFECT_BASE === "undefined") ? {base:[],extra:[],eq:""} : perfect(s), total = 0; pf.base.concat(pf.extra).forEach(function (b) { total += b[1]; });
     h += '<div class="card pf"><h2>Perfektní build pro Command</h2><p class="muted">Tohle odklikáš v Command Essence. Číslo = kolik kusů. Plň shora dolů: bílé jsou skoro neomezené, červené a žluté jsou omezené počtem dropů, takže vezmi tolik, kolik se ti jich padne.</p>' +
       '<h3>Základ (každá postava)</h3><div>' + chips(pf.base) + '</div>' +
       (pf.extra.length ? '<h3>Navíc pro ' + esc(s.n) + '</h3><div>' + chips(pf.extra) + '</div>' : '') +
