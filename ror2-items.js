@@ -261,6 +261,7 @@ var PERFECT_DEFAULT = { W:5, G:3, R:2, B:1, L:1, V:1, H:1 };
 /* MINMAX buildy pro Command. Pořadí = priorita plnění. src: "w" = číslo/mechanika přímo z wiki, "u" = můj úsudek (cíl, ne ověřený strop). */
 var MM = {
  commando: {
+  over: [["W","Soldier's Syringe","Lineární +15 % AS za kus bez stropu; víc střel Double Tapu = víc procu."],["G","AtG Missile Mk. 1","Lineární +300 % dmg rakety za kus, každý kus je čistý přírůstek."],["R","Laser Scope","Lineární +100 % crit dmg za kus; při 100 % critu je každý kus čistý damage."],["B","Irradiant Pearl","Lineární +10 % všech statů za kus."],["V","","Nic: Void itemy corruptují jiné, takže nepřidávej slepě."]],
   idea: "Double Tap (proc 1,0 na každou kulku, ~6 střel/s) + 100 % crit + vysoký attack speed. Bandy a výbuchy spouštíš skilly (Phase Round, Sabotage).",
   skills: "Primary Double Tap · Secondary Phase Round · Utility Tactical Slide (střílíš při skluzu) · Special Sabotage (wiki: nejsnazší spouštěč Bandů)",
   list: [
@@ -284,6 +285,7 @@ var MM = {
   eq: ""
  },
  huntress: {
+  over: [["W","Soldier's Syringe","Lineární +15 % AS za kus, zkracuje cyklus Flurry."],["G","Kjaro's Band","Lineární +300 % dmg tornáda za kus; spouští ho Ballista."],["R","Laser Scope","Lineární +100 % crit dmg za kus; Ballista 900 % × crit."],["B","Irradiant Pearl","Lineární +10 % všech statů za kus."],["V","","Nic: Void itemy corruptují jiné, takže nepřidávej slepě."]],
   idea: "Flurry při 100 % critu vystřelí 6 šípů místo 3 (wiki: nad ~16–21 % critu je Flurry silnější než Strafe). Velké zásahy (Ballista 900 %) spouštějí Bandy; krátké cooldowny drží Ballistu a Blink pořád.",
   skills: "Primary Flurry (potřebuješ odemknout Finishing Touch; do té doby Strafe) · Secondary Laser Glaive · Utility Phase Blink · Special Ballista (wiki: na single target silně doporučena)",
   list: [
@@ -307,6 +309,7 @@ var MM = {
   eq: "Primordial Cube (wiki: s Arrow Rain; s Ballistou spíš na davy)"
  },
  bandit: {
+  over: [["W","Soldier's Syringe","Lineární +15 % AS za kus; zrychluje reload i Lights Out (wiki)."],["G","Harvester's Scythe","Další kusy přidávají +4 HP heal za crit (wiki); Bandit jinak nemá heal."],["R","Laser Scope","Lineární +100 % crit dmg za kus; Lights Out je crit."],["B","Irradiant Pearl","Lineární +10 % všech statů za kus."],["V","","Nic: Void itemy corruptují jiné, takže nepřidávej slepě."]],
   idea: "Lights Out: 600 % (až ×3 na zraněné), kill resetuje všechny cooldowny včetně primary (wiki). Cíl: každý zásah crit, velký damage na jednu ránu, rychlé resety.",
   skills: "Primary Blast (odemknout Classic Man; jinak Burst) · Secondary Serrated Dagger · Utility Smoke Bomb · Special Lights Out (wiki rec)",
   list: [

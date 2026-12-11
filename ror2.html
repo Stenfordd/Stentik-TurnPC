@@ -272,9 +272,9 @@ Rules for text: use ONLY the exact words in quotes above, in a clean sans-serif 
   <p class="muted">Zdroje: riskofrain2.wiki.gg (Items, stránky postav, Sale Star), roritems.com/items, support.2k.com (patch notes 11/2025 a 12/2025), mp1st.com (Hallowed Concepts 1.21).</p>
 </div>
 
-<script src="ror2-items.js?v=20261211d"></script>
-<script src="ror2-survivors.js?v=20261211d"></script>
-<script src="ror2-artifacts.js?v=20261211d"></script>
+<script src="ror2-items.js?v=20261211e"></script>
+<script src="ror2-survivors.js?v=20261211e"></script>
+<script src="ror2-artifacts.js?v=20261211e"></script>
 <script>
 (function () {
   'use strict';
@@ -355,6 +355,7 @@ Rules for text: use ONLY the exact words in quotes above, in a clean sans-serif 
         '<div class="scroll"><table><thead><tr><th>#</th><th>Item</th><th>×</th><th>Proč</th></tr></thead><tbody>' +
         mm.list.map(function (b, k) { var i = ITEM[b[0]]; return '<tr><td class="muted">' + (k + 1) + '</td><td><b style="color:' + (i ? tierColor(i[1]) : '#fff') + '">' + esc(b[0]) + '</b></td><td><b style="color:var(--gold)">×' + b[1] + '</b></td><td>' + esc(b[2]) + ' <span class="tag ' + b[3] + '">' + (b[3] === 'w' ? 'wiki' : 'úsudek') + '</span></td></tr>'; }).join('') +
         '</tbody></table></div>' + (mm.eq ? '<p><b>Equipment:</b> ' + esc(mm.eq) + '</p>' : '') +
+        '<h3>Přetok: když máš z dané rarity všechno, dávej sem</h3><div class="scroll"><table><tbody>' + (mm.over || []).map(function (o) { var tc = tierColor(o[0] === 'W' ? 'W' : o[0]); return '<tr><td style="white-space:nowrap"><span class="pill" style="--pc:' + tc + '">' + esc(tierName(o[0])) + '</span></td><td>' + (o[1] ? '<b style="color:' + tc + '">' + esc(o[1]) + ' ×∞</b>' : '<span class="muted">–</span>') + '</td><td>' + esc(o[2]) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
         '<h3>Nebrat</h3><ul>' + mm.nope.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
         '<div class="row"><button class="act" id="loadMM">Načíst do Vlastního buildu</button><button class="act" id="copyMM">Kopírovat seznam</button></div></div>';
     }
