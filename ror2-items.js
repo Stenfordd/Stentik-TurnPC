@@ -56,7 +56,7 @@ var ITEMS = [
   ["Faraday Spur","G","Nabíjí se pohybem, výboj 400 % dmg","lineární, +280 %/stack","B"],
   ["Fuel Cell","G","+1 charge equipmentu, −15 % cooldown","lineární/exponenciální, +1/stack","B"],
   ["Ghor's Tome","G","4 % šance na poklad ($25)","lineární, +4 %/stack","C"],
-  ["Harvester's Scythe","G","+5 % crit šance, heal při critu (8 + 4/stack)","lineární","A"],
+  ["Harvester's Scythe","G","+5 % crit šance (jen první kus), heal při critu 8 HP (+4 za každý další kus)","crit se nestackuje; heal lineární","A"],
   ["Hopoo Feather","G","+1 skok navíc","lineární, +1/stack","A"],
   ["Hunter's Harpoon","G","+125 % rychlost po zabití","lineární, +0,5 s/stack","B"],
   ["Ignition Tank","G","+300 % burn dmg","lineární, +300 %/stack","B"],
@@ -70,7 +70,7 @@ var ITEMS = [
   ["Old Guillotine","G","Exekuce elit pod 13 % HP","hyperbolický, +13 %/stack","B"],
   ["Old War Stealthkit","G","Únik při nízkém HP: +40 % rychlost a neviditelnost 5 s","exponenciální, −50 % cooldown/stack","B"],
   ["Prayer Beads","G","20 % uložených statů z XP","lineární, +5 %/stack","C"],
-  ["Predatory Instincts","G","+12 % AS z critů (strop +24 %/stack)","lineární","A"],
+  ["Predatory Instincts","G","+5 % crit (jen první kus); každý crit +12 % AS na 3 s, strop 36 % AS","strop +24 % AS za každý další kus (wiki)","A"],
   ["Razorwire","G","Exploduje při zásahu 160 % dmg","lineární, +2 cíle a +10 m/stack","B"],
   ["Red Whip","G","+30 % rychlost mimo boj","lineární, +30 %/stack","C"],
   ["Rose Buckler","G","+30 armor při sprintu","lineární, +30/stack","B"],
@@ -249,7 +249,7 @@ var PERFECT_BASE = [
   ["Tougher Times",10,"hyperbolický blok: 10 kusů ≈ 60 % šance blokovat zásah (vzorec z wiki)","w"],
   ["Paul's Goat Hoof",5,"+14 % rychlost za kus, 5 kusů = +70 %","u"],
   ["Hopoo Feather",3,"+1 skok za kus","u"],
-  ["Predatory Instincts",3,"attack speed z critů, strop +24 % na kus (wiki)","u"],
+  ["Predatory Instincts",3,"attack speed z critů, strop 36 % + 24 % za každý další kus (wiki)","w"],
   ["Alien Head",5,"exponenciální −25 % cooldown: 5 kusů ≈ −76 %","u"],
   ["Brilliant Behemoth",2,"dmg výbuchu se nezvyšuje, roste jen dosah","u"],
   ["Laser Scope",2,"+100 % crit dmg za kus, dává smysl při 100 % critu","u"],
@@ -257,3 +257,76 @@ var PERFECT_BASE = [
   ["Lysate Cell",1,"+1 charge Special skillu (Void, riziko korupce)","u"]
 ];
 var PERFECT_DEFAULT = { W:5, G:3, R:2, B:1, L:1, V:1, H:1 };
+
+/* MINMAX buildy pro Command. Pořadí = priorita plnění. src: "w" = číslo/mechanika přímo z wiki, "u" = můj úsudek (cíl, ne ověřený strop). */
+var MM = {
+ commando: {
+  idea: "Double Tap (proc 1,0 na každou kulku, ~6 střel/s) + 100 % crit + vysoký attack speed. Bandy a výbuchy spouštíš skilly (Phase Round, Sabotage).",
+  skills: "Primary Double Tap · Secondary Phase Round · Utility Tactical Slide (střílíš při skluzu) · Special Sabotage (wiki: nejsnazší spouštěč Bandů)",
+  list: [
+   ["Lens-Maker's Glasses",10,"+10 % crit za kus, 100 % při 10 kusech. Víc je plýtvání (wiki).","w"],
+   ["Soldier's Syringe",10,"+15 % attack speed za kus; Double Tap a Suppressive Fire se zrychlují s AS (wiki).","u"],
+   ["Predatory Instincts",3,"Každý crit +12 % AS; strop 36 % a +24 % za další kus: ×3 = 84 % navíc při 100 % critu (wiki).","w"],
+   ["Harvester's Scythe",3,"Heal 8 + 4 za další kus (×3 = 16 HP) na každý crit; crit +5 % jen z prvního kusu (wiki).","w"],
+   ["Ukulele",4,"Každá kulka Double Tapu (proc 1,0) může spustit řetězový blesk; +2 cíle za kus.","u"],
+   ["AtG Missile Mk. 1",4,"10 % šance na raketu 300 % na zásah; Double Tap dává hodně pokusů za sekundu.","u"],
+   ["Runald's Band",3,"Ledová exploze při velkém zásahu; Sabotage a Phase Round ho spouštějí (wiki).","w"],
+   ["Kjaro's Band",3,"Ohnivé tornádo při velkém zásahu; stejné spouštěče (wiki).","w"],
+   ["Tougher Times",6,"Blok 6 kusů ≈ 47 %: 1 − 1/(1+0,15·n) (vzorec z wiki). Commando má jen 110 HP.","w"],
+   ["Alien Head",4,"Cooldowny ×0,75 za kus: ×4 ≈ −68 %, Sabotage a Phase Round jedou skoro pořád (stacking z wiki).","u"],
+   ["Brilliant Behemoth",2,"Střely explodují; Frag Grenade s ním dělá proud výbuchů (wiki). Damage se nezvyšuje, roste jen dosah.","w"],
+   ["Laser Scope",2,"+100 % crit dmg za kus; při 100 % critu je to čistý damage.","u"],
+   ["Dio's Best Friend",1,"Druhý život; Void alternativa je Pluripotent Larva.","u"],
+   ["Irradiant Pearl",3,"+10 % všech statů za kus, nejlepší žlutý item na přebytek.","u"],
+   ["Titanic Knurl",2,"+40 HP a +1,6 regen za kus, Boss item pro přežití.","u"]
+  ],
+  nope: ["Singularity Band: corrupts Runald's a Kjaro's Band (wiki). Buď Bandy, nebo ona, ne obojí.","Lost Seer's Lenses: corrupts všechny Lens-Maker's Glasses a zničí tvůj crit.","Bolstering Lantern a Voidsent Flame jsou jen nápad z wiki pro Sabotage: nahradí slot jiného itemu a podle mě nepřidají víc než Ukulele/AtG."],
+  eq: ""
+ },
+ huntress: {
+  idea: "Flurry při 100 % critu vystřelí 6 šípů místo 3 (wiki: nad ~16–21 % critu je Flurry silnější než Strafe). Velké zásahy (Ballista 900 %) spouštějí Bandy; krátké cooldowny drží Ballistu a Blink pořád.",
+  skills: "Primary Flurry (potřebuješ odemknout Finishing Touch; do té doby Strafe) · Secondary Laser Glaive · Utility Phase Blink · Special Ballista (wiki: na single target silně doporučena)",
+  list: [
+   ["Lens-Maker's Glasses",10,"100 % crit při 10 kusech: každý Flurry vystřelí 6 šípů (wiki).","w"],
+   ["Soldier's Syringe",10,"+15 % AS za kus; Flurry cyklus se zkracuje.","u"],
+   ["Predatory Instincts",3,"Wiki: každý šíp Flurry může spouštět itemy a crit AS roste rychle. ×3 = strop 84 % AS.","w"],
+   ["Alien Head",5,"Huntress má dlouhé cooldowny (Ballista 12 s, Glaive 7 s, Blink 7 s). ×5 ≈ −76 %.","u"],
+   ["Laser Scope",3,"+100 % crit dmg za kus; Ballista 900 % × crit.","u"],
+   ["Runald's Band",3,"Ballista 900 % je velký zásah, takže spouští ledovou explozi (wiki: bandy potřebují velký zásah).","w"],
+   ["Kjaro's Band",3,"Stejně, ohnivé tornádo.","w"],
+   ["Backup Magazine",3,"Wiki: +1 náboj Secondary pro řetězení Laser Glaive.","w"],
+   ["Hardlight Afterburner",1,"+2 charge Utility; Phase Blink drží Strafe/Flurry při pohybu.","u"],
+   ["Crowbar",3,"+75 % dmg proti cílům nad 90 % HP: Ballista naplno zasáhne první.","u"],
+   ["Rose Buckler",3,"Wiki: armor při sprintu, Huntress střílí za běhu.","w"],
+   ["Tougher Times",6,"Blok 6 kusů ≈ 47 % (vzorec z wiki). Huntress má jen 90 HP.","w"],
+   ["Harvester's Scythe",2,"Pozor: wiki říká, že Flurry (proc 0,7) heal snižuje. Stačí 2.","w"],
+   ["Dio's Best Friend",1,"Druhý život.","u"],
+   ["Irradiant Pearl",3,"+10 % všech statů za kus.","u"]
+  ],
+  nope: ["Brilliant Behemoth, bleed a Ukulele: wiki varuje, že s Flurry (proc 0,7) dávají míň.","Singularity Band by corruptoval Bandy; Arrow Rain build s ním je jiná cesta (wiki), ne tento."],
+  eq: "Primordial Cube (wiki: s Arrow Rain; s Ballistou spíš na davy)"
+ },
+ bandit: {
+  idea: "Lights Out: 600 % (až ×3 na zraněné), kill resetuje všechny cooldowny včetně primary (wiki). Cíl: každý zásah crit, velký damage na jednu ránu, rychlé resety.",
+  skills: "Primary Blast (odemknout Classic Man; jinak Burst) · Secondary Serrated Dagger · Utility Smoke Bomb · Special Lights Out (wiki rec)",
+  list: [
+   ["Lens-Maker's Glasses",10,"Crit odkudkoli, nejen zezadu. Backstab pak slouží jako bonus (wiki: zezadu je každý útok crit).","w"],
+   ["Laser Scope",4,"+100 % crit dmg za kus; Lights Out je crit na 600 %+.","u"],
+   ["Soldier's Syringe",8,"Wiki: zrychlí reload Burst/Blast a AS Lights Out/Desperado.","w"],
+   ["Predatory Instincts",3,"Wiki: crit AS ramp, sedí k bleedu. ×3 = strop 84 % AS.","w"],
+   ["Shatterspleen",2,"Crity vždy bleedují a bleed při smrti exploduje (wiki).","w"],
+   ["Runald's Band",3,"Lights Out 600 % je velký zásah, spouští ledovou explozi.","u"],
+   ["Kjaro's Band",3,"Stejně, ohnivé tornádo.","u"],
+   ["Hardlight Afterburner",2,"Wiki: víc Utility charge = skoro nonstop neviditelnost.","w"],
+   ["Bandolier",3,"Wiki: sedí k Desperado; u Lights Out je užitečný jako doplněk (resetuje cooldowny).","u"],
+   ["Brilliant Behemoth",2,"Wiki: kill z výbuchu spouští on-kill efekty (reset Lights Out).","w"],
+   ["Harvester's Scythe",3,"Healing při critu (8 + 4/stack); Bandit nemá jiný heal.","w"],
+   ["Crowbar",3,"+75 % dmg na cíle nad 90 % HP: první rána do plného HP.","u"],
+   ["Tougher Times",6,"Blok ≈ 47 %; Bandit je křehký.","w"],
+   ["Dio's Best Friend",1,"Druhý život.","u"],
+   ["Irradiant Pearl",3,"+10 % všech statů za kus.","u"]
+  ],
+  nope: ["Lost Seer's Lenses: corrupts Lens-Maker's Glasses, a ty na ně stavíš crit.","Singularity Band: corrupts Bandy (wiki). Hodí se jen pokud Bandy nebereš.","Purity: wiki říká, že chance efekty hází hůř; s 100 % critem ti nevadí, ale Tougher Times a procy ano."],
+  eq: ""
+ }
+};

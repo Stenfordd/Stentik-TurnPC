@@ -272,9 +272,9 @@ Rules for text: use ONLY the exact words in quotes above, in a clean sans-serif 
   <p class="muted">Zdroje: riskofrain2.wiki.gg (Items, stránky postav, Sale Star), roritems.com/items, support.2k.com (patch notes 11/2025 a 12/2025), mp1st.com (Hallowed Concepts 1.21).</p>
 </div>
 
-<script src="ror2-items.js?v=20261211c"></script>
-<script src="ror2-survivors.js?v=20261211c"></script>
-<script src="ror2-artifacts.js?v=20261211c"></script>
+<script src="ror2-items.js?v=20261211d"></script>
+<script src="ror2-survivors.js?v=20261211d"></script>
+<script src="ror2-artifacts.js?v=20261211d"></script>
 <script>
 (function () {
   'use strict';
@@ -347,11 +347,21 @@ Rules for text: use ONLY the exact words in quotes above, in a clean sans-serif 
     if (!s) { el.innerHTML = '<div class="card muted">Vyber postavu.</div>'; return; }
     var h = '<div class="card"><h2>' + esc(s.n) + ' <span class="tag">' + esc(DLC[s.dlc]) + '</span></h2><p>' + esc(s.role) + '</p><p class="muted">Odemknutí: ' + esc(s.unlock) + '</p>' + (s.stats ? '<p class="muted">' + esc(s.stats) + '</p>' : '') + '</div>';
 
-    var pf = (typeof PERFECT_BASE === "undefined") ? {base:[],extra:[],eq:""} : perfect(s), total = 0; pf.base.concat(pf.extra).forEach(function (b) { total += b[1]; });
-    h += '<div class="card pf"><h2>Základní build pro Command (kostra, ne „dokonalý“)</h2><p class="muted">Tohle odklikáš v Command Essence. Číslo = kolik kusů. Plň shora dolů: bílé jsou skoro neomezené, červené a žluté jsou omezené počtem dropů, takže vezmi tolik, kolik se ti jich padne.</p>' +
+    var mm = (typeof MM !== 'undefined') ? MM[s.id] : null;
+    if (mm) {
+      var mt = 0; mm.list.forEach(function (b) { mt += b[1]; });
+      h += '<div class="card pf"><h2>Minmax build pro Command: ' + esc(s.n) + '</h2><p>' + esc(mm.idea) + '</p><p class="muted"><b>Skilly:</b> ' + esc(mm.skills) + '</p>' +
+        '<p class="muted">Plň shora dolů (pořadí je priorita). ×N je cílový počet. Zdroj „wiki“ = číslo nebo mechanika z wiki, „úsudek“ = můj odhad, ne ověřený strop. Celkem ' + mt + ' itemů; kolik jich fakticky dostaneš, záleží na počtu dropů.</p>' +
+        '<div class="scroll"><table><thead><tr><th>#</th><th>Item</th><th>×</th><th>Proč</th></tr></thead><tbody>' +
+        mm.list.map(function (b, k) { var i = ITEM[b[0]]; return '<tr><td class="muted">' + (k + 1) + '</td><td><b style="color:' + (i ? tierColor(i[1]) : '#fff') + '">' + esc(b[0]) + '</b></td><td><b style="color:var(--gold)">×' + b[1] + '</b></td><td>' + esc(b[2]) + ' <span class="tag ' + b[3] + '">' + (b[3] === 'w' ? 'wiki' : 'úsudek') + '</span></td></tr>'; }).join('') +
+        '</tbody></table></div>' + (mm.eq ? '<p><b>Equipment:</b> ' + esc(mm.eq) + '</p>' : '') +
+        '<h3>Nebrat</h3><ul>' + mm.nope.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+        '<div class="row"><button class="act" id="loadMM">Načíst do Vlastního buildu</button><button class="act" id="copyMM">Kopírovat seznam</button></div></div>';
+    }
+    var pf = (mm || typeof PERFECT_BASE === "undefined") ? {base:[],extra:[],eq:""} : perfect(s), total = 0; pf.base.concat(pf.extra).forEach(function (b) { total += b[1]; });
+    if (!mm) h += '<div class="card pf"><h2>Obecná kostra (minmax build pro tuto postavu zatím není)</h2><p class="muted">Tohle odklikáš v Command Essence. Číslo = kolik kusů. Plň shora dolů: bílé jsou skoro neomezené, červené a žluté jsou omezené počtem dropů, takže vezmi tolik, kolik se ti jich padne.</p>' +
       '<h3>Základ (každá postava)</h3><div>' + chips(pf.base) + '</div>' +
       (pf.extra.length ? '<h3>Navíc pro ' + esc(s.n) + '</h3><div>' + chips(pf.extra) + '</div>' : '') +
-      '<h3>Přebytek: když máš zbytek, dávej sem</h3><div><span class="pill big" style="--pc:#d8dcef"><b class="cnt">×∞</b> Soldier\'s Syringe</span><span class="pill big" style="--pc:#f0c45c"><b class="cnt">×∞</b> Pearl</span></div><p class="muted">Obě mají podle wiki lineární stack bez stropu (Syringe +15 % attack speed, Pearl +10 % max HP za kus), takže další kus nikdy nezklame. Syringe je bílý (neomezený), Pearl je žlutý (omezený drop). Tougher Times nad 10 kusů už přidává jen málo.</p>' +
       (pf.eq ? '<h3>Equipment</h3><div><span class="pill big" style="--pc:#ff9f43">' + esc(pf.eq) + '</span></div>' : '') +
       '<p class="muted">Celkem ' + total + ' itemů. Počty u položek se zdrojem „wiki“ plynou z jejího vzorce; ostatní jsou můj odhad (najeď myší / klepni na položku pro důvod). Pro konkrétní survivory jde o výchozí počet podle rarity, ne ověřený strop.</p>' +
       '<div class="row"><button class="act" id="loadPerfect">Načíst do Vlastního buildu</button><button class="act" id="copyPerfect">Kopírovat seznam</button></div></div>';
@@ -367,14 +377,14 @@ Rules for text: use ONLY the exact words in quotes above, in a clean sans-serif 
     });
     if (s.recWhy) h += '<div class="note ok">' + esc(s.recWhy) + '</div>';
     h += '</div>';
-    h += '<div class="card"><h2>Doporučený build</h2>';
+    h += '<div class="card"><h2>Co radí wiki k této postavě</h2>';
     if (s.core.length) {
-      h += '<p class="muted">Pořadí je přibližná priorita (můj úsudek). Důvod u každého itemu je zdroj: wiki stránka postavy nebo můj úsudek.</p><table><thead><tr><th>Item</th><th>Hodn.</th><th>Efekt a stack</th><th>Proč</th></tr></thead><tbody>';
+      h += '<p class="muted">Pořadí je přibližná priorita (můj úsudek). Důvod u každého itemu je zdroj: wiki stránka postavy nebo můj úsudek.</p><div class="scroll"><table><thead><tr><th>Item</th><th>Hodn.</th><th>Efekt a stack</th><th>Proč</th></tr></thead><tbody>';
       s.core.forEach(function (c) {
         var i = ITEM[c[0]], eq = findEquip(c[0]);
         h += '<tr><td>' + itemCell(c[0]) + '</td><td>' + (i ? rate(i[4]) : '<span class="muted">equip.</span>') + '</td><td class="muted">' + (i ? esc(i[2]) + '<br>' + esc(i[3]) : eq ? 'Equipment, ' + esc(eq[1]) + ' s: ' + esc(eq[2]) : '') + '</td><td>' + esc(c[1]) + ' <span class="tag ' + c[2] + '">' + (c[2] === 'w' ? 'wiki' : 'úsudek') + '</span></td></tr>';
       });
-      h += '</tbody></table>';
+      h += '</tbody></table></div>';
       h += '<div class="row"><button class="act" id="loadBuild">Načíst do Vlastního buildu</button></div>';
     } else h += '<p class="muted">Wiki stránka postavy item doporučení neuvádí. Použij obecný základ (Průvodce) a podle skillů si skládej build ve Vlastním buildu.</p>';
     if (s.combos && s.combos.length) { h += '<h3>Kombinace</h3><ul>'; s.combos.forEach(function (c) { h += '<li>' + esc(c) + '</li>'; }); h += '</ul>'; }
@@ -384,6 +394,10 @@ Rules for text: use ONLY the exact words in quotes above, in a clean sans-serif 
     el.querySelectorAll('input[type=radio]').forEach(function (r) {
       r.addEventListener('change', function () { var l = loadouts[s.id] || {}; l[r.dataset.slot] = r.dataset.name; loadouts[s.id] = l; store('ror2_loadouts', loadouts); renderDetail(); });
     });
+    var lm = $('loadMM');
+    if (lm && mm) lm.addEventListener('click', function () { var b = {}; mm.list.forEach(function (x) { if (ITEM[x[0]]) b[x[0]] = x[1]; }); build = b; saveBuild(); renderBuild(); showTab('build'); });
+    var cm = $('copyMM');
+    if (cm && mm) cm.addEventListener('click', function () { try { navigator.clipboard.writeText(mm.list.map(function (x) { return x[1] + '× ' + x[0]; }).join('\n')); cm.textContent = 'Zkopírováno'; } catch (e) { cm.textContent = 'Nejde zkopírovat'; } });
     var lp = $('loadPerfect');
     if (lp) lp.addEventListener('click', function () {
       var b = {}; pf.base.concat(pf.extra).forEach(function (x) { b[x[0]] = x[1]; });
@@ -404,14 +418,14 @@ Rules for text: use ONLY the exact words in quotes above, in a clean sans-serif 
   var equip = store('ror2_equip') || '', bTier = 'all', bQ = '';
   function saveBuild() { store('ror2_build', build); store('ror2_equip', equip); }
   var STAT = {
-    "Lens-Maker's Glasses": { crit: 10 }, "Harvester's Scythe": { crit: 5 }, "Hiker's Boots": { crit: 1 },
+    "Lens-Maker's Glasses": { crit: 10 }, "Harvester's Scythe": { crit: 5, once: 1 }, "Hiker's Boots": { crit: 1 },
     "Soldier's Syringe": { as: 15 }, "Mocha": { as: 7.5, ms: 7 }, "Paul's Goat Hoof": { ms: 14 },
     "Bison Steak": { hp: 25 }, "Titanic Knurl": { hp: 40 }, "Pearl": { hpp: 10 }, "Irradiant Pearl": { all: 10 },
     "Hopoo Feather": { jumps: 1 }, "Tri-Tip Dagger": { bleed: 10 }, "Sticky Bomb": { sticky: 5 }
   };
   function totals() {
     var t = { crit: 0, as: 0, ms: 0, hp: 0, hpp: 0, all: 0, jumps: 0, bleed: 0, sticky: 0, block: 0 };
-    Object.keys(build).forEach(function (n) { var c = build[n], s = STAT[n]; if (!s) return; Object.keys(s).forEach(function (k) { t[k] += s[k] * c; }); });
+    Object.keys(build).forEach(function (n) { var c = build[n], s = STAT[n]; if (!s) return; Object.keys(s).forEach(function (k) { if (k !== 'once') t[k] += s[k] * (s.once ? Math.min(c, 1) : c); }); });
     var tt = build["Tougher Times"] || 0; t.block = tt ? (1 - 1 / (1 + 0.15 * tt)) * 100 : 0;
     return t;
   }
