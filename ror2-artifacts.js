@@ -22,16 +22,13 @@ var ARTIFACTS = [
   ["Swarms","base","Počet monster se zdvojnásobí, jejich max HP se sníží na polovinu.","Víc kusů = víc procův; plošné itemy (Ukulele, Behemoth) těží.","u"],
   ["Vengeance","base","Tvůj doppelganger tě napadne každých 10 minut.","Žádná zjištěná interakce.","w"]
 ];
-/* Co přesně dělá Artifact of Command (wiki) */
+/* Kódy z wiki (3 řádky symbolů ■ ● ▲ ♦, zadávají se v Compound Generator); Rebirth kód nemá. */
+var ART_CODES = {"Chaos": ["● ▲ ●", "● ▲ ●", "● ▲ ●"], "Command": ["■ ■ ■", "■ ■ ■", "▲ ▲ ▲"], "Death": ["● ● ●", "■ ▲ ■", "● ▲ ●"], "Delusion": ["■ ● ■", "● ● ●", "■ ▲ ■"], "Devotion": ["▲ ♦ ▲", "■ ♦ ■", "♦ ▲ ♦"], "Dissonance": ["● ■ ■", "■ ■ ■", "■ ■ ●"], "Enigma": ["♦ ■ ■", "▲ ■ ▲", "● ♦ ♦"], "Evolution": ["♦ ♦ ♦", "■ ■ ■", "● ● ●"], "Frailty": ["● ● ●", "▲ ● ▲", "▲ ▲ ▲"], "Glass": ["♦ ♦ ♦", "♦ ♦ ♦", "♦ ♦ ♦"], "Honor": ["■ ■ ■", "■ ▲ ■", "■ ■ ■"], "Kin": ["● ▲ ▲", "♦ ● ▲", "♦ ♦ ●"], "Metamorphosis": ["♦ ■ ●", "♦ ■ ●", "♦ ■ ●"], "Prestige": ["▲ ● ●", "■ ● ▲", "● ● ■"], "Rebirth": [], "Sacrifice": ["▲ ▲ ▲", "▲ ▲ ▲", "▲ ♦ ▲"], "Soul": ["● ■ ●", "● ♦ ●", "■ ♦ ■"], "Spite": ["▲ ● ▲", "● ● ●", "▲ ● ▲"], "Swarms": ["● ● ▲", "▲ ♦ ▲", "▲ ● ●"], "Vengeance": ["♦ ■ ■", "♦ ● ■", "♦ ■ ■"]};
+/* Artifact of Command, shrnutí z wiki */
 var COMMAND_FACTS = [
-  ["w","Rarita Command Essence odpovídá původnímu dropu; vybíráš libovolný odemčený běžný item dané rarity (dostupný s tvými DLC a herním režimem)."],
-  ["w","Světově unikátní itemy: vybrat jde jen původní item."],
-  ["w","Void potentials dávají essence rarity potenciálu; Void rarity jsou čtyři různé, essence nabízí jen tu, která by padla. Void Cradle omezuje volbu na jednu raritu."],
-  ["w","Multishop Terminals, 3D Printers a Scrappers se přirozeně nespawnují. Drone Scrappers se spawnovat můžou. Computational Exchange (Alloyed Collective) nemá s Commandem printery (patch 12/2025)."],
-  ["w","Halcyon Shrine dá 1–3 essence podle nabití; Hallowed Shrine 1–3 podle počtu odevzdaných Hexů."],
-  ["w","Červená essence nenabízí Defensive Microbots; žlutá z Teleporteru nenabízí Halcyon Seed; oranžová nenabízí Elite equipment."],
-  ["w","Elite aspekty jsou unikátní equipment: z běžných equipment essence je nevybereš a při dropu žádná volba nevznikne."],
-  ["w","Encrusted Key vždy dá Void Common Command Cube."],
-  ["w","Při výběru můžeš pořád dostávat dmg; REX může při otevřeném menu používat sekundární skilly (bez míření)."],
-  ["w","Simulacrum: některé itemy jsou zablokované a vybrat nejdou."]
+  "Každý drop se změní na Command Essence stejné rarity: vybereš libovolný odemčený item té rarity. Světově unikátní itemy: jen ten původní.",
+  "Multishop, 3D Printers, Scrappers a Cleansing Pools se nespawnují (Drone Scrappers ano). Computational Exchange s Commandem nemá printery.",
+  "Halcyon Shrine dá 1–3 essence podle nabití. Hallowed Shrine s Commandem místo Potentialu dropne jeden item za výběr z jedné skupiny (wiki říká, že náhodně; ve hře ověř).",
+  "Červená essence nenabízí Defensive Microbots, žlutá z Teleporteru nenabízí Halcyon Seed, oranžová nenabízí Elite equipment.",
+  "Encrusted Key vždy dá Void Common Command Cube. Simulacrum má některé itemy zablokované."
 ];
