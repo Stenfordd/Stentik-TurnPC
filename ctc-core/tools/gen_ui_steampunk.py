@@ -33,7 +33,7 @@ def recess(im, x0, y0, x1, y1, fill=IRDK):
 def save(im, name, border=None):
     p = os.path.join(OUT, name + '.png'); os.makedirs(os.path.dirname(p), exist_ok=True); im.save(p)
     if border is not None:
-        json.dump({"gui": {"scaling": {"type": "nine_slice", "width": im.width, "height": im.height, "border": border}}}, open(p + '.mcmeta', 'w'))
+        json.dump({"gui": {"scaling": {"type": "nine_slice", "width": im.width, "height": im.height, "border": border}}}, open(p + ".mcmeta", "w"))
 
 S = os.path.join  # sprites live in textures/gui/sprites/ui/
 SP = 'textures/gui/sprites/ui/'
@@ -70,7 +70,7 @@ im = Image.new('RGBA', (32, 8)); rect(im, 0, 0, 32, 8, OUTL)
 rect(im, 1, 1, 31, 7, hx('#0C0D12')); rect(im, 4, 1, 28, 2, hx('#4A4E60', 200))
 for cx in (0, 28):
     rect(im, cx, 0, cx + 4, 8, OUTL); rect(im, cx + 1, 1, cx + 3, 7, BR); rect(im, cx + 1, 1, cx + 3, 2, BHI); rect(im, cx + 1, 6, cx + 3, 7, BSH)
-save(im, SP + 'bar', 4)
+save(im, SP + 'bar', {'left': 4, 'top': 2, 'right': 4, 'bottom': 2})
 # header plate for section titles
 im = Image.new('RGBA', (32, 12)); rect(im, 0, 0, 32, 12, OUTL); iron(im, 1, 1, 31, 11, hx('#30323C'), 3)
 rect(im, 1, 1, 31, 2, BMID); rect(im, 1, 10, 31, 11, BSH); rivet(im, 2, 4); rivet(im, 28, 4)
