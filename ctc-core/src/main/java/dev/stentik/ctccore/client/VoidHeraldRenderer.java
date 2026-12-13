@@ -15,13 +15,19 @@ public class VoidHeraldRenderer extends MobRenderer<VoidHerald, VoidHeraldModel>
     private static final RenderType GLOW = RenderType.eyes(CtcCore.id("textures/entity/void_herald_glow.png"));
 
     public VoidHeraldRenderer(EntityRendererProvider.Context ctx) {
-        super(ctx, new VoidHeraldModel(ctx.bakeLayer(LAYER)), 1.0f);
+        super(ctx, new VoidHeraldModel(ctx.bakeLayer(LAYER)), 1.6f);
         addLayer(new EyesLayer<>(this) {
             @Override
             public RenderType renderType() {
                 return GLOW;
             }
         });
+    }
+
+    /** 2.8: the Herald towers over you (x1.6, the hitbox grew with it). */
+    @Override
+    protected void scale(VoidHerald e, com.mojang.blaze3d.vertex.PoseStack pose, float partial) {
+        pose.scale(1.6f, 1.6f, 1.6f);
     }
 
     @Override

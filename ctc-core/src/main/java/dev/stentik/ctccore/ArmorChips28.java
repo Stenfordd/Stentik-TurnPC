@@ -87,7 +87,7 @@ final class ArmorChips28 {
         LivingEntity dead = event.getEntity();
         if (!(event.getSource().getEntity() instanceof Player p) || !(dead.level() instanceof ServerLevel s) || s.getServer() == null) return;
         int n = Chips.worn(p, EquipmentSlot.LEGS, ChipType.TERRA);
-        if (n <= 0 || !Combos.enemy(dead, p)) return;
+        if (n <= 0 || !(dead instanceof net.minecraft.world.entity.monster.Enemy)) return;   // (Combos.enemy() is false for a dead mob)
         Vec3 at = dead.position();
         int now = s.getServer().getTickCount();
         float heal = 0.5f + 0.5f * n;

@@ -29,7 +29,7 @@ public final class BossBars {
         return "";
     }
 
-    /** 2.8: a portrait of the boss left of its bar (Gemini banners; painted portraits where we have them). */
+    /** 2.8: a portrait of the boss left of its bar (the Gemini pixel banners). */
     private static final Map<String, String> ICONS = Map.ofEntries(
             Map.entry("entity.minecraft.ender_dragon", "ender_dragon_ctc"),
             Map.entry("entity.minecraft.wither", "wither_ctc"),

@@ -220,7 +220,15 @@ public final class CtcTest {
         m.moveTo(p.getX() + look.x * 4, p.getY(), p.getZ() + look.z * 4, p.getYRot() + 180, 0);
         m.finalizeSpawn(l, l.getCurrentDifficultyAt(m.blockPosition()), MobSpawnType.COMMAND, null);
         m.setPersistenceRequired();
-        if (!list.isEmpty()) Elites.equip(m, list, true);
+        if (list.isEmpty()) {   // 2.8 fix: without chips given, roll two combat chips (a plain mob was spawned before)
+            ChipType[] pool = { ChipType.COPPER, ChipType.IRON, ChipType.EMBER, ChipType.TERRA, ChipType.KINETIC, ChipType.LUNAR,
+                    ChipType.MARTIAN, ChipType.MERCURY, ChipType.VOID, ChipType.GRAVITY, ChipType.DUST, ChipType.ACID, ChipType.FLARE };
+            while (list.size() < 2) {
+                ChipType t = pool[l.random.nextInt(pool.length)];
+                if (!list.contains(t)) list.add(t);
+            }
+        }
+        Elites.equip(m, list, true);
         if (champion) {
             m.addTag(Seismic.RIFT_MOB);
             m.addTag(Seismic.CHAMPION);

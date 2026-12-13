@@ -192,6 +192,18 @@
   {
    "id": "cataclysm:ignitium_upgrade_smithing_template",
    "required": false
+  },
+  {
+   "id": "cataclysm:black_steel_pickaxe",
+   "required": false
+  },
+  {
+   "id": "cataclysm:black_steel_shovel",
+   "required": false
+  },
+  {
+   "id": "cataclysm:black_steel_hoe",
+   "required": false
   }
  ]
 }

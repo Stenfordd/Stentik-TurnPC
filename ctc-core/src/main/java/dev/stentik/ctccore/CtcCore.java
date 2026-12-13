@@ -44,7 +44,7 @@ public class CtcCore {
             DeferredRegister.create(Registries.ENTITY_TYPE, MODID);
     public static final Supplier<net.minecraft.world.entity.EntityType<VoidHerald>> VOID_HERALD = ENTITY_TYPES.register("void_herald",
             () -> net.minecraft.world.entity.EntityType.Builder.<VoidHerald>of(VoidHerald::new, net.minecraft.world.entity.MobCategory.MONSTER)
-                    .sized(1.1f, 4.2f).fireImmune().clientTrackingRange(10).build("void_herald"));
+                    .sized(1.75f, 6.7f).fireImmune().clientTrackingRange(12).build("void_herald"));
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
     public static final DeferredRegister<net.minecraft.world.item.crafting.RecipeSerializer<?>> SERIALIZERS =
             DeferredRegister.create(Registries.RECIPE_SERIALIZER, MODID);

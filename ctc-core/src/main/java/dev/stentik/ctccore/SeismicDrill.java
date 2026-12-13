@@ -103,6 +103,26 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
     }
 
     @Override
+    /** 2.8: a shaft placed against the other pair of sides turns the drill a quarter, so its output faces that shaft. */
+    @Override
+    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos from, boolean moving) {
+        super.neighborChanged(state, level, pos, block, from, moving);
+        if (level.isClientSide || from.getY() != pos.getY()) return;
+        Direction side = Direction.fromDelta(from.getX() - pos.getX(), 0, from.getZ() - pos.getZ());
+        if (side == null || side.getAxis() == getRotationAxis(state)) return;
+        BlockState n = level.getBlockState(from);
+        if (!(n.getBlock() instanceof com.simibubi.create.content.kinetics.base.IRotate r) || !r.hasShaftTowards(level, from, n, side.getOpposite())) return;
+        // nothing connected on the current axis -> turn
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            if (d.getAxis() != getRotationAxis(state)) continue;
+            BlockState o = level.getBlockState(pos.relative(d));
+            if (o.getBlock() instanceof com.simibubi.create.content.kinetics.base.IRotate ro && ro.hasShaftTowards(level, pos.relative(d), o, d.getOpposite())) return;
+        }
+        com.simibubi.create.content.kinetics.base.KineticBlockEntity.switchToBlockState(level, pos,
+                state.setValue(HORIZONTAL_FACING, state.getValue(HORIZONTAL_FACING).getClockWise()));
+    }
+
+    @Override
     public void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
         super.onPlace(state, level, pos, old, moved);
         if (!level.isClientSide && !old.is(state.getBlock())) DrillCasing.build(level, pos);
