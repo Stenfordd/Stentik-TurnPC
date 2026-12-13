@@ -134,6 +134,15 @@ public final class EliteLayers {
     @SubscribeEvent
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void layers(EntityRenderersEvent.AddLayers event) {
+        // 2.8: the 3.0 overlay mobs for the showcase (/ctcshowcase)
+        for (EntityType<?> t : List.of(EntityType.ZOMBIE, EntityType.HUSK, EntityType.SKELETON, EntityType.PILLAGER, EntityType.VINDICATOR,
+                EntityType.SPIDER, EntityType.BLAZE)) {
+            try {
+                if (event.getRenderer((EntityType) t) instanceof LivingEntityRenderer r) r.addLayer(new OverlayMobs(r));
+            } catch (Throwable ex) {
+                LOG.warn("CtC: no overlay layer for {}: {}", t, ex.toString());
+            }
+        }
         java.util.Set<EntityType<?>> done = new java.util.HashSet<>();
         for (EntityType<?> t : List.of(EntityType.ZOMBIE, EntityType.HUSK, EntityType.DROWNED)) { add(event, t, "zombie"); done.add(t); }
         for (EntityType<?> t : List.of(EntityType.SKELETON, EntityType.STRAY, EntityType.WITHER_SKELETON, EntityType.BOGGED)) { add(event, t, "skeleton"); done.add(t); }
