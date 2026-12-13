@@ -72,6 +72,30 @@ public final class CtcTest {
                     give(c.getSource().getPlayerOrException(), ChipItem.relicOf(t));
                     return ok(c, "Relic " + t.id + " chip given.");
                 })))
+                // 2.8: put a chip straight into the held item (level 1-4 with Amplifiers), no slot limit
+                .then(Commands.literal("chip").then(Commands.argument("chip", StringArgumentType.word()).suggests(CHIPS)
+                        .executes(c -> chip(c, 1))
+                        .then(Commands.argument("level", IntegerArgumentType.integer(1, 4)).executes(c -> chip(c, IntegerArgumentType.getInteger(c, "level"))))))
+                // 2.8: Weapon / Armor Mastery - awaken the held weapon and the worn armor at once, or add drill XP (home / far)
+                .then(Commands.literal("awaken").executes(c -> {
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    int n = 0;
+                    for (var sl : new net.minecraft.world.entity.EquipmentSlot[] { net.minecraft.world.entity.EquipmentSlot.MAINHAND,
+                            net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+                            net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET}) {
+                        ItemStack s = p.getItemBySlot(sl);
+                        if (!CombatMastery.gear(s) || CombatMastery.awake(s)) continue;
+                        java.util.List<String> d = new java.util.ArrayList<>(s.getOrDefault(CtcCore.COMBAT.get(), java.util.List.of()));
+                        d.removeIf(e -> e.startsWith("#trial:"));
+                        d.add("#awake");
+                        s.set(CtcCore.COMBAT.get(), java.util.List.copyOf(d));
+                        n++;
+                    }
+                    return ok(c, n + " pieces awakened (Mastery level 1).");
+                }))
+                .then(Commands.literal("masteryxp").then(Commands.argument("amount", IntegerArgumentType.integer(1, 100000))
+                        .executes(c -> masteryXp(c, true))
+                        .then(Commands.literal("far").executes(c -> masteryXp(c, false)))))
                 .then(Commands.literal("rift").executes(CtcTest::rift))
                 .then(Commands.literal("wave").executes(c -> {
                     if (!Seismic.CREATE) return fail(c, "Create is missing.");
@@ -117,6 +141,30 @@ public final class CtcTest {
                             w.setDirty();
                             return ok(c, "Gates closed and need cranking again.");
                         }))));
+    }
+
+    private static int chip(CommandContext<CommandSourceStack> c, int level) throws CommandSyntaxException {
+        ServerPlayer p = c.getSource().getPlayerOrException();
+        ItemStack s = p.getMainHandItem();
+        ChipType t = ChipType.byId(StringArgumentType.getString(c, "chip"));
+        if (t == null) return fail(c, "Unknown chip.");
+        if (Gear.of(s) == Gear.NONE) return fail(c, "Hold a weapon, tool or armor piece.");
+        java.util.List<String> chips = new java.util.ArrayList<>(s.getOrDefault(CtcCore.CHIPS.get(), java.util.List.of()));
+        if (!chips.contains(t.id)) chips.add(t.id);
+        s.set(CtcCore.CHIPS.get(), java.util.List.copyOf(chips));
+        java.util.List<String> amps = new java.util.ArrayList<>(Chips.amps(s));
+        amps.removeIf(x -> x.startsWith(t.id + ":"));
+        for (int i = 1; i < level && t.leveled(); i++) amps.add(t.id + ":" + Math.min(3, i));
+        if (amps.isEmpty()) s.remove(CtcCore.AMPS.get());
+        else s.set(CtcCore.AMPS.get(), java.util.List.copyOf(amps));
+        return ok(c, t.id + " chip (level " + Chips.rawLevel(s, t) + ") put into " + s.getHoverName().getString() + ".");
+    }
+
+    private static int masteryXp(CommandContext<CommandSourceStack> c, boolean home) throws CommandSyntaxException {
+        ServerPlayer p = c.getSource().getPlayerOrException();
+        int amount = IntegerArgumentType.getInteger(c, "amount");
+        CombatMastery.drillXp(p.serverLevel(), p.blockPosition(), java.util.List.of(p.getUUID()), amount, home ? "wilds" : "moon");
+        return ok(c, amount + " Mastery XP (" + (home ? "Wilds" : "planets") + ") given to the awakened weapon in hand and worn armor.");
     }
 
     private static int ok(CommandContext<CommandSourceStack> c, String text) {
