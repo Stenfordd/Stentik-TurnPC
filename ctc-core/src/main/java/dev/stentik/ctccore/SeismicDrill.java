@@ -434,7 +434,13 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
         private void updateBar(int near) {
             if (bar == null) bar = new ServerBossEvent(Component.literal("Seismic Drill"), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10);
             String title = state == BONUS ? "Push Your Luck!" : "Seismic Drill  Wave " + Math.max(1, wave) + "/" + WAVES + (overcharged ? "  (overcharged)" : "");
-            bar.setName(Component.literal(title + "  Integrity " + Math.max(0, integrity) + "%"));
+            // 2.8 HUD: the next wave in, and how many enemies are still up
+            int alive = 0;
+            for (UUID u : mobs) if (sl().getEntity(u) instanceof Mob m && m.isAlive()) alive++;
+            String extra = "";
+            if (state == RUNNING && wave < WAVES) extra = "  Next " + Math.max(0, (wave * WAVE_TICKS + 40 - t) / 20) + "s";
+            if (alive > 0) extra += "  Enemies " + alive;
+            bar.setName(Component.literal(title + "  Integrity " + Math.max(0, integrity) + "%" + extra));
             bar.setProgress(Math.max(0, integrity) / 100f);
             Vec3 c = centre();
             for (ServerPlayer p : sl().players()) {

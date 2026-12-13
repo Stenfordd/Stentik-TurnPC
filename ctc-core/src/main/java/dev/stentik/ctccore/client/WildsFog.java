@@ -36,6 +36,16 @@ public final class WildsFog {
             mc.level.addParticle(ParticleTypes.ASH, mc.player.getX() + (r.nextDouble() - 0.5) * 16, mc.player.getY() + r.nextDouble() * 6,
                     mc.player.getZ() + (r.nextDouble() - 0.5) * 16, 0, 0, 0);
         }
+        // 2.8: the Wilds sound dangerous - a distant rumble, wind through the ash, now and then something far away
+        if (amount > 0.4f && mc.level != null && mc.player != null && !mc.isPaused() && mc.level.random.nextInt(600) == 0) {
+            var r = mc.level.random;
+            var sounds = new net.minecraft.sounds.SoundEvent[] { net.minecraft.sounds.SoundEvents.AMBIENT_BASALT_DELTAS_MOOD.value(),
+                    net.minecraft.sounds.SoundEvents.AMBIENT_SOUL_SAND_VALLEY_MOOD.value(), net.minecraft.sounds.SoundEvents.WARDEN_NEARBY_CLOSE,
+                    net.minecraft.sounds.SoundEvents.AMBIENT_CAVE.value() };
+            double a = r.nextDouble() * Math.PI * 2;
+            mc.level.playLocalSound(mc.player.getX() + Math.cos(a) * 24, mc.player.getY() + 4, mc.player.getZ() + Math.sin(a) * 24,
+                    sounds[r.nextInt(sounds.length)], net.minecraft.sounds.SoundSource.AMBIENT, 0.5f * amount, 0.6f + r.nextFloat() * 0.3f, false);
+        }
     }
 
     @SubscribeEvent
