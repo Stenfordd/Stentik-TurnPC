@@ -109,7 +109,7 @@ public final class ArmorChips {
             if ((n = lvl(target, CHEST, ChipType.GRAVITY)) > 0)   // heavy: attackers bounce off you
                 attacker.knockback(0.5 + 0.2 * n, target.getX() - attacker.getX(), target.getZ() - attacker.getZ());
             if ((n = lvl(target, CHEST, ChipType.MARTIAN)) > 0) fx(attacker, MobEffects.WEAKNESS, 60, n - 1);
-            if (lvl(target, CHEST, ChipType.DUST) > 0) fx(attacker, MobEffects.BLINDNESS, 40, 0);
+            if (lvl(target, CHEST, ChipType.DUST) > 0) WeaponChips28.dustCloud(target);   // 2.8: a dust cloud, you vanish (18 s)
             if ((n = lvl(target, CHEST, ChipType.ACID)) > 0) fx(attacker, MobEffects.POISON, 60, n - 1);
             if (Chips.anyArmor(target, ChipType.IGNIS)) attacker.igniteForSeconds(4);
             if (Chips.anyArmor(target, ChipType.MALEDICTUS)) ChipEvents.freeze(attacker);

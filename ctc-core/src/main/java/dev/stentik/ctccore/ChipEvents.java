@@ -138,7 +138,10 @@ public class ChipEvents {
                         target.hurtMarked = true;
                     }
                 }
-                case DUST -> effect(target, MobEffects.BLINDNESS, 50 * n, 0);
+                case DUST -> {   // 2.8 players: a sandstorm around the target
+                    if (player) WeaponChips28.sandstorm(attacker, target, n);
+                    else effect(target, MobEffects.BLINDNESS, 50 * n, 0);
+                }
                 case ACID -> {
                     effect(target, MobEffects.POISON, 80, n);
                     if (player) WeaponChips28.corrode(target);   // 2.8: -15 % armor per stack, 3 stacks

@@ -175,4 +175,35 @@ final class WeaponChips28 {
         attacker.level().playSound(null, attacker.blockPosition(), SoundEvents.GUARDIAN_ATTACK, SoundSource.PLAYERS, 1f, 1.2f);
         if (attacker instanceof Player p) Momentum.text(p, "Guardian beam!", 0x5FE0C8);
     }
+
+    /** Dust (Mars): a sandstorm - the target and enemies within 3 blocks are blinded, slowed and deal 25 % less (4 s). */
+    static void sandstorm(LivingEntity attacker, LivingEntity target, int n) {
+        java.util.List<LivingEntity> hit = new java.util.ArrayList<>(Combos.enemies(target, 2 + n, attacker));
+        hit.add(target);
+        for (LivingEntity m : hit) {
+            ChipEvents.effect(m, net.minecraft.world.effect.MobEffects.BLINDNESS, 60, 0);
+            ChipEvents.effect(m, net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 40, 0);
+            Combos.debuff(m, Attributes.ATTACK_DAMAGE, CtcCore.id("dust_sandstorm"), -0.25, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, 80);
+        }
+        if (target.level() instanceof ServerLevel s) {
+            var sand = new DustParticleOptions(new Vector3f(0.82f, 0.45f, 0.25f), 2.0f);
+            s.sendParticles(sand, target.getX(), target.getY() + 0.8, target.getZ(), 40, 1.5 + n * 0.5, 0.6, 1.5 + n * 0.5, 0.05);
+        }
+    }
+
+    /** Dust chestplate: when hit, a dust cloud - you are invisible for 2 s and attackers around are blinded (18 s cooldown). */
+    static void dustCloud(LivingEntity target) {
+        var d = target.getPersistentData();
+        long now = target.level().getGameTime();
+        if (now - d.getLong("ctcDustCloud") < 360) return;
+        d.putLong("ctcDustCloud", now);
+        ChipEvents.effect(target, net.minecraft.world.effect.MobEffects.INVISIBILITY, 40, 0);
+        for (LivingEntity m : Combos.enemies(target, 4, target)) {
+            ChipEvents.effect(m, net.minecraft.world.effect.MobEffects.BLINDNESS, 60, 0);
+            if (m instanceof net.minecraft.world.entity.Mob mob && mob.getTarget() == target) mob.setTarget(null);
+        }
+        if (target.level() instanceof ServerLevel s)
+            s.sendParticles(new DustParticleOptions(new Vector3f(0.82f, 0.45f, 0.25f), 2.5f), target.getX(), target.getY() + 1, target.getZ(), 60, 1.2, 0.8, 1.2, 0.05);
+        target.level().playSound(null, target.blockPosition(), SoundEvents.SAND_BREAK, SoundSource.PLAYERS, 1f, 0.6f);
+    }
 }
