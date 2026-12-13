@@ -50,11 +50,11 @@ public final class Sanctums extends SavedData {
      * centre cell has none), placed somewhere in the middle of its cell by the world seed. The nearest are about
      * 4 400 - 7 000 blocks out; the farther you fly, the more there are.
      */
-    public static final int GRID = 5000, JITTER = 600, BUILD_AT = 220, SIGIL_RANGE = 30;
+    public static final int GRID = 5000, JITTER = 600, BUILD_AT = 220, SIGIL_RANGE = 45;
 
     public static final class Sanctum {
         public int gx, gz, x, z, y;
-        public boolean built, spire;
+        public boolean built, spire, citadel;
     }
 
     /** Sanctums that were built (by grid cell). */
@@ -100,6 +100,7 @@ public final class Sanctums extends SavedData {
             x.y = c.getInt("y");
             x.built = true;
             x.spire = c.getBoolean("spire");
+            x.citadel = c.getBoolean("citadel");
             s.built.put(key(x.gx, x.gz), x);
         }
         return s;
@@ -116,6 +117,7 @@ public final class Sanctums extends SavedData {
             c.putInt("z", s.z);
             c.putInt("y", s.y);
             c.putBoolean("spire", s.spire);
+            c.putBoolean("citadel", s.citadel);
             l.add(c);
         }
         tag.put("built", l);
@@ -172,7 +174,74 @@ public final class Sanctums extends SavedData {
         data.setDirty();
     }
 
+    /** 2.9 Gemini: the Grand Void Herald Citadel, 3 x 2 x 3 pieces of 36 x 48 x 36 (108 x 96 x 108); the arena floor is at local y 30. */
+    static final int CIT = 108, CIT_H = 96, CIT_FLOOR = 31;
+
+    static boolean citadel(ServerLevel end, Sanctum s) {
+        var mgr = end.getStructureManager();
+        if (mgr.get(CtcCore.id("void_sanctum/void_sanctum_x1_y0_z1")).isEmpty()) return false;
+        int ground = end.getMinBuildHeight();
+        for (int dx = -CIT / 2; dx <= CIT / 2; dx += 6)
+            for (int dz = -CIT / 2; dz <= CIT / 2; dz += 6) ground = Math.max(ground, end.getHeight(Heightmap.Types.WORLD_SURFACE, s.x + dx, s.z + dz));
+        // the floor 2 blocks above the highest ground; the stone cone under it sinks into the island. Over the void: floor at y 70.
+        int base = ground > end.getMinBuildHeight() + 5 ? ground + 2 - (CIT_FLOOR - 1) : 40;
+        BlockPos origin = new BlockPos(s.x - CIT / 2, base, s.z - CIT / 2);
+        for (int gx = 0; gx < 3; gx++)
+            for (int gy = 0; gy < 2; gy++)
+                for (int gz = 0; gz < 3; gz++) {
+                    var t = mgr.get(CtcCore.id("void_sanctum/void_sanctum_x" + gx + "_y" + gy + "_z" + gz)).orElse(null);
+                    if (t == null) continue;
+                    BlockPos at = origin.offset(gx * 36, gy * 48, gz * 36);
+                    t.placeInWorld(end, at, at, new StructurePlaceSettings(), end.getRandom(), Block.UPDATE_CLIENTS);
+                }
+        // the four reward chests on the north dais
+        for (int[] c : new int[][] { { 48, 33, 18 }, { 51, 33, 17 }, { 57, 33, 17 }, { 60, 33, 18 } }) {
+            if (end.getBlockEntity(origin.offset(c[0], c[1], c[2])) instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity ch)
+                ch.setLootTable(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, CtcCore.id("chests/void_sanctum")),
+                        end.getRandom().nextLong());
+        }
+        s.y = base + CIT_FLOOR;
+        s.citadel = true;
+        return true;
+    }
+
+    /** Inside a citadel: nobody but creative players changes a block there (like the Wall). */
+    public static boolean protectedAt(Level level, BlockPos p) {
+        if (!(level instanceof ServerLevel end) || level.dimension() != Level.END) return false;
+        Sanctum s = get(end).nearest(p.getX(), p.getZ());
+        if (s == null || !s.built || !s.citadel) return false;
+        return Math.abs(p.getX() - s.x) <= CIT / 2 + 1 && Math.abs(p.getZ() - s.z) <= CIT / 2 + 1
+                && p.getY() >= s.y - CIT_FLOOR - 1 && p.getY() <= s.y - CIT_FLOOR + CIT_H + 1;
+    }
+
+    @SubscribeEvent
+    public static void noBreak(net.neoforged.neoforge.event.level.BlockEvent.BreakEvent e) {
+        if (!e.getPlayer().isCreative() && protectedAt((Level) e.getLevel(), e.getPos())) e.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void noPlace(net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent e) {
+        if (e.getEntity() instanceof net.minecraft.world.entity.player.Player pl && pl.isCreative()) return;
+        if (protectedAt((Level) e.getLevel(), e.getPos())) e.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void noBoom(net.neoforged.neoforge.event.level.ExplosionEvent.Detonate e) {
+        e.getAffectedBlocks().removeIf(p -> protectedAt(e.getLevel(), p));
+    }
+
+    @SubscribeEvent
+    public static void noPiston(net.neoforged.neoforge.event.level.PistonEvent.Pre e) {
+        if (protectedAt((Level) e.getLevel(), e.getFaceOffsetPos())) e.setCanceled(true);
+    }
+
     static void build(ServerLevel end, Sanctum s) {
+        if (citadel(end, s)) {
+            s.built = true;
+            ring(end, s);
+            end.playSound(null, new BlockPos(s.x, s.y, s.z), SoundEvents.END_PORTAL_SPAWN, SoundSource.AMBIENT, 3f, 0.6f);
+            return;
+        }
         StructureTemplate t = end.getStructureManager().get(CtcCore.id(s.spire ? "sanctum/b" : "sanctum/a")).orElse(null);
         if (t == null) return;
         // 2.9 fix: above the highest ground under the whole arena (it used to sink into the island)
@@ -195,7 +264,7 @@ public final class Sanctums extends SavedData {
         RandomSource r = RandomSource.create((long) s.x * 31 + s.z);
         BlockState[] shards = { Blocks.OBSIDIAN.defaultBlockState(), Blocks.CRYING_OBSIDIAN.defaultBlockState(), Blocks.AMETHYST_BLOCK.defaultBlockState(),
                 Blocks.OBSIDIAN.defaultBlockState() };
-        int[] bands = { 40, 58, 80, 110 };
+        int[] bands = s.citadel ? new int[] { 70, 88, 110, 140 } : new int[] { 40, 58, 80, 110 };
         int[] counts = { 40, 30, 22, 14 };
         for (int b = 0; b < bands.length; b++)
             for (int i = 0; i < counts[b]; i++) {

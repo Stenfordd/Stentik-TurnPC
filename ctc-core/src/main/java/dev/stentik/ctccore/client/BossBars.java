@@ -29,6 +29,32 @@ public final class BossBars {
         return "";
     }
 
+    /** 2.8: a portrait of the boss left of its bar (Gemini banners; painted portraits where we have them). */
+    private static final Map<String, String> ICONS = Map.ofEntries(
+            Map.entry("entity.minecraft.ender_dragon", "ender_dragon_ctc"),
+            Map.entry("entity.minecraft.wither", "wither_ctc"),
+            Map.entry("entity.ctccore.void_herald", "void_herald"),
+            Map.entry("entity.ctccore.lunar_sentinel", "lunar_sentinel"),
+            Map.entry("entity.ctccore.martian_warden", "martian_warden"),
+            Map.entry("entity.ctccore.venusian_oracle", "venusian_oracle"),
+            Map.entry("entity.ctccore.solar_herald", "solar_herald"),
+            Map.entry("entity.ctccore.siege_warden", "siege_warden"),
+            Map.entry("entity.cataclysm.ignis", "cataclysm_ignis"),
+            Map.entry("entity.cataclysm.the_harbinger", "cataclysm_harbinger"),
+            Map.entry("entity.cataclysm.the_leviathan", "cataclysm_leviathan"),
+            Map.entry("entity.cataclysm.ancient_remnant", "cataclysm_ancient_remnant"),
+            Map.entry("entity.cataclysm.maledictus", "cataclysm_maledictus"),
+            Map.entry("entity.cataclysm.ender_guardian", "cataclysm_ender_guardian"),
+            Map.entry("entity.cataclysm.netherite_monstrosity", "cataclysm_netherite_monstrosity"));
+
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST, receiveCanceled = true)
+    public static void icon(CustomizeGuiOverlayEvent.BossEventProgress event) {
+        String icon = ICONS.get(key(event.getBossEvent().getName()));
+        if (icon == null) return;
+        int x = event.getX() - (BARS.containsKey(key(event.getBossEvent().getName())) ? 62 : 24), y = event.getY() - 6;
+        event.getGuiGraphics().blit(CtcCore.id("textures/gui/boss_banners/banner_" + icon + ".png"), x, y, 20, 20, 0, 0, 64, 64, 64, 64);
+    }
+
     @SubscribeEvent
     public static void bar(CustomizeGuiOverlayEvent.BossEventProgress event) {
         var boss = event.getBossEvent();
