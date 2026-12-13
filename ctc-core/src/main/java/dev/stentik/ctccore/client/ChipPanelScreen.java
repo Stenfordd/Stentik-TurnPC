@@ -79,30 +79,33 @@ public class ChipPanelScreen extends Screen {
 
     // ================================================================== frame and tabs
 
+    private int mouseX, mouseY;
+
     private int frame(GuiGraphics g, int h) {
         h = Math.min(h, height - 8);
         int left = (width - W) / 2, top = Math.max(4, (height - h) / 2);
-        g.fill(left - 1, top - 1, left + W + 1, top + h + 1, 0xFF5A5A6A);
-        g.fill(left, top, left + W, top + h, 0xF0181820);
-        int x = left + 6;
+        CtcUi.panel(g, left - 6, top - 6, W + 12, h + 12);   // 2.8 steampunk frame
+        CtcUi.inset(g, left, top + 1, W, 18);
+        int x = left + 4;
         for (int i = 0; i < TABS.length; i++) {
             final int t = i;
             Component label = Component.translatable("ctccore.panel.tab." + TABS[i]);
             int w = font.width(label) + 12;
             boolean on = tab == i;
-            g.fill(x, top + 4, x + w, top + 17, on ? 0xFFE8C860 : 0xFF404050);
-            g.fill(x + 1, top + 5, x + w - 1, top + 16, on ? 0xFF2A2618 : 0xFF202028);
-            g.drawString(font, label, x + 6, top + 7, on ? 0xFFE8C860 : 0xFFA0A0B0, false);
+            CtcUi.tab(g, x, top + 3, w, 15, on);
+            g.drawString(font, label, x + 6, top + 7, on ? 0xFFFFE6A0 : 0xFFA0A4B4, on);
             hits.add(new Hit(x, top + 4, w, 13, () -> { tab = t; scroll = 0; }, List.of(label)));
             x += w + 3;
         }
-        g.drawString(font, title, left + W - 6 - font.width(title), top + 7, 0xFF707080, false);
+        g.drawString(font, title, left + W - 6 - font.width(title), top + 7, 0xFFC9A860, false);
         return top;
     }
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float partial) {
         super.render(g, mx, my, partial);
+        mouseX = mx;
+        mouseY = my;
         hits.clear();
         if (minecraft.player == null) return;
         switch (tab) {
@@ -138,6 +141,8 @@ public class ChipPanelScreen extends Screen {
         int y = top + 24;
         for (int i : rows) {
             ItemStack s = p.getItemBySlot(ChipPanel.SLOTS[i]);
+            CtcUi.row(g, left + 2, y - 1, W - 4, ROW - 1);
+            CtcUi.socket(g, left + 4, y + 1, 20, 0);
             g.renderItem(s, left + 6, y + 3);
             g.drawString(font, SLOT_NAMES[i], left + 26, y + 2, 0xFF9090A0, false);
             String name = s.getHoverName().getString();
@@ -148,8 +153,7 @@ public class ChipPanelScreen extends Screen {
             for (ChipType t : ChipType.of(s)) {
                 boolean on = !ChipType.disabled(s, t);
                 final int slot = i, ord = t.ordinal();
-                g.fill(x, y + 1, x + 20, y + 21, on ? 0xFF3FB950 : 0xFFD0402F);
-                g.fill(x + 1, y + 2, x + 19, y + 20, 0xFF262630);
+                CtcUi.socket(g, x, y + 1, 20, on ? 0xFF3FB950 : 0xFFD0402F);
                 g.renderItem(new ItemStack(CtcCore.CHIP_ITEMS.get(t).get()), x + 2, y + 3);
                 int lvl = Chips.rawLevel(s, t) + Mastery.focusBonus(s, t);
                 if (t == ChipType.QUARRY) lvl = Math.min(lvl, t.maxLevel());
@@ -160,7 +164,7 @@ public class ChipPanelScreen extends Screen {
                             Mastery.focusBonus(s, t) > 0 ? 0xFF6FE3FF : 0xFFFFFFFF, true);
                     g.pose().popPose();
                 }
-                if (!on) g.fill(x + 1, y + 2, x + 19, y + 20, 0x70000000);
+                if (!on) g.fill(x + 3, y + 4, x + 17, y + 18, 0x70000000);
                 hits.add(new Hit(x, y + 1, 20, 20, () -> send(slot, ChipPanel.TOGGLE_CHIP, ord), List.of(
                         Component.translatable("item.ctccore." + t.id + "_chip").withStyle(s2 -> s2.withColor(t.color)),
                         Component.translatable(on ? "ctccore.panel.on" : "ctccore.panel.off").withStyle(on ? ChatFormatting.GREEN : ChatFormatting.RED),
@@ -214,11 +218,11 @@ public class ChipPanelScreen extends Screen {
     }
 
     private int button(GuiGraphics g, int x, int y, Component label, int col, Runnable click, Component... tip) {
-        int w = font.width(label) + 8;
-        g.fill(x, y, x + w, y + 13, col);
-        g.fill(x + 1, y + 1, x + w - 1, y + 12, 0xFF202028);
-        g.drawString(font, label, x + 4, y + 3, click == null ? 0xFF606068 : col | 0xFF000000, false);
-        hits.add(new Hit(x, y, w, 13, click == null ? () -> {} : click, List.of(tip)));
+        int w = font.width(label) + 10;
+        boolean hover = click != null && mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + 14;
+        CtcUi.button(g, x, y, w, 14, click == null && (col & 0xFFFFFF) == 0x404048 ? 0 : col, hover);
+        g.drawString(font, label, x + 5, y + 3, click == null && (col & 0xFFFFFF) != 0x3FB950 ? 0xFF8A8C98 : 0xFFF2F0E6, true);
+        hits.add(new Hit(x, y, w, 14, click == null ? () -> {} : click, List.of(tip)));
         return x + w + 3;
     }
 
@@ -233,6 +237,7 @@ public class ChipPanelScreen extends Screen {
         }
         int lvl = Mastery.level(s), xp = Mastery.xp(s), pts = Mastery.points(s);
         int y = top + 24;
+        CtcUi.row(g, left + 2, y - 4, W - 4, 26);
         g.renderItem(s, left + 6, y);
         g.drawString(font, s.getHoverName(), left + 26, y, 0xFF000000 | Mastery.COLORS[Math.max(1, lvl)], false);
         int stars = Mastery.stars(s);
@@ -243,8 +248,7 @@ public class ChipPanelScreen extends Screen {
         int bx = left + 90, bw = W - 100, by = y + 11;
         int from = lvl == 0 ? 0 : Mastery.XP[lvl - 1], to = lvl >= Mastery.MAX ? from : Mastery.XP[lvl];
         float part = lvl >= Mastery.MAX ? 1f : (xp - from) / (float) Math.max(1, to - from);
-        g.fill(bx, by, bx + bw, by + 7, 0xFF000000);
-        g.fill(bx + 1, by + 1, bx + 1 + Math.round((bw - 2) * Math.max(0, Math.min(1, part))), by + 6, lvl >= 5 ? 0xFF6FB8FF : 0xFF7FE07F);
+        CtcUi.bar(g, bx, by, bw, 8, part, lvl >= 5 ? 0xFFB07CFF : 0xFF7FE07F);
         hits.add(new Hit(bx, by, bw, 7, () -> {}, List.of(
                 Component.translatable("ctccore.mastery.tip_xp", xp, lvl >= Mastery.MAX ? xp : to),
                 Component.translatable("ctccore.mastery.xp_rule").withStyle(ChatFormatting.GRAY))));
@@ -263,10 +267,9 @@ public class ChipPanelScreen extends Screen {
             any = true;
             boolean sel = t == focus;
             final int ord = t.ordinal();
-            g.fill(x, y - 2, x + 18, y + 16, sel ? 0xFF6FE3FF : 0xFF404048);
-            g.fill(x + 1, y - 1, x + 17, y + 15, 0xFF262630);
+            CtcUi.socket(g, x - 1, y - 3, 20, sel ? 0xFF6FE3FF : 0);
             g.renderItem(new ItemStack(CtcCore.CHIP_ITEMS.get(t).get()), x + 1, y - 1);
-            if (!fo) g.fill(x + 1, y - 1, x + 17, y + 15, 0x90000000);
+            if (!fo) g.fill(x + 2, y, x + 16, y + 14, 0x90000000);
             hits.add(new Hit(x, y - 2, 18, 18, fo ? () -> send(MAIN, ChipPanel.FOCUS, sel ? -1 : ord) : () -> {}, List.of(
                     Component.translatable("item.ctccore." + t.id + "_chip").withStyle(st -> st.withColor(t.color)),
                     Component.translatable(fo ? "ctccore.mastery.focus_tip" : "ctccore.mastery.needs", Mastery.FOCUS).withStyle(ChatFormatting.GRAY))));
@@ -278,7 +281,9 @@ public class ChipPanelScreen extends Screen {
         int[] rows = { 1, 3, 5, 7, 8, 10 };
         for (int need : rows) {
             boolean open = lvl >= need;
-            g.drawString(font, Component.translatable("ctccore.mastery.row", need), left + 8, y + 3, open ? 0xFFE8C860 : 0xFF606068, false);
+            CtcUi.row(g, left + 2, y - 2, W - 4, 18);
+            CtcUi.header(g, left + 4, y, 28, 12);
+            g.drawString(font, Component.translatable("ctccore.mastery.row", need), left + 9, y + 2, open ? 0xFFFFE6A0 : 0xFF707078, open);
             x = left + 34;
             for (Mastery.Perk perk : Mastery.Perk.values()) {
                 if (perk.unlock != need) continue;
@@ -349,7 +354,7 @@ public class ChipPanelScreen extends Screen {
         for (int i : ARMORY_SLOTS) {
             ItemStack s = p.getItemBySlot(ChipPanel.SLOTS[i]);
             boolean weaponRow = i == MAIN;
-            g.fill(left + 4, y, left + W - 4, y + rowH - 3, 0xFF20202A);
+            CtcUi.row(g, left + 2, y, W - 4, rowH - 2);
             g.drawString(font, SLOT_NAMES[i], left + 8, y + 3, 0xFF707080, false);
             if (s.isEmpty() || !CombatMastery.gear(s) || weaponRow && !CombatMastery.weapon(s)) {
                 g.drawString(font, Component.translatable(weaponRow ? "ctccore.armory.no_weapon" : "ctccore.armory.no_armor"), left + 60, y + 14, 0xFF606068, false);
@@ -357,6 +362,7 @@ public class ChipPanelScreen extends Screen {
                 continue;
             }
             int lvl = CombatMastery.level(s);
+            CtcUi.socket(g, left + 8, y + 14, 20, 0);
             g.renderItem(s, left + 10, y + 16);
             String name = s.getHoverName().getString();
             if (font.width(name) > 110) name = font.plainSubstrByWidth(name, 106) + "..";
@@ -390,8 +396,7 @@ public class ChipPanelScreen extends Screen {
             int from = CombatMastery.XP[lvl - 1];
             int bx = left + 190, bw = W - 200;
             float part = next == 0 ? 1f : (xp - from) / (float) Math.max(1, next - from);
-            g.fill(bx, y + 4, bx + bw, y + 10, 0xFF000000);
-            g.fill(bx + 1, y + 5, bx + 1 + Math.round((bw - 2) * Math.max(0, Math.min(1, part))), y + 9, next == 0 ? 0xFFC77DFF : 0xFF7FE07F);
+            CtcUi.bar(g, bx, y + 3, bw, 8, part, next == 0 ? 0xFFB07CFF : 0xFF7FE07F);
             hits.add(new Hit(bx, y + 3, bw, 8, () -> {}, List.of(next == 0
                     ? Component.translatable("ctccore.armory.coming_soon").withStyle(ChatFormatting.LIGHT_PURPLE)
                     : Component.translatable("ctccore.mastery.tip_xp", xp, next),
@@ -401,8 +406,8 @@ public class ChipPanelScreen extends Screen {
             for (int l = 1; l <= CombatMastery.MAX; l++) {
                 boolean have = lvl >= l, soon = l > CombatMastery.CAP_NOW;
                 int col = have ? 0xFF3FB950 : soon ? 0xFF3A3248 : 0xFF505058;
-                g.fill(x, y + 16, x + 15, y + 31, col);
-                g.fill(x + 1, y + 17, x + 14, y + 30, have ? 0xFF1E3A24 : 0xFF202028);
+                CtcUi.socket(g, x, y + 15, 16, have ? 0xFF3FB950 : soon ? 0xFF5A4A78 : 0);
+                if (have) g.fill(x + 3, y + 18, x + 13, y + 28, 0x603FB950);
                 String n = String.valueOf(l);
                 g.drawString(font, n, x + 8 - font.width(n) / 2, y + 20, have ? 0xFFFFFFFF : soon ? 0xFF6A5A80 : 0xFF808090, false);
                 List<Component> tip = new ArrayList<>();
@@ -435,10 +440,9 @@ public class ChipPanelScreen extends Screen {
             boolean sel = t == pickA || t == pickB;
             // 2.7.1: with one chip picked, the chips it has a combo with light up
             boolean combo = pickA != null && pickB == null && t != pickA && Combos.find(pickA, t) != null;
-            g.fill(x, y, x + 20, y + 20, sel ? 0xFFE8C860 : combo ? 0xFF3FD6B0 : 0xFF404050);
-            g.fill(x + 1, y + 1, x + 19, y + 19, 0xFF262630);
+            CtcUi.socket(g, x, y, 20, sel ? 0xFFE8C860 : combo ? 0xFF3FD6B0 : 0);
             g.renderItem(new ItemStack(CtcCore.CHIP_ITEMS.get(t).get()), x + 2, y + 2);
-            if (pickA != null && pickB == null && t != pickA && !combo) g.fill(x + 1, y + 1, x + 19, y + 19, 0x80000000);   // no combo: dimmed
+            if (pickA != null && pickB == null && t != pickA && !combo) g.fill(x + 3, y + 3, x + 17, y + 17, 0x80000000);   // no combo: dimmed
             hits.add(new Hit(x, y, 20, 20, () -> pick(t), combo
                     ? List.of(Component.translatable("item.ctccore." + t.id + "_chip").withStyle(st -> st.withColor(t.color)),
                             Component.literal("Has a combo, click to see it").withStyle(ChatFormatting.AQUA))
@@ -457,6 +461,7 @@ public class ChipPanelScreen extends Screen {
             ty += 17;
         }
         int tw = W - 16, bottom = top + h - 6;
+        CtcUi.inset(g, left + 4, ty - 2, W - 8, Math.max(10, bottom - ty + 4));   // 2.8: the text sits on a recessed plate
         List<FormattedCharSequence> lines = new ArrayList<>();
         List<Integer> colors = new ArrayList<>();
         if (pickA == null) {
