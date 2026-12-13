@@ -102,7 +102,6 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
         return defaultBlockState().setValue(HORIZONTAL_FACING, ctx.getHorizontalDirection().getOpposite());
     }
 
-    @Override
     /** 2.8: a shaft placed against the other pair of sides turns the drill a quarter, so its output faces that shaft. */
     @Override
     public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos from, boolean moving) {
