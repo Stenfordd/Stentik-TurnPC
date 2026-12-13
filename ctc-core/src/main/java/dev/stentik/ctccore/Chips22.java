@@ -197,6 +197,10 @@ public final class Chips22 {
             p.level().playSound(null, target.blockPosition(), SoundEvents.TRIDENT_THUNDER.value(), SoundSource.PLAYERS, 0.3f, 2f);
         }
         if (lvl(p, LEGS, ChipType.MARTIAN) > 0 && now >= data.getLong("ctcBerserkOff")) amount *= 1 + 0.5f * (1 - p.getHealth() / p.getMaxHealth());
+        if (lvl(p, LEGS, ChipType.LUNAR) > 0 && !p.onGround() && p.fallDistance > 0.5f) {   // 2.8 Plunge Strike: a hit while falling +30 %
+            amount *= 1.3f;
+            if (p.level() instanceof ServerLevel s) s.sendParticles(ParticleTypes.CRIT, target.getX(), target.getY() + target.getBbHeight() * 0.7, target.getZ(), 14, 0.3, 0.3, 0.3, 0.25);
+        }
         if (Gear.of(weapon) == Gear.WEAPON) amount = Combos.weaponHit(p, weapon, target, amount, data.getInt("ctcCombo"), backlash);
 
         String w = id(weapon);

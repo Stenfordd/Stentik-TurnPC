@@ -91,9 +91,13 @@ public final class ArmorChips {
             return 0;
         }
         if ((n = lvl(target, HEAD, ChipType.IRON)) >= 2 && src.is(DamageTypeTags.IS_EXPLOSION)) amount *= 1 - 0.1f * n;
-        if ((n = lvl(target, CHEST, ChipType.MERCURY)) > 0
-                && (src.is(DamageTypes.MAGIC) || src.is(DamageTypes.INDIRECT_MAGIC) || src.is(DamageTypes.DRAGON_BREATH)))
-            amount *= Math.max(0.2f, 1 - 0.2f * n);
+        // 2.8: Mercury chest is the Quicksilver Mirror now (effects below); magic resistance went to Armor Mastery
+        // 2.8: Copper boots - lightning does nothing and charges you up instead
+        if (lvl(target, FEET, ChipType.COPPER) > 0 && src.is(DamageTypes.LIGHTNING_BOLT)) {
+            fx(target, MobEffects.MOVEMENT_SPEED, 200, 1);
+            event.setCanceled(true);
+            return 0;
+        }
         if (Chips.anyArmor(target, ChipType.GUARDIAN)) amount *= 0.75f;
 
         // chest: payback on the attacker (only for real attackers, not for thorns loops)
@@ -109,6 +113,7 @@ public final class ArmorChips {
             if ((n = lvl(target, CHEST, ChipType.GRAVITY)) > 0)   // heavy: attackers bounce off you
                 attacker.knockback(0.5 + 0.2 * n, target.getX() - attacker.getX(), target.getZ() - attacker.getZ());
             if ((n = lvl(target, CHEST, ChipType.MARTIAN)) > 0) fx(attacker, MobEffects.WEAKNESS, 60, n - 1);
+            if (lvl(target, LEGS, ChipType.GRAVITY) > 0) ArmorChips28.gravityWell(target);   // 2.8: 15 %: pulls the mobs around into a heap
             if (lvl(target, CHEST, ChipType.DUST) > 0) WeaponChips28.dustCloud(target);   // 2.8: a dust cloud, you vanish (18 s)
             if ((n = lvl(target, CHEST, ChipType.ACID)) > 0) fx(attacker, MobEffects.POISON, 60, n - 1);
             if (Chips.anyArmor(target, ChipType.IGNIS)) attacker.igniteForSeconds(4);
@@ -201,6 +206,16 @@ public final class ArmorChips {
         if (eff.is(MobEffects.DIG_SLOWDOWN.unwrapKey().get()) && lvl(e, HEAD, ChipType.DUST) > 0) deny = true;
         if (eff.is(MobEffects.POISON.unwrapKey().get()) && lvl(e, HEAD, ChipType.ACID) > 0) deny = true;
         if (eff.is(MobEffects.WITHER.unwrapKey().get()) && lvl(e, LEGS, ChipType.ACID) > 0) deny = true;
+        if (!deny && lvl(e, CHEST, ChipType.MERCURY) > 0 && ArmorChips28.mirror(e, event.getEffectInstance())) {   // 2.8 Quicksilver Mirror
+            deny = true;
+            MobEffectInstance in = event.getEffectInstance();
+            READDING.set(true);
+            try {
+                e.addEffect(new MobEffectInstance(in.getEffect(), Math.max(1, in.getDuration() / 2), in.getAmplifier(), in.isAmbient(), in.isVisible(), in.showIcon()));
+            } finally {
+                READDING.set(false);
+            }
+        }
         int n;
         if (eff.is(MobEffects.MOVEMENT_SLOWDOWN.unwrapKey().get()) && (n = lvl(e, FEET, ChipType.IRON)) > 0) {
             deny = true;
@@ -245,12 +260,7 @@ public final class ArmorChips {
             if (piece.equals("legs")) {
                 EquipmentSlotGroup g = EquipmentSlotGroup.LEGS;
                 switch (en.getKey()) {
-                    case IRON -> put(event, Attributes.KNOCKBACK_RESISTANCE, mod("iron_legs", 0.1 * n, add), g);
-                    case TERRA -> put(event, Attributes.MAX_HEALTH, mod("terra_legs", 2.0 * n, add), g);
-                    case GRAVITY -> {
-                        put(event, Attributes.BLOCK_INTERACTION_RANGE, mod("gravity_legs_block", 0.5 * n, add), g);
-                        put(event, Attributes.ENTITY_INTERACTION_RANGE, mod("gravity_legs_entity", 0.5 * n, add), g);
-                    }
+                    // 2.8: iron (knockback), terra (health) and gravity (reach) legs are mechanics now (ArmorChips28), the stats are in Armor Mastery
                     case DUST -> put(event, Attributes.SNEAKING_SPEED, mod("dust_legs", 0.2 * n, mul), g);
                     default -> { }
                 }
@@ -258,8 +268,7 @@ public final class ArmorChips {
                 EquipmentSlotGroup g = EquipmentSlotGroup.FEET;
                 switch (en.getKey()) {
                     case COPPER -> {
-                        put(event, Attributes.STEP_HEIGHT, mod("copper_boots_step", 0.5, add), g);
-                        put(event, Attributes.MOVEMENT_SPEED, mod("copper_boots", 0.05 * n, mul), g);
+                        put(event, Attributes.STEP_HEIGHT, mod("copper_boots_step", 0.5, add), g);   // 2.8: the speed went to Armor Mastery
                     }
                     default -> { }
                 }
@@ -294,7 +303,7 @@ public final class ArmorChips {
         }
         if ((n = lvl(p, CHEST, ChipType.FLARE)) > 0 && level.isDay() && level.canSeeSky(p.blockPosition())) fx(p, MobEffects.REGENERATION, 100, n - 1);
         if (lvl(p, LEGS, ChipType.EMBER) > 0 && p.isOnFire()) fx(p, MobEffects.DAMAGE_BOOST, 60, 0);
-        if ((n = lvl(p, LEGS, ChipType.LUNAR)) > 0) fx(p, MobEffects.JUMP, 100, n - 1);
+        // 2.8: Lunar legs give Plunge Strike (Chips22) instead of Jump Boost
         if (lvl(p, LEGS, ChipType.MERCURY) > 0 && p.isInWater()) fx(p, MobEffects.DOLPHINS_GRACE, 60, 0);
         BlockState below = level.getBlockState(p.blockPosition().below());
         if ((n = lvl(p, FEET, ChipType.TERRA)) > 0 && below.is(BlockTags.DIRT) && p.getHealth() < p.getMaxHealth()) p.heal(0.5f * n);
@@ -321,6 +330,7 @@ public final class ArmorChips {
         boolean air = !p.onGround() && !p.isInWater() && !p.getAbilities().flying && !p.isPassenger() && !p.isFallFlying();
 
         if (lvl(p, CHEST, ChipType.LUNAR) > 0 && air && p.isShiftKeyDown() && p.getDeltaMovement().y < -0.1) fx(p, MobEffects.SLOW_FALLING, 10, 0);
+        if (p.isSprinting() && lvl(p, LEGS, ChipType.IRON) > 0) ArmorChips28.shoulderBash(p);   // 2.8
         if ((n = lvl(p, FEET, ChipType.GRAVITY)) > 0) {
             if (data.getBoolean("ctcPound")) {
                 data.putFloat("ctcPoundH", Math.max(data.getFloat("ctcPoundH"), p.fallDistance));
