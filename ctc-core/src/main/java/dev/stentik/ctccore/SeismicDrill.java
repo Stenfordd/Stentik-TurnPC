@@ -373,6 +373,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
             }
             if (t % 20 == 0) second();
             if (state == RUNNING && wave < WAVES && t >= wave * WAVE_TICKS + 40) {
+                if (wave > 0) CombatMastery.drillXp(sl(), worldPosition, fighters, CombatMastery.WAVE_XP, Rifts.place(sl()));   // 2.8: a wave held
                 spawnWave(wave);
                 wave++;
                 setChanged();
@@ -496,6 +497,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
             l.playSound(null, worldPosition, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.BLOCKS, 1f, 1f);
             say("Run complete! Open the Supply Crate. Sneak + right-click the drill within 30 s to Push Your Luck: one more hard wave for a jackpot.", ChatFormatting.GREEN);
             for (UUID u : fighters) if (l.getPlayerByUUID(u) instanceof ServerPlayer p) Seismic.advancement(p, "drill_defended");
+            CombatMastery.drillXp(l, worldPosition, fighters, CombatMastery.CHAMPION_XP, Rifts.place(l));   // 2.8: the champion fell
             updateGeneratedRotation();
             sendData();
             setChanged();

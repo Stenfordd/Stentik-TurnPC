@@ -8,6 +8,7 @@ import dev.stentik.ctccore.ChipToolMenu;
 import dev.stentik.ctccore.ChipType;
 import dev.stentik.ctccore.Chips;
 import dev.stentik.ctccore.Combos;
+import dev.stentik.ctccore.CombatMastery;
 import dev.stentik.ctccore.CtcCore;
 import dev.stentik.ctccore.GatherEvents;
 import dev.stentik.ctccore.Gear;
@@ -31,7 +32,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public class ChipPanelScreen extends Screen {
     private static final int W = 320, ROW = 24, SET = 16, MAIN = 4;
     private static final String[] SLOT_NAMES = { "Head", "Chest", "Legs", "Feet", "Main hand", "Off hand" };
-    private static final String[] TABS = { "gear", "mastery", "codex" };
+    private static final String[] TABS = { "gear", "mastery", "armory", "codex" };
     private static int tab;
     private static ChipType pickA, pickB;
     private static int codexLvl = 1;
@@ -106,7 +107,8 @@ public class ChipPanelScreen extends Screen {
         if (minecraft.player == null) return;
         switch (tab) {
             case 1 -> mastery(g);
-            case 2 -> codex(g);
+            case 2 -> armory(g);
+            case 3 -> codex(g);
             default -> gear(g);
         }
         for (Hit hit : hits) {
@@ -335,6 +337,86 @@ public class ChipPanelScreen extends Screen {
                     Component.translatable("ctccore.mastery.respec_tip"));
     }
 
+    // ================================================================== 2.8 Armory tab: Weapon and Armor Mastery
+
+    private static final int[] ARMORY_SLOTS = { MAIN, 0, 1, 2, 3 };
+
+    private void armory(GuiGraphics g) {
+        var p = minecraft.player;
+        int rowH = 40, h = 30 + ARMORY_SLOTS.length * rowH + 14;
+        int top = frame(g, h), left = (width - W) / 2;
+        int y = top + 22;
+        for (int i : ARMORY_SLOTS) {
+            ItemStack s = p.getItemBySlot(ChipPanel.SLOTS[i]);
+            boolean weaponRow = i == MAIN;
+            g.fill(left + 4, y, left + W - 4, y + rowH - 3, 0xFF20202A);
+            g.drawString(font, SLOT_NAMES[i], left + 8, y + 3, 0xFF707080, false);
+            if (s.isEmpty() || !CombatMastery.gear(s) || weaponRow && !CombatMastery.weapon(s)) {
+                g.drawString(font, Component.translatable(weaponRow ? "ctccore.armory.no_weapon" : "ctccore.armory.no_armor"), left + 60, y + 14, 0xFF606068, false);
+                y += rowH;
+                continue;
+            }
+            int lvl = CombatMastery.level(s);
+            g.renderItem(s, left + 10, y + 16);
+            String name = s.getHoverName().getString();
+            if (font.width(name) > 110) name = font.plainSubstrByWidth(name, 106) + "..";
+            g.drawString(font, name, left + 30, y + 14, lvl > 0 ? 0xFF000000 | Mastery.COLORS[lvl] : 0xFFFFFFFF, false);
+            final int slot = i;
+            if (!CombatMastery.awake(s)) {
+                int[] t = CombatMastery.trial(s);
+                if (t == null) {
+                    button(g, left + 30, y + 24, Component.translatable("ctccore.armory.awaken"), 0xFFE8C860, () -> send(slot, ChipPanel.AWAKEN, 0),
+                            Component.translatable("ctccore.armory.awaken").withStyle(ChatFormatting.GOLD),
+                            Component.translatable("ctccore.armory.awaken_tip", CombatMastery.TRIAL, CombatMastery.TRIAL, CombatMastery.TRIAL).withStyle(ChatFormatting.GRAY));
+                } else {
+                    String[] kinds = { "Zombies", "Skeletons", "Spiders" };
+                    int x = left + 30;
+                    for (int k = 0; k < 3; k++) {
+                        boolean done = t[k] >= CombatMastery.TRIAL;
+                        String txt = kinds[k] + " " + t[k] + "/" + CombatMastery.TRIAL;
+                        g.drawString(font, txt, x, y + 27, done ? 0xFF7FE07F : 0xFFC0C0D0, false);
+                        x += font.width(txt) + 10;
+                    }
+                    hits.add(new Hit(left + 30, y + 25, x - left - 30, 10, () -> {}, List.of(
+                            Component.translatable("ctccore.armory.trial").withStyle(ChatFormatting.GOLD),
+                            Component.translatable("ctccore.armory.trial_tip").withStyle(ChatFormatting.GRAY))));
+                }
+                y += rowH;
+                continue;
+            }
+            // level, XP bar, and the ten perk badges
+            g.drawString(font, Component.translatable("ctccore.mastery.level", lvl), left + 150, y + 3, 0xFFE8C860, false);
+            int xp = CombatMastery.xp(s), next = CombatMastery.next(s);
+            int from = CombatMastery.XP[lvl - 1];
+            int bx = left + 190, bw = W - 200;
+            float part = next == 0 ? 1f : (xp - from) / (float) Math.max(1, next - from);
+            g.fill(bx, y + 4, bx + bw, y + 10, 0xFF000000);
+            g.fill(bx + 1, y + 5, bx + 1 + Math.round((bw - 2) * Math.max(0, Math.min(1, part))), y + 9, next == 0 ? 0xFFC77DFF : 0xFF7FE07F);
+            hits.add(new Hit(bx, y + 3, bw, 8, () -> {}, List.of(next == 0
+                    ? Component.translatable("ctccore.armory.coming_soon").withStyle(ChatFormatting.LIGHT_PURPLE)
+                    : Component.translatable("ctccore.mastery.tip_xp", xp, next),
+                    Component.translatable("ctccore.armory.xp_rule").withStyle(ChatFormatting.GRAY))));
+            String pre = CombatMastery.weapon(s) ? "ctccore.wperk." : "ctccore.aperk.";
+            int x = left + 150;
+            for (int l = 1; l <= CombatMastery.MAX; l++) {
+                boolean have = lvl >= l, soon = l > CombatMastery.CAP_NOW;
+                int col = have ? 0xFF3FB950 : soon ? 0xFF3A3248 : 0xFF505058;
+                g.fill(x, y + 16, x + 15, y + 31, col);
+                g.fill(x + 1, y + 17, x + 14, y + 30, have ? 0xFF1E3A24 : 0xFF202028);
+                String n = String.valueOf(l);
+                g.drawString(font, n, x + 8 - font.width(n) / 2, y + 20, have ? 0xFFFFFFFF : soon ? 0xFF6A5A80 : 0xFF808090, false);
+                List<Component> tip = new ArrayList<>();
+                tip.add(Component.translatable("ctccore.mastery.row", l).withStyle(ChatFormatting.GOLD));
+                tip.add(Component.translatable(pre + l).withStyle(ChatFormatting.GRAY));
+                if (soon) tip.add(Component.translatable("ctccore.armory.coming_soon").withStyle(ChatFormatting.LIGHT_PURPLE));
+                hits.add(new Hit(x, y + 16, 15, 15, () -> {}, tip));
+                x += 16;
+            }
+            y += rowH;
+        }
+        g.drawCenteredString(font, Component.translatable("ctccore.armory.hint"), width / 2, top + h - 11, 0xFF707080);
+    }
+
     // ================================================================== Codex tab
 
     private static final List<ChipType> CODEX = new ArrayList<>();
@@ -446,7 +528,7 @@ public class ChipPanelScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double dx, double dy) {
-        if (tab == 2) {
+        if (tab == 3) {
             scroll = Math.max(0, scroll - (int) Math.signum(dy));
             return true;
         }
