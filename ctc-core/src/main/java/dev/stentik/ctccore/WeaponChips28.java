@@ -59,6 +59,7 @@ final class WeaponChips28 {
         for (int i = 0; i < Math.min(count, list.size()); i++) {
             LivingEntity m = list.get(i);
             line(s, mid(from), mid(m), ParticleTypes.ELECTRIC_SPARK, 8);
+            Fx.shot(s, Fx.Shape.BOLT, mid(from), mid(m), 1f, 0xFFF5D040, 6);
             strike(attacker, m, dmg);
             ChipEvents.effect(m, net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 20, 6);
             from = m;
@@ -82,6 +83,8 @@ final class WeaponChips28 {
             m.igniteForSeconds(4);
         }
         if (p.level() instanceof ServerLevel s) {
+            Fx.at(s, Fx.Shape.RING, target.position(), (float) r, 0xFFFF7A2A, 12);
+            Fx.at(s, Fx.Shape.SPHERE, target.position().add(0, 0.5, 0), (float) r * 0.7f, 0xC0FF5A1A, 10);
             for (int i = 0; i < 36; i++) {
                 double a = i * Math.PI * 2 / 36;
                 s.sendParticles(ParticleTypes.FLAME, target.getX() + Math.cos(a) * r * 0.8, target.getY() + 0.2, target.getZ() + Math.sin(a) * r * 0.8,
@@ -90,7 +93,7 @@ final class WeaponChips28 {
             s.sendParticles(ParticleTypes.LAVA, target.getX(), target.getY() + 0.5, target.getZ(), 8, 0.4, 0.2, 0.4, 0);
         }
         p.level().playSound(null, target.blockPosition(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.9f, 0.8f);
-        Momentum.text(p, big ? "Inferno nova!" : "Fire nova!", 0xFF6A2A);
+        Momentum.burst(p, ChipType.EMBER, big ? "Inferno Nova!" : "Fire Nova!", 0xFF6A2A, big ? 6 : 3);
     }
 
     /** Martian: thermite also burns fire-immune mobs (1 + 0.5/level every second for 4 s) and takes 2 armor for 4 s. */
@@ -104,8 +107,10 @@ final class WeaponChips28 {
                 if (!target.isAlive()) return;
                 target.invulnerableTime = 0;
                 target.hurt(typed(attacker, DamageTypes.MAGIC), dmg);
-                if (target.level() instanceof ServerLevel s)
+                if (target.level() instanceof ServerLevel s) {
                     s.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, target.getX(), target.getY() + target.getBbHeight() / 2, target.getZ(), 8, 0.3, 0.4, 0.3, 0.02);
+                    Fx.at(s, Fx.Shape.SPHERE, mid(target), target.getBbWidth() + 0.4f, 0xA03AE0FF, 10);
+                }
             });
         }
     }
@@ -127,6 +132,8 @@ final class WeaponChips28 {
                     s.sendParticles(new DustParticleOptions(new Vector3f(0.85f, 0.88f, 0.95f), 1.2f), target.getX(), target.getY() + target.getBbHeight() / 2,
                             target.getZ(), 14, 0.35, 0.4, 0.35, 0);
                 target.level().playSound(null, target.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.6f, 1.6f);
+                if (target.level() instanceof ServerLevel s) Fx.shot(s, Fx.Shape.ARC, mid(target).add(attacker.getLookAngle().scale(-1)), attacker.getLookAngle(), 1.4f, 0xFFD8E0F0, 7);
+                if (attacker instanceof Player p) Momentum.burst(p, ChipType.MERCURY, "Double Strike!", 0xD8E0F0, 1);
             });
         }
         return amount;
@@ -171,9 +178,10 @@ final class WeaponChips28 {
         if (attacker.level() instanceof ServerLevel s) {
             line(s, from.add(0, -0.3, 0), to, new DustParticleOptions(new Vector3f(0.35f, 0.9f, 0.8f), 1.6f), 40);
             line(s, from.add(0, -0.3, 0), to, ParticleTypes.END_ROD, 12);
+            Fx.shot(s, Fx.Shape.BEAM, from.add(0, -0.3, 0), to, 0.7f, 0xFF5FE0C8, 10);
         }
         attacker.level().playSound(null, attacker.blockPosition(), SoundEvents.GUARDIAN_ATTACK, SoundSource.PLAYERS, 1f, 1.2f);
-        if (attacker instanceof Player p) Momentum.text(p, "Guardian beam!", 0x5FE0C8);
+        if (attacker instanceof Player p) Momentum.burst(p, ChipType.GUARDIAN, "Guardian Beam!", 0x5FE0C8, 4);
     }
 
     /** Dust (Mars): a sandstorm - the target and enemies within 3 blocks are blinded, slowed and deal 25 % less (4 s). */
@@ -188,6 +196,11 @@ final class WeaponChips28 {
         if (target.level() instanceof ServerLevel s) {
             var sand = new DustParticleOptions(new Vector3f(0.82f, 0.45f, 0.25f), 2.0f);
             s.sendParticles(sand, target.getX(), target.getY() + 0.8, target.getZ(), 40, 1.5 + n * 0.5, 0.6, 1.5 + n * 0.5, 0.05);
+            Fx.at(s, Fx.Shape.VORTEX, target.position(), 2f + n, 0xC0D27840, 40);
+        }
+        if (attacker instanceof Player p && p.level().getGameTime() - p.getPersistentData().getLong("ctcSandAt") > 40) {
+            p.getPersistentData().putLong("ctcSandAt", p.level().getGameTime());
+            Momentum.burst(p, ChipType.DUST, "Sandstorm: blinded and weakened", 0xD27840, 0);
         }
     }
 
@@ -205,5 +218,7 @@ final class WeaponChips28 {
         if (target.level() instanceof ServerLevel s)
             s.sendParticles(new DustParticleOptions(new Vector3f(0.82f, 0.45f, 0.25f), 2.5f), target.getX(), target.getY() + 1, target.getZ(), 60, 1.2, 0.8, 1.2, 0.05);
         target.level().playSound(null, target.blockPosition(), SoundEvents.SAND_BREAK, SoundSource.PLAYERS, 1f, 0.6f);
+        if (target.level() instanceof ServerLevel s) Fx.at(s, Fx.Shape.SPHERE, target.position().add(0, 1, 0), 3f, 0xB0D27840, 16);
+        if (target instanceof Player p) Momentum.burst(p, ChipType.DUST, "Dust Cloud: you vanish", 0xD27840, 0);
     }
 }

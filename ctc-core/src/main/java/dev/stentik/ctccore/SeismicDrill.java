@@ -501,6 +501,8 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
             champion = null;
             hideBar();
             say(why, ChatFormatting.RED);
+            for (ServerPlayer pl : sl().players())
+                if (pl.distanceToSqr(centre()) < 80 * 80) Momentum.burst(pl, null, "THE DRILL IS LOST", 0xE04040, 4);
             updateGeneratedRotation();
             sendData();
             setChanged();
@@ -508,6 +510,9 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
 
         private void succeed() {
             ServerLevel l = sl();
+            Fx.at(l, Fx.Shape.RING, Vec3.atBottomCenterOf(worldPosition), 30f, 0xFF7FE07F, 40);
+            for (ServerPlayer pl : l.players())
+                if (pl.distanceToSqr(centre()) < 80 * 80) Momentum.burst(pl, null, "RIFT SEALED - DRILL DEFENDED", 0x7FE07F, 3);
             despawnMobs();
             Rifts.Rift rift = Rifts.at(l, worldPosition.below());
             if (rift != null) Rifts.used(l, rift);
@@ -590,6 +595,13 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
                 elites = (int) Math.round(2 * scale);
             }
             String place = Rifts.place(l);
+            // 2.8: the wave arrives with a red shock ring over the rift, and a wave banner on everybody's HUD
+            Vec3 c0 = Vec3.atBottomCenterOf(worldPosition);
+            Fx.at(l, Fx.Shape.RING, c0, 22f, 0xFFE04040, 30);
+            Fx.at(l, Fx.Shape.PILLAR, c0, 1.5f, 0xFFB04DFF, 12);
+            for (ServerPlayer pl : l.players())
+                if (pl.distanceToSqr(centre()) < 80 * 80)
+                    Momentum.burst(pl, null, bonus ? "BONUS WAVE" : last ? "FINAL WAVE " + (k + 1) + "/" + WAVES : "WAVE " + (k + 1) + "/" + WAVES, 0xE04040, last ? 6 : 3);
             for (int i = 0; i < swarm; i++) spawn(pick(l.random, place.equals("moon") ? new EntityType<?>[] { EntityType.ZOMBIE, EntityType.STRAY, EntityType.SPIDER }
                     : new EntityType<?>[] { EntityType.ZOMBIE, EntityType.HUSK, EntityType.SPIDER }), 12, 22, tier, 0, null);
             // 2.8 Phase 2: Drill Breakers, Rift Disruptors (half of the snipers) and the Siege Warden when GeckoLib is there
@@ -606,6 +618,10 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
                         geo ? 2 : 3, Seismic.CHAMPION);
                 if (champ != null) {
                     champion = champ.getUUID();
+                    Fx.at(l, Fx.Shape.PILLAR, champ.position(), 2.5f, 0xFFFFB030, 16);
+                    Fx.at(l, Fx.Shape.RING, champ.position(), 6f, 0xFFFFB030, 20);
+                    for (ServerPlayer pl : l.players())
+                        if (pl.distanceToSqr(centre()) < 80 * 80) Momentum.burst(pl, null, "THE CHAMPION ARRIVES", 0xFFB030, 5);
                     var hp = champ.getAttribute(Attributes.MAX_HEALTH);
                     if (hp != null) {
                         hp.addPermanentModifier(new AttributeModifier(CtcCore.id("rift_champion"), champ instanceof CtcGeoMob ? (bonus ? 0.5 : 0) + 0.2 * (tier - 1)

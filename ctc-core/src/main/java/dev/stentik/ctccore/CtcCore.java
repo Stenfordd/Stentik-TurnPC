@@ -301,6 +301,8 @@ public class CtcCore {
         r.playToServer(ChipToolMenu.Open.TYPE, ChipToolMenu.Open.CODEC, ChipToolMenu::handleOpen);
         r.playToServer(ChipPanel.Action.TYPE, ChipPanel.Action.CODEC, ChipPanel::handleAction);
         r.playToClient(ChipPanel.Counter.TYPE, ChipPanel.Counter.CODEC, ChipPanel::handleCounter);
+        r.playToClient(Fx.Shot.TYPE, Fx.Shot.CODEC, Fx::handleShot);
+        r.playToClient(Fx.Hud.TYPE, Fx.Hud.CODEC, Fx::handleHud);
         r.playToClient(ChipPanel.OreScan.TYPE, ChipPanel.OreScan.CODEC, ChipPanel::handleOreScan);
         r.playToServer(Mastery.Ability.TYPE, Mastery.Ability.CODEC, Mastery::handleAbility);
     }

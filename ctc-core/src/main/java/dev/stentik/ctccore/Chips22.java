@@ -199,7 +199,12 @@ public final class Chips22 {
         if (lvl(p, LEGS, ChipType.MARTIAN) > 0 && now >= data.getLong("ctcBerserkOff")) amount *= 1 + 0.5f * (1 - p.getHealth() / p.getMaxHealth());
         if (lvl(p, LEGS, ChipType.LUNAR) > 0 && !p.onGround() && p.fallDistance > 0.5f) {   // 2.8 Plunge Strike: a hit while falling +30 %
             amount *= 1.3f;
-            if (p.level() instanceof ServerLevel s) s.sendParticles(ParticleTypes.CRIT, target.getX(), target.getY() + target.getBbHeight() * 0.7, target.getZ(), 14, 0.3, 0.3, 0.3, 0.25);
+            if (p.level() instanceof ServerLevel s) {
+                s.sendParticles(ParticleTypes.CRIT, target.getX(), target.getY() + target.getBbHeight() * 0.7, target.getZ(), 14, 0.3, 0.3, 0.3, 0.25);
+                Fx.at(s, Fx.Shape.RING, target.position(), 3f, 0xFFC9D7FF, 10);
+                Fx.shot(s, Fx.Shape.BEAM, p.position().add(0, 3, 0), target.position().add(0, target.getBbHeight() / 2, 0), 0.5f, 0xC0C9D7FF, 6);
+            }
+            Momentum.burst(p, ChipType.LUNAR, "Plunge Strike!", 0xC9D7FF, 5);
         }
         if (Gear.of(weapon) == Gear.WEAPON) amount = Combos.weaponHit(p, weapon, target, amount, data.getInt("ctcCombo"), backlash);
 
@@ -498,7 +503,7 @@ public final class Chips22 {
         if (same < 3) return;
         int dur = (int) Math.min(600, event.getDuration() * Math.pow(1.8, same - 2));
         event.setDuration(dur);
-        if (!p.level().isClientSide) Momentum.text(p, "You're getting tired of this food...", 0xD9A066);
+        if (!p.level().isClientSide) p.displayClientMessage(net.minecraft.network.chat.Component.literal("You're getting tired of this food...").withStyle(s -> s.withColor(0xD9A066)), true);
     }
 
     @SubscribeEvent

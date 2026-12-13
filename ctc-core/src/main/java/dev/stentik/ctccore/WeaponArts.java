@@ -121,6 +121,7 @@ public final class WeaponArts {
             case SABER -> {
                 p.getPersistentData().putLong("ctcParry", l.getGameTime() + 8);
                 Vfx.one(l, Vfx.PARRY, p.getX() + p.getLookAngle().x * 0.8, p.getY() + 1.2, p.getZ() + p.getLookAngle().z * 0.8, 0, 0, 0);
+                Fx.at(l, Fx.Shape.SHIELD, p.position().add(p.getLookAngle().scale(0.6)).add(0, 1.2, 0), 0.8f, 0x90F0D27A, 8);
                 cooldown(p, 50);
                 sound(p, SoundEvents.SHIELD_BLOCK, 0.6f, 1.6f);
                 p.swing(InteractionHand.MAIN_HAND, true);
@@ -142,12 +143,18 @@ public final class WeaponArts {
                 sound(p, SoundEvents.BEACON_POWER_SELECT, 1f, 1.8f);
                 l.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.getX(), p.getY() + 1, p.getZ(), 30, 0.5, 0.8, 0.5, 0.2);
                 Vfx.swirl(l, Vfx.OVERCLOCK, p.position(), 1.2, 16, 2);
+                Fx.at(l, Fx.Shape.SPHERE, p.position().add(0, 1, 0), 4f, 0xC06FC8FF, 14);
+                Fx.at(l, Fx.Shape.RING, p.position(), 6f, 0xFF6FC8FF, 14);
+                Momentum.burst(p, null, "Overclock Surge!", 0x6FC8FF, 6);
             }
             case CLEAVER -> {
                 cooldown(p, 200);
                 sound(p, SoundEvents.WITHER_SHOOT, 1f, 0.6f);
                 Vec3 look = p.getLookAngle().multiply(1, 0, 1).normalize();
                 Vfx.ring(l, Vfx.CLEAVER, p.position().add(look.scale(1.5)).add(0, 0.2, 0), 0.5, 18, 0.35);
+                Fx.at(l, Fx.Shape.RING, p.position().add(look.scale(1.5)), 6f, 0xFF4A6A3A, 16);
+                Fx.shot(l, Fx.Shape.ARC, p.position().add(0, 0.6, 0), look, 3f, 0xFF2A2A2A, 10);
+                Momentum.burst(p, null, "Wither Shockwave!", 0x7A9A5A, 5);
                 for (int i = 1; i <= 5; i++)
                     l.sendParticles(WITHER, p.getX() + look.x * i, p.getY() + 0.3, p.getZ() + look.z * i, 8, 0.4 + i * 0.1, 0.1, 0.4 + i * 0.1, 0);
                 for (LivingEntity e : ahead(p, 5, 0.45)) {
@@ -161,6 +168,9 @@ public final class WeaponArts {
                 cooldown(p, 160);
                 sound(p, SoundEvents.BLAZE_SHOOT, 1f, 0.7f);
                 Vfx.swirl(l, Vfx.GLAIVE, p.position().add(0, 0.4, 0), 3.2, 24, 1.6);
+                Fx.at(l, Fx.Shape.VORTEX, p.position(), 3.4f, 0xE0FF7A2A, 24);
+                Fx.at(l, Fx.Shape.RING, p.position(), 3.6f, 0xFFFF9A3A, 14);
+                Momentum.burst(p, null, "Flame Whirlwind!", 0xFF8A3A, 3);
                 for (int a = 0; a < 24; a++) {
                     double ang = a * Math.PI / 12;
                     l.sendParticles(ParticleTypes.FLAME, p.getX() + Math.cos(ang) * 3.5, p.getY() + 0.8, p.getZ() + Math.sin(ang) * 3.5, 2, 0.1, 0.2, 0.1, 0.02);
@@ -180,6 +190,9 @@ public final class WeaponArts {
                 sound(p, SoundEvents.GENERIC_EXPLODE.value(), 0.7f, 1.2f);
                 l.sendParticles(ParticleTypes.EXPLOSION, p.getX(), p.getY() + 0.2, p.getZ(), 4, 1.5, 0.1, 1.5, 0);
                 Vfx.ring(l, Vfx.SLAM, p.position().add(0, 0.15, 0), 0.6, 20, 0.45);
+                Fx.at(l, Fx.Shape.RING, p.position(), 7f, 0xFFE05A3A, 18);
+                Fx.at(l, Fx.Shape.SPHERE, p.position(), 3f, 0xA0E05A3A, 10);
+                Momentum.burst(p, null, "Seismic Slam!", 0xE05A3A, 9);
                 List<LivingEntity> hit = mobs(p, 4.5).stream().filter(e -> e.distanceTo(p) <= 4.8).toList();
                 for (LivingEntity e : hit) {
                     e.push(0, 0.7, 0);
@@ -195,6 +208,9 @@ public final class WeaponArts {
                 sound(p, SoundEvents.ENDERMAN_TELEPORT, 0.6f, 0.6f);
                 Vec3 look = p.getLookAngle().multiply(1, 0, 1).normalize(), side = new Vec3(-look.z, 0, look.x);
                 for (double r = 2; r <= 6; r += 2) Vfx.arc(l, Vfx.CRESCENT, p.getEyePosition(), p.getLookAngle(), r, 7 + (int) r);
+                Fx.shot(l, Fx.Shape.ARC, p.getEyePosition().add(0, -0.4, 0), p.getLookAngle(), 3.5f, 0xFFB04DFF, 14);
+                Fx.shot(l, Fx.Shape.ARC, p.getEyePosition().add(0, -0.2, 0), p.getLookAngle(), 2.5f, 0xC0FFFFFF, 10);
+                Momentum.burst(p, null, "Abyssal Crescent!", 0xB04DFF, 5);
                 for (int i = 2; i <= 7; i++)
                     for (int k = -3; k <= 3; k++) {
                         Vec3 q = p.position().add(look.scale(i - Math.abs(k) * 0.3)).add(side.scale(k * (0.4 + i * 0.12)));
@@ -258,6 +274,8 @@ public final class WeaponArts {
                 float dmg = event.getAmount();
                 l.sendParticles(ParticleTypes.SWEEP_ATTACK, target.getX(), target.getY() + 1, target.getZ(), 3, 0.5, 0.2, 0.5, 0);
                 Vfx.arc(l, Vfx.RIPOSTE, p.getEyePosition(), p.getLookAngle(), 2.2, 9);
+                Fx.shot(l, Fx.Shape.ARC, p.getEyePosition().add(0, -0.4, 0), p.getLookAngle(), 2f, 0xFFF0D27A, 8);
+                Momentum.burst(p, null, "Riposte!", 0xF0D27A, 3);
                 ahead(p, 4, 0.4).stream().filter(e -> e != target).limit(3).forEach(e -> {
                     e.invulnerableTime = 0;
                     e.hurt(p.damageSources().playerAttack(p), dmg * 0.6f);
@@ -317,6 +335,7 @@ public final class WeaponArts {
             if (next == null) break;
             done.add(next);
             line(l, Vfx.TI_ARC.get(), cur.position().add(0, cur.getBbHeight() * 0.6, 0), next.position().add(0, next.getBbHeight() * 0.6, 0), 6);
+            Fx.shot(l, Fx.Shape.BOLT, cur.position().add(0, cur.getBbHeight() * 0.6, 0), next.position().add(0, next.getBbHeight() * 0.6, 0), 0.8f, 0xFF6FC8FF, 6);
             line(l, ParticleTypes.ELECTRIC_SPARK, cur.position().add(0, cur.getBbHeight() * 0.6, 0), next.position().add(0, next.getBbHeight() * 0.6, 0), 10);
             next.invulnerableTime = 0;
             next.hurt(p.damageSources().indirectMagic(p, p), dmg);
@@ -335,6 +354,8 @@ public final class WeaponArts {
             l.sendParticles(RED, x + (p.getRandom().nextDouble() - 0.5) * 0.4 * (i % 3), y + i * 0.5, z + (p.getRandom().nextDouble() - 0.5) * 0.4 * (i % 3), 2, 0.05, 0.1, 0.05, 0);
         l.sendParticles(ParticleTypes.ELECTRIC_SPARK, x, y + 0.5, z, 12, 0.4, 0.4, 0.4, 0.2);
         Vfx.column(l, Vfx.RED_LIGHTNING, e.position(), 10, 14);
+        Fx.at(l, Fx.Shape.PILLAR, e.position(), 1.2f, 0xFFFF3A3A, 8);
+        Fx.at(l, Fx.Shape.RING, e.position(), 2.5f, 0xFFFF3A3A, 10);
         l.playSound(null, e.blockPosition(), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 0.6f, 1.6f);
         e.invulnerableTime = 0;
         e.hurt(p.damageSources().indirectMagic(p, p), dmg);

@@ -330,7 +330,16 @@ public final class ArmorChips {
         boolean air = !p.onGround() && !p.isInWater() && !p.getAbilities().flying && !p.isPassenger() && !p.isFallFlying();
 
         if (lvl(p, CHEST, ChipType.LUNAR) > 0 && air && p.isShiftKeyDown() && p.getDeltaMovement().y < -0.1) fx(p, MobEffects.SLOW_FALLING, 10, 0);
-        if (p.isSprinting() && lvl(p, LEGS, ChipType.IRON) > 0) ArmorChips28.shoulderBash(p);   // 2.8
+        if (lvl(p, LEGS, ChipType.IRON) > 0) {   // 2.8 Shoulder Bash: charge by sprinting, then run into a mob
+            if (p.isSprinting()) {
+                ArmorChips28.sprintTick(p);
+                ArmorChips28.shoulderBash(p);
+            } else p.getPersistentData().putInt("ctcBashRun", 0);
+        }
+        if (lvl(p, LEGS, ChipType.LUNAR) > 0 && air && p.fallDistance > 1.5f && p.tickCount % 4 == 0 && p.level() instanceof net.minecraft.server.level.ServerLevel sl) {
+            sl.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, p.getX(), p.getY() + 0.2, p.getZ(), 2, 0.2, 0.1, 0.2, 0);   // Plunge Strike ready
+            if (p.tickCount % 8 == 0) Fx.charge(p, ChipType.LUNAR, "Plunge ready", -2, 0, 0xC9D7FF);
+        }
         if ((n = lvl(p, FEET, ChipType.GRAVITY)) > 0) {
             if (data.getBoolean("ctcPound")) {
                 data.putFloat("ctcPoundH", Math.max(data.getFloat("ctcPoundH"), p.fallDistance));

@@ -109,7 +109,8 @@ public class ChipEvents {
                                 sl.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, target.getX(), target.getY() + target.getBbHeight() / 2, target.getZ(), 16, 0.3, 0.4, 0.3, 0.1);
                             target.level().playSound(null, target.blockPosition(), net.minecraft.sounds.SoundEvents.TRIDENT_THUNDER.value(), net.minecraft.sounds.SoundSource.PLAYERS, 0.25f, 2f);
                             Combos.shock(attacker, target);
-                        }
+                            if (attacker instanceof net.minecraft.world.entity.player.Player pp) Momentum.burst(pp, ChipType.COPPER, "Chain Lightning!", 0xF5C542, 4);
+                        } else if (attacker instanceof net.minecraft.world.entity.player.Player pp) Momentum.show(pp, "Shock", c, 0xF5C542);
                         data.putInt("ctcCopperHits", c);
                     }
                 }
