@@ -243,6 +243,7 @@ public class CtcCore {
         SERIALIZERS.register(modBus);
         ENTITY_TYPES.register(modBus);
         NoTemplateLoot.SERIALIZERS.register(modBus);
+        Vfx.TYPES.register(modBus);
         modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) ->
                 e.put(VOID_HERALD.get(), VoidHerald.attributes().build()));
         modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) ->

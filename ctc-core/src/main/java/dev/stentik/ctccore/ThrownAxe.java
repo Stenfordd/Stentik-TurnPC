@@ -127,7 +127,7 @@ public class ThrownAxe extends AbstractArrow implements GeoEntity {
         }
         super.tick();
         if (level() instanceof ServerLevel sl && !inGround && tickCount % 2 == 0)
-            sl.sendParticles(ParticleTypes.REVERSE_PORTAL, getX(), getY(), getZ(), 2, 0.1, 0.1, 0.1, 0.01);
+            Vfx.one(sl, returning() ? Vfx.AXE_RECALL : Vfx.AXE_TRAIL, getX(), getY(), getZ(), 0, 0, 0);   // 2.8 Gemini trail
     }
 
     /** Called back: rips out of the mob it sits in (extra damage) and flies home. */
@@ -181,7 +181,7 @@ public class ThrownAxe extends AbstractArrow implements GeoEntity {
             if (armor != null && armor.getModifier(SHRED) == null)
                 armor.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(SHRED, -4,
                         net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
-            if (level() instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.REVERSE_PORTAL, l.getX(), l.getY() + 1, l.getZ(), 20, 0.4, 0.6, 0.4, 0.05);
+            if (level() instanceof ServerLevel sl) Vfx.ring(sl, Vfx.AXE_RECALL, l.position().add(0, 1, 0), 0.3, 8, 0.15);
         } else setDeltaMovement(getDeltaMovement().multiply(-0.05, -0.1, -0.05));
         playSound(SoundEvents.TRIDENT_HIT, 1f, 0.7f);
     }

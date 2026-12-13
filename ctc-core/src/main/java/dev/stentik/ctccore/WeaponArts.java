@@ -120,6 +120,7 @@ public final class WeaponArts {
         switch (id) {
             case SABER -> {
                 p.getPersistentData().putLong("ctcParry", l.getGameTime() + 8);
+                Vfx.one(l, Vfx.PARRY, p.getX() + p.getLookAngle().x * 0.8, p.getY() + 1.2, p.getZ() + p.getLookAngle().z * 0.8, 0, 0, 0);
                 cooldown(p, 50);
                 sound(p, SoundEvents.SHIELD_BLOCK, 0.6f, 1.6f);
                 p.swing(InteractionHand.MAIN_HAND, true);
@@ -140,11 +141,13 @@ public final class WeaponArts {
                 cooldown(p, 360);
                 sound(p, SoundEvents.BEACON_POWER_SELECT, 1f, 1.8f);
                 l.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.getX(), p.getY() + 1, p.getZ(), 30, 0.5, 0.8, 0.5, 0.2);
+                Vfx.swirl(l, Vfx.OVERCLOCK, p.position(), 1.2, 16, 2);
             }
             case CLEAVER -> {
                 cooldown(p, 200);
                 sound(p, SoundEvents.WITHER_SHOOT, 1f, 0.6f);
                 Vec3 look = p.getLookAngle().multiply(1, 0, 1).normalize();
+                Vfx.ring(l, Vfx.CLEAVER, p.position().add(look.scale(1.5)).add(0, 0.2, 0), 0.5, 18, 0.35);
                 for (int i = 1; i <= 5; i++)
                     l.sendParticles(WITHER, p.getX() + look.x * i, p.getY() + 0.3, p.getZ() + look.z * i, 8, 0.4 + i * 0.1, 0.1, 0.4 + i * 0.1, 0);
                 for (LivingEntity e : ahead(p, 5, 0.45)) {
@@ -157,6 +160,7 @@ public final class WeaponArts {
             case GLAIVE -> {
                 cooldown(p, 160);
                 sound(p, SoundEvents.BLAZE_SHOOT, 1f, 0.7f);
+                Vfx.swirl(l, Vfx.GLAIVE, p.position().add(0, 0.4, 0), 3.2, 24, 1.6);
                 for (int a = 0; a < 24; a++) {
                     double ang = a * Math.PI / 12;
                     l.sendParticles(ParticleTypes.FLAME, p.getX() + Math.cos(ang) * 3.5, p.getY() + 0.8, p.getZ() + Math.sin(ang) * 3.5, 2, 0.1, 0.2, 0.1, 0.02);
@@ -175,6 +179,7 @@ public final class WeaponArts {
                 sound(p, SoundEvents.ANVIL_LAND, 1f, 0.5f);
                 sound(p, SoundEvents.GENERIC_EXPLODE.value(), 0.7f, 1.2f);
                 l.sendParticles(ParticleTypes.EXPLOSION, p.getX(), p.getY() + 0.2, p.getZ(), 4, 1.5, 0.1, 1.5, 0);
+                Vfx.ring(l, Vfx.SLAM, p.position().add(0, 0.15, 0), 0.6, 20, 0.45);
                 List<LivingEntity> hit = mobs(p, 4.5).stream().filter(e -> e.distanceTo(p) <= 4.8).toList();
                 for (LivingEntity e : hit) {
                     e.push(0, 0.7, 0);
@@ -189,6 +194,7 @@ public final class WeaponArts {
                 sound(p, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.5f);
                 sound(p, SoundEvents.ENDERMAN_TELEPORT, 0.6f, 0.6f);
                 Vec3 look = p.getLookAngle().multiply(1, 0, 1).normalize(), side = new Vec3(-look.z, 0, look.x);
+                for (double r = 2; r <= 6; r += 2) Vfx.arc(l, Vfx.CRESCENT, p.getEyePosition(), p.getLookAngle(), r, 7 + (int) r);
                 for (int i = 2; i <= 7; i++)
                     for (int k = -3; k <= 3; k++) {
                         Vec3 q = p.position().add(look.scale(i - Math.abs(k) * 0.3)).add(side.scale(k * (0.4 + i * 0.12)));
@@ -238,6 +244,7 @@ public final class WeaponArts {
             d.getCooldowns().addCooldown(d.getMainHandItem().getItem(), 100);
             l.playSound(null, d.blockPosition(), SoundEvents.ANVIL_PLACE, SoundSource.PLAYERS, 0.6f, 1.8f);
             l.sendParticles(ParticleTypes.CRIT, d.getX(), d.getY() + 1.2, d.getZ(), 16, 0.4, 0.4, 0.4, 0.3);
+            Vfx.ring(l, Vfx.PARRY, d.position().add(0, 1, 0), 0.4, 6, 0.12);
             d.displayClientMessage(Component.literal("Parried! Riposte ready.").withStyle(ChatFormatting.GOLD), true);
             return;
         }
@@ -250,6 +257,7 @@ public final class WeaponArts {
                 event.setAmount(event.getAmount() * 1.6f);
                 float dmg = event.getAmount();
                 l.sendParticles(ParticleTypes.SWEEP_ATTACK, target.getX(), target.getY() + 1, target.getZ(), 3, 0.5, 0.2, 0.5, 0);
+                Vfx.arc(l, Vfx.RIPOSTE, p.getEyePosition(), p.getLookAngle(), 2.2, 9);
                 ahead(p, 4, 0.4).stream().filter(e -> e != target).limit(3).forEach(e -> {
                     e.invulnerableTime = 0;
                     e.hurt(p.damageSources().playerAttack(p), dmg * 0.6f);
@@ -271,6 +279,7 @@ public final class WeaponArts {
                     target.getPersistentData().putInt("ctcVoidMarks", marks);
                     target.getPersistentData().putLong("ctcVoidMarkUntil", now + 100);
                     l.sendParticles(ParticleTypes.PORTAL, target.getX(), target.getY() + 1, target.getZ(), 6 * marks, 0.3, 0.5, 0.3, 0.2);
+                    Vfx.one(l, Vfx.VOID_MARK, target.getX(), target.getY() + target.getBbHeight() + 0.5, target.getZ(), 0, 0, 0);
                 }
             }
             default -> {
@@ -307,6 +316,7 @@ public final class WeaponArts {
                     .min((a, b) -> Double.compare(a.distanceToSqr(cur), b.distanceToSqr(cur))).orElse(null);
             if (next == null) break;
             done.add(next);
+            line(l, Vfx.TI_ARC.get(), cur.position().add(0, cur.getBbHeight() * 0.6, 0), next.position().add(0, next.getBbHeight() * 0.6, 0), 6);
             line(l, ParticleTypes.ELECTRIC_SPARK, cur.position().add(0, cur.getBbHeight() * 0.6, 0), next.position().add(0, next.getBbHeight() * 0.6, 0), 10);
             next.invulnerableTime = 0;
             next.hurt(p.damageSources().indirectMagic(p, p), dmg);
@@ -324,6 +334,7 @@ public final class WeaponArts {
         for (int i = 0; i < 24; i++)
             l.sendParticles(RED, x + (p.getRandom().nextDouble() - 0.5) * 0.4 * (i % 3), y + i * 0.5, z + (p.getRandom().nextDouble() - 0.5) * 0.4 * (i % 3), 2, 0.05, 0.1, 0.05, 0);
         l.sendParticles(ParticleTypes.ELECTRIC_SPARK, x, y + 0.5, z, 12, 0.4, 0.4, 0.4, 0.2);
+        Vfx.column(l, Vfx.RED_LIGHTNING, e.position(), 10, 14);
         l.playSound(null, e.blockPosition(), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 0.6f, 1.6f);
         e.invulnerableTime = 0;
         e.hurt(p.damageSources().indirectMagic(p, p), dmg);
