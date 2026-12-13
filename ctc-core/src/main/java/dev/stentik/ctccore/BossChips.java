@@ -177,9 +177,7 @@ public final class BossChips {
         ItemStack s = event.getItemStack();
         Gear g = Gear.of(s);
         // 2.7: Guardian gives no reach in tools any more (Long Reach perk)
-        int n;
-        if (g == Gear.WEAPON && (n = Chips.level(s, ChipType.MERCURY)) > 0)
-            event.addModifier(Attributes.ATTACK_SPEED, new AttributeModifier(CtcCore.id("mercury_speed"), 0.15 * n, AttributeModifier.Operation.ADD_MULTIPLIED_BASE), EquipmentSlotGroup.MAINHAND);
+        // 2.8: Mercury no longer adds attack speed (a double strike now, the speed is in Weapon Mastery)
     }
 
     // ================================================================== Flare mark, Harbinger shield

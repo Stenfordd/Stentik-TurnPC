@@ -180,16 +180,11 @@ public final class Chips22 {
             }
             if (Chips.level(weapon, ChipType.EMBER) > 0) {
                 int c = data.getInt("ctcBacklash") + 1;
-                if (c >= 8) {   // the counter-strike hits you
+                if (c >= 6) {   // 2.8: every 6th hit a fire nova around the target (no more backlash on you)
                     c = 0;
                     backlash = true;
-                    if (!Combos.emberBlast(p, weapon)) {   // 2.7 Ember + Martian: an explosion instead
-                        ChipEvents.effect(p, MobEffects.MOVEMENT_SLOWDOWN, 60, 1);
-                        ChipEvents.effect(p, MobEffects.BLINDNESS, 50, 0);
-                        p.level().playSound(null, p.blockPosition(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.8f, 0.6f);
-                        Momentum.text(p, "Backlash!", 0xFF6A2A);
-                    }
-                } else Momentum.show(p, "Backlash", c, 0xFF8A3A);
+                    WeaponChips28.fireNova(p, target, Combos.weapon(weapon, ChipType.EMBER, ChipType.MARTIAN));
+                } else Momentum.show(p, "Nova", c, 0xFF8A3A);
                 data.putInt("ctcBacklash", c);
             }
         }

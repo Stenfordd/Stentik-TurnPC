@@ -57,10 +57,20 @@ public class ChipEvents {
         for (var e : counts.entrySet()) {
             int n = e.getValue();
             switch (e.getKey()) {
-                case LUNAR -> { effect(target, MobEffects.LEVITATION, 30 * n, 1); Combos.lunar(attacker, target, n); }
-                case MARTIAN -> { target.igniteForSeconds(5); amount *= 1 + 0.10f * n; }
-                case MERCURY -> { if (!player) amount *= 1 + 0.20f * n; }   // players: +15 % attack speed per level (BossChips)
-                case VOID -> amount += 3.0f * n;
+                case LUNAR -> {
+                    if (player && !target.onGround()) amount *= 1.25f;   // 2.8: a target already in the air takes +25 %
+                    effect(target, MobEffects.LEVITATION, 30 * n, 1); Combos.lunar(attacker, target, n);
+                }
+                case MARTIAN -> {
+                    target.igniteForSeconds(5);
+                    if (player) WeaponChips28.thermite(attacker, target, n);   // 2.8: thermite burns fire-immune mobs too, -2 armor
+                    else amount *= 1 + 0.10f * n;
+                }
+                case MERCURY -> {
+                    if (player) amount = WeaponChips28.quicksilver(attacker, target, amount, n);   // 2.8: double strike + crit chance
+                    else amount *= 1 + 0.20f * n;
+                }
+                case VOID -> amount += player ? WeaponChips28.trueDamage(target, 3.0f * n) : 3.0f * n;   // 2.8: players' void damage ignores armor
                 case HARBINGER -> effect(target, MobEffects.WITHER, 100, n);
                 case IGNIS -> {
                     target.igniteForSeconds(8);
@@ -69,25 +79,31 @@ public class ChipEvents {
                             x -> x != target && x instanceof net.minecraft.world.entity.monster.Enemy && x.isAlive())) m.igniteForSeconds(4);
                 }
                 case LEVIATHAN -> { effect(target, MobEffects.MOVEMENT_SLOWDOWN, 60, 1 + n); effect(target, MobEffects.WEAKNESS, 60, n - 1); }
-                case REMNANT -> attacker.heal(amount * 0.15f * n);
+                case REMNANT -> attacker.heal(player ? Math.min(4f, amount * 0.15f * n) : amount * 0.15f * n);   // 2.8: max 4 HP a hit for players
                 case MALEDICTUS -> {
                     if (target.getTicksFrozen() > 0) amount *= 1.3f;   // shatter: already frozen
                     freeze(target);
                 }
-                case GUARDIAN -> amount *= 1 + 0.35f * n;
-                case EMBER -> { if (player) amount *= 2; else target.igniteForSeconds(3 * n); }   // players: Chips22 charges the backlash
+                case GUARDIAN -> {
+                    if (player) WeaponChips28.guardianBeam(attacker, target, n);   // 2.8: every 6th hit fires a guardian beam
+                    else amount *= 1 + 0.35f * n;
+                }
+                case EMBER -> {   // 2.8 players: +45 % and burning; every 6th hit a fire nova (Chips22), no backlash on you any more
+                    if (player) { amount *= 1.45f; target.igniteForSeconds(4); } else target.igniteForSeconds(3 * n);
+                }
                 case TERRA -> {
                     if (player) effect(target, MobEffects.MOVEMENT_SLOWDOWN, Combos.rootTicks(attacker, 20 + 10 * n), 6);   // roots: can't walk away
                     else amount += 1.5f * n;
                 }
                 case COPPER -> {
-                    amount += 1.0f * n;
+                    if (!player) amount += 1.0f * n;   // 2.8: players get no flat damage (Weapon Mastery has it)
                     if (player) {
                         var data = attacker.getPersistentData();
                         int c = data.getInt("ctcCopperHits") + 1;
-                        if (c >= 5) {   // every 5th hit: a shock
+                        if (c >= 4) {   // 2.8: every 4th hit a shock that chains to 3 more enemies
                             c = 0;
                             amount += 2;
+                            WeaponChips28.chain(attacker, target, amount * 0.6f, 3);
                             effect(target, MobEffects.MOVEMENT_SLOWDOWN, 20, 6);
                             if (target.level() instanceof net.minecraft.server.level.ServerLevel sl)
                                 sl.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, target.getX(), target.getY() + target.getBbHeight() / 2, target.getZ(), 16, 0.3, 0.4, 0.3, 0.1);
@@ -98,7 +114,10 @@ public class ChipEvents {
                     }
                 }
                 case IRON -> {
-                    if (player) amount = pierce(target, amount, Math.min(1f, 0.2f * n));
+                    if (player) {
+                        amount = pierce(target, amount, Math.min(1f, 0.2f * n));
+                        WeaponChips28.breakShield(attacker, target);   // 2.8: shields break
+                    }
                     else amount *= 1 + 0.10f * n;
                 }
                 case KINETIC -> { if (!player) target.knockback(1.2 * n, attacker.getX() - target.getX(), attacker.getZ() - target.getZ()); }   // players: combo in Chips22
@@ -120,7 +139,10 @@ public class ChipEvents {
                     }
                 }
                 case DUST -> effect(target, MobEffects.BLINDNESS, 50 * n, 0);
-                case ACID -> effect(target, MobEffects.POISON, 80, n);
+                case ACID -> {
+                    effect(target, MobEffects.POISON, 80, n);
+                    if (player) WeaponChips28.corrode(target);   // 2.8: -15 % armor per stack, 3 stacks
+                }
                 case FLARE -> {
                     if (player) BossChips.mark(target);
                     else { target.igniteForSeconds(5 * n); effect(target, MobEffects.GLOWING, 100, 0); }
