@@ -23,6 +23,7 @@ public class NoTemplateLoot extends LootModifier {
             .and(BuiltInRegistries.ITEM.byNameCodec().fieldOf("item").forGetter(m -> m.item)).apply(i, NoTemplateLoot::new));
     static {
         SERIALIZERS.register("remove_item", () -> CODEC);
+        SERIALIZERS.register("remove_tag", () -> RemoveTagLoot.CODEC);
     }
 
     private final Item item;

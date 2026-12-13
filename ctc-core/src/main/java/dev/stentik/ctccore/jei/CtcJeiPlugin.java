@@ -18,6 +18,11 @@ public class CtcJeiPlugin implements IModPlugin {
 
     @Override
     public void onRuntimeAvailable(mezz.jei.api.runtime.IJeiRuntime rt) {
+        // 2.8: the removed Cataclysm weapons and armor are not shown
+        java.util.List<ItemStack> gone = new java.util.ArrayList<>();
+        net.minecraft.core.registries.BuiltInRegistries.ITEM.getTagOrEmpty(dev.stentik.ctccore.RemoveTagLoot.REMOVED_GEAR)
+                .forEach(h -> gone.add(new ItemStack(h)));
+        if (!gone.isEmpty()) rt.getIngredientManager().removeIngredientsAtRuntime(mezz.jei.api.constants.VanillaTypes.ITEM_STACK, gone);
         // item finder: the ingredient under the mouse in the JEI list, bookmarks or an open recipe
         dev.stentik.ctccore.ItemFinderClient.jeiHovered = () -> {
             ItemStack s = pick(rt.getIngredientListOverlay().getIngredientUnderMouse(mezz.jei.api.constants.VanillaTypes.ITEM_STACK));

@@ -1,0 +1,5 @@
+{
+ "type": "ctccore:remove_tag",
+ "conditions": [],
+ "tag": "ctccore:removed_gear"
+}
