@@ -17,12 +17,22 @@ SURV = {
         # skilly: (damage v D, cooldown s, proc, cíle navíc v crowdu) - Frag Grenade 700 % (wiki), Phase Round 300 %
         skills=[dict(d=7.0, cd=5.0, p=1.0, name="Frag Grenade"), dict(d=3.0, cd=3.0, p=1.0, name="Phase Round")],
         crit0=0.01, focus=0.8),
+    "huntress_strafe": dict(
+        # Strafe: 150 %, proc 1,0, jeden šíp za 0,5 s při AS 1 (wiki Huntress)
+        prim=dict(h0=2.0, p=1.0, d=1.5, crit_arrows=False),
+        skills=[dict(d=27.0, cd=12.0, p=1.0, name="Ballista"), dict(d=2.5, cd=7.0, p=1.0, name="Laser Glaive")],
+        crit0=0.01, focus=0.5),
     "huntress": dict(
         # Flurry: 3 šípy po 100 %, proc 0,7, cyklus 1,3 s; při critu 6 šípů (wiki Huntress)
         prim=dict(h0=3 / 1.3, p=0.7, d=1.0, crit_arrows=True),
         # Ballista 3×900 % / 12 s, Laser Glaive 250 % / 7 s
         skills=[dict(d=27.0, cd=12.0, p=1.0, name="Ballista"), dict(d=2.5, cd=7.0, p=1.0, name="Laser Glaive")],
         crit0=0.01, focus=0.5),
+    "bandit_burst": dict(
+        # Burst: 5 broků po 100 %, proc 0,5 každý; frekvence palby (1 salva/s při AS 1) je můj odhad
+        prim=dict(h0=5.0, p=0.5, d=1.0, crit_arrows=False),
+        skills=[dict(d=9.0, cd=4.0, p=1.0, name="Lights Out"), dict(d=3.6, cd=4.0, p=1.0, name="Serrated Dagger")],
+        crit0=0.01, focus=0.9),
     "bandit": dict(
         # Blast 330 %, proc 1,0 (wiki); frekvence palby je můj odhad (1,5/s při AS 1)
         prim=dict(h0=1.5, p=1.0, d=3.3, crit_arrows=False),
@@ -53,6 +63,9 @@ class Ctx:
     def __init__(self, inv, scen, S):
         self.inv, self.sc, self.S = inv, SCEN[scen], S
         self.A, self.C, self.m = stats(inv, S)
+        bl = n(inv, "Bolstering Lantern")
+        if bl and self.sc["E"] > 1:      # wiki: 10 % (+3,5 %/kus) AS za každého nepřítele/spojence v 20 m, max 3 (+1/kus) stacků
+            self.A += min(3 + (bl - 1), self.sc["E"]) * (0.10 + 0.035 * (bl - 1))
         self.EC = ec(self.C, self.m)
         # situační přímý multiplikátor (Crowbar, Focus Crystal, AP Rounds, Delicate Watch)
         sc = self.sc
@@ -61,7 +74,14 @@ class Ctx:
         ap = 1 + 0.20 * n(inv, "Armor-Piercing Rounds") * sc["boss"]
         dw = 1 + 0.20 * n(inv, "Delicate Watch")
         irr = 1 + 0.10 * n(inv, "Irradiant Pearl")
-        self.dmult = crow * focus * ap * dw * irr
+        # Chronic Expansion: +3,5 % (+1 % za kus) za stack buffu, max 10 (+5 za kus) stacků, 7 s po zabití (wiki) -> jen když se zabíjí
+        ce = n(inv, "Chronic Expansion")
+        if ce and sc["kills"] > 0:
+            stk = min(10 + 5 * (ce - 1), sc["kills"] * 7.0)
+            ce_m = 1 + stk * (0.035 + 0.01 * (ce - 1))
+        else: ce_m = 1.0
+        sg = 1 + n(inv, "Shaped Glass")          # +100 % základního damage za kus (wiki), cena: HP / (1 + kusů)
+        self.dmult = crow * focus * ap * dw * irr * ce_m * sg
         # ICBM
         i = n(inv, "Pocket I.C.B.M.")
         self.missiles = 3 if i else 1
@@ -94,6 +114,22 @@ def hit(ctx, dmg, p, mask=frozenset(), can_crit=True, src="prim", wt=1.0, acc=No
     if k and "hook" not in mask:
         T = min(10 + 5 * (k - 1), max(0, E - 1))
         if T > 0: hit(ctx, 1.0 * dmg, 0.33, mask | {"hook"}, True, "Sentient Meat Hook", wt * min(1.0, 0.20 * k * p) * T, acc)
+    k = n(inv, "Electric Boomerang")
+    if k and "boom" not in mask:
+        hit(ctx, 1.2 * k * dmg, 1.0, mask | {"boom"}, True, "Electric Boomerang", wt * min(1.0, 0.15 * p) * 2, acc)   # 15 %, 120 %/kus, tam i zpět
+    k = n(inv, "Molten Perforator")
+    if k and "mp" not in mask:
+        T = 1 if sc["boss"] else 2                       # 3 kuličky, na bossovi zasáhnou všechny, v davu 2 cíle (odhad)
+        hit(ctx, 3.0 * k * dmg, 0.7, mask | {"mp"}, True, "Molten Perforator", wt * min(1.0, 0.10 * p) * 3 * T, acc)
+        add("Molten Perforator", min(1.0, 0.10 * p) * 3 * T * 1.5 * k * dmg)      # burn +150 %/kus
+    k = n(inv, "Polylute")
+    if k and "poly" not in mask:
+        hit(ctx, 0.6 * dmg, 0.2, mask | {"poly"}, True, "Polylute", wt * min(1.0, 0.25 * p) * 3 * k, acc)
+    k = n(inv, "Plasma Shrimp")
+    if k and "shrimp" not in mask:
+        hit(ctx, 0.4 * k * ctx.icbm_dmg * dmg, 0.2, mask | {"shrimp"}, True, "Plasma Shrimp", wt * min(1.0, p) * 0.5 * ctx.missiles, acc)   # 50 % času máš štít (předpoklad)
+    k = n(inv, "Shatterspleen")
+    if k: add("Shatterspleen", min(1.0, ctx.C * p) * 2.4 * dmg)     # bleed z critu (jako Tri-Tip 240 %)
     k = n(inv, "Sticky Bomb")
     if k: add("Sticky Bomb", min(1.0, 0.05 * k * p) * 1.8 * dmg * min(E, 3))
     k = n(inv, "Tri-Tip Dagger")
@@ -106,7 +142,7 @@ def dps_acc(inv, scen, S):
     hit(ctx, pr["d"] * ctx.dmult, pr["p"], frozenset(), True, "Primary", h, acc)
     cdr = cdr_factor(inv)
     for sk in S["skills"]:
-        cd = max(0.5, sk["cd"] * cdr)
+        cd = max(1.0, sk["cd"] * cdr)      # efektivní minimum 1 s (animace/cast), ne 0,5 s z wiki: můj předpoklad
         hit(ctx, sk["d"] * ctx.dmult, sk["p"], frozenset(), True, "Skills", 1.0 / cd, acc)
     rb, kb = n(inv, "Runald's Band"), n(inv, "Kjaro's Band")
     bigs = [sk for sk in S["skills"] if sk["d"] >= 4.0]
@@ -122,10 +158,19 @@ def dps_acc(inv, scen, S):
         if w: hit(ctx, 3.5 + 2.8 * (w - 1), 1.0, frozenset({"wisp"}), True, "Will-o'-the-wisp", k * min(sc["E"], 3), acc)
         g = n(inv, "Gasoline")
         if g: acc["Gasoline"] = k * (1.5 + 0.75 * (g - 1)) * min(sc["E"], 4) * 0.7
+    if k:
+        ss = n(inv, "Shatterspleen")
+        if ss: acc["Shatterspleen"] = acc.get("Shatterspleen", 0) + k * ctx.C * 4.0 * ss * min(sc["E"], 4) * ctx.dmult   # výbuch bleedujících zabitých 400 %/kus
+        fr = n(inv, "Frost Relic")
+        if fr: acc["Frost Relic"] = 12.0 * min(1.0, k * 5.0) * min(sc["E"], 5) * ctx.dmult * 0.5    # 300 % / 0,25 s, damage se se stacky nezvyšuje (jen poloměr)
+        rd = n(inv, "Resonance Disc")
+        if rd:
+            cyc = 4.0 / k + 4.0                                   # 4 zabití + ~4 s let disku (odhad)
+            acc["Resonance Disc"] = (1.0 / cyc) * (40.0 + 6.0) * rd * min(sc["E"], 4) * ctx.dmult * 0.5
     t = n(inv, "Unstable Tesla Coil")
     if t:
         bolts = 3 + 2 * (t - 1)
-        hit(ctx, 2.0, 0.3, frozenset({"tesla"}), True, "Unstable Tesla Coil", 0.5 * bolts / 0.5, acc)
+        hit(ctx, 2.0, 0.3, frozenset({"tesla"}), True, "Unstable Tesla Coil", 0.5 * bolts / 0.5 * 0.5, acc)   # uptime 50 %: zapíná se po 10 s  #(zapíná se na 10 s a vypíná na 10 s: uptime 50 %)
     return acc
 
 def dps(inv, scen, S): return sum(dps_acc(inv, scen, S).values())

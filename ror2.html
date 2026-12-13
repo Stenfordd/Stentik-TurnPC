@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="cs">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -25,310 +25,306 @@
   p { margin:8px 0; } ul { margin:6px 0; padding-left:20px; } li { margin:3px 0; }
   .muted { color:var(--muted); font-size:13px; }
   .note { background:var(--bg2); border:1px solid var(--line); border-left:3px solid var(--warn); border-radius:10px; padding:10px 14px; margin:12px 0; font-size:14px; }
-  .note.bad { border-left-color:var(--bad); } .note.ok { border-left-color:var(--ok); }
+  .note.ok { border-left-color:var(--ok); }
   table { width:100%; border-collapse:collapse; font-size:14px; margin:8px 0; }
   th,td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
   th { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:1.2px; position:sticky; top:0; background:var(--panel); }
   .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
   .tabs button, .chip { font:inherit; font-weight:600; border:1px solid var(--line); border-radius:99px; padding:7px 14px; cursor:pointer; color:var(--muted); background:var(--panel2); }
   .tabs button.on, .chip.on { color:#1a1206; background:linear-gradient(#ffd07a,var(--gold2)); border-color:transparent; }
-  .chip.off { opacity:.45; cursor:not-allowed; }
+  .chip.off { opacity:.4; cursor:not-allowed; }
   button:focus-visible, input:focus-visible, select:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
-  section[hidden] { display:none; }
+  section[hidden], .card[hidden] { display:none; }
   .tag { display:inline-block; font-size:11px; font-weight:700; padding:1px 8px; border-radius:99px; background:var(--panel2); border:1px solid var(--line); color:var(--muted); white-space:nowrap; }
-  .tag.w { color:var(--ok); border-color:var(--ok); } .tag.u { color:var(--warn); border-color:var(--warn); } .tag.m { color:#7fb2ff; border-color:#7fb2ff; } .tag.r { color:#ff9fd0; border-color:#ff9fd0; }
+  .tag.w { color:var(--ok); border-color:var(--ok); } .tag.j { color:var(--warn); border-color:var(--warn); } .tag.m { color:#7fb2ff; border-color:#7fb2ff; } .tag.r { color:#ff9fd0; border-color:#ff9fd0; }
   .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-  button.act { font:inherit; font-weight:600; border:0; border-radius:var(--r2); padding:8px 14px; cursor:pointer; color:#1a1206; background:linear-gradient(#ffd07a,var(--gold2)); }
-  button.ghost { font:inherit; font-weight:600; border:1px solid var(--line); border-radius:var(--r2); padding:8px 14px; cursor:pointer; color:var(--text); background:var(--panel2); }
-  .q { display:inline-flex; width:26px; height:26px; border-radius:50%; align-items:center; justify-content:center; font-weight:800; font-size:14px; border:1px solid var(--gold); color:var(--gold); text-decoration:none; background:transparent; }
+  .q { display:inline-flex; width:26px; height:26px; border-radius:50%; align-items:center; justify-content:center; font-weight:800; font-size:14px; border:1px solid var(--gold); color:var(--gold); text-decoration:none; background:transparent; flex:none; }
   .q:hover { background:var(--gold); color:#1a1206; }
-  input[type=search], input[type=number], select { font:inherit; background:#0c0e22; color:var(--text); border:1px solid var(--line); border-radius:var(--r2); padding:8px 12px; }
+  button.act { font:inherit; font-weight:600; border:0; border-radius:var(--r2); padding:8px 14px; cursor:pointer; color:#1a1206; background:linear-gradient(#ffd07a,var(--gold2)); }
+  input[type=search], input[type=number] { font:inherit; background:#0c0e22; color:var(--text); border:1px solid var(--line); border-radius:var(--r2); padding:8px 12px; }
   input[type=search] { width:100%; }
   .scroll { max-height:620px; overflow:auto; border:1px solid var(--line); border-radius:12px; }
-  .scroll.free { max-height:none; }
+  .scroll.free { max-height:none; overflow-x:auto; }
   img.ic { width:44px; height:44px; object-fit:contain; vertical-align:middle; }
   img.ic.s { width:28px; height:28px; }
-  /* tierlist */
-  .tr { display:grid; grid-template-columns:54px 1fr; gap:10px; margin:10px 0; }
-  .tl { display:flex; align-items:center; justify-content:center; border-radius:12px; font-weight:900; font-size:28px; color:#1a1206; background:var(--tc); min-height:64px; }
-  .its { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-start; background:var(--bg2); border:1px solid var(--line); border-radius:12px; padding:12px 10px 8px; min-height:64px; }
-  .it { position:relative; width:104px; background:var(--panel2); border:2px solid var(--rc,#555); border-radius:12px; padding:8px 4px 6px; text-align:center; cursor:pointer; font:inherit; color:var(--text); }
-  .it:hover, .it.on { box-shadow:0 0 0 2px var(--gold); }
-  .it .nm { font-size:11.5px; line-height:1.2; margin-top:4px; min-height:28px; display:block; }
-  .bd { position:absolute; top:-9px; right:-7px; min-width:30px; padding:1px 8px; border-radius:99px; font-weight:900; font-size:13px; color:#04122b; background:#7fb2ff; border:2px solid var(--bg2); }
-  .bd.inf { color:#1a1206; background:linear-gradient(#fff0b8,#f0b84e); box-shadow:0 0 10px rgba(240,184,78,.8); font-size:17px; line-height:1.1; }
-  .bd.no { background:#ef6b6b; color:#240606; } .bd.one { background:#4fd08a; color:#04210f; } .bd.none { background:#3a3f6b; color:#c8ccea; }
-  .sv { position:absolute; top:-9px; left:-7px; font-size:14px; background:var(--bg2); border-radius:50%; width:22px; height:22px; display:flex; align-items:center; justify-content:center; border:1px solid var(--line); }
-  .det { background:var(--bg2); border:1px solid var(--gold); border-radius:14px; padding:14px; margin:12px 0; display:grid; grid-template-columns:64px 1fr; gap:14px; }
-  .det img { width:64px; height:64px; }
-  .det h3 { margin:0 0 4px; color:var(--text); font-size:17px; }
-  .gains { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0; } .gains span { background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:3px 9px; font-size:12px; }
-  .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:12.5px; color:var(--muted); margin:6px 0 2px; align-items:center; }
-  .legend .bd { position:static; display:inline-block; margin-right:4px; }
-  .skills { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:10px; }
-  .skills h3 { margin-top:0; }
+  span.ic { display:inline-block; width:44px; height:44px; border-radius:8px; background:var(--line); vertical-align:middle; } span.ic.s { width:28px; height:28px; }
+  .skills { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:10px; } .skills h3 { margin-top:0; }
   .skill { border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin:6px 0; background:var(--bg2); cursor:pointer; display:block; }
   .skill.on { border-color:var(--gold); } .skill input { margin-right:8px; }
+  .pile { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+  .pile .p { display:flex; align-items:center; gap:8px; background:var(--bg2); border:1px solid var(--line); border-radius:12px; padding:6px 10px 6px 6px; }
+  .inf { font-weight:900; font-size:20px; line-height:1; color:#1a1206; background:linear-gradient(#fff0b8,#f0b84e); border-radius:99px; padding:2px 8px; box-shadow:0 0 10px rgba(240,184,78,.6); }
+  .cat { border-left:4px solid var(--cc); }
+  .cat h2 { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; } .cat h2 small { font-size:13px; color:var(--muted); font-weight:400; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(118px,1fr)); gap:12px 10px; padding-top:6px; }
+  .it { position:relative; background:var(--panel2); border:2px solid var(--rc,#555); border-radius:12px; padding:10px 4px 6px; text-align:center; cursor:pointer; font:inherit; color:var(--text); }
+  .it:hover, .it.on { box-shadow:0 0 0 2px var(--gold); }
+  .it .nm { font-size:12px; line-height:1.2; margin-top:4px; min-height:30px; display:block; }
+  .bd { position:absolute; top:-10px; right:-7px; min-width:30px; padding:1px 8px; border-radius:99px; font-weight:900; font-size:13px; color:#04122b; background:#7fb2ff; border:2px solid var(--bg2); }
+  .bd.pile { color:#1a1206; background:linear-gradient(#fff0b8,#f0b84e); box-shadow:0 0 10px rgba(240,184,78,.8); font-size:16px; line-height:1.1; }
+  .bd.none { background:#3a3f6b; color:#c8ccea; } .bd.one { background:#4fd08a; color:#04210f; } .bd.no { background:#ef6b6b; color:#240606; }
+  .flag { position:absolute; top:-10px; left:-7px; font-size:11px; background:var(--bg2); border-radius:99px; padding:0 6px; border:1px solid var(--line); color:var(--muted); font-weight:700; }
+  .det { background:var(--bg2); border:1px solid var(--gold); border-radius:14px; padding:14px; display:grid; grid-template-columns:64px 1fr; gap:14px; }
+  .det > img { width:64px; height:64px; }
+  .det h3 { margin:0 0 4px; color:var(--text); font-size:17px; }
+  .gains { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0; } .gains span { background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:3px 9px; font-size:12px; }
+  .legend { display:flex; gap:16px; flex-wrap:wrap; font-size:12.5px; color:var(--muted); margin:14px 0 2px; align-items:center; }
+  .legend .bd { position:static; display:inline-block; margin-right:4px; }
+  .legend .flag { position:static; }
   .quick { background:var(--bg2); border:1px solid var(--line); border-radius:12px; padding:10px 12px; font:13px/1.6 ui-monospace,Consolas,monospace; white-space:pre-wrap; }
-  .pill { display:inline-flex; align-items:center; gap:6px; margin:0 6px 6px 0; padding:3px 10px; border-radius:99px; border:1px solid var(--pc,#555); font-size:13px; font-weight:600; background:rgba(255,255,255,.03); }
   .danger { display:inline-flex; gap:2px; } .danger i { width:10px; height:10px; border-radius:2px; background:var(--line); } .danger i.on { background:var(--dc); }
   .cb { width:20px; height:20px; accent-color:#f0b84e; cursor:pointer; }
   .code { font:16px/1.25 ui-monospace,Consolas,monospace; white-space:pre; letter-spacing:2px; }
   tr.have td { opacity:.55; }
-  .two { display:grid; grid-template-columns:1fr 1fr; gap:16px; } @media (max-width:900px) { .two { grid-template-columns:1fr; } } .two > * { min-width:0; }
   a { color:var(--gold); }
-  @media print { .tabs, nav.site { display:none !important; } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <img src="icon.svg" alt="">
-    <div><h1><b>Stentik</b> RoR2 Command</h1><p>Vyber postavu, dostaň tierlist itemů s doporučeným počtem kusů.</p></div>
+    <div><h1><b>Stentik</b> RoR2 Command</h1><p>Pick a survivor, get every item sorted by role with how many to take.</p></div>
   </header>
-  <nav class="site" aria-label="Stránky"><a href="./">Servery</a><a href="calc.html">Kalkulačka</a><a href="skyblock.html">SkyBlock</a><a class="on" href="ror2.html" aria-current="page">RoR2</a></nav>
+  <nav class="site" aria-label="Pages"><a href="./">Servers</a><a href="calc.html">Calculator</a><a href="skyblock.html">SkyBlock</a><a class="on" href="ror2.html" aria-current="page">RoR2</a></nav>
 
-  <div class="tabs" role="tablist" aria-label="Sekce">
+  <div class="tabs" role="tablist" aria-label="Sections">
     <button class="on" data-t="build" role="tab">Build</button>
-    <button data-t="art" role="tab">Artifacty</button>
-    <button data-t="hex" role="tab">Hexy a Hallowed</button>
-    <button data-t="cat" role="tab">Katalog</button>
-    <button data-t="model" role="tab">Jak to počítám</button>
+    <button data-t="items" role="tab">All items</button>
+    <button data-t="art" role="tab">Artifacts</button>
+    <button data-t="hex" role="tab">Hexes &amp; Hallowed</button>
+    <button data-t="model" role="tab">Method</button>
   </div>
 
-  <!-- BUILD -->
   <section id="build">
-    <div class="card">
-      <div class="row" id="svPick"></div>
-      <div id="svInfo" class="muted" style="margin-top:8px"></div>
-    </div>
+    <div class="card"><div class="row" id="svPick"></div><div id="svInfo" class="muted" style="margin-top:8px"></div></div>
     <div class="card" id="skillsCard"></div>
-    <div class="card" id="tierCard"></div>
+    <div class="card"><div class="row" id="rarPick" style="margin-bottom:10px"></div><div id="pileStrip"></div><div class="legend" id="legend"></div></div>
+    <div id="cats"></div>
+    <div class="card" id="detCard" hidden></div>
     <div class="card" id="quickCard"></div>
-    <div class="card" id="comboCard"></div>
   </section>
 
-  <!-- ARTIFACTY -->
-  <section id="art" hidden>
-    <div class="card">
-      <h2>Artifacty <span class="muted" id="artCount"></span></h2>
-      <p class="muted">Odškrtni, které už máš odemčené. Stránka si to pamatuje v tomhle prohlížeči. Kód zadáš v Sky Meadow (Compound Generator pod mapou) nebo v Helminth Hatchery na vrchu mapy, pak interaktuješ s notebookem a otevře se portál do Bulwark's Ambry. Tam zvedni Artifact Key a použij ho na Artifact Reliquary, poražením Reliquary dostaneš Artifact. Vstupy generátoru se přepínají v pořadí ■ ● ▲ ♦.</p>
-      <div class="row" style="margin:8px 0"><button class="chip on" id="artFilterAll">Všechny</button><button class="chip" id="artFilterMiss">Chybí mi</button><label class="muted"><input type="checkbox" id="artShowCodes" class="cb" checked> ukázat kódy</label></div>
-      <div class="scroll free"><table><thead><tr><th></th><th>Artifact</th><th>Kód</th><th>Co dělá</th><th>S Commandem</th></tr></thead><tbody id="artBody"></tbody></table></div>
-    </div>
-    <div class="card"><h2>Artifact of Command: jak funguje</h2><ul id="cmdFacts"></ul><p class="muted">Kód (3 řádky) čti shora dolů, zleva doprava.</p></div>
-  </section>
-
-  <!-- HEXY -->
-  <section id="hex" hidden>
-    <div class="card">
-      <h2>Hallowed Shrine: kolik Hexů, kolik itemů</h2>
-      <p class="muted">Hand of Life stahuje Hexy po jednom, vždy až 7 (nebo všechny, co máš). Po použití se znovu otevře, takže přebytek zůstane na další kolo. Víc než 7 najednou nic nepřidá, proto se vyplatí násobky 7. Mocnost se stahuje náhodně podle počtu kusů ve stacku, takže největší stack jde první.</p>
-      <div class="row"><label>Hexů v inventáři: <input type="number" id="hexN" min="0" max="60" value="8" style="width:80px"></label></div>
-      <div id="hexOut" class="note ok"></div>
-      <div class="scroll free"><table><thead><tr><th>Stažených Hexů za použití</th><th>Nabídka</th><th>Itemů k vzetí</th><th>Poznámka</th></tr></thead><tbody id="shrineBody"></tbody></table></div>
-      <p class="muted">Šance na nabídku: Low ≈ 97 % Common a 3 % Hallowed, Medium ≈ 94 % Uncommon a 6 % Hallowed, High ≈ 99,2 % Hallowed a 0,8 % Page, Max ≈ 92 % Legendary a 8 % Boss. Třetí výběr je jedna volba z High (2 možnosti) nebo Max. S Artifact of Command Shrine dropne jeden item za výběr z jedné skupiny; wiki tvrdí, že náhodně, takže ve hře ověř, jestli si vybíráš sám. Hand of Death dá každému hráči 3 náhodné Hexy a jde použít jednou.</p>
-    </div>
-    <div class="card"><h2>Hexy (14)</h2>
-      <p class="muted">Hexy jsou čistě negativní a zbavíš se jich u Hallowed Shrine. Čtverečky = jak moc škodí (můj odhad). Hex of Patience je nejbezpečnější, dokud stojíš v kruhu teleporteru.</p>
-      <div class="scroll free"><table><thead><tr><th>Hex</th><th>Co dělá</th><th>Riziko</th></tr></thead><tbody id="hexBody"></tbody></table></div>
-    </div>
-    <div class="card"><h2>Hallowed itemy (11)</h2>
-      <div class="scroll free"><table><thead><tr><th>Item</th><th>Co dělá</th></tr></thead><tbody id="hallBody"></tbody></table></div>
-      <p class="muted">Hallowed itemy jsem nezařadil do tierlistů, protože je neumím spolehlivě spočítat. Jediná zkušenost: Stained Scimitar ve tvém runu dal 0,1 % damage.</p>
-    </div>
-    <div class="card"><h2>N'tormat Pages (8)</h2>
-      <div class="scroll free"><table><thead><tr><th>Page</th><th>Co dělá</th></tr></thead><tbody id="pageBody"></tbody></table></div>
-    </div>
-  </section>
-
-  <!-- KATALOG -->
-  <section id="cat" hidden>
+  <section id="items" hidden>
     <div class="card">
       <div class="row" style="margin-bottom:8px" id="catTiers"></div>
-      <input type="search" id="catQ" placeholder="Hledat item…">
-      <div class="scroll" style="margin-top:10px"><table><thead><tr><th></th><th>Item</th><th>Efekt</th><th>Stack</th></tr></thead><tbody id="catBody"></tbody></table></div>
+      <input type="search" id="catQ" placeholder="Search items or effects…">
+      <div class="scroll" style="margin-top:10px"><table><thead><tr><th></th><th>Item</th><th id="thCat">Category</th><th>Effect (wiki)</th></tr></thead><tbody id="catBody"></tbody></table></div>
     </div>
   </section>
 
-  <!-- MODEL -->
+  <section id="art" hidden>
+    <div class="card">
+      <h2>Artifacts <span class="muted" id="artCount"></span></h2>
+      <p class="muted">Tick what you have unlocked; the page remembers it in this browser. Enter the code in the Compound Generator in Sky Meadow (or the Helminth Hatchery), then use the Artifact Key on the Artifact Reliquary in Bulwark's Ambry. Generator inputs cycle ■ ● ▲ ♦. Read the code top to bottom, left to right.</p>
+      <div class="row" style="margin:8px 0"><button class="chip on" id="artFilterAll">All</button><button class="chip" id="artFilterMiss">Missing</button><label class="muted"><input type="checkbox" id="artShowCodes" class="cb" checked> show codes</label></div>
+      <div class="scroll free"><table><thead><tr><th></th><th>Artifact</th><th>Code</th><th>Effect (wiki)</th><th>With Artifact of Command</th></tr></thead><tbody id="artBody"></tbody></table></div>
+    </div>
+    <div class="card"><h2>Artifact of Command: how it works</h2><ul id="cmdFacts"></ul></div>
+  </section>
+
+  <section id="hex" hidden>
+    <div class="card">
+      <h2>Hallowed Shrine: Hexes → items</h2>
+      <p class="muted">Hand of Life takes Hexes one at a time, up to 7 per use (you can't choose how many). It reopens afterwards, so any leftovers stay for another use. More than 7 in one go adds nothing, so multiples of 7 are the efficient numbers.</p>
+      <div class="row"><label>Hexes in inventory: <input type="number" id="hexN" min="0" max="60" value="8" style="width:80px"></label></div>
+      <div id="hexOut" class="note ok"></div>
+      <div class="scroll free"><table><thead><tr><th>Hexes given</th><th>Offer</th><th>Items</th><th>Odds</th></tr></thead><tbody id="shrineBody"></tbody></table></div>
+      <p class="muted">Hand of Death is free, usable once, and gives each player 3 random Hexes (equal odds among 14); unclaimed Hexes are destroyed when the teleporter starts charging. The shrine spawns after the teleporter event if someone holds a removable Hex or the team owns an N'tormat Page.</p>
+    </div>
+    <div class="card"><h2>Hexes (14)</h2>
+      <p class="muted">Hexes only hurt; you get rid of them at the Hallowed Shrine. The squares are my own estimate of how much each one hurts.</p>
+      <div class="scroll free"><table><thead><tr><th>Hex</th><th>Effect</th><th>Hurts</th></tr></thead><tbody id="hexBody"></tbody></table></div>
+    </div>
+    <div class="card"><h2>Hallowed items</h2><div id="hallList"></div>
+      <p class="muted">N'tormat Pages (Clarity, Dark Alchemy, Purify, Reincarnation, Shadow Cloak, Warp Gate, Fanatic Summons, Shredded Page) are single-use active abilities: see the wiki for each.</p></div>
+  </section>
+
   <section id="model" hidden>
     <div class="card">
-      <h2>Jak to počítám</h2>
-      <p>Tierlist vychází z jednoduchého modelu očekávaného DPS. Čísla itemů (šance, damage, proc koeficienty, stacky) jsou z wikitextu stránek itemů. Výsledek je relativní přírůstek DPS za jeden další kus, ne absolutní damage ve hře.</p>
-      <h3>Předpoklady</h3>
+      <h2>Method</h2>
+      <p>Every item has a category and a recommended stack count for each survivor. Numbers marked <span class="tag m">model</span> come from an expected-DPS model; <span class="tag w">wiki</span> are facts or formulas from riskofrain2.wiki.gg; <span class="tag r">your run</span> is calibrated on your own Commando run; <span class="tag j">judgment</span> is my own reasoning where a number would be invented.</p>
+      <h3>Categories</h3>
       <ul>
-        <li>Dva scénáře po 50 %: boss (1 cíl) a dav (10 cílů v dosahu, 1,5 zabití za sekundu).</li>
-        <li>Referenční build: Lens ×10, Syringe ×5, Predatory ×2, AtG ×8, I.C.B.M. ×2, Ukulele ×2, Hook ×2, Behemoth ×1, Laser Scope ×2. Známka vychází z přírůstku 3. kusu; strop z toho, kde přírůstek na kus klesne pod ~3 %.</li>
-        <li>Procs se řetězí tak, že potomek dostává damage rodiče („total damage“); stejný item se v jednom řetězci neopakuje. Crit se hází znovu u každého zásahu (ověřeno na tvém runu: AtG průměrný zásah 42,7 k odpovídá 3,0 × 20 × 4 × damage × 2).</li>
-        <li>Behemoth beru jen z přímých zásahů; to model podceňuje (ve tvém runu 10,6 %), proto má známku z runu.</li>
+        <li><b>Core</b>: build-defining items. Take them first, up to the count shown.</li>
+        <li><b>Boosters</b>: good damage that scales with the core or helps it.</li>
+        <li><b>Survival</b>: defense, healing, mobility. Counts come from the formulas (e.g. Tougher Times gives EHP ×(1 + 0.15n); I stop where the next stack adds under ~5% of what you have).</li>
+        <li><b>Situational</b>: works only under a stated condition (Delicate Watch, kill-dependent items, boss-only items…).</li>
+        <li><b>Overflow</b>: tiny gains, take only when nothing better is left.</li>
+        <li><b>Skip</b>: does nothing for you or hurts the build (for example items that corrupt your core).</li>
       </ul>
-      <h3>Co v modelu chybí</h3>
+      <p><span class="inf">∞</span> marks the pile for each rarity: the item to dump leftover picks on once everything above reached its recommended count.</p>
+      <h3>What the model does</h3>
       <ul>
-        <li>Damage není všechno: nad určitou hranicí už bosse nezabiješ rychleji. Model nepočítá overkill.</li>
-        <li>Přežití je mimo model. Tougher Times, Harvester's Scythe a další mají vlastní vzorce (EHP roste u Tougher Times lineárně), známka je moje.</li>
-        <li>Hallowed itemy, Void itemy mimo AtG chain a Lunar itemy nejsou modelované.</li>
-        <li>Frekvence palby Banditova primárního útoku je odhad; pořadí itemů na ní skoro nezávisí.</li>
+        <li>Two scenarios, 50% each: a lone boss, and a pack of 10 enemies with 1.5 kills per second.</li>
+        <li>Reference build: Lens ×10, Syringe ×5, Predatory Instincts ×2, AtG ×8, I.C.B.M. ×2, Ukulele ×2, Meat Hook ×2, Behemoth ×1, Laser Scope ×2. The gain shown for stack N is the DPS increase from adding that stack to this build; the recommended count is the last stack that still adds at least 3%.</li>
+        <li>Proc items chain: an item that deals "total damage" scales with the damage of the hit that triggered it, and one item doesn't trigger itself within a chain. That is why items boost each other (a Charged Perforator hit triggers AtG missiles which trigger hooks…), and why yellow and red items show large gains when your AtG count is high.</li>
+        <li>Skill cooldowns have an assumed floor of 1 s (cast time), not the wiki's 0.5 s.</li>
       </ul>
-      <h3>Ověření na tvém Commando runu</h3>
-      <p>AtG skutečně vede (55 % damage, model ho dává na první místo). Behemoth je silnější než model (10,6 %), Bandy slabší (3,5 % a 2,6 %), Scimitar zbytečný (0,1 %). Přesné podíly model netrefí, pořadí velkých položek ano.</p>
-      <h3>Zdroje</h3>
-      <p class="muted">riskofrain2.wiki.gg (stránky itemů, Hallowed Shrine, Artifacts, postav), tvůj Run log. Model je v repozitáři jako ror2model.py.</p>
+      <h3>Known weaknesses</h3>
+      <ul>
+        <li>No overkill: more damage always counts, even when a boss already dies in 5 s. Survivability is outside the DPS model.</li>
+        <li>Crowd values depend on my kill-rate assumption; Crowbar and Focus Crystal depend on my assumed share of hits on full-HP or close enemies.</li>
+        <li>Bandit's firing rate, Burst's pellet rate and Ballista's real cast time are my estimates.</li>
+        <li>Checked against your Commando run: AtG is the biggest damage source in both (55% in the run), but the model undervalues Behemoth (1.3% vs 10.6% measured) and the Bands (0.1% vs 2.6–3.5%). Those items use the run numbers instead of the model.</li>
+        <li>Items that aren't modelled (healing, utility, allies, Hallowed items) are categorised from their wiki text and flagged as judgment.</li>
+      </ul>
+      <p class="muted">Sources: riskofrain2.wiki.gg (item, Hallowed Shrine, Artifacts and survivor pages), your Run log. The model is in the repository as <code>model/ror2model.py</code> and <code>model/rules.py</code>.</p>
     </div>
   </section>
 </div>
 
-<script src="ror2-items.js?v=20261213a"></script>
-<script src="ror2-survivors.js?v=20261213a"></script>
-<script src="ror2-artifacts.js?v=20261213a"></script>
-<script src="ror2-hexes.js?v=20261213a"></script>
-<script src="ror2-builds.js?v=20261213a"></script>
-<script src="ror2-icons.js?v=20261213a"></script>
+<script src="ror2-data.js?v=20261213f"></script>
+<script src="ror2-icons.js?v=20261213f"></script>
 <script>
 (function () {
   'use strict';
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function store(k, v) { try { if (v === undefined) { var r = localStorage.getItem(k); return r ? JSON.parse(r) : null; } localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
-  var ITEM = {}; ITEMS.forEach(function (i) { ITEM[i[0]] = i; });
-  function ic(n, cls) { var src = (typeof ICONS !== 'undefined') && ICONS[n]; return src ? '<img class="ic ' + (cls || '') + '" alt="" src="' + src + '">' : '<span class="ic ' + (cls || '') + '"></span>'; }
-  function tcol(t) { return TIERS[t] ? TIERS[t].c : '#888'; }
-  function tname(t) { return TIERS[t] ? TIERS[t].n : t; }
+  function ic(n, cls) { var src = ICONS[n]; return src ? '<img class="ic ' + (cls || '') + '" alt="" src="' + src + '">' : '<span class="ic ' + (cls || '') + '"></span>'; }
   var WIKI = 'https://riskofrain2.wiki.gg/wiki/';
+  function wl(n) { return WIKI + encodeURIComponent(n.replace(/ /g, '_')); }
+  var TIERS = RD.TIERS, CATS = RD.CATS;
+  var CATORDER = ['C', 'B', 'S', 'X', 'O', 'N'];
+  var CATCOL = { C: '#f0b84e', B: '#4fd08a', S: '#5aa7ff', X: '#e8a46a', O: '#8f95c9', N: '#ef6b6b' };
+  var CATDESC = { C: 'Build-defining. Take first, up to the count shown.', B: 'Good damage that scales with or supports the core.', S: 'Defense, healing and mobility.', X: 'Works only under a stated condition.', O: 'Tiny gains. Take only when nothing better is left.', N: 'Does nothing for you, or hurts the build.' };
 
-  /* ---------- záložky ---------- */
   function showTab(t) {
     document.querySelectorAll('.tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === t); });
-    ['build', 'art', 'hex', 'cat', 'model'].forEach(function (id) { $(id).hidden = id !== t; });
+    ['build', 'items', 'art', 'hex', 'model'].forEach(function (id) { $(id).hidden = id !== t; });
     store('ror2_tab', t);
   }
   document.querySelectorAll('.tabs button').forEach(function (b) { b.addEventListener('click', function () { showTab(b.dataset.t); }); });
 
-  /* ---------- Build ---------- */
-  var GRADE = { S: '#f0b84e', A: '#4fd08a', B: '#5aa7ff', C: '#8f95c9', D: '#6c7096', F: '#ef6b6b' };
-  var GRADES = ['S', 'A', 'B', 'C', 'D', 'F'];
-  var MODEL_SKILLS = {
-    commando: 'Double Tap, Phase Round, Frag Grenade (Sabotage podobně)',
-    huntress: 'Flurry (3 šípy, při critu 6, proc 0,7), Ballista, Laser Glaive',
-    bandit: 'Blast (330 %, proc 1,0), Lights Out, Serrated Dagger'
-  };
-  var cur = store('ror2_surv') || 'commando';
-  if (!BUILDS[cur]) cur = 'commando';
-  var loadouts = store('ror2_loadouts') || {};
-  var openItem = null, kindFilter = 'all';
-  function surv(id) { for (var i = 0; i < SURVIVORS.length; i++) if (SURVIVORS[i].id === id) return SURVIVORS[i]; return null; }
-  function chosen(s, slot) { var l = loadouts[s.id] || {}; return l[slot] || (s.rec && s.rec[slot]) || s.skills[slot][0][0]; }
+  var SV = RD.SURV, SVIDS = ['commando', 'huntress', 'bandit'];
+  var ALLSURV = ['Commando', 'Huntress', 'Bandit', 'MUL-T', 'Engineer', 'Artificer', 'Mercenary', 'REX', 'Loader', 'Acrid', 'Captain', 'Railgunner', 'Void Fiend', 'Seeker', 'False Son', 'CHEF', 'Operator', 'Drifter', 'Enforcer', 'Acolyte'];
+  var cur = store('ror2_surv'); if (SVIDS.indexOf(cur) < 0) cur = 'commando';
+  var loadouts = store('ror2_loadouts2') || {};
+  var rar = 'all', openItem = null;
+  function chosen(id, slot) { var l = loadouts[id] || {}; return l[slot] || SV[id].dflt[slot] || SV[id].skills[slot][0][0]; }
+  function variant() { var p = chosen(cur, 'Primary'); return RD.BUILDS[cur][p] ? p : Object.keys(RD.BUILDS[cur])[0]; }
+  function items() { return RD.BUILDS[cur][variant()]; }
+  function byName(n) { var a = items(); for (var i = 0; i < a.length; i++) if (a[i].n === n) return a[i]; return null; }
 
   function renderPick() {
-    var h = '';
-    SURVIVORS.forEach(function (s) {
-      var ok = !!BUILDS[s.id];
-      h += '<button class="chip' + (s.id === cur ? ' on' : '') + (ok ? '' : ' off') + '" data-id="' + s.id + '" ' + (ok ? '' : 'disabled title="Tierlist zatím není"') + '>' + esc(s.n) + '</button>';
-    });
-    $('svPick').innerHTML = h;
+    $('svPick').innerHTML = ALLSURV.map(function (n) {
+      var id = n.toLowerCase(), ok = SVIDS.indexOf(id) >= 0;
+      return '<button class="chip' + (id === cur ? ' on' : '') + (ok ? '' : ' off') + '" data-id="' + id + '"' + (ok ? '' : ' disabled title="Not analysed yet"') + '>' + esc(n) + '</button>';
+    }).join('');
     $('svPick').querySelectorAll('button:not([disabled])').forEach(function (b) { b.addEventListener('click', function () { cur = b.dataset.id; store('ror2_surv', cur); openItem = null; renderBuild(); }); });
-    var s = surv(cur);
-    $('svInfo').innerHTML = '<a class="q" target="_blank" rel="noopener" href="' + WIKI + encodeURIComponent(s.n) + '" title="Wiki stránka postavy">?</a> ' +
-      '<b>' + esc(s.n) + '</b>: ' + esc(s.role) + '. Odemknutí: ' + esc(s.unlock) + '. Ostatní postavy zatím tierlist nemají (šedé).';
+    var s = SV[cur];
+    $('svInfo').innerHTML = '<a class="q" target="_blank" rel="noopener" href="' + WIKI + encodeURIComponent(s.n) + '" title="Open on the wiki">?</a> <b>' + esc(s.n) + '</b>: ' + esc(s.role) + '. Unlock: ' + esc(s.unlock) + '. Greyed survivors are not analysed yet.';
   }
-
   function renderSkills() {
-    var s = surv(cur), h = '<h2>Skilly</h2><p class="muted">Vyber, co hraješ. Zlatá hvězda ★ je doporučení z wiki. <a class="q" target="_blank" rel="noopener" href="' + WIKI + encodeURIComponent(s.n) + '#Skills" title="Skilly na wiki">?</a> otevře jejich popis na wiki. Tierlist počítá s: ' + esc(MODEL_SKILLS[cur]) + '.</p><div class="skills">';
+    var s = SV[cur];
+    var h = '<h2>Skills</h2><p class="muted">The lists below are computed for your chosen <b>Primary</b>' + (Object.keys(RD.BUILDS[cur]).length > 1 ? ' (it changes the numbers)' : '') + '. Model assumptions: ' + esc(s.model) + '. ★ = the wiki\'s recommendation. <a class="q" target="_blank" rel="noopener" href="' + WIKI + encodeURIComponent(s.n) + '#Skills" title="Skills on the wiki">?</a> opens them on the wiki.</p><div class="skills">';
     Object.keys(s.skills).forEach(function (slot) {
       h += '<div><h3>' + esc(slot) + '</h3>';
-      var sel = chosen(s, slot);
+      var sel = chosen(cur, slot);
       s.skills[slot].forEach(function (o) {
         var rec = s.rec && s.rec[slot] === o[0];
         h += '<label class="skill' + (sel === o[0] ? ' on' : '') + '"><input type="radio" name="sk_' + esc(slot) + '" data-slot="' + esc(slot) + '" data-name="' + esc(o[0]) + '"' + (sel === o[0] ? ' checked' : '') + '><b>' + esc(o[0]) + '</b>' + (rec ? ' <span class="tag w">★</span>' : '') +
-          '<br><span class="muted">' + esc(o[1]) + (o[3] ? ' · ' + esc(o[3]) : '') + '</span>' + (o[2] ? '<br><span class="tag">odemknutí: ' + esc(o[2]) + '</span>' : '') + '</label>';
+          '<br><span class="muted">' + esc(o[1]) + (o[3] ? ' · ' + esc(o[3]) : '') + '</span>' + (o[2] ? '<br><span class="tag">unlock: ' + esc(o[2]) + '</span>' : '') + '</label>';
       });
       h += '</div>';
     });
-    h += '</div>';
-    var prim = chosen(s, 'Primary'), warn = '';
-    if (cur === 'huntress' && prim !== 'Flurry') warn = 'Tierlist počítá s Flurry. Se Strafe (proc 1,0) má AtG 10 % na šíp místo 7 %, ale Lens-Maker\'s Glasses přestane zdvojnásobovat počet šípů, takže Lens a Predatory jsou o něco slabší.';
-    if (cur === 'bandit' && prim === 'Burst') warn = 'Tierlist počítá s Blast. Burst má proc 0,5 na každou z 5 kulek, takže šance AtG, Ukulele a Hooku jsou poloviční na kulku.';
-    if (warn) h += '<div class="note">' + esc(warn) + '</div>';
-    $('skillsCard').innerHTML = h;
+    $('skillsCard').innerHTML = h + '</div>';
     $('skillsCard').querySelectorAll('input[type=radio]').forEach(function (r) {
-      r.addEventListener('change', function () { var l = loadouts[s.id] || {}; l[r.dataset.slot] = r.dataset.name; loadouts[s.id] = l; store('ror2_loadouts', loadouts); renderSkills(); });
+      r.addEventListener('change', function () { var l = loadouts[cur] || {}; l[r.dataset.slot] = r.dataset.name; loadouts[cur] = l; store('ror2_loadouts2', loadouts); renderSkills(); renderCats(); renderPile(); renderDetail(); renderQuick(); renderCatalog(); renderHall(); });
     });
   }
-
+  function renderRar() {
+    var h = '<button class="chip' + (rar === 'all' ? ' on' : '') + '" data-r="all">All rarities</button>';
+    ['W', 'G', 'R', 'B', 'L', 'V', 'M', 'H'].forEach(function (k) { h += '<button class="chip' + (rar === k ? ' on' : '') + '" data-r="' + k + '" style="' + (rar === k ? '' : 'border-color:' + TIERS[k][1]) + '">' + TIERS[k][0] + '</button>'; });
+    $('rarPick').innerHTML = h;
+    $('rarPick').querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { rar = b.dataset.r; renderRar(); renderCats(); }); });
+  }
+  function renderPile() {
+    var h = '<div class="muted" style="margin-bottom:6px"><b>Leftover pile</b> <span class="inf">∞</span> when you have nothing better left, dump picks here:</div><div class="pile">';
+    items().filter(function (e) { return e.inf; }).forEach(function (e) { h += '<div class="p" style="border-color:' + TIERS[e.t][1] + '">' + ic(e.n, 's') + '<span><b>' + esc(e.n) + '</b><br><span class="muted">' + TIERS[e.t][0] + '</span></span></div>'; });
+    $('pileStrip').innerHTML = h + '</div>';
+    $('legend').innerHTML = '<span><span class="bd">×10</span> stacks worth taking (the next one adds under 3%)</span><span><span class="bd">×30+</span> still above 3% at 30</span><span><span class="bd pile">∞</span> leftover pile</span><span><span class="bd one">×1</span> one is enough</span><span><span class="bd none">–</span> no count</span><span><span class="bd no">✕</span> skip</span><span><span class="flag">Cmd✕</span> not selectable with Artifact of Command</span>';
+  }
   function badge(e) {
-    if (e.kind === 'sink') return '<span class="bd inf" title="Přetok: bez stropu">∞</span>';
-    if (e.kind === 'no') return '<span class="bd no">✕</span>';
-    if (e.kind === 'none' || !e.rec) return '<span class="bd none">–</span>';
-    if (e.kind === 'one') return '<span class="bd one">×1</span>';
-    return '<span class="bd" title="' + (e.kind === 'max' ? 'Strop' : 'Strop, pak klesá') + '">×' + e.rec + '</span>';
+    if (e.inf) return '<span class="bd pile" title="Leftover pile">∞</span>';
+    if (e.cat === 'N') return '<span class="bd no">✕</span>';
+    if (!e.max) return '<span class="bd none">–</span>';
+    if (e.max === 1) return '<span class="bd one">×1</span>';
+    return '<span class="bd">×' + e.max + (e.open && e.max >= 30 ? '+' : '') + '</span>';
   }
-  function srcTag(s) {
-    return s.split('+').map(function (x) { x = x.trim(); var c = x === 'wiki' ? 'w' : x === 'model' ? 'm' : x === 'run' ? 'r' : 'u'; var l = x === 'wiki' ? 'wiki' : x === 'model' ? 'model' : x === 'run' ? 'tvůj run' : 'úsudek'; return '<span class="tag ' + c + '">' + l + '</span>'; }).join(' ');
-  }
-  function renderTier() {
-    var b = BUILDS[cur], h = '<h2>Tierlist: ' + esc(surv(cur).n) + '</h2>';
-    h += '<div class="row"><button class="chip' + (kindFilter === 'all' ? ' on' : '') + '" data-k="all">Vše</button><button class="chip' + (kindFilter === 'dmg' ? ' on' : '') + '" data-k="dmg">Damage</button><button class="chip' + (kindFilter === 'surv' ? ' on' : '') + '" data-k="surv">Přežití a utility</button></div>';
-    h += '<div class="legend"><span><span class="bd">×10</span> kolik kusů maximálně (strop nebo kde přírůstek klesne)</span><span><span class="bd inf">∞</span> přetok: dávej sem, až nemáš nic lepšího</span><span><span class="bd one">×1</span> stačí jeden</span><span><span class="bd none">–</span> neber / nepřidá</span><span><span class="bd no">✕</span> nebrat</span><span>🛡 přežití</span></div>';
-    GRADES.forEach(function (g) {
-      var list = b.items.filter(function (e) { return e.g === g && (kindFilter === 'all' || (kindFilter === 'surv' ? e.surv : !e.surv)); });
-      if (!list.length) return;
-      h += '<div class="tr"><div class="tl" style="--tc:' + GRADE[g] + '">' + g + '</div><div class="its">';
-      list.forEach(function (e) {
-        h += '<button class="it' + (openItem === e.n ? ' on' : '') + '" style="--rc:' + tcol(e.t) + '" data-n="' + esc(e.n) + '">' + badge(e) + (e.surv ? '<span class="sv">🛡</span>' : '') + ic(e.n) + '<span class="nm">' + esc(e.n) + '</span></button>';
+  function sortKey(e) { if (e.n === "Lens-Maker's Glasses") return -1e6; return e.c ? -e.c[1] : (e.max ? -0.001 * e.max : 1); }
+  function renderCats() {
+    var list = items().filter(function (e) { return rar === 'all' || e.t === rar; });
+    var h = '';
+    CATORDER.forEach(function (c) {
+      var arr = list.filter(function (e) { return e.cat === c; });
+      if (!arr.length) return;
+      arr.sort(function (a, b) { var d = sortKey(a) - sortKey(b); return d || (a.n < b.n ? -1 : 1); });
+      h += '<div class="card cat" style="--cc:' + CATCOL[c] + '"><h2>' + CATS[c] + ' <small>' + arr.length + ' items · ' + CATDESC[c] + '</small></h2><div class="grid">';
+      arr.forEach(function (e) {
+        h += '<button class="it' + (openItem === e.n ? ' on' : '') + '" style="--rc:' + TIERS[e.t][1] + '" data-n="' + esc(e.n) + '">' + badge(e) + (e.nocmd ? '<span class="flag">Cmd✕</span>' : '') + ic(e.n) + '<span class="nm">' + esc(e.n) + '</span></button>';
       });
       h += '</div></div>';
     });
-    if (openItem) {
-      var e = b.items.filter(function (x) { return x.n === openItem; })[0];
-      if (e) {
-        var rec = e.kind === 'sink' ? '<b style="color:var(--gold)">∞ přetok</b> pro ' + esc(tname(e.t)) : e.kind === 'no' ? 'Nebrat' : (e.kind === 'none' || !e.rec) ? 'Neber (nepřidá dost)' : e.kind === 'one' ? 'Stačí 1 kus' : 'Maximálně <b>×' + e.rec + '</b>';
-        h += '<div class="det">' + ic(e.n).replace('class="ic ', 'class="ic ') + '<div><h3>' + esc(e.n) + ' <span class="tag" style="border-color:' + tcol(e.t) + ';color:' + tcol(e.t) + '">' + esc(tname(e.t)) + '</span> <span class="rate" style="background:' + GRADE[e.g] + ';color:#1a1206;padding:1px 8px;border-radius:6px;font-weight:800">' + e.g + '</span></h3>' +
-          '<div>' + rec + ' · ' + srcTag(e.src) + '</div><p>' + esc(e.why) + '</p>' +
-          (e.c ? '<div class="gains"><span>1. kus: <b>+' + e.c.g1 + ' %</b> DPS</span><span>3. kus: <b>+' + e.c.g3 + ' %</b></span><span>10. kus: <b>+' + e.c.g10 + ' %</b></span><span>20. kus: <b>+' + e.c.g20 + ' %</b></span></div><div class="muted">Přírůstek DPS za další kus při referenčním buildu (model).</div>' : '') +
-          (ITEM[e.n] ? '<div class="muted">Wiki: ' + esc(ITEM[e.n][2]) + ' · ' + esc(ITEM[e.n][3]) + '</div>' : '') +
-          '<a href="' + WIKI + encodeURIComponent(e.n.replace(/ /g, '_')) + '" target="_blank" rel="noopener" class="q" title="Wiki">?</a></div></div>';
-      }
-    }
-    $('tierCard').innerHTML = h;
-    $('tierCard').querySelectorAll('.it').forEach(function (b2) { b2.addEventListener('click', function () { openItem = openItem === b2.dataset.n ? null : b2.dataset.n; renderTier(); }); });
-    $('tierCard').querySelectorAll('[data-k]').forEach(function (b2) { b2.addEventListener('click', function () { kindFilter = b2.dataset.k; renderTier(); }); });
+    $('cats').innerHTML = h || '<div class="card muted">Nothing here for this rarity.</div>';
+    $('cats').querySelectorAll('.it').forEach(function (b) { b.addEventListener('click', function () { openItem = openItem === b.dataset.n ? null : b.dataset.n; renderDetail(); renderCats(); if (openItem) $('detCard').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }); });
   }
-
+  function srcTags(s) {
+    return s.split('+').map(function (x) { x = x.trim(); var c = x === 'wiki' ? 'w' : x === 'model' ? 'm' : x === 'run' ? 'r' : 'j'; return '<span class="tag ' + c + '">' + (x === 'run' ? 'your run' : x) + '</span>'; }).join(' ');
+  }
+  function renderDetail() {
+    var el = $('detCard');
+    var e = openItem && byName(openItem), meta = openItem && RD.ITEMS[openItem];
+    if (!e) { el.hidden = true; return; }
+    el.hidden = false;
+    var count = e.inf ? 'Leftover pile (∞); full value up to ×' + e.max : (e.cat === 'N' ? 'Skip' : e.max ? (e.max === 1 ? 'One is enough' : 'Up to ×' + e.max + (e.open && e.max >= 30 ? '+' : '')) : 'No stack count');
+    var corr = '', cn = RD.CORRUPT[openItem];
+    if (cn) corr = '<div class="note">Void item: corrupts ' + cn.map(esc).join(' and ') + ' (all your copies turn into this).</div>';
+    var rev = Object.keys(RD.CORRUPT).filter(function (k) { return RD.CORRUPT[k].indexOf(openItem) >= 0; });
+    if (rev.length) corr += '<div class="note">Corrupted by ' + rev.map(esc).join(', ') + '.</div>';
+    el.innerHTML = '<div class="det">' + ic(e.n) + '<div><h3>' + esc(e.n) + ' <span class="tag" style="border-color:' + TIERS[e.t][1] + ';color:' + TIERS[e.t][1] + '">' + TIERS[e.t][0] + '</span> <span class="tag" style="border-color:' + CATCOL[e.cat] + ';color:' + CATCOL[e.cat] + '">' + CATS[e.cat] + '</span> <a class="q" href="' + wl(e.n) + '" target="_blank" rel="noopener" title="Wiki page">?</a></h3>' +
+      '<div><b>' + count + '</b> · ' + srcTags(e.src) + (e.nocmd ? ' <span class="tag">not selectable with Artifact of Command</span>' : '') + '</div><p>' + esc(e.why) + '</p>' +
+      (e.c ? '<div class="gains"><span>1st stack: <b>+' + e.c[0] + '%</b> DPS</span><span>3rd: <b>+' + e.c[1] + '%</b></span><span>10th: <b>+' + e.c[2] + '%</b></span><span>20th: <b>+' + e.c[3] + '%</b></span></div><div class="muted">DPS added by that stack at the reference build (see Method). Large values for yellow and red items come from proc chains with AtG.</div>' : '') +
+      corr + '<div class="muted"><b>Wiki:</b> ' + esc(meta ? meta.eff : '') + '</div></div></div>';
+  }
   function renderQuick() {
-    var b = BUILDS[cur], lines = [];
-    var order = b.items.filter(function (e) { return e.kind !== 'no' && e.kind !== 'none' && (e.rec || e.kind === 'sink'); });
-    var rank = { S: 0, A: 1, B: 2, C: 3, D: 4, F: 5 };
-    order.sort(function (x, y) { return rank[x.g] - rank[y.g]; });
-    order.forEach(function (e) { lines.push((e.kind === 'sink' ? '∞' : '×' + e.rec) + '  ' + e.n); });
-    $('quickCard').innerHTML = '<h2>Rychlý seznam</h2><p class="muted">Podle tierlistu odshora. ∞ = přetok ve své rarity (jedna položka na rarity, řadí se až za strop ostatních).</p>' +
-      '<div class="quick">' + esc(lines.join('\n')) + '</div><div class="row" style="margin-top:8px"><button class="act" id="cpQuick">Kopírovat</button></div>';
-    $('cpQuick').addEventListener('click', function () { var t = lines.join('\n'); try { navigator.clipboard.writeText(t); $('cpQuick').textContent = 'Zkopírováno'; } catch (e) { $('cpQuick').textContent = 'Nejde kopírovat'; } });
-  }
-
-  function renderCombos() {
-    var b = BUILDS[cur];
-    var h = '<h2>Kombinace</h2>';
-    b.combos.forEach(function (c) {
-      var ia = ITEM[c[0]] ? ic(c[0], 's') : '', ib = ITEM[c[1]] ? ic(c[1], 's') : '';
-      h += '<p>' + ia + ' ' + ib + ' <b>' + esc(c[0]) + ' + ' + esc(c[1]) + '</b><br><span class="muted">' + esc(c[2]) + '</span> ' + srcTag(c[3]) + '</p>';
+    var lines = [];
+    ['C', 'B', 'S'].forEach(function (c) {
+      var arr = items().filter(function (e) { return e.cat === c && (e.max || e.inf); }).sort(function (a, b) { return sortKey(a) - sortKey(b); });
+      if (arr.length) lines.push('## ' + CATS[c]);
+      arr.forEach(function (e) { lines.push((e.inf ? '∞ ' : '') + '×' + e.max + (e.open && e.max >= 30 ? '+' : '') + '  ' + e.n + '  (' + TIERS[e.t][0] + ')'); });
     });
-    h += '<h3>Sale Star</h3><p class="muted">1 kus: první truhla na stage dá +1 item (spotřebuje se, na další stage se obnoví). 2 kusy: druhý kus přidá v průměru jen +0,35 itemu na truhlu (2 kusy dávají 70 % dvou itemů, 25,5 % tří a 4,4 % čtyř), takže stačí 1. Funguje na truhlách, Equipment Barrel, Rusty Lockbox, Legendary i Adaptive Chest, ne na Shrine of Chance, Multishop, Lunar Pod ani Void Cradle. Jak se chová s Command Essence, wiki neříká: vyzkoušej na stage 1.</p>';
-    $('comboCard').innerHTML = h;
+    $('quickCard').innerHTML = '<h2>Copy as list</h2><p class="muted">Core, Boosters and Survival items with counts, for the survivor and primary you picked.</p><div class="quick">' + esc(lines.join('\n')) + '</div><div class="row" style="margin-top:8px"><button class="act" id="cpQuick">Copy</button></div>';
+    $('cpQuick').addEventListener('click', function () { try { navigator.clipboard.writeText(lines.join('\n')); $('cpQuick').textContent = 'Copied'; } catch (e) { $('cpQuick').textContent = 'Copy failed'; } });
   }
-  function renderBuild() { renderPick(); renderSkills(); renderTier(); renderQuick(); renderCombos(); }
 
-  /* ---------- Artifacty ---------- */
-  var have = store('ror2_arts') || {};
-  var artMiss = false;
-  var DLCN = { base: 'Základ', sots: 'Seekers of the Storm', ac: 'Alloyed Collective' };
-  $('cmdFacts').innerHTML = COMMAND_FACTS.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('');
+  var cT = 'all', cQ = '';
+  function renderCatalog() {
+    var h = '<button class="chip' + (cT === 'all' ? ' on' : '') + '" data-t="all">All</button>';
+    ['W', 'G', 'R', 'B', 'L', 'V', 'M', 'H'].forEach(function (k) { h += '<button class="chip' + (cT === k ? ' on' : '') + '" data-t="' + k + '">' + TIERS[k][0] + '</button>'; });
+    $('catTiers').innerHTML = h;
+    $('catTiers').querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { cT = b.dataset.t; renderCatalog(); }); });
+    $('thCat').textContent = 'Category for ' + SV[cur].n;
+    var q = cQ.toLowerCase(), rows = '';
+    Object.keys(RD.ITEMS).sort().forEach(function (n) {
+      var m = RD.ITEMS[n]; if (cT !== 'all' && m.t !== cT) return;
+      if (q && n.toLowerCase().indexOf(q) < 0 && m.eff.toLowerCase().indexOf(q) < 0) return;
+      var e = byName(n);
+      rows += '<tr><td>' + ic(n, 's') + '</td><td><a href="' + wl(n) + '" target="_blank" rel="noopener" style="color:' + TIERS[m.t][1] + ';text-decoration:none"><b>' + esc(n) + '</b></a></td><td>' + (e ? '<span class="tag" style="border-color:' + CATCOL[e.cat] + ';color:' + CATCOL[e.cat] + '">' + CATS[e.cat] + '</span>' + (e.max ? ' <span class="muted">×' + e.max + (e.open && e.max >= 30 ? '+' : '') + '</span>' : '') : '') + '</td><td class="muted">' + esc(m.eff) + '</td></tr>';
+    });
+    $('catBody').innerHTML = rows;
+  }
+  $('catQ').addEventListener('input', function () { cQ = this.value; renderCatalog(); });
+
+  var have = store('ror2_arts') || {}, artMiss = false;
+  $('cmdFacts').innerHTML = RD.CMD.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('');
   function renderArts() {
-    var n = 0; ARTIFACTS.forEach(function (a) { if (have[a[0]]) n++; });
-    $('artCount').textContent = 'mám ' + n + ' / ' + ARTIFACTS.length;
+    var n = 0; RD.ART.forEach(function (a) { if (have[a[0]]) n++; });
+    $('artCount').textContent = 'owned ' + n + ' / ' + RD.ART.length;
     var show = $('artShowCodes').checked;
-    $('artBody').innerHTML = ARTIFACTS.filter(function (a) { return !artMiss || !have[a[0]]; }).map(function (a) {
-      var cd = ART_CODES[a[0]] || [], code = cd.length ? '<span class="code">' + esc(cd.join('\n')) + '</span>' : '<span class="muted">bez kódu (Rebirth se získává jinak)</span>';
-      return '<tr class="' + (have[a[0]] ? 'have' : '') + '"><td><input class="cb" type="checkbox" data-a="' + esc(a[0]) + '"' + (have[a[0]] ? ' checked' : '') + '></td><td><b' + (a[0] === 'Command' ? ' style="color:var(--gold)"' : '') + '>' + esc(a[0]) + '</b><br><span class="muted">' + esc(DLCN[a[1]] || a[1]) + '</span></td><td>' + (show ? code : '<span class="muted">skryto</span>') + '</td><td>' + esc(a[2]) + '</td><td>' + (a[3] === '—' ? '' : esc(a[3])) + '</td></tr>';
+    $('artBody').innerHTML = RD.ART.filter(function (a) { return !artMiss || !have[a[0]]; }).map(function (a) {
+      var cd = RD.ART_CODES[a[0]] || [], code = cd.length ? '<span class="code">' + esc(cd.join('\n')) + '</span>' : '<span class="muted">no code</span>';
+      return '<tr class="' + (have[a[0]] ? 'have' : '') + '"><td><input class="cb" type="checkbox" data-a="' + esc(a[0]) + '"' + (have[a[0]] ? ' checked' : '') + ' aria-label="Owned"></td><td><b' + (a[0] === 'Command' ? ' style="color:var(--gold)"' : '') + '>' + esc(a[0]) + '</b>' + (RD.ART_DLC[a[0]] ? '<br><span class="muted">' + esc(RD.ART_DLC[a[0]]) + '</span>' : '') + '</td><td>' + (show ? code : '<span class="muted">hidden</span>') + '</td><td>' + esc(a[1]) + '</td><td class="muted">' + esc(a[2]) + '</td></tr>';
     }).join('');
     $('artBody').querySelectorAll('input[type=checkbox]').forEach(function (c) { c.addEventListener('change', function () { have[c.dataset.a] = c.checked; store('ror2_arts', have); renderArts(); }); });
   }
@@ -336,43 +332,28 @@
   $('artFilterAll').addEventListener('click', function () { artMiss = false; $('artFilterAll').classList.add('on'); $('artFilterMiss').classList.remove('on'); renderArts(); });
   $('artFilterMiss').addEventListener('click', function () { artMiss = true; $('artFilterMiss').classList.add('on'); $('artFilterAll').classList.remove('on'); renderArts(); });
 
-  /* ---------- Hexy ---------- */
   function perUse(d) { return d >= 5 ? 3 : d >= 2 ? 2 : d >= 1 ? 1 : 0; }
   function renderHexCalc() {
-    var h = Math.max(0, parseInt($('hexN').value, 10) || 0), uses = [], left = h;
-    while (left > 0) { var d = Math.min(7, left); uses.push(d); left -= d; }
-    var total = 0; uses.forEach(function (d) { total += perUse(d); });
-    var txt = h === 0 ? 'Bez Hexů nic.' : 'Použití Hand of Life: <b>' + uses.length + '×</b> (' + uses.join(' + ') + ' Hexů) = <b>' + total + ' itemů</b>.';
-    var best = Math.ceil(h / 7) * 7 - h;
-    if (h > 0 && best > 0 && uses[uses.length - 1] < 5) txt += ' Poslední kolo má jen ' + uses[uses.length - 1] + ' Hexů (' + perUse(uses[uses.length - 1]) + ' itemů); do plných 7 ti chybí ' + best + '.';
-    if (h > 0 && uses[0] >= 7) txt += ' Plná sedmička nabízí i Max volbu (Legendary/Boss) pro třetí item.';
+    var h = Math.max(0, parseInt($('hexN').value, 10) || 0), uses = [], left = h, total = 0;
+    while (left > 0) { var d = Math.min(7, left); uses.push(d); total += perUse(d); left -= d; }
+    var txt = h === 0 ? 'No Hexes, no items.' : 'Hand of Life: <b>' + uses.length + ' use' + (uses.length > 1 ? 's' : '') + '</b> (' + uses.join(' + ') + ' Hexes) = <b>' + total + ' items</b>.';
+    if (h > 0) { var l = uses[uses.length - 1]; if (l < 7) txt += ' The last use only has ' + l + ' Hex' + (l > 1 ? 'es' : '') + ' (' + perUse(l) + ' item' + (perUse(l) > 1 ? 's' : '') + '); ' + (7 - l) + ' more would fill it.'; }
     $('hexOut').innerHTML = txt;
   }
   $('hexN').addEventListener('input', renderHexCalc);
-  $('shrineBody').innerHTML = SHRINE.map(function (r) { return '<tr><td><b>' + r[0] + '</b></td><td>' + esc(r[1]) + '</td><td><b>' + r[2] + '</b></td><td class="muted">' + esc(r[3]) + '</td></tr>'; }).join('');
-  $('hexBody').innerHTML = HEXES2.map(function (x) {
+  $('shrineBody').innerHTML = RD.SHRINE.map(function (r) { return '<tr><td><b>' + r[0] + '</b></td><td>' + esc(r[1]) + '</td><td><b>' + r[2] + '</b></td><td class="muted">' + esc(r[3]) + '</td></tr>'; }).join('');
+  $('hexBody').innerHTML = RD.HEX.map(function (x) {
     var d = ''; for (var i = 1; i <= 5; i++) d += '<i class="' + (i <= x[2] ? 'on' : '') + '"></i>';
     var dc = x[2] >= 4 ? 'var(--bad)' : x[2] >= 3 ? 'var(--warn)' : 'var(--ok)';
-    return '<tr><td>' + ic(x[0], 's') + ' <b>' + esc(x[0]) + '</b></td><td>' + esc(x[1]) + ' <span class="muted">(' + esc(x[3]) + ')</span></td><td><span class="danger" style="--dc:' + dc + '">' + d + '</span></td></tr>';
+    return '<tr><td>' + ic(x[0], 's') + ' <b>' + esc(x[0]) + '</b></td><td>' + esc(x[1]) + '</td><td><span class="danger" style="--dc:' + dc + '">' + d + '</span></td></tr>';
   }).join('');
-  $('hallBody').innerHTML = HALLOWED2.map(function (x) { return '<tr><td>' + ic(x[0], 's') + ' <b style="color:' + tcol('H') + '">' + esc(x[0]) + '</b></td><td>' + esc(x[1]) + '</td></tr>'; }).join('');
-  $('pageBody').innerHTML = PAGES.map(function (x) { return '<tr><td>' + ic(x[0], 's') + ' <b>' + esc(x[0]) + '</b></td><td>' + esc(x[1]) + '</td></tr>'; }).join('');
-
-  /* ---------- Katalog ---------- */
-  var cTier = 'all', cQ = '';
-  function renderCat() {
-    var h = '<button class="chip' + (cTier === 'all' ? ' on' : '') + '" data-t="all">Vše</button>';
-    ['W', 'G', 'R', 'B', 'L', 'V', 'M', 'H'].forEach(function (k) { h += '<button class="chip' + (cTier === k ? ' on' : '') + '" data-t="' + k + '">' + esc(tname(k)) + '</button>'; });
-    $('catTiers').innerHTML = h;
-    $('catTiers').querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { cTier = b.dataset.t; renderCat(); }); });
-    var q = cQ.toLowerCase();
-    $('catBody').innerHTML = ITEMS.filter(function (i) { return (cTier === 'all' || i[1] === cTier) && (!q || i[0].toLowerCase().indexOf(q) >= 0 || i[2].toLowerCase().indexOf(q) >= 0); }).map(function (i) {
-      return '<tr><td>' + ic(i[0], 's') + '</td><td><b style="color:' + tcol(i[1]) + '">' + esc(i[0]) + '</b></td><td>' + esc(i[2]) + '</td><td class="muted">' + esc(i[3]) + '</td></tr>';
-    }).join('');
+  function renderHall() {
+    var arr = items().filter(function (e) { return e.t === 'H'; });
+    $('hallList').innerHTML = '<div class="grid">' + arr.map(function (e) { return '<div class="it" style="--rc:' + TIERS.H[1] + ';cursor:default"><span class="flag" style="color:' + CATCOL[e.cat] + '">' + CATS[e.cat] + '</span>' + ic(e.n) + '<span class="nm">' + esc(e.n) + '</span></div>'; }).join('') + '</div><p class="muted">Categories are for the survivor picked in the Build tab (click an item there for the reasoning).</p>';
   }
-  $('catQ').addEventListener('input', function () { cQ = this.value; renderCat(); });
+  function renderBuild() { renderPick(); renderSkills(); renderRar(); renderPile(); renderCats(); renderDetail(); renderQuick(); renderCatalog(); renderHall(); }
 
-  renderBuild(); renderArts(); renderHexCalc(); renderCat();
+  renderBuild(); renderArts(); renderHexCalc();
   var t0 = store('ror2_tab'); if (t0 && $(t0)) showTab(t0);
 })();
 </script>
