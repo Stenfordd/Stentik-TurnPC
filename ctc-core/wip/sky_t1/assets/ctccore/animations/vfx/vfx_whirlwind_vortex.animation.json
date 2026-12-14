@@ -1,0 +1,25 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "spin_360": {
+      "loop": true,
+      "animation_length": 0.35,
+      "bones": {
+        "vortex": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.35": [
+              0,
+              720,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

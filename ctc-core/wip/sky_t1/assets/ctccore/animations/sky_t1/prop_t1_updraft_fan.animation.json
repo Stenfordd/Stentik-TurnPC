@@ -1,0 +1,45 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "spin_idle": {
+      "loop": true,
+      "animation_length": 1.2,
+      "bones": {
+        "rotor": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.2": [
+              0,
+              360,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "spin_overdrive": {
+      "loop": true,
+      "animation_length": 0.4,
+      "bones": {
+        "rotor": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.4": [
+              0,
+              360,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

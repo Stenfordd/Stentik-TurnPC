@@ -1,0 +1,397 @@
+{
+  "total_size": [
+    108,
+    96,
+    108
+  ],
+  "void_sigil_center_local": [
+    54,
+    30,
+    54
+  ],
+  "lootr_chests_local": [
+    [
+      48,
+      33,
+      18
+    ],
+    [
+      51,
+      33,
+      17
+    ],
+    [
+      57,
+      33,
+      17
+    ],
+    [
+      60,
+      33,
+      18
+    ]
+  ],
+  "total_blocks": 33785,
+  "pieces": [
+    {
+      "file": "void_sanctum_x0_y0_z0.nbt",
+      "grid": [
+        0,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        36,
+        48,
+        36
+      ],
+      "blocks": 620,
+      "palette": 9
+    },
+    {
+      "file": "void_sanctum_x1_y0_z0.nbt",
+      "grid": [
+        1,
+        0,
+        0
+      ],
+      "offset": [
+        36,
+        0,
+        0
+      ],
+      "size": [
+        36,
+        48,
+        36
+      ],
+      "blocks": 4605,
+      "palette": 12
+    },
+    {
+      "file": "void_sanctum_x2_y0_z0.nbt",
+      "grid": [
+        2,
+        0,
+        0
+      ],
+      "offset": [
+        72,
+        0,
+        0
+      ],
+      "size": [
+        36,
+        48,
+        36
+      ],
+      "blocks": 701,
+      "palette": 9
+    },
+    {
+      "file": "void_sanctum_x0_y0_z1.nbt",
+      "grid": [
+        0,
+        0,
+        1
+      ],
+      "offset": [
+        0,
+        0,
+        36
+      ],
+      "size": [
+        36,
+        48,
+        36
+      ],
+      "blocks": 4001,
+      "palette": 10
+    },
+    {
+      "file": "void_sanctum_x1_y0_z1.nbt",
+      "grid": [
+        1,
+        0,
+        1
+      ],
+      "offset": [
+        36,
+        0,
+        36
+      ],
+      "size": [
+        36,
+        48,
+        36
+      ],
+      "blocks": 7866,
+      "palette": 9
+    },
+    {
+      "file": "void_sanctum_x2_y0_z1.nbt",
+      "grid": [
+        2,
+        0,
+        1
+      ],
+      "offset": [
+        72,
+        0,
+        36
+      ],
+      "size": [
+        36,
+        48,
+        36
+      ],
+      "blocks": 4215,
+      "palette": 10
+    },
+    {
+      "file": "void_sanctum_x0_y0_z2.nbt",
+      "grid": [
+        0,
+        0,
+        2
+      ],
+      "offset": [
+        0,
+        0,
+        72
+      ],
+      "size": [
+        36,
+        48,
+        36
+      ],
+      "blocks": 699,
+      "palette": 9
+    },
+    {
+      "file": "void_sanctum_x1_y0_z2.nbt",
+      "grid": [
+        1,
+        0,
+        2
+      ],
+      "offset": [
+        36,
+        0,
+        72
+      ],
+      "size": [
+        36,
+        48,
+        36
+      ],
+      "blocks": 5154,
+      "palette": 10
+    },
+    {
+      "file": "void_sanctum_x2_y0_z2.nbt",
+      "grid": [
+        2,
+        0,
+        2
+      ],
+      "offset": [
+        72,
+        0,
+        72
+      ],
+      "size": [
+        36,
+        48,
+        36
+      ],
+      "blocks": 786,
+      "palette": 9
+    },
+    {
+      "file": "void_sanctum_x0_y1_z0.nbt",
+      "grid": [
+        0,
+        1,
+        0
+      ],
+      "offset": [
+        0,
+        48,
+        0
+      ],
+      "size": [
+        36,
+        48,
+        36
+      ],
+      "blocks": 81,
+      "palette": 4
+    },
+    {
+      "file": "void_sanctum_x1_y1_z0.nbt",
+      "grid": [
+        1,
+        1,
+        0
+      ],
+      "offset": [
+        36,
+        48,
+        0
+      ],
+      "size": [
+        36,
+        48,
+        36
+      ],
+      "blocks": 1280,
+      "palette": 10
+    },
+    {
+      "file": "void_sanctum_x2_y1_z0.nbt",
+      "grid": [
+        2,
+        1,
+        0
+      ],
+      "offset": [
+        72,
+        48,
+        0
+      ],
+      "size": [
+        36,
+        48,
+        36
+      ],
+      "blocks": 81,
+      "palette": 4
+    },
+    {
+      "file": "void_sanctum_x0_y1_z1.nbt",
+      "grid": [
+        0,
+        1,
+        1
+      ],
+      "offset": [
+        0,
+        48,
+        36
+      ],
+      "size": [
+        36,
+        48,
+        36
+      ],
+      "blocks": 956,
+      "palette": 8
+    },
+    {
+      "file": "void_sanctum_x1_y1_z1.nbt",
+      "grid": [
+        1,
+        1,
+        1
+      ],
+      "offset": [
+        36,
+        48,
+        36
+      ],
+      "size": [
+        36,
+        48,
+        36
+      ],
+      "blocks": 224,
+      "palette": 6
+    },
+    {
+      "file": "void_sanctum_x2_y1_z1.nbt",
+      "grid": [
+        2,
+        1,
+        1
+      ],
+      "offset": [
+        72,
+        48,
+        36
+      ],
+      "size": [
+        36,
+        48,
+        36
+      ],
+      "blocks": 980,
+      "palette": 8
+    },
+    {
+      "file": "void_sanctum_x0_y1_z2.nbt",
+      "grid": [
+        0,
+        1,
+        2
+      ],
+      "offset": [
+        0,
+        48,
+        72
+      ],
+      "size": [
+        36,
+        48,
+        36
+      ],
+      "blocks": 81,
+      "palette": 4
+    },
+    {
+      "file": "void_sanctum_x1_y1_z2.nbt",
+      "grid": [
+        1,
+        1,
+        2
+      ],
+      "offset": [
+        36,
+        48,
+        72
+      ],
+      "size": [
+        36,
+        48,
+        36
+      ],
+      "blocks": 1374,
+      "palette": 8
+    },
+    {
+      "file": "void_sanctum_x2_y1_z2.nbt",
+      "grid": [
+        2,
+        1,
+        2
+      ],
+      "offset": [
+        72,
+        48,
+        72
+      ],
+      "size": [
+        36,
+        48,
+        36
+      ],
+      "blocks": 81,
+      "palette": 4
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "expand": {
+      "loop": false,
+      "animation_length": 0.45,
+      "bones": {
+        "ring": {
+          "scale": {
+            "0.0": [
+              0.3,
+              1.4,
+              0.3
+            ],
+            "0.45": [
+              2.8,
+              0.2,
+              2.8
+            ]
+          }
+        }
+      }
+    }
+  }
+}
