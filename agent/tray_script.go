@@ -2,7 +2,7 @@ package main
 
 // trayPS is the tray icon (PowerShell + Windows Forms, no extra install). It talks to the agent's local API.
 // Icon colour: grey = no server running, orange = starting/stopping, green = running.
-// Right-click: per server Open console / Start / Stop / Restart / Open folder; double-click opens the console.
+// Right-click (2.8: dark menu with icons): per server a status line, Open console / Players / Start / Stop / Restart / Open folder; double-click opens the console.
 const trayPS = `
 $ErrorActionPreference = 'SilentlyContinue'
 $mtx = New-Object System.Threading.Mutex($false, 'Local\StentikServerTray')
@@ -36,12 +36,118 @@ $global:icons = @{
   running  = New-Dot ([System.Drawing.Color]::FromArgb(70, 200, 90))
 }
 
+
+# ---- 2.8 look: a dark menu with icons ----
+try {
+Add-Type -ReferencedAssemblies System.Windows.Forms, System.Drawing -TypeDefinition @'
+using System.Drawing;
+using System.Windows.Forms;
+public class StColors : ProfessionalColorTable {
+  static Color bg = Color.FromArgb(30, 31, 36), hi = Color.FromArgb(55, 58, 68), bd = Color.FromArgb(66, 68, 78);
+  public override Color ToolStripDropDownBackground { get { return bg; } }
+  public override Color ImageMarginGradientBegin { get { return bg; } }
+  public override Color ImageMarginGradientMiddle { get { return bg; } }
+  public override Color ImageMarginGradientEnd { get { return bg; } }
+  public override Color MenuItemSelected { get { return hi; } }
+  public override Color MenuItemSelectedGradientBegin { get { return hi; } }
+  public override Color MenuItemSelectedGradientEnd { get { return hi; } }
+  public override Color MenuItemPressedGradientBegin { get { return hi; } }
+  public override Color MenuItemPressedGradientEnd { get { return hi; } }
+  public override Color MenuItemBorder { get { return Color.FromArgb(90, 150, 230); } }
+  public override Color MenuBorder { get { return bd; } }
+  public override Color SeparatorDark { get { return bd; } }
+  public override Color SeparatorLight { get { return bg; } }
+}
+public class StRenderer : ToolStripProfessionalRenderer {
+  public StRenderer() : base(new StColors()) { RoundedEdges = false; }
+  protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e) {
+    if (!(e.Item.Tag is string && (string)e.Item.Tag == "keep")) e.TextColor = e.Item.Enabled ? Color.FromArgb(232, 232, 236) : Color.FromArgb(120, 122, 130);
+    base.OnRenderItemText(e);
+  }
+  protected override void OnRenderArrow(ToolStripArrowRenderEventArgs e) { e.ArrowColor = Color.FromArgb(200, 200, 205); base.OnRenderArrow(e); }
+}
+'@
+$global:renderer = New-Object StRenderer
+} catch { $global:renderer = $null }
+
+function global:New-Glyph([string]$k) {
+  $b = New-Object System.Drawing.Bitmap 16, 16
+  $g = [System.Drawing.Graphics]::FromImage($b)
+  $g.SmoothingMode = 'AntiAlias'
+  $C = { param($r, $gg, $bb) [System.Drawing.Color]::FromArgb($r, $gg, $bb) }
+  $pen = { param($c, $w) $p = New-Object System.Drawing.Pen $c, $w; $p.StartCap = 'Round'; $p.EndCap = 'Round'; $p }
+  switch ($k) {
+    'console' {
+      $g.FillRectangle((New-Object System.Drawing.SolidBrush (& $C 20 22 26)), 1, 2, 14, 12)
+      $g.DrawRectangle((& $pen (& $C 150 155 165) 1), 1, 2, 13, 11)
+      $g.DrawLines((& $pen (& $C 120 220 130) 1.6), [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF 4, 5.5), (New-Object System.Drawing.PointF 6.5, 8), (New-Object System.Drawing.PointF 4, 10.5)))
+      $g.DrawLine((& $pen (& $C 200 200 205) 1.4), 8, 11, 12, 11)
+    }
+    'start' { $g.FillPolygon((New-Object System.Drawing.SolidBrush (& $C 80 205 100)), [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF 4, 2.5), (New-Object System.Drawing.PointF 13.5, 8), (New-Object System.Drawing.PointF 4, 13.5))) }
+    'stop' { $g.FillRectangle((New-Object System.Drawing.SolidBrush (& $C 225 75 70)), 3.5, 3.5, 9, 9) }
+    'restart' {
+      $g.DrawArc((& $pen (& $C 240 165 50) 2), 3, 3, 10, 10, -60, 290)
+      $g.FillPolygon((New-Object System.Drawing.SolidBrush (& $C 240 165 50)), [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF 9, 1), (New-Object System.Drawing.PointF 14, 3.5), (New-Object System.Drawing.PointF 10, 7)))
+    }
+    'folder' {
+      $g.FillPolygon((New-Object System.Drawing.SolidBrush (& $C 200 150 50)), [System.Drawing.PointF[]]@((New-Object System.Drawing.PointF 1, 3), (New-Object System.Drawing.PointF 6, 3), (New-Object System.Drawing.PointF 7.5, 5), (New-Object System.Drawing.PointF 15, 5), (New-Object System.Drawing.PointF 15, 13), (New-Object System.Drawing.PointF 1, 13)))
+      $g.FillRectangle((New-Object System.Drawing.SolidBrush (& $C 240 195 85)), 1, 6.5, 14, 6.5)
+    }
+    'web' {
+      $p = & $pen (& $C 90 160 240) 1.3
+      $g.DrawEllipse($p, 1.5, 1.5, 13, 13); $g.DrawEllipse($p, 5, 1.5, 6, 13); $g.DrawLine($p, 1.5, 8, 14.5, 8)
+    }
+    'power' {
+      $p = & $pen (& $C 235 95 85) 1.8
+      $g.DrawArc($p, 2.5, 3, 11, 11, -50, 280); $g.DrawLine($p, 8, 1.5, 8, 7.5)
+    }
+    'hide' {
+      $p = & $pen (& $C 150 152 160) 1.4
+      $g.DrawEllipse($p, 2, 2, 12, 12); $g.DrawLine($p, 4.5, 11.5, 11.5, 4.5)
+    }
+    'player' {
+      $br = New-Object System.Drawing.SolidBrush (& $C 120 190 240)
+      $g.FillEllipse($br, 5, 1.5, 6, 6); $g.FillPie($br, 2, 8.5, 12, 12, 180, 180)
+    }
+  }
+  $g.Dispose()
+  return $b
+}
+$global:glyph = @{}
+foreach ($k in 'console', 'start', 'stop', 'restart', 'folder', 'web', 'power', 'hide', 'player') { $global:glyph[$k] = New-Glyph $k }
+function global:New-DotImage([System.Drawing.Color]$c) {
+  $b = New-Object System.Drawing.Bitmap 16, 16
+  $g = [System.Drawing.Graphics]::FromImage($b); $g.SmoothingMode = 'AntiAlias'
+  $g.FillEllipse((New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(70, $c))), 1, 1, 14, 14)
+  $g.FillEllipse((New-Object System.Drawing.SolidBrush $c), 4, 4, 8, 8)
+  $g.Dispose(); return $b
+}
+$global:stateColor = @{
+  running  = [System.Drawing.Color]::FromArgb(80, 205, 100)
+  starting = [System.Drawing.Color]::FromArgb(240, 165, 50)
+  stopping = [System.Drawing.Color]::FromArgb(240, 165, 50)
+  stopped  = [System.Drawing.Color]::FromArgb(140, 142, 150)
+}
+$global:dots = @{}
+foreach ($k in $global:stateColor.Keys) { $global:dots[$k] = New-DotImage $global:stateColor[$k] }
+function global:Add-Item($items, [string]$text, [string]$glyph, $onClick) {
+  $i = New-Object System.Windows.Forms.ToolStripMenuItem $text
+  if ($glyph) { $i.Image = $global:glyph[$glyph] }
+  $i.Padding = New-Object System.Windows.Forms.Padding(2, 3, 2, 3)
+  if ($onClick) { $i.Add_Click($onClick) }
+  $items.Add($i) | Out-Null
+  return $i
+}
+
 $global:ni = New-Object System.Windows.Forms.NotifyIcon
 $global:ni.Icon = $global:icons.stopped
 $global:ni.Text = 'Minecraft servers'
 $global:ni.Visible = $true
 $global:menu = New-Object System.Windows.Forms.ContextMenuStrip
 $global:ni.ContextMenuStrip = $global:menu
+$global:menu.Font = New-Object System.Drawing.Font('Segoe UI', 9.5)
+$global:menu.Padding = New-Object System.Windows.Forms.Padding(2, 4, 2, 4)
+if ($global:renderer) { $global:menu.Renderer = $global:renderer }
 $global:last = $null
 $global:prev = @{}
 $global:forms = @{}
@@ -93,28 +199,55 @@ function global:Open-Console($s) {
 function global:Build-Menu {
   $global:menu.Items.Clear()
   $st = $global:last
+  $title = New-Object System.Windows.Forms.ToolStripLabel 'STENTIK SERVERS'
+  $title.Font = New-Object System.Drawing.Font('Segoe UI', 8, [System.Drawing.FontStyle]::Bold)
+  $title.ForeColor = [System.Drawing.Color]::FromArgb(130, 135, 150); $title.Tag = 'keep'
+  $title.Padding = New-Object System.Windows.Forms.Padding(4, 2, 0, 2)
+  $global:menu.Items.Add($title) | Out-Null
   if (-not $st -or -not $st.servers) {
     $na = $global:menu.Items.Add('Server agent not reachable'); $na.Enabled = $false
   } else {
     foreach ($s in $st.servers) {
       $sv = $s
-      $head = $global:menu.Items.Add($s.name + '  -  ' + $s.state + $(if ($s.state -eq 'running') { ' (' + @($s.players).Count + '/' + $s.max + ')' } else { '' }))
-      $head.Font = New-Object System.Drawing.Font($head.Font, [System.Drawing.FontStyle]::Bold)
-      $live = $s.state -eq 'running' -or $s.state -eq 'starting'
-      $i = $global:menu.Items.Add('    Open console'); $i.Add_Click({ Open-Console $sv }.GetNewClosure())
-      if ($live) {
-        $i = $global:menu.Items.Add('    Restart'); $i.Add_Click({ Send-Do @{ server = $sv.id; cmd = 'restart' } }.GetNewClosure())
-        $i = $global:menu.Items.Add('    Stop'); $i.Add_Click({ Send-Do @{ server = $sv.id; cmd = 'stop' } }.GetNewClosure())
-      } else {
-        $i = $global:menu.Items.Add('    Start'); $i.Add_Click({ Send-Do @{ server = $sv.id; cmd = 'start' } }.GetNewClosure())
-      }
-      $i = $global:menu.Items.Add('    Open folder'); $i.Add_Click({ Start-Process explorer.exe $sv.dir }.GetNewClosure())
       $global:menu.Items.Add('-') | Out-Null
+      $state = [string]$s.state; if (-not $global:stateColor.ContainsKey($state)) { $state = 'stopped' }
+      $head = New-Object System.Windows.Forms.ToolStripLabel ($s.name -replace ' Server$', '')
+      $head.Image = $global:dots[$state]
+      $head.Font = New-Object System.Drawing.Font('Segoe UI', 10, [System.Drawing.FontStyle]::Bold)
+      $head.ForeColor = [System.Drawing.Color]::FromArgb(240, 240, 244); $head.Tag = 'keep'
+      $head.Padding = New-Object System.Windows.Forms.Padding(2, 4, 0, 0)
+      $global:menu.Items.Add($head) | Out-Null
+      $info = switch ($state) {
+        'running'  { 'Running  -  ' + @($s.players).Count + ' / ' + $s.max + ' players' }
+        'starting' { 'Starting...' + $(if ($s.by -and $s.by -ne 'PC') { '  (by ' + $s.by + ')' } else { '' }) }
+        'stopping' { 'Stopping...' }
+        default    { 'Stopped' }
+      }
+      $sub = New-Object System.Windows.Forms.ToolStripLabel $info
+      $sub.ForeColor = $global:stateColor[$state]; $sub.Tag = 'keep'
+      $sub.Font = New-Object System.Drawing.Font('Segoe UI', 8.5)
+      $sub.Padding = New-Object System.Windows.Forms.Padding(22, 0, 0, 4)
+      $global:menu.Items.Add($sub) | Out-Null
+      $live = $state -eq 'running' -or $state -eq 'starting'
+      Add-Item $global:menu.Items 'Open console' 'console' ({ Open-Console $sv }.GetNewClosure()) | Out-Null
+      if ($live) {
+        if (@($s.players).Count) {
+          $pl = Add-Item $global:menu.Items ('Players online (' + @($s.players).Count + ')') 'player' $null
+          if ($global:renderer) { $pl.DropDown.Renderer = $global:renderer }
+          foreach ($n in @($s.players)) { $pl.DropDownItems.Add([string]$n) | Out-Null }
+        }
+        Add-Item $global:menu.Items 'Restart' 'restart' ({ Send-Do @{ server = $sv.id; cmd = 'restart' } }.GetNewClosure()) | Out-Null
+        Add-Item $global:menu.Items 'Stop' 'stop' ({ Send-Do @{ server = $sv.id; cmd = 'stop' } }.GetNewClosure()) | Out-Null
+      } else {
+        Add-Item $global:menu.Items 'Start' 'start' ({ Send-Do @{ server = $sv.id; cmd = 'start' } }.GetNewClosure()) | Out-Null
+      }
+      Add-Item $global:menu.Items 'Open folder' 'folder' ({ Start-Process explorer.exe $sv.dir }.GetNewClosure()) | Out-Null
     }
   }
-  $i = $global:menu.Items.Add('Cancel PC shutdown'); $i.Add_Click({ Send-Do @{ server = ''; cmd = 'cancelshutdown' }; Start-Process shutdown.exe -ArgumentList '/a' -WindowStyle Hidden })
-  $i = $global:menu.Items.Add('Web panel'); $i.Add_Click({ Start-Process 'https://stenfordd.github.io/Stentik-TurnPC/' })
-  $i = $global:menu.Items.Add('Hide this icon'); $i.Add_Click({ $global:ni.Visible = $false; [System.Windows.Forms.Application]::Exit() })
+  $global:menu.Items.Add('-') | Out-Null
+  Add-Item $global:menu.Items 'Web panel' 'web' { Start-Process 'https://stenfordd.github.io/Stentik-TurnPC/' } | Out-Null
+  Add-Item $global:menu.Items 'Cancel PC shutdown' 'power' { Send-Do @{ server = ''; cmd = 'cancelshutdown' }; Start-Process shutdown.exe -ArgumentList '/a' -WindowStyle Hidden } | Out-Null
+  Add-Item $global:menu.Items 'Hide this icon' 'hide' { $global:ni.Visible = $false; [System.Windows.Forms.Application]::Exit() } | Out-Null
 }
 $global:menu.Add_Opening({ Build-Menu })
 Build-Menu
