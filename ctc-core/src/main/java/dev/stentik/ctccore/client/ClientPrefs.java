@@ -6,7 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
 
-import net.neoforged.fml.loader.FMLPaths;
+import net.neoforged.fml.loading.FMLPaths;
 
 /** 2.9: small client settings kept in config/ctccore-client.properties (only what the H panel switches). */
 public final class ClientPrefs {
