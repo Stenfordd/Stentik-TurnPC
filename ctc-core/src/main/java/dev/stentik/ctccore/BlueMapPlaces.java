@@ -58,6 +58,32 @@ final class BlueMapPlaces {
         }
     }
 
+    /** Names of the members of the FTB team that claimed the chunk (FTB Chunks, read by reflection; empty without it). */
+    private static List<String> claimers(MinecraftServer server, ServerLevel level, int x, int z) {
+        List<String> out = new ArrayList<>();
+        try {
+            Object api = Class.forName("dev.ftb.mods.ftbchunks.api.FTBChunksAPI").getMethod("api").invoke(null);
+            Object manager = api.getClass().getMethod("getManager").invoke(api);
+            Class<?> cdp = Class.forName("dev.ftb.mods.ftblibrary.math.ChunkDimPos");
+            Object pos = cdp.getConstructor(net.minecraft.resources.ResourceKey.class, int.class, int.class).newInstance(level.dimension(), x >> 4, z >> 4);
+            Object chunk = null;
+            for (var m : manager.getClass().getMethods())
+                if (m.getName().equals("getChunk") && m.getParameterCount() == 1 && m.getParameterTypes()[0] == cdp) chunk = m.invoke(manager, pos);
+            if (chunk == null) return out;
+            Object data = chunk.getClass().getMethod("getTeamData").invoke(chunk);
+            Object team = data.getClass().getMethod("getTeam").invoke(data);
+            @SuppressWarnings("unchecked")
+            java.util.Collection<java.util.UUID> members = (java.util.Collection<java.util.UUID>) team.getClass().getMethod("getMembers").invoke(team);
+            for (java.util.UUID id : members) {
+                var profile = server.getProfileCache() == null ? java.util.Optional.<com.mojang.authlib.GameProfile>empty() : server.getProfileCache().get(id);
+                profile.ifPresent(gp -> out.add(gp.getName()));
+            }
+        } catch (Throwable ignored) {
+        }
+        java.util.Collections.sort(out, String.CASE_INSENSITIVE_ORDER);
+        return out;
+    }
+
     static void update(MinecraftServer server) {
         ServerLevel level = server.getLevel(Level.OVERWORLD);
         if (level == null) return;
@@ -71,11 +97,16 @@ final class BlueMapPlaces {
                 int i = 0;
                 for (var el : bases) {
                     JsonObject o = el.getAsJsonObject();
-                    String name = o.get("name").getAsString(), owners = o.has("owners") ? o.get("owners").getAsString() : "";
-                    b.getMarkers().put("base_" + i++, POIMarker.builder().label(name + (owners.isEmpty() ? "" : " - " + owners))
-                            .detail("<b>" + name + "</b><br>" + owners)
+                    String name = o.get("name").getAsString();
+                    int bx = o.get("x").getAsInt(), bz = o.get("z").getAsInt();
+                    // the players: the FTB team that claimed the spot, else the "owners" written in the file
+                    List<String> who = claimers(server, level, bx, bz);
+                    if (who.isEmpty() && o.has("owners")) for (String n : o.get("owners").getAsString().split(",")) if (!n.isBlank()) who.add(n.trim());
+                    b.getMarkers().put("base_" + i++, POIMarker.builder().label(name)
+                            .detail("<b>" + name + "</b>" + (who.isEmpty() ? "" : "<br>" + String.join("<br>", who)))
                             .position(o.get("x").getAsDouble(), o.get("y").getAsDouble(), o.get("z").getAsDouble())
-                            .icon(o.has("flag") ? "assets/ctc/base_" + o.get("flag").getAsString() + ".png" : "assets/ctc/base.png", 16, 16).maxDistance(100_000).build());
+                            .icon(o.has("flag") ? "assets/ctc/base_" + o.get("flag").getAsString() + ".png" : "assets/ctc/base.png", 16, 16)
+                            .maxDistance(100_000).build());
                 }
                 MarkerSet w = map.getMarkerSets().computeIfAbsent("ctc_wall",
                         k -> MarkerSet.builder().label("The Wall").toggleable(true).defaultHidden(false).build());
