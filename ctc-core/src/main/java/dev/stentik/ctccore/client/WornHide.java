@@ -27,6 +27,20 @@ public final class WornHide {
     @SuppressWarnings("rawtypes")
     public static void pre(RenderLivingEvent.Pre event) {
         current = event.getEntity();
+        // 2.8.2: under the 3D armour the skin's outer layer (hat, jacket, sleeves, trousers) would poke through it
+        if (event.getEntity() instanceof net.minecraft.client.player.AbstractClientPlayer p
+                && event.getRenderer().getModel() instanceof net.minecraft.client.model.PlayerModel<?> m) {
+            if (p.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof GeoArmors.Item) m.hat.visible = false;
+            if (p.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof GeoArmors.Item) {
+                m.jacket.visible = false;
+                m.leftSleeve.visible = false;
+                m.rightSleeve.visible = false;
+            }
+            if (p.getItemBySlot(EquipmentSlot.LEGS).getItem() instanceof GeoArmors.Item) {
+                m.leftPants.visible = false;
+                m.rightPants.visible = false;
+            }
+        }
     }
 
     @SubscribeEvent
