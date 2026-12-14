@@ -74,7 +74,8 @@ final class BlueMapPlaces {
                     String name = o.get("name").getAsString(), owners = o.has("owners") ? o.get("owners").getAsString() : "";
                     b.getMarkers().put("base_" + i++, POIMarker.builder().label(name + (owners.isEmpty() ? "" : " - " + owners))
                             .detail("<b>" + name + "</b><br>" + owners)
-                            .position(o.get("x").getAsDouble(), o.get("y").getAsDouble(), o.get("z").getAsDouble()).maxDistance(100_000).build());
+                            .position(o.get("x").getAsDouble(), o.get("y").getAsDouble(), o.get("z").getAsDouble())
+                            .icon("assets/ctc/base.png", 16, 16).maxDistance(100_000).build());
                 }
                 MarkerSet w = map.getMarkerSets().computeIfAbsent("ctc_wall",
                         k -> MarkerSet.builder().label("The Wall").toggleable(true).defaultHidden(false).build());
@@ -88,7 +89,7 @@ final class BlueMapPlaces {
                     int n = 1;
                     for (WallWorks.Gate g : wall.gates)
                         w.getMarkers().put("gate_" + n, POIMarker.builder().label("Wall Gate " + n++)
-                                .position(g.x + 0.5, g.ground + 1, g.z + 0.5).maxDistance(100_000).build());
+                                .position(g.x + 0.5, g.ground + 1, g.z + 0.5).icon("assets/ctc/gate.png", 16, 16).maxDistance(100_000).build());
                 }
             }
         }));
