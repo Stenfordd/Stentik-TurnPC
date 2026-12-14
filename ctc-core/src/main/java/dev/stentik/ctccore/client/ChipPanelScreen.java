@@ -93,7 +93,7 @@ public class ChipPanelScreen extends Screen {
             int w = font.width(label) + 12;
             boolean on = tab == i;
             CtcUi.tab(g, x, top + 3, w, 15, on);
-            g.drawString(font, label, x + 6, top + 7, on ? 0xFFFFE6A0 : 0xFFA0A4B4, on);
+            g.drawString(font, label, x + 6, top + 7, on ? 0xFF3A2408 : 0xFFD0D4E0, !on);
             hits.add(new Hit(x, top + 4, w, 13, () -> { tab = t; scroll = 0; }, List.of(label)));
             x += w + 3;
         }
