@@ -262,7 +262,7 @@ public class ChipPanelScreen extends Screen {
 
     private void mastery(GuiGraphics g) {
         ItemStack s = minecraft.player.getMainHandItem();
-        int top = frame(g, 252), left = (width - W) / 2;
+        int top = frame(g, 270), left = (width - W) / 2;
         if (!Mastery.tool(s)) {
             g.drawCenteredString(font, Component.translatable("ctccore.mastery.hold"), width / 2, top + 40, 0xFFA0A0A0);
             return;
