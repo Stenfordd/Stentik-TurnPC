@@ -97,14 +97,17 @@ public final class Hud {
         if (mc.options.attackIndicator().get() == net.minecraft.client.AttackIndicatorStatus.HOTBAR) x += 22;
         if (mc.player.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT && !mc.player.getOffhandItem().isEmpty()) x += 29;   // offhand slot on the right
         for (Ind i : list) {
-            g.fill(x, y, x + 14, y + 14, 0x90000000);
+            g.fill(x, y, x + 14, y + 14, 0xFF6A5226);   // 2.8.2: a little brass-rimmed plate
+            g.fill(x + 1, y + 1, x + 13, y + 13, 0xD0121318);
             var pose = g.pose();
             pose.pushPose();
             pose.translate(x + 1, y + 1, 0);
             pose.scale(0.75f, 0.75f, 1);
             g.renderItem(i.icon(), 0, 0);
             pose.popPose();
-            g.fill(x + 10, y, x + 14, y + 4, i.dot());   // the status light
+            g.fill(x + 9, y + 1, x + 13, y + 5, 0xFF000000);   // the status light, a small lamp with a glint
+            g.fill(x + 10, y + 2, x + 12, y + 4, i.dot());
+            g.fill(x + 10, y + 2, x + 11, y + 3, 0xA0FFFFFF);
             int w = 14;
             if (!i.text().isEmpty()) {
                 pose.pushPose();

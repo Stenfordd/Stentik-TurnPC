@@ -14,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 public class StationScreen extends AbstractContainerScreen<StationMenu> {
     private static final ResourceLocation TEXTURE = CtcCore.id("textures/gui/research_station.png");
     private static final int INFO_X = 48, INFO_Y = 18, INFO_W = 96, INFO_H = 60;
-    private static final int TEXT = 0xD9DCF2, DIM = 0x8C92B8, GOOD = 0x6FE39B, BAD = 0xFF8A80, GOLD = 0xF0C060;
+    private static final int TEXT = 0xE8C860, DIM = 0xC9A860, GOOD = 0x6FE39B, BAD = 0xFF8A80, GOLD = 0xF0C060;
     private Button button, arrow;
 
     public StationScreen(StationMenu menu, Inventory inventory, Component title) {
@@ -27,26 +27,57 @@ public class StationScreen extends AbstractContainerScreen<StationMenu> {
     @Override
     protected void init() {
         super.init();
-        button = addRenderableWidget(Button.builder(Component.translatable("ctccore.station.implant"), b -> {
+        button = addRenderableWidget(new dev.stentik.ctccore.client.SteamButton(leftPos + INFO_X, topPos + 88, INFO_W - 18, 16,
+                Component.translatable("ctccore.station.implant"), b -> {
             if (minecraft != null && minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 0);
-        }).bounds(leftPos + INFO_X, topPos + 88, INFO_W - 18, 16).build());
+        }));
         // with an Amplifier in the chip slot: which chip of the gear it goes to
-        arrow = addRenderableWidget(Button.builder(Component.literal("\u25B6"), b -> {
+        arrow = addRenderableWidget(new dev.stentik.ctccore.client.SteamButton(leftPos + INFO_X + INFO_W - 16, topPos + 88, 16, 16,
+                Component.literal("\u25B6"), b -> {
             if (minecraft != null && minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1);
-        }).bounds(leftPos + INFO_X + INFO_W - 16, topPos + 88, 16, 16).tooltip(net.minecraft.client.gui.components.Tooltip.create(
-                Component.translatable("ctccore.station.target"))).build());
+        }));
+        arrow.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("ctccore.station.target")));
     }
 
     @Override
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
-        g.blit(TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight);
-        // energy bar (left), filled from the bottom
+        // 2.8.2 steampunk: brass frame, riveted plates, sockets, a glass gauge (sprites shared with the Chip panel)
+        int x = leftPos, y = topPos;
+        dev.stentik.ctccore.client.CtcUi.panel(g, x, y, imageWidth, imageHeight);
+        dev.stentik.ctccore.client.CtcUi.inset(g, x + 5, y + 3, imageWidth - 10, 13);
+        dev.stentik.ctccore.client.CtcUi.inset(g, x + 5, y + inventoryLabelY - 3, imageWidth - 10, 13);
+        // energy gauge (left), filled from the bottom
+        dev.stentik.ctccore.client.CtcUi.inset(g, x + 6, y + 17, 14, 78);
         int h = 72 * Math.min(menu.energy(), ResearchStationBlockEntity.CAPACITY) / ResearchStationBlockEntity.CAPACITY;
-        g.fill(leftPos + 9, topPos + 92 - h, leftPos + 17, topPos + 92, 0xFFE8483C);
-        g.fill(leftPos + 9, topPos + 92 - h, leftPos + 11, topPos + 92, 0xFFFF9A84);
-        // progress bar under the info panel
-        int w = INFO_W * menu.progress() / ResearchStationBlockEntity.DURATION;
-        g.fill(leftPos + INFO_X, topPos + 80, leftPos + INFO_X + w, topPos + 84, 0xFFB07CFF);
+        g.fill(x + 9, y + 92 - h, x + 17, y + 92, 0xFFE8483C);
+        g.fill(x + 9, y + 92 - h, x + 11, y + 92, 0xFFFF9A84);
+        g.fill(x + 7, y + 17, x + 19, y + 19, 0xFFB8862E);
+        g.fill(x + 7, y + 93, x + 19, y + 95, 0xFFB8862E);
+        // the station's slots as sockets, the empty ones show what goes in
+        int[][] at = { { StationMenu.GEAR_X, StationMenu.GEAR_Y }, { StationMenu.CHIP_X, StationMenu.CHIP_Y }, { StationMenu.FUEL_X, StationMenu.FUEL_Y },
+                { StationMenu.OUT_X, StationMenu.OUT_Y }, { StationMenu.REFUND_X, StationMenu.REFUND_Y } };
+        for (int i = 0; i < at.length; i++) {
+            dev.stentik.ctccore.client.CtcUi.socket(g, x + at[i][0] - 4, y + at[i][1] - 4, 24, 0);
+            if (!menu.slots.get(i).hasItem()) {
+                com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+                g.setColor(1f, 1f, 1f, 0.35f);
+                g.blit(TEXTURE, x + at[i][0], y + at[i][1], at[i][0], at[i][1], 16, 16);
+                g.setColor(1f, 1f, 1f, 1f);
+                com.mojang.blaze3d.systems.RenderSystem.disableBlend();
+            }
+        }
+        // info plate and the progress tube under it
+        dev.stentik.ctccore.client.CtcUi.inset(g, x + INFO_X - 2, y + INFO_Y - 2, INFO_W + 4, INFO_H + 4);
+        dev.stentik.ctccore.client.CtcUi.bar(g, x + INFO_X - 2, y + 79, INFO_W + 4, 8, menu.progress() / (float) ResearchStationBlockEntity.DURATION, 0xFFB07CFF);
+        // player inventory slots
+        for (int i = STATION_SLOTS(); i < menu.slots.size(); i++) {
+            var sl = menu.slots.get(i);
+            dev.stentik.ctccore.client.CtcUi.inset(g, x + sl.x - 1, y + sl.y - 1, 18, 18);
+        }
+    }
+
+    private static int STATION_SLOTS() {
+        return 5;
     }
 
     @Override

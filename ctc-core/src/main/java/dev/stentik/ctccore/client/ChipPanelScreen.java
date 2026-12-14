@@ -141,7 +141,7 @@ public class ChipPanelScreen extends Screen {
         int y = top + 24;
         for (int i : rows) {
             ItemStack s = p.getItemBySlot(ChipPanel.SLOTS[i]);
-            CtcUi.row(g, left + 2, y - 1, W - 4, ROW - 1);
+            card(g, left + 2, y - 1, W - 4, ROW - 1);
             CtcUi.socket(g, left + 4, y + 1, 20, 0);
             g.renderItem(s, left + 6, y + 3);
             g.drawString(font, SLOT_NAMES[i], left + 26, y + 2, 0xFF9090A0, false);
@@ -217,13 +217,25 @@ public class ChipPanelScreen extends Screen {
         return y + SET;
     }
 
+    /** 2.8.2: flat buttons like the Mastery pills; col is the state colour (border and a dark tint of it). */
     private int button(GuiGraphics g, int x, int y, Component label, int col, Runnable click, Component... tip) {
         int w = font.width(label) + 10;
         boolean hover = click != null && mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + 14;
-        CtcUi.button(g, x, y, w, 14, click == null && (col & 0xFFFFFF) == 0x404048 ? 0 : col, hover);
-        g.drawString(font, label, x + 5, y + 3, click == null && (col & 0xFFFFFF) != 0x3FB950 ? 0xFF8A8C98 : 0xFFF2F0E6, true);
+        boolean dead = click == null && (col & 0xFFFFFF) != 0x3FB950 && (col & 0xFFFFFF) != 0xE8C860;
+        int border = dead ? 0xFF33343C : 0xFF000000 | col;
+        int r = (col >> 16) & 255, gg = (col >> 8) & 255, b = col & 255;
+        int fill = dead ? 0xFF18191E : 0xFF000000 | (r * 30 / 100 + 10) << 16 | (gg * 30 / 100 + 10) << 8 | (b * 30 / 100 + 12);
+        g.fill(x, y, x + w, y + 14, border);
+        g.fill(x + 1, y + 1, x + w - 1, y + 13, hover ? brighten(fill) : fill);
+        g.drawString(font, label, x + 5, y + 3, dead ? 0xFF5C5E68 : 0xFFF2F0E6, false);
         hits.add(new Hit(x, y, w, 14, click == null ? () -> {} : click, List.of(tip)));
         return x + w + 3;
+    }
+
+    /** 2.8.2: a quiet card behind a row instead of a brass frame. */
+    private static void card(GuiGraphics g, int x, int y, int w, int h) {
+        g.fill(x, y, x + w, y + h, 0x38000000);
+        g.fill(x, y + h - 1, x + w, y + h, 0x22FFFFFF);
     }
 
     // ================================================================== Mastery tab
@@ -424,7 +436,7 @@ public class ChipPanelScreen extends Screen {
         for (int i : ARMORY_SLOTS) {
             ItemStack s = p.getItemBySlot(ChipPanel.SLOTS[i]);
             boolean weaponRow = i == MAIN;
-            CtcUi.row(g, left + 2, y, W - 4, rowH - 2);
+            card(g, left + 2, y, W - 4, rowH - 2);
             g.drawString(font, SLOT_NAMES[i], left + 8, y + 3, 0xFF707080, false);
             if (s.isEmpty() || !CombatMastery.gear(s) || weaponRow && !CombatMastery.weapon(s)) {
                 g.drawString(font, Component.translatable(weaponRow ? "ctccore.armory.no_weapon" : "ctccore.armory.no_armor"), left + 60, y + 14, 0xFF606068, false);

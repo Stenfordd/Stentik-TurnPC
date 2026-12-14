@@ -58,6 +58,17 @@ public final class BossBars {
     @SubscribeEvent
     public static void bar(CustomizeGuiOverlayEvent.BossEventProgress event) {
         var boss = event.getBossEvent();
+        if (boss.getName().getString().startsWith("Seismic Drill")) {   // 2.8.2: the drill's bar as a brass gauge
+            event.setCanceled(true);
+            GuiGraphics g = event.getGuiGraphics();
+            int x = event.getX(), y = event.getY() + 1;
+            CtcUi.bar(g, x - 6, y, 194, 10, boss.getProgress(), 0xFFE8A040);
+            var font = Minecraft.getInstance().font;
+            Component name = boss.getName();
+            g.drawString(font, name, x + 91 - font.width(name) / 2, event.getY() - 9, 0xFFE8C860);
+            event.setIncrement(event.getIncrement() + 4);
+            return;
+        }
         String bar = BARS.get(key(boss.getName()));
         if (bar == null) return;
         event.setCanceled(true);

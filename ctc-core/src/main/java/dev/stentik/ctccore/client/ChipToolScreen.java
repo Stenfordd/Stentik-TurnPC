@@ -33,8 +33,8 @@ public class ChipToolScreen extends AbstractContainerScreen<ChipToolMenu> {
     @Override
     protected void init() {
         super.init();
-        silk = addRenderableWidget(Button.builder(silkLabel(), b -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 0))
-                .bounds(leftPos + 120, topPos + 34, 52, 20).build());
+        silk = addRenderableWidget(new SteamButton(leftPos + 120, topPos + 34, 52, 20, silkLabel(),
+                b -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 0)));
         silk.visible = menu.hasSilk();
     }
 
@@ -53,16 +53,23 @@ public class ChipToolScreen extends AbstractContainerScreen<ChipToolMenu> {
 
     @Override
     protected void renderBg(GuiGraphics g, float partial, int mx, int my) {
-        g.blit(BG, leftPos, topPos, 0, 0, imageWidth, imageHeight);
+        // 2.8.2 steampunk: brass frame, plates, sockets for the filter, plain plates for the inventory
+        CtcUi.panel(g, leftPos, topPos, imageWidth, imageHeight);
+        CtcUi.inset(g, leftPos + 5, topPos + 3, imageWidth - 10, 13);
+        CtcUi.inset(g, leftPos + 5, topPos + inventoryLabelY - 3, imageWidth - 10, 13);
+        for (var sl : menu.slots) {
+            if (sl.container instanceof net.minecraft.world.entity.player.Inventory) CtcUi.inset(g, leftPos + sl.x - 1, topPos + sl.y - 1, 18, 18);
+            else CtcUi.socket(g, leftPos + sl.x - 3, topPos + sl.y - 3, 22, menu.hasVoid() ? 0xFFB07CFF : 0);
+        }
         if (!menu.hasVoid()) g.fill(leftPos + 61, topPos + 16, leftPos + 115, topPos + 70, 0xA0303030);   // no Void Chip: the filter is off
     }
 
     @Override
     protected void renderLabels(GuiGraphics g, int mx, int my) {
-        g.drawString(font, title, titleLabelX, titleLabelY, 0x404040, false);
-        g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
-        if (menu.hasVoid()) g.drawString(font, Component.translatable("ctccore.chipmenu.delete"), 8, 30, 0x7A2A9A, false);
-        if (menu.hasSilk()) g.drawString(font, Component.translatable("ctccore.chipmenu.silk"), 120, 24, 0x2A6A8A, false);
+        g.drawString(font, title, titleLabelX, titleLabelY, 0xE8C860, false);
+        g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0xC9A860, false);
+        if (menu.hasVoid()) g.drawString(font, Component.translatable("ctccore.chipmenu.delete"), 8, 30, 0xC77DFF, false);
+        if (menu.hasSilk()) g.drawString(font, Component.translatable("ctccore.chipmenu.silk"), 120, 24, 0x7FD0F0, false);
     }
 
     @Override
