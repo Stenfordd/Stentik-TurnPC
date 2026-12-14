@@ -3,6 +3,7 @@
 package main
 
 import (
+	"fmt"
 	"log"
 	"os"
 	"os/exec"
@@ -101,10 +102,13 @@ func stopOldAgent() {
 }
 
 // powerOff shuts Windows down normally (apps get a chance to close).
-func powerOff() {
+func powerOff() error {
 	c := exec.Command("shutdown", "/s", "/t", "60", "/c", "Stentik panel: the PC shuts down in 1 minute. To cancel: Win+R, shutdown /a")
 	hide(c)
-	c.Run()
+	if out, err := c.CombinedOutput(); err != nil {
+		return fmt.Errorf("%v: %s", err, strings.TrimSpace(string(out)))
+	}
+	return nil
 }
 
 func abortPowerOff() {
