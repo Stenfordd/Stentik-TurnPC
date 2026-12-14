@@ -62,6 +62,10 @@
   .console { background: #070a14; border: 1px solid var(--line); border-radius: 10px; height: 300px; overflow-y: auto; margin-top: 10px;
              padding: 8px 10px; font: 12px/1.45 ui-monospace, Consolas, "Cascadia Mono", monospace; white-space: pre-wrap; word-break: break-word; }
   .console .w { color: var(--warn); } .console .e { color: var(--bad); } .console .p { color: var(--brass); } .console .c { color: #9fd3ff; }
+  .confilters { display: flex; gap: 14px; margin-top: 8px; font-size: 12px; color: var(--muted, #8b93a7); }
+  .confilters label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+  .console .x { color: #6f7891; font-size: 11px; margin-left: 6px; }
+  .console .j { color: var(--ok); } .console .a { color: #ffcf5a; } .console .s { color: #e9ecf5; font-weight: 600; } .console .m { color: #6f7891; }
   .conrow { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 8px; }
   .conrow input { font-family: ui-monospace, Consolas, monospace; }
   select { font: inherit; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; }
@@ -118,6 +122,11 @@
     <div class="row">
       <div class="label">Console</div>
       <select id="conServer"></select>
+    </div>
+    <div class="confilters">
+      <label><input type="checkbox" id="fMods"> mod logs</label>
+      <label><input type="checkbox" id="fWarn"> warnings</label>
+      <label><input type="checkbox" id="fNoise"> spam</label>
     </div>
     <div class="console" id="con"><span class="muted">connecting…</span></div>
     <div class="conrow">
@@ -358,14 +367,50 @@ function lineClass(l) {
   if (l.startsWith('[panel]') || l.startsWith('[rcon]')) return 'p';
   if (/\/(WARN|WARNING)\]/.test(l)) return 'w';
   if (/\/(ERROR|FATAL)\]/.test(l)) return 'e';
-  if (/<[^>]+>/.test(l) || /joined the game|left the game/.test(l)) return 'c';
+  const mc = /\[(?:minecraft\/|net\.minecraft\.)/.test(l);
+  if (mc && /\]: <[^>]+> /.test(l)) return 'c';                                  // chat
+  if (mc && /(joined|left) the game/.test(l)) return 'j';                        // join / leave
+  if (mc && /has (made the advancement|completed the challenge|reached the goal)/.test(l)) return 'a';
+  if (mc && /Done \(|Stopping (the )?server|Starting minecraft server/.test(l)) return 's';
+  if (!mc) return 'm';                                                           // mods: gray
   return '';
 }
-// "[20:41:02] [Server thread/INFO] [minecraft/DedicatedServer]: Done" -> "20:41:02 Done"
+// "[20:41:02] [Server thread/INFO] [minecraft/DedicatedServer]: Done" and
+// "[08Dec2026 20:41:02.123] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Done" -> "20:41:02 Done"
 function shortLine(l) {
-  const m = l.match(/^\[(\d\d:\d\d:\d\d)\] \[[^\]]*\/(\w+)\](?: \[[^\]]*\])?:? ?(.*)$/);
+  const m = l.match(/^\[(?:\S+ )?(\d\d:\d\d:\d\d)(?:\.\d+)?\] \[[^\]]*\/(\w+)\](?: \[[^\]]*\])?:? ?(.*)$/);
   if (!m) return l;
   return m[1] + ' ' + (m[2] === 'INFO' ? '' : m[2] + ' ') + m[3];
+}
+// Decluttering: mod logs, warnings and known spam are hidden unless ticked (remembered per browser);
+// errors always show; the same line repeated in a row shows once with xN.
+const NOISE = /Can't keep up!|moved too quickly|moved wrongly|UUID of player|logged in with entity id|lost connection: Disconnected|Saving chunks for level|ThreadedAnvilChunkStorage|Preparing spawn area|Preparing start region|All dimensions are saved|Saving the game|Saved the game|Automatic saving is now/;
+const conPrefs = (() => { try { return JSON.parse(localStorage.getItem('conPrefs')) || {}; } catch (e) { return {}; } })();
+for (const k of ['fMods', 'fWarn', 'fNoise']) {
+  $(k).checked = !!conPrefs[k];
+  $(k).onchange = () => { conPrefs[k] = $(k).checked; try { localStorage.setItem('conPrefs', JSON.stringify(conPrefs)); } catch (e) {} conPoll(); };
+}
+function conKeep(l, cls) {
+  if (cls === 'e' || cls === 'p') return true;
+  if (!$('fNoise').checked && NOISE.test(l)) return false;
+  if (cls === 'w') return $('fWarn').checked && ($('fMods').checked || /\[(?:minecraft\/|net\.minecraft\.)/.test(l));
+  if (cls === 'm') return $('fMods').checked;
+  return true;
+}
+function conRender(lines) {
+  const out = [];
+  let prev = null;
+  for (const l of lines) {
+    const cls = lineClass(l);
+    if (!conKeep(l, cls)) continue;
+    const text = shortLine(l).replace(/ \[Not Secure\]/, '');
+    const body = text.replace(/^\d\d:\d\d:\d\d /, '');
+    if (prev && prev.body === body && prev.cls === cls) { prev.n++; prev.text = text; continue; }
+    prev = { cls, text, body, n: 1 };
+    out.push(prev);
+  }
+  if (!out.length) return '<span class="muted">nothing to show with these filters</span>';
+  return out.map(o => '<div class="' + o.cls + '">' + esc(o.text) + (o.n > 1 ? '<span class="x">x' + o.n + '</span>' : '') + '</div>').join('');
 }
 async function conPoll(line) {
   if (!session || !conSel) return;
@@ -375,7 +420,7 @@ async function conPoll(line) {
     const box = $('con');
     const atBottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 30;
     if (!r.lines.length) { box.innerHTML = '<span class="muted">waiting for the PC… (a few seconds)</span>'; return; }
-    box.innerHTML = r.lines.map(l => '<div class="' + lineClass(l) + '">' + esc(shortLine(l)) + '</div>').join('');
+    box.innerHTML = conRender(r.lines);
     if (atBottom) box.scrollTop = box.scrollHeight;
   } catch (e) { $('conMsg').className = 'msg err'; $('conMsg').textContent = 'Cannot reach the panel API.'; }
 }
