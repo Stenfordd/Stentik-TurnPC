@@ -28,9 +28,9 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
 final class BlueMapPlaces {
     private static final String DEFAULT = """
             [
-              { "name": "DanBase",   "owners": "GigaBuch",          "x": 590,  "y": 79,  "z": 2180 },
-              { "name": "Bobkns",    "owners": "Stentik, Gabunka",  "x": 971,  "y": 68,  "z": -2685 },
-              { "name": "New Wales", "owners": "Hugh_Jass",         "x": 1000, "y": 123, "z": 402 }
+              { "name": "DanBase",   "owners": "GigaBuch",          "flag": "lime",   "x": 590,  "y": 79,  "z": 2180 },
+              { "name": "Bobkns",    "owners": "Stentik, Gabunka",  "flag": "pink",   "x": 971,  "y": 68,  "z": -2685 },
+              { "name": "New Wales", "owners": "Hugh_Jass",         "flag": "orange", "x": 1000, "y": 123, "z": 402 }
             ]
             """;
     private static boolean hooked;
@@ -75,7 +75,7 @@ final class BlueMapPlaces {
                     b.getMarkers().put("base_" + i++, POIMarker.builder().label(name + (owners.isEmpty() ? "" : " - " + owners))
                             .detail("<b>" + name + "</b><br>" + owners)
                             .position(o.get("x").getAsDouble(), o.get("y").getAsDouble(), o.get("z").getAsDouble())
-                            .icon("assets/ctc/base.png", 16, 16).maxDistance(100_000).build());
+                            .icon(o.has("flag") ? "assets/ctc/base_" + o.get("flag").getAsString() + ".png" : "assets/ctc/base.png", 16, 16).maxDistance(100_000).build());
                 }
                 MarkerSet w = map.getMarkerSets().computeIfAbsent("ctc_wall",
                         k -> MarkerSet.builder().label("The Wall").toggleable(true).defaultHidden(false).build());
