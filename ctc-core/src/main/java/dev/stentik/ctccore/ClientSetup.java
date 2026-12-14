@@ -257,11 +257,13 @@ public class ClientSetup {
             lines.add(Component.translatable("ctccore.chips", chips.size(), Gear.slots(st)).withStyle(ChatFormatting.DARK_AQUA)
                     .append(Component.literal("  \u00B7  ").withStyle(ChatFormatting.DARK_GRAY))
                     .append(Component.translatable("ctccore.upgrades", Chips.amps(st).size(), Gear.upgradeSlots(st)).withStyle(ChatFormatting.DARK_AQUA)));
-            for (var en : Chips.levels(st).entrySet()) {
-                ChipType chip = en.getKey();
-                String lvl = chip.leveled() ? " " + Chips.ROMAN[en.getValue()] : "";
+            for (ChipType chip : chips) {   // 2.8.2: switched-off chips are listed too, marked (off)
+                boolean on = ChipType.has(st, chip);
+                int lv = on ? Chips.level(st, chip) : Chips.rawLevel(st, chip);
+                String lvl = chip.leveled() ? " " + Chips.ROMAN[Math.max(0, Math.min(lv, Chips.ROMAN.length - 1))] : "";
                 lines.add(Component.literal(" \u25C6 ").withStyle(s -> s.withColor(chip.color))
-                        .append(Component.translatable("ctccore.chipname." + chip.id).append(lvl).withStyle(s -> s.withColor(chip.color).withBold(true))));
+                        .append(Component.translatable("ctccore.chipname." + chip.id).append(lvl).withStyle(s -> s.withColor(chip.color).withBold(true)))
+                        .append(on ? Component.empty() : Component.literal("  (off)").withStyle(ChatFormatting.RED)));
                 lines.add(Component.literal("    ").append(Component.translatable(Chips.effectKey(chip, st))).withStyle(ChatFormatting.GRAY));
             }
         }

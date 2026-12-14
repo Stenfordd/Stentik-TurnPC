@@ -53,7 +53,7 @@ public final class CompactTips {
     }
 
     /** The chips (with their level) and the amplifiers in the piece, empty sockets as frames. */
-    public record ChipRow(List<ItemStack> chips, List<Integer> levels, int freeChips, int amps, int ampSlots) implements TooltipComponent {
+    public record ChipRow(List<ItemStack> chips, List<Integer> levels, List<Boolean> off, int freeChips, int amps, int ampSlots) implements TooltipComponent {
     }
 
     static final class BarClient implements ClientTooltipComponent {
@@ -121,6 +121,13 @@ public final class CompactTips {
                     g.pose().scale(0.75f, 0.75f, 1);
                     g.renderItem(r.chips().get(i), 0, 0);
                     g.pose().popPose();
+                    if (r.off().get(i)) {   // switched off in the Chip panel: dimmed with a red slash
+                        g.pose().pushPose();
+                        g.pose().translate(0, 0, 200);
+                        g.fill(cx + 1, y + 1, cx + 12, y + 12, 0x90000000);
+                        for (int k = 0; k < 9; k++) g.fill(cx + 2 + k, y + 10 - k, cx + 3 + k, y + 11 - k, 0xFFE0443A);
+                        g.pose().popPose();
+                    }
                     int lv = r.levels().get(i);
                     if (lv > 0) {
                         g.pose().pushPose();
@@ -163,16 +170,18 @@ public final class CompactTips {
         if (Gear.of(s) == Gear.NONE) return null;
         List<ItemStack> chips = new ArrayList<>();
         List<Integer> lv = new ArrayList<>();
-        for (var en : Chips.levels(s).entrySet()) {
-            ChipType t = en.getKey();
+        List<Boolean> off = new ArrayList<>();
+        for (ChipType t : ChipType.of(s)) {   // every implanted chip, the switched-off ones dimmed
             var item = CtcCore.CHIP_ITEMS.get(t);
             if (item == null) continue;
+            boolean on = ChipType.has(s, t);
             chips.add(new ItemStack(item.get()));
-            lv.add(t.leveled() ? en.getValue() : 0);
+            lv.add(t.leveled() ? (on ? Chips.level(s, t) : Chips.rawLevel(s, t)) : 0);
+            off.add(!on);
         }
         int free = Math.max(0, Gear.slots(s) - chips.size());
         if (chips.isEmpty() && free == 0) return null;
-        return new ChipRow(chips, lv, free, Chips.amps(s).size(), Gear.upgradeSlots(s));
+        return new ChipRow(chips, lv, off, free, Chips.amps(s).size(), Gear.upgradeSlots(s));
     }
 
     // ------------------------------------------------------------------ events
