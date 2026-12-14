@@ -105,6 +105,14 @@ function global:New-Glyph([string]$k) {
       $p = & $pen (& $C 150 152 160) 1.4
       $g.DrawEllipse($p, 2, 2, 12, 12); $g.DrawLine($p, 4.5, 11.5, 11.5, 4.5)
     }
+    'game' {
+      $br = New-Object System.Drawing.SolidBrush (& $C 95 175 70)
+      $g.FillRectangle($br, 1, 4, 14, 8)
+      $g.FillRectangle((New-Object System.Drawing.SolidBrush (& $C 120 85 50)), 1, 10, 14, 4)
+      $g.FillRectangle((New-Object System.Drawing.SolidBrush (& $C 150 110 70)), 3, 11, 3, 2)
+      $g.FillRectangle((New-Object System.Drawing.SolidBrush (& $C 150 110 70)), 9, 12, 4, 1)
+      $g.FillRectangle((New-Object System.Drawing.SolidBrush (& $C 130 205 95)), 3, 5, 4, 2)
+    }
     'player' {
       $br = New-Object System.Drawing.SolidBrush (& $C 120 190 240)
       $g.FillEllipse($br, 5, 1.5, 6, 6); $g.FillPie($br, 2, 8.5, 12, 12, 180, 180)
@@ -114,7 +122,7 @@ function global:New-Glyph([string]$k) {
   return $b
 }
 $global:glyph = @{}
-foreach ($k in 'console', 'start', 'stop', 'restart', 'folder', 'web', 'power', 'hide', 'player') { $global:glyph[$k] = New-Glyph $k }
+foreach ($k in 'game', 'console', 'start', 'stop', 'restart', 'folder', 'web', 'power', 'hide', 'player') { $global:glyph[$k] = New-Glyph $k }
 function global:New-DotImage([System.Drawing.Color]$c) {
   $b = New-Object System.Drawing.Bitmap 16, 16
   $g = [System.Drawing.Graphics]::FromImage($b); $g.SmoothingMode = 'AntiAlias'
@@ -196,6 +204,42 @@ function global:Open-Console($s) {
   $f.Show(); $f.Activate(); $in.Focus()
 }
 
+
+# ---- Play: the game for that server (a Prism instance with the server's name, joining it), else CurseForge ----
+function global:Find-Prism {
+  foreach ($p in @("$env:LOCALAPPDATA\Programs\PrismLauncher\prismlauncher.exe", "$env:ProgramFiles\PrismLauncher\prismlauncher.exe",
+      "${env:ProgramFiles(x86)}\PrismLauncher\prismlauncher.exe", "$env:USERPROFILE\scoop\apps\prismlauncher\current\prismlauncher.exe",
+      "$env:APPDATA\PrismLauncher\prismlauncher.exe")) { if (Test-Path $p) { return $p } }
+  return $null
+}
+function global:Norm([string]$t) { return ($t.ToLower() -replace '[^a-z0-9]', '') }
+function global:Find-Instance([string]$serverName) {
+  $key = Norm ($serverName -replace '(?i)\s*server$', '')
+  $dir = "$env:APPDATA\PrismLauncher\instances"
+  if (-not $key -or -not (Test-Path $dir)) { return $null }
+  $all = @(Get-ChildItem $dir -Directory | Where-Object { Test-Path (Join-Path $_.FullName 'instance.cfg') })
+  foreach ($d in $all) { if ((Norm $d.Name) -eq $key) { return $d.Name } }
+  foreach ($d in $all) { $n = Norm $d.Name; if ($n.Contains($key) -and ($key.Contains('beta') -or -not $n.Contains('beta'))) { return $d.Name } }
+  return $null
+}
+function global:Start-Game($sv) {
+  $port = 25565
+  try {
+    $line = Get-Content (Join-Path $sv.dir 'server.properties') | Where-Object { $_ -match '^server-port=' } | Select-Object -First 1
+    if ($line) { $port = [int]($line -replace '^server-port=', '') }
+  } catch {}
+  $prism = Find-Prism
+  $inst = Find-Instance $sv.name
+  if ($prism -and $inst) {
+    Start-Process $prism -ArgumentList @('--launch', ('"' + $inst + '"'), '--server', ('localhost:' + $port))
+    return
+  }
+  $cf = "$env:LOCALAPPDATA\Programs\CurseForge Windows\CurseForge.exe"
+  if (-not (Test-Path $cf)) { $cf = "$env:ProgramFiles\CurseForge Windows\CurseForge.exe" }
+  if (Test-Path $cf) { Start-Process $cf; return }
+  $global:ni.ShowBalloonTip(4000, 'Stentik', ('No Prism instance or CurseForge found for ' + $sv.name + '.'), 'Warning')
+}
+
 function global:Build-Menu {
   $global:menu.Items.Clear()
   $st = $global:last
@@ -229,6 +273,7 @@ function global:Build-Menu {
       $sub.Padding = New-Object System.Windows.Forms.Padding(22, 0, 0, 4)
       $global:menu.Items.Add($sub) | Out-Null
       $live = $state -eq 'running' -or $state -eq 'starting'
+      Add-Item $global:menu.Items 'Play' 'game' ({ Start-Game $sv }.GetNewClosure()) | Out-Null
       Add-Item $global:menu.Items 'Open console' 'console' ({ Open-Console $sv }.GetNewClosure()) | Out-Null
       if ($live) {
         if (@($s.players).Count) {
