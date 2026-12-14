@@ -251,7 +251,7 @@ public class CtcCore {
         Armors.MATERIALS.register(modBus);
         OreLock.ATTACHMENTS.register(modBus);
         WildsScar.FEATURES.register(modBus);
-        modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e) -> e.enqueueWork(() -> { if (Seismic.CREATE) { CreateMachines.stress(); GateWinch.stress(); } }));
+        modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e) -> e.enqueueWork(() -> { if (Seismic.CREATE) { CreateMachines.stress(); GateWinch.stress(); SchematicNbt.register(); } }));
         modBus.addListener(CtcCore::registerPayloads);
         modBus.addListener(CtcCore::registerCapabilities);
         if (net.neoforged.fml.ModList.get().isLoaded("bluemap") && net.neoforged.fml.loading.FMLEnvironment.dist.isDedicatedServer())
