@@ -334,7 +334,7 @@ public final class ArmorChips {
             if (p.isSprinting()) {
                 ArmorChips28.sprintTick(p);
                 ArmorChips28.shoulderBash(p);
-            } else p.getPersistentData().putInt("ctcBashRun", 0);
+            } else if (!ArmorChips28.bashReady(p)) p.getPersistentData().putInt("ctcBashRun", 0);
         }
         if (lvl(p, LEGS, ChipType.LUNAR) > 0 && air && p.fallDistance > 1.5f && p.tickCount % 4 == 0 && p.level() instanceof net.minecraft.server.level.ServerLevel sl) {
             sl.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, p.getX(), p.getY() + 0.2, p.getZ(), 2, 0.2, 0.1, 0.2, 0);   // Plunge Strike ready

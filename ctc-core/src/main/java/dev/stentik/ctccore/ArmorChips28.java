@@ -106,16 +106,16 @@ final class ArmorChips28 {
     static void sprintTick(Player p) {
         var d = p.getPersistentData();
         if (p.level().getGameTime() - d.getLong("ctcBash") < 80) return;
-        int run = Math.min(20, d.getInt("ctcBashRun") + 1);
+        int prev = d.getInt("ctcBashRun");
+        if (prev >= 20) return;   // 2.8.1: ready stays ready (until the bash is used), told once
+        int run = prev + 1;
         d.putInt("ctcBashRun", run);
         if (run % 5 == 0 && run < 20) Momentum.show(p, "Bash", run / 5, 0xC8CCD4);
         if (run == 20) {
-            if (p.tickCount % 10 == 0) {
-                Fx.charge(p, ChipType.IRON, "Bash ready", -2, 0, 0xC8CCD4);
-                if (p.level() instanceof ServerLevel s) {
-                    Vec3 f = p.getLookAngle().multiply(1, 0, 1).normalize();
-                    Fx.at(s, Fx.Shape.SHIELD, p.position().add(f.scale(0.7)).add(0, 1, 0), 0.6f, 0x90C8CCD4, 10);
-                }
+            Fx.charge(p, ChipType.IRON, "Bash ready", -2, 0, 0xC8CCD4);
+            if (p.level() instanceof ServerLevel s) {
+                Vec3 f = p.getLookAngle().multiply(1, 0, 1).normalize();
+                Fx.at(s, Fx.Shape.SHIELD, p.position().add(f.scale(0.7)).add(0, 1, 0), 0.6f, 0x90C8CCD4, 10);
             }
         }
     }

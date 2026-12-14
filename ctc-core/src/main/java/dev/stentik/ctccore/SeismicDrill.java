@@ -121,6 +121,21 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
                 state.setValue(HORIZONTAL_FACING, state.getValue(HORIZONTAL_FACING).getClockWise()));
     }
 
+    /** 2.8.1: a shaft on the outside of a port of the other pair of sides (two blocks out) turns the drill to face it. */
+    static void faceShaft(Level level, BlockPos pos, BlockState state) {
+        Direction.Axis axis = state.getValue(HORIZONTAL_FACING).getClockWise().getAxis();
+        boolean other = false;
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            BlockPos o = pos.relative(d, 2);
+            BlockState n = level.getBlockState(o);
+            if (!(n.getBlock() instanceof com.simibubi.create.content.kinetics.base.IRotate r) || !r.hasShaftTowards(level, o, n, d.getOpposite())) continue;
+            if (d.getAxis() == axis) return;
+            other = true;
+        }
+        if (other) com.simibubi.create.content.kinetics.base.KineticBlockEntity.switchToBlockState(level, pos,
+                state.setValue(HORIZONTAL_FACING, state.getValue(HORIZONTAL_FACING).getClockWise()));
+    }
+
     @Override
     public void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
         super.onPlace(state, level, pos, old, moved);
@@ -223,7 +238,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
 
     public static class DrillBE extends GeneratingKineticBlockEntity implements GeoBlockEntity {
         int fuel, cores, state, t, wave, integrity = 100, noPlayers;
-        boolean cake, overcharged;
+        boolean cake, overcharged, ports;
         final Set<UUID> fighters = new LinkedHashSet<>();
         final List<UUID> mobs = new ArrayList<>();
         UUID champion;
@@ -272,6 +287,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
             tag.putInt("integrity", integrity);
             tag.putBoolean("cake", cake);
             tag.putBoolean("overcharged", overcharged);
+            tag.putBoolean("ports", ports);
             if (clientPacket) return;
             ListTag f = new ListTag();
             for (UUID u : fighters) f.add(NbtUtils.createUUID(u));
@@ -294,6 +310,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
             integrity = tag.contains("integrity") ? tag.getInt("integrity") : 100;
             cake = tag.getBoolean("cake");
             overcharged = tag.getBoolean("overcharged");
+            ports = tag.getBoolean("ports");
             if (clientPacket) return;
             fighters.clear();
             for (Tag x : tag.getList("fighters", Tag.TAG_INT_ARRAY)) fighters.add(NbtUtils.loadUUID(x));
@@ -377,6 +394,15 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
                 if ((state == RUNNING || state == BONUS) && integrity < 35 && level.getRandom().nextInt(4) == 0)
                     level.addParticle(ParticleTypes.FLAME, worldPosition.getX() + 0.5, worldPosition.getY() + 3.9, worldPosition.getZ() + 0.5, 0, 0.03, 0);
                 return;
+            }
+            if (level.getGameTime() % 20 == 0) {   // 2.8.1: port shafts once (old drills too), then follow a shaft put on another side
+                if (!ports) {
+                    ports = true;
+                    DrillCasing.ports(level, worldPosition);
+                    setChanged();
+                }
+                faceShaft(level, worldPosition, getBlockState());
+                if (isRemoved()) return;
             }
             if (state == IDLE) {
                 hideBar();

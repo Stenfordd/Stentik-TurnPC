@@ -72,7 +72,27 @@ public class DrillCasing extends Block {
         for (BlockPos p : spots(drill)) if (level.getBlockState(p).canBeReplaced()) level.setBlock(p, Seismic.CASING.get().defaultBlockState(), Block.UPDATE_ALL);
     }
 
+    /**
+     * 2.8.1: real Create shafts in the four open sides of the drill's level, so the shaft ports on the model (now at the
+     * drill's height, poking out of the casing) take a shaft placed against them. Only into empty spots.
+     */
+    static void ports(Level level, BlockPos drill) {
+        net.minecraft.world.level.block.Block shaft = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("create", "shaft"));
+        if (shaft == net.minecraft.world.level.block.Blocks.AIR) return;
+        for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            BlockPos p = drill.relative(d);
+            if (level.getBlockState(p).isAir())
+                level.setBlock(p, shaft.defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS, d.getAxis()), Block.UPDATE_ALL);
+        }
+    }
+
     static void remove(Level level, BlockPos drill) {
+        for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            BlockPos p = drill.relative(d);
+            var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(p).getBlock());
+            if (id.getNamespace().equals("create") && id.getPath().equals("shaft")) level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        }
         for (BlockPos p : spots(drill)) if (level.getBlockState(p).is(Seismic.CASING.get())) level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
     }
 }
