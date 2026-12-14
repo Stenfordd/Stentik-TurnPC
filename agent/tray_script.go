@@ -160,6 +160,70 @@ $global:last = $null
 $global:prev = @{}
 $global:forms = @{}
 
+# ---- console: colours like the web panel; mod logs, warnings and known spam hidden unless ticked; repeats as xN ----
+$global:conOptFile = Join-Path $env:LOCALAPPDATA 'StentikAgent\console.json'
+$global:conOpt = @{ mods = $false; warn = $false; noise = $false }
+try { $o = Get-Content $global:conOptFile -Raw | ConvertFrom-Json; foreach ($k in 'mods', 'warn', 'noise') { if ($null -ne $o.$k) { $global:conOpt[$k] = [bool]$o.$k } } } catch {}
+$global:conNoise = 'Can''t keep up!|moved too quickly|moved wrongly|UUID of player|logged in with entity id|lost connection: Disconnected|Saving chunks for level|ThreadedAnvilChunkStorage|Preparing spawn area|Preparing start region|All dimensions are saved|Saving the game|Saved the game|Automatic saving is now'
+$global:conColors = @{
+  p = [System.Drawing.Color]::FromArgb(214, 166, 80); w = [System.Drawing.Color]::FromArgb(240, 165, 50); e = [System.Drawing.Color]::FromArgb(240, 95, 90)
+  c = [System.Drawing.Color]::FromArgb(159, 211, 255); j = [System.Drawing.Color]::FromArgb(90, 210, 110); a = [System.Drawing.Color]::FromArgb(255, 207, 90)
+  s = [System.Drawing.Color]::FromArgb(240, 242, 248); m = [System.Drawing.Color]::FromArgb(111, 120, 145); n = [System.Drawing.Color]::FromArgb(215, 218, 225)
+  x = [System.Drawing.Color]::FromArgb(111, 120, 145)
+}
+function global:Con-Class([string]$l) {
+  if ($l.StartsWith('[panel]') -or $l.StartsWith('[rcon]')) { return 'p' }
+  if ($l -match '/(WARN|WARNING)\]') { return 'w' }
+  if ($l -match '/(ERROR|FATAL)\]') { return 'e' }
+  $mc = $l -match '\[(minecraft/|net\.minecraft\.)'
+  if ($mc -and $l -match '\]: <[^>]+> ') { return 'c' }
+  if ($mc -and $l -match '(joined|left) the game') { return 'j' }
+  if ($mc -and $l -match 'has (made the advancement|completed the challenge|reached the goal)') { return 'a' }
+  if ($mc -and $l -match 'Done \(|Stopping (the )?server|Starting minecraft server') { return 's' }
+  if (-not $mc) { return 'm' }
+  return 'n'
+}
+function global:Con-Short([string]$l) {
+  $m = [regex]::Match($l, '^\[(?:\S+ )?(\d\d:\d\d:\d\d)(?:\.\d+)?\] \[[^\]]*/(\w+)\](?: \[[^\]]*\])?:? ?(.*)$')
+  if (-not $m.Success) { return $l }
+  $lvl = $m.Groups[2].Value
+  return ($m.Groups[1].Value + ' ' + $(if ($lvl -eq 'INFO') { '' } else { $lvl + ' ' }) + $m.Groups[3].Value) -replace ' \[Not Secure\]', ''
+}
+function global:Con-Keep([string]$l, [string]$cls) {
+  if ($cls -eq 'e' -or $cls -eq 'p') { return $true }
+  if (-not $global:conOpt.noise -and $l -match $global:conNoise) { return $false }
+  if ($cls -eq 'w') { return $global:conOpt.warn -and ($global:conOpt.mods -or $l -match '\[(minecraft/|net\.minecraft\.)') }
+  if ($cls -eq 'm') { return $global:conOpt.mods }
+  return $true
+}
+function global:Con-Render($rtb, $lines) {
+  $out = New-Object System.Collections.ArrayList
+  $prev = $null
+  foreach ($l in @($lines)) {
+    $l = [string]$l
+    $cls = Con-Class $l
+    if (-not (Con-Keep $l $cls)) { continue }
+    $text = Con-Short $l
+    $body = $text -replace '^\d\d:\d\d:\d\d ', ''
+    if ($prev -and $prev.body -eq $body -and $prev.cls -eq $cls) { $prev.n++; $prev.text = $text; continue }
+    $prev = @{ cls = $cls; text = $text; body = $body; n = 1 }
+    [void]$out.Add($prev)
+  }
+  $rtb.SuspendLayout()
+  $rtb.Clear()
+  if (-not $out.Count) { $rtb.SelectionColor = $global:conColors.m; $rtb.AppendText('nothing to show with these filters') }
+  $nl = [Environment]::NewLine
+  for ($i = 0; $i -lt $out.Count; $i++) {
+    $o = $out[$i]
+    $rtb.SelectionColor = $global:conColors[$o.cls]
+    $rtb.AppendText($o.text)
+    if ($o.n -gt 1) { $rtb.SelectionColor = $global:conColors.x; $rtb.AppendText('  x' + $o.n) }
+    if ($i -lt $out.Count - 1) { $rtb.AppendText($nl) }
+  }
+  $rtb.SelectionStart = $rtb.TextLength; $rtb.ScrollToCaret()
+  $rtb.ResumeLayout()
+}
+
 function global:Open-Console($s) {
   if ($global:forms.ContainsKey($s.id) -and -not $global:forms[$s.id].IsDisposed) { $global:forms[$s.id].Activate(); return }
   $f = New-Object System.Windows.Forms.Form
@@ -167,35 +231,53 @@ function global:Open-Console($s) {
   $f.Size = New-Object System.Drawing.Size(900, 560)
   $f.StartPosition = 'CenterScreen'
   $f.Icon = $global:icons.running
-  $tb = New-Object System.Windows.Forms.TextBox
-  $tb.Multiline = $true; $tb.ReadOnly = $true; $tb.ScrollBars = 'Vertical'; $tb.WordWrap = $true
+  $f.BackColor = [System.Drawing.Color]::FromArgb(30, 31, 36)
+  $tb = New-Object System.Windows.Forms.RichTextBox
+  $tb.ReadOnly = $true; $tb.ScrollBars = 'Vertical'; $tb.WordWrap = $true; $tb.BorderStyle = 'None'; $tb.DetectUrls = $false
   $tb.Font = New-Object System.Drawing.Font('Consolas', 9)
-  $tb.BackColor = [System.Drawing.Color]::FromArgb(24, 24, 28); $tb.ForeColor = [System.Drawing.Color]::FromArgb(220, 220, 220)
+  $tb.BackColor = [System.Drawing.Color]::FromArgb(14, 16, 22); $tb.ForeColor = [System.Drawing.Color]::FromArgb(215, 218, 225)
   $tb.Dock = 'Fill'
+  $top = New-Object System.Windows.Forms.FlowLayoutPanel; $top.Dock = 'Top'; $top.Height = 28; $top.Padding = New-Object System.Windows.Forms.Padding(6, 4, 0, 0)
+  $boxes = @{}
+  foreach ($k in @(@('mods', 'mod logs'), @('warn', 'warnings'), @('noise', 'spam'))) {
+    $cb = New-Object System.Windows.Forms.CheckBox
+    $cb.Text = $k[1]; $cb.AutoSize = $true; $cb.Checked = $global:conOpt[$k[0]]
+    $cb.ForeColor = [System.Drawing.Color]::FromArgb(170, 175, 190); $cb.Margin = New-Object System.Windows.Forms.Padding(0, 0, 14, 0)
+    $top.Controls.Add($cb); $boxes[$k[0]] = $cb
+  }
   $bottom = New-Object System.Windows.Forms.Panel; $bottom.Dock = 'Bottom'; $bottom.Height = 34
   $in = New-Object System.Windows.Forms.TextBox; $in.Font = New-Object System.Drawing.Font('Consolas', 10)
   $in.SetBounds(6, 6, 640, 24); $in.Anchor = 'Left,Right,Top'
   $send = New-Object System.Windows.Forms.Button; $send.Text = 'Send'; $send.SetBounds(652, 4, 70, 26); $send.Anchor = 'Right,Top'
   $stop = New-Object System.Windows.Forms.Button; $stop.Text = 'Stop server'; $stop.SetBounds(728, 4, 150, 26); $stop.Anchor = 'Right,Top'
+  foreach ($bt in $send, $stop) { $bt.FlatStyle = 'Flat'; $bt.ForeColor = [System.Drawing.Color]::FromArgb(230, 230, 235); $bt.BackColor = [System.Drawing.Color]::FromArgb(50, 53, 62) }
   $bottom.Controls.AddRange(@($in, $send, $stop))
-  $f.Controls.Add($tb); $f.Controls.Add($bottom)
+  $f.Controls.Add($tb); $f.Controls.Add($top); $f.Controls.Add($bottom)
   $id = $s.id
+  $seen = @{ t = ''; lines = @() }
+  foreach ($k in $boxes.Keys) {
+    $key = $k
+    $boxes[$k].Add_CheckedChanged({
+      $global:conOpt[$key] = $boxes[$key].Checked
+      try { $global:conOpt | ConvertTo-Json | Set-Content $global:conOptFile } catch {}
+      Con-Render $tb $seen.lines
+    }.GetNewClosure())
+  }
   $doSend = { if ($in.Text.Trim()) { Send-Do @{ server = $id; line = $in.Text }; $in.Text = '' } }.GetNewClosure()
   $send.Add_Click($doSend)
   $in.Add_KeyDown({ param($o, $e) if ($e.KeyCode -eq 'Enter') { $e.SuppressKeyPress = $true; & $doSend } }.GetNewClosure())
   $stop.Add_Click({ if ([System.Windows.Forms.MessageBox]::Show('Stop the server? Players get a 10 second warning.', 'Stop server', 'YesNo', 'Question') -eq 'Yes') { Send-Do @{ server = $id; cmd = 'stop' } } }.GetNewClosure())
   $t = New-Object System.Windows.Forms.Timer; $t.Interval = 1500
-  $seen = @{ t = '' }
   $t.Add_Tick({
     $st = Get-Status $id
     if (-not $st) { return }
     $me = $st.servers | Where-Object { $_.id -eq $id }
     if (-not $me) { return }
     $f.Text = $me.name + " - " + $me.state + $(if ($me.state -eq 'running') { ", " + @($me.players).Count + " players" } else { '' })
-    $txt = ($me.lines -join "` + "`r`n" + `")
+    $txt = (@($me.lines) -join '|')
     if ($txt -ne $seen.t) {
-      $seen.t = $txt
-      $tb.Text = $txt; $tb.SelectionStart = $tb.TextLength; $tb.ScrollToCaret()
+      $seen.t = $txt; $seen.lines = @($me.lines)
+      Con-Render $tb $seen.lines
     }
   }.GetNewClosure())
   $f.Add_FormClosed({ $t.Stop() }.GetNewClosure())
