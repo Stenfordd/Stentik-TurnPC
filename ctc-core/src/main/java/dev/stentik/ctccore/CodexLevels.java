@@ -23,18 +23,18 @@ public final class CodexLevels {
     public static String text(ChipType t, String part, int n) {
         return switch (t) {
             case COPPER -> switch (part) {
-                case "weapon" -> "+" + n + " damage; every 5th hit shocks (+2 damage, stuns 1 s)";
+                case "weapon" -> null;   // 2.8.2: no level scaling (every 4th hit a chain shock), the lang text says it
                 case "tool" -> "+" + pct(15 * n) + " mining speed";
                 case "helmet" -> "Hidden monsters after you glow within " + (8 + 4 * n) + " blocks";
                 case "chest" -> "Shocks attackers: " + (1 + n) + " damage and Slowness";
                 case "legs" -> "Running charges your next hit: up to +" + (2 + 2 * n) + " damage";
-                case "boots" -> "Steps up full blocks, +" + pct(5 * n) + " speed";
+                case "boots" -> null;   // lightning immunity + Speed II (lang)
                 default -> null;
             };
             case IRON -> switch (part) {
                 case "weapon" -> "Ignores " + pct(Math.min(100, 20 * n)) + " of the target's armor";
                 case "helmet" -> n >= 2 ? "No Blindness/Darkness; -" + pct(10 * n) + " explosion damage" : "No Blindness/Darkness";
-                case "legs" -> "+" + pct(10 * n) + " knockback resistance";
+                case "legs" -> null;   // Shoulder Bash (lang)
                 case "boots" -> n >= 2 ? "Immune to Slowness" : "Slowness lasts half as long";
                 default -> null;
             };
@@ -50,7 +50,7 @@ public final class CodexLevels {
             case TERRA -> switch (part) {
                 case "weapon" -> "Roots the target for " + sec(20 + 10 * n);
                 case "tool" -> n > 1 ? "Axe: tree · Pickaxe: vein · Hoe: crop row; " + pct(25 * (n - 1)) + " less wear on the extra blocks" : null;
-                case "legs" -> "+" + 2 * n + " max health";
+                case "legs" -> "Overgrowth: mobs you kill leave a blooming patch that heals " + String.format(java.util.Locale.ROOT, "%.1f", 0.5 + 0.5 * n) + " HP to players on it";
                 case "boots" -> "Heals " + String.format(java.util.Locale.ROOT, "%.1f", 0.5 * n) + " HP every 2 s on grass and dirt";
                 default -> null;
             };
@@ -60,42 +60,42 @@ public final class CodexLevels {
                 default -> null;
             };
             case MARTIAN -> switch (part) {
-                case "weapon" -> "Sets the target on fire, +" + pct(10 * n) + " damage";
+                case "weapon" -> "Thermite: sets the target on fire and takes 2 armor for 4 s; fire-immune mobs burn anyway (" + String.format(java.util.Locale.ROOT, "%.1f", 1 + 0.5 * n) + " damage a second for 4 s)";
                 case "tool" -> pct(15 * n) + " chance of an extra raw ore or gem";
                 case "chest" -> "Attackers get Weakness " + ROMAN[Math.min(5, n)];
                 case "boots" -> "Lava within " + (1 + Math.min(n, 3)) + " blocks under you hardens for a few seconds";
                 default -> null;
             };
             case MERCURY -> switch (part) {
-                case "weapon" -> "+" + pct(15 * n) + " attack speed";
-                case "chest" -> "-" + pct(Math.min(80, 20 * n)) + " magic and potion damage";
+                case "weapon" -> null;   // Quicksilver: crit + second strike, same at every level (lang)
+                case "chest" -> null;    // Quicksilver Mirror (lang)
                 default -> null;
             };
             case VOID -> switch (part) {
-                case "weapon" -> "+" + 3 * n + " damage";
+                case "weapon" -> "+" + 3 * n + " damage that goes through armor";
                 case "chest" -> pct(8 * n) + " chance to dodge a hit";
                 default -> null;
             };
             case LUNAR -> switch (part) {
-                case "weapon" -> "Launches the target into the air for " + sec(30 * n);
-                case "legs" -> "Jump Boost " + ROMAN[Math.min(5, n)];
+                case "weapon" -> "Launches the target into the air for " + sec(30 * n) + "; a target already in the air takes +25%";
+                case "legs" -> null;   // Plunge Strike (lang)
                 default -> null;
             };
             case GRAVITY -> switch (part) {
                 case "weapon" -> "Pulls enemies within 5 blocks to the target (pull " + String.format(java.util.Locale.ROOT, "%.2f", 0.35 + 0.1 * n) + ")";
                 case "helmet" -> "Pulls items to you from " + (3 + 2 * n) + " blocks";
-                case "legs" -> "+" + String.format(java.util.Locale.ROOT, "%.1f", 0.5 * n) + " block reach";
+                case "legs" -> null;   // Gravity Well (lang)
                 case "boots" -> "Ground pound: " + (4 + 2 * n) + " damage + half the fall height, radius " + String.format(java.util.Locale.ROOT, "%.1f", 2.5 + n) + " blocks";
                 default -> null;
             };
             case DUST -> switch (part) {
-                case "weapon" -> "Blinds the target for " + sec(50 * n);
+                case "weapon" -> "Sandstorm: the target and enemies within " + (2 + n) + " blocks are blinded, slowed and deal 25% less for 4 s";
                 case "legs" -> "+" + pct(20 * n) + " sneaking speed";
                 case "boots" -> "Walk on powder snow; Speed " + ROMAN[Math.min(5, n)] + " on sand and regolith";
                 default -> null;
             };
             case ACID -> switch (part) {
-                case "weapon" -> "Poison " + ROMAN[Math.min(5, n + 1)] + " for 4 s";
+                case "weapon" -> "Poison " + ROMAN[Math.min(5, n + 1)] + " for 4 s and Corrosion: -15% armor per hit (3 stacks)";
                 case "chest" -> "Poisons attackers (Poison " + ROMAN[Math.min(5, n)] + ")";
                 case "boots" -> "Poisons monsters you land on (" + (3 + n) + " s)";
                 default -> null;

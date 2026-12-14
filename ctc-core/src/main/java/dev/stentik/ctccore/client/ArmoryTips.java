@@ -17,6 +17,7 @@ final class ArmoryTips {
         if (dev.stentik.ctccore.CombatMastery.awake(s)) {
             int lvl = dev.stentik.ctccore.CombatMastery.level(s), next = dev.stentik.ctccore.CombatMastery.next(s);
             if (!lines.isEmpty()) lines.set(0, lines.get(0).copy().withStyle(st -> st.withColor(Mastery.COLORS[lvl])));
+            if (!CompactTips.detailed()) return;   // 2.8.2: the compact view draws a bar instead
             Component tail = next == 0 ? Component.translatable("ctccore.armory.coming_soon").withStyle(ChatFormatting.LIGHT_PURPLE)
                     : Component.translatable("ctccore.mastery.tip_xp", dev.stentik.ctccore.CombatMastery.xp(s), next).withStyle(ChatFormatting.DARK_GRAY);
             lines.add(at, Component.translatable(dev.stentik.ctccore.CombatMastery.weapon(s) ? "ctccore.armory.tip_w" : "ctccore.armory.tip_a", lvl)

@@ -331,58 +331,114 @@ public final class Mastery {
             level.sendParticles(ParticleTypes.WAX_OFF, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 5, 0.3, 0.3, 0.3, 0.2);
     }
 
-    private static final TagKey<Biome> HOT = TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("ctc", "hot_lands"));
-    private static final TagKey<Biome> COLD = TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("ctc", "cold_lands"));
-    private static final TagKey<Biome> TROPICAL = TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("ctc", "tropical"));
+    // ================================================================== 2.8.2 Prospector
 
-    /** Prospector: 1/2/3 % for a nugget of the ore of this climate from plain stone (not from Quarry or vein blocks). */
+    /** The ores Prospector can find, as nugget and ingot ids. */
+    public enum ProspectOre {
+        IRON("iron", "minecraft:iron_nugget", "minecraft:iron_ingot", 0xD8D8D8),
+        COPPER("copper", "create:copper_nugget", "minecraft:copper_ingot", 0xE07A4A),
+        ZINC("zinc", "create:zinc_nugget", "create:zinc_ingot", 0xB8D0C0),
+        LEAD("lead", "createnuclear:lead_nugget", "createnuclear:lead_ingot", 0x8A8AB8),
+        GOLD("gold", "minecraft:gold_nugget", "minecraft:gold_ingot", 0xFFD84A);
+
+        public final String id, nugget, ingot;
+        public final int color;
+
+        ProspectOre(String id, String nugget, String ingot, int color) {
+            this.id = id;
+            this.nugget = nugget;
+            this.ingot = ingot;
+            this.color = color;
+        }
+
+        public static ProspectOre byId(String id) {
+            for (ProspectOre o : values()) if (o.id.equals(id)) return o;
+            return null;
+        }
+
+        public Item nuggetItem() {
+            return BuiltInRegistries.ITEM.get(ResourceLocation.parse(nugget));
+        }
+
+        public Item ingotItem() {
+            return BuiltInRegistries.ITEM.get(ResourceLocation.parse(ingot));
+        }
+    }
+
+    private static final ProspectOre[] HOME_ORES = { ProspectOre.IRON, ProspectOre.COPPER, ProspectOre.ZINC, ProspectOre.LEAD };
+    private static final ProspectOre[] NETHER_ORES = { ProspectOre.GOLD };
+    private static final ProspectOre[] FAR_ORES = ProspectOre.values();
+
+    /** What Prospector finds in this world: the Overworld the four base ores, the Nether gold, the End and the planets all five. */
+    public static ProspectOre[] prospectOres(Level level) {
+        if (level.dimension() == Level.NETHER) return NETHER_ORES;
+        return offWorld(level) ? FAR_ORES : HOME_ORES;
+    }
+
+    /** The ore picked in the Chip panel (null = Auto). */
+    public static ProspectOre prospectChoice(ItemStack s) {
+        for (String e : data(s)) if (e.startsWith("@ore:")) return ProspectOre.byId(e.substring(5));
+        return null;
+    }
+
+    public static Component setProspect(ItemStack tool, int ordinal) {
+        if (!tool(tool) || rank(tool, Perk.PROSPECTOR) <= 0) return null;
+        List<String> d = new ArrayList<>(data(tool));
+        d.removeIf(e -> e.startsWith("@ore:"));
+        ProspectOre o = ordinal >= 0 && ordinal < ProspectOre.values().length ? ProspectOre.values()[ordinal] : null;
+        if (o != null) d.add("@ore:" + o.id);
+        write(tool, d);
+        return Component.translatable("ctccore.prospect.set", o == null ? Component.translatable("ctccore.prospect.auto")
+                : Component.translatable("ctccore.prospect.ore." + o.id)).withStyle(ChatFormatting.GOLD);
+    }
+
+    /** The plain rock Prospector works in: stone, deepslate, netherrack, end stone and the planets' stone. */
+    static boolean plainRock(BlockState s) {
+        if (s.is(Blocks.STONE) || s.is(Blocks.DEEPSLATE) || s.is(Blocks.NETHERRACK) || s.is(Blocks.END_STONE)) return true;
+        var id = BuiltInRegistries.BLOCK.getKey(s.getBlock());
+        return id.getNamespace().equals("northstar") && (id.getPath().endsWith("_stone") && !id.getPath().contains("brick"));
+    }
+
+    /** Prospector: 1/2/3 % for a find in plain rock (not from Quarry or vein blocks, never with Silk Touch). */
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void prospect(BlockDropsEvent event) {
         ItemStack tool = event.getTool();
         int r = perk(tool, Perk.PROSPECTOR);
         if (r <= 0 || GatherEvents.busy() || !(event.getBreaker() instanceof Player)) return;
-        BlockState s = event.getState();
-        // Phase 3B (David): only plain stone and deepslate, and never with Silk Touch (no placing the same stone again and again)
-        if (!(s.is(net.minecraft.world.level.block.Blocks.STONE) || s.is(net.minecraft.world.level.block.Blocks.DEEPSLATE))) return;
+        if (!plainRock(event.getState())) return;
         var silk = event.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
                 .getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH);
         if (tool.getEnchantmentLevel(silk) > 0) return;
         ServerLevel level = event.getLevel();
         if (level.getRandom().nextFloat() >= 0.01f * r) return;
-        var biome = level.getBiome(event.getPos());
-        String[] pick = biome.is(HOT) ? new String[] { "createnuclear:uranium_nugget", "createnuclear:raw_uranium", "minecraft:gold_nugget" }
-                : biome.is(COLD) ? new String[] { "createnuclear:lead_nugget", "create:zinc_nugget" }
-                : biome.is(TROPICAL) ? new String[] { "createnuclear:thorium_nugget", "minecraft:copper_ingot" }
-                : biome.is(net.minecraft.tags.BiomeTags.IS_MOUNTAIN) ? new String[] { "create:zinc_nugget" }
-                : new String[] { "minecraft:iron_nugget" };
-        for (String id : pick) {
-            Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
-            if (item == Items.AIR) continue;
-            BlockPos pos = event.getPos();
-            // Phase 3B: the perk grows with the nuggets it finds (Tier 1-9), more nuggets per find up to a whole ingot's worth
-            boolean nugget = id.endsWith("_nugget");
-            int tier = prospectorTier(tool);
-            int count = nugget ? prospectorCount(tier, level.getRandom()) : 1;
-            event.getDrops().add(new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, new ItemStack(item, count)));
-            level.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 4, 0.25, 0.25, 0.25, 0);
-            if (nugget) {
-                int found = tool.getOrDefault(CtcCore.PROSPECTOR_NUGGETS.get(), 0) + count;
-                tool.set(CtcCore.PROSPECTOR_NUGGETS.get(), found);
-                int now = prospectorTier(tool);
-                if (now > tier && event.getBreaker() instanceof ServerPlayer sp) {
-                    level.playSound(null, pos, net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP, net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 1.2f);
-                    level.playSound(null, pos, net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, net.minecraft.sounds.SoundSource.PLAYERS, 1f, 1f);
-                    level.sendParticles(ParticleTypes.CRIT, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 12, 0.4, 0.4, 0.4, 0.15);
-                    sp.displayClientMessage(net.minecraft.network.chat.Component.literal("\u2605 Prospector evolved to Tier " + ROMAN[now] + "!")
-                            .withStyle(net.minecraft.ChatFormatting.GOLD), true);
-                }
-            }
-            return;
+        ProspectOre[] here = prospectOres(level);
+        ProspectOre pick = prospectChoice(tool);
+        if (pick == null || !java.util.Arrays.asList(here).contains(pick)) pick = here[level.getRandom().nextInt(here.length)];
+        Item nug = pick.nuggetItem(), ing = pick.ingotItem();
+        if (nug == Items.AIR) return;
+        int tier = prospectorTier(tool);
+        boolean ingot = ing != Items.AIR && level.getRandom().nextFloat() < PROSPECTOR_INGOT[tier];
+        int count = ingot ? 1 : prospectorCount(tier, level.getRandom());
+        BlockPos pos = event.getPos();
+        event.getDrops().add(new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, new ItemStack(ingot ? ing : nug, count)));
+        level.sendParticles(ingot ? ParticleTypes.WAX_ON : ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+                ingot ? 10 : 4, 0.25, 0.25, 0.25, 0);
+        if (ingot) level.playSound(null, pos, net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 1.5f);
+        int found = tool.getOrDefault(CtcCore.PROSPECTOR_NUGGETS.get(), 0) + (ingot ? 9 : count);
+        tool.set(CtcCore.PROSPECTOR_NUGGETS.get(), found);
+        int now = prospectorTier(tool);
+        if (now > tier && event.getBreaker() instanceof ServerPlayer sp) {
+            level.playSound(null, pos, net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP, net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 1.2f);
+            level.sendParticles(ParticleTypes.CRIT, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 12, 0.4, 0.4, 0.4, 0.15);
+            sp.displayClientMessage(Component.literal("★ Prospector Tier " + ROMAN[now] + ": " + prospectorPerk(now))
+                    .withStyle(ChatFormatting.GOLD), true);
         }
     }
 
-    /** Nuggets found to reach each Prospector tier (index = tier). */
-    public static final int[] PROSPECTOR_TIERS = { 0, 0, 25, 75, 180, 400, 800, 1500, 2800, 5000 };
+    /** Nuggets found (an ingot counts 9) to reach each Prospector tier (index = tier). */
+    public static final int[] PROSPECTOR_TIERS = { 0, 0, 64, 192, 448, 960, 1_600, 2_600, 4_000, 6_000 };
+    /** Chance that a find is a whole ingot instead of nuggets, per tier. */
+    public static final float[] PROSPECTOR_INGOT = { 0, 0, 0, 0, 0, 0.05f, 0.10f, 0.15f, 0.25f, 0.40f };
     public static final String[] ROMAN = { "", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX" };
 
     public static int prospectorTier(ItemStack tool) {
@@ -391,18 +447,33 @@ public final class Mastery {
         return t;
     }
 
-    /** Nuggets per find: 1, 1-2, 2, 2-3, 3, 4, 5, 6, and 9 (a whole ingot) at Tier IX. */
+    /** Nuggets per find at each tier. */
     static int prospectorCount(int tier, net.minecraft.util.RandomSource r) {
         return switch (tier) {
-            case 2 -> 1 + r.nextInt(2);
-            case 3 -> 2;
-            case 4 -> 2 + r.nextInt(2);
-            case 5 -> 3;
-            case 6 -> 4;
-            case 7 -> 5;
-            case 8 -> 6;
-            case 9 -> 9;
+            case 2 -> r.nextInt(4) == 0 ? 2 : 1;
+            case 3 -> r.nextInt(2) == 0 ? 2 : 1;
+            case 4 -> r.nextInt(4) == 0 ? 3 : 2;
+            case 5 -> 2 + r.nextInt(2);
+            case 6 -> 3;
+            case 7 -> 3 + r.nextInt(2);
+            case 8 -> 4;
+            case 9 -> 4 + r.nextInt(2);
             default -> 1;
+        };
+    }
+
+    /** What a tier gives, in words (tooltips, H and the level-up line). */
+    public static String prospectorPerk(int tier) {
+        return switch (tier) {
+            case 2 -> "1 nugget, 25% for 2";
+            case 3 -> "1 nugget, 50% for 2";
+            case 4 -> "2 nuggets, 25% for 3";
+            case 5 -> "2-3 nuggets, 5% for an ingot";
+            case 6 -> "3 nuggets, 10% for an ingot";
+            case 7 -> "3-4 nuggets, 15% for an ingot";
+            case 8 -> "4 nuggets, 25% for an ingot";
+            case 9 -> "4-5 nuggets, 40% for an ingot";
+            default -> "1 nugget";
         };
     }
 

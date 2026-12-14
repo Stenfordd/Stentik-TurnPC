@@ -76,25 +76,61 @@ public final class MasteryClient {
             if (lvl <= 0 && xp <= 0) return;
             List<Component> lines = event.getToolTip();
             if (!lines.isEmpty() && lvl > 0) lines.set(0, lines.get(0).copy().withStyle(st -> st.withColor(Mastery.COLORS[lvl])));
+            int at = Math.min(1, lines.size());
+            int pts = Mastery.points(s);
+            boolean prospect = Mastery.perk(s, Mastery.Perk.PROSPECTOR) > 0;
+            int t = Mastery.prospectorTier(s), n = s.getOrDefault(dev.stentik.ctccore.CtcCore.PROSPECTOR_NUGGETS.get(), 0);
+            if (!CompactTips.detailed()) {
+                // 2.8.2 compact: the bar comes from CompactTips; here one line of short badges
+                net.minecraft.network.chat.MutableComponent b = Component.empty();
+                if (pts > 0) badge(b, "+" + pts + (pts == 1 ? " point" : " points"), ChatFormatting.YELLOW);
+                if (Mastery.failSafe(s)) badge(b, "Fail-Safe", ChatFormatting.DARK_AQUA);
+                if (prospect) {
+                    Mastery.ProspectOre o = Mastery.prospectChoice(s);
+                    badge(b, "Prospector " + Mastery.ROMAN[t] + (o != null ? " (" + o.id + ")" : ""), ChatFormatting.GOLD);
+                }
+                if (!b.getSiblings().isEmpty()) lines.add(at, b);
+                return;
+            }
             int stars = Mastery.stars(s);
             Component head = Component.translatable("ctccore.mastery.tip", lvl).append(stars > 0 ? " \u2605" + stars : "")
                     .withStyle(st -> st.withColor(Mastery.COLORS[Math.max(1, lvl)]));
-            Component tail = lvl >= Mastery.MAX ? Component.translatable("ctccore.mastery.tip_max").withStyle(ChatFormatting.GOLD)
-                    : Component.translatable("ctccore.mastery.tip_xp", xp, Mastery.next(s)).withStyle(ChatFormatting.DARK_GRAY);
-            int at = Math.min(1, lines.size());
-            lines.add(at, head.copy().append(Component.literal("  ")).append(tail));
-            int pts = Mastery.points(s);
+            lines.add(at, head.copy().append(Component.literal("  ")).append(xpLine(s).copy().withStyle(ChatFormatting.DARK_GRAY)));
             if (pts > 0) lines.add(at + 1, Component.translatable("ctccore.mastery.tip_points", pts).withStyle(ChatFormatting.YELLOW));
             if (Mastery.failSafe(s)) lines.add(at + 1, Component.translatable("ctccore.mastery.tip_failsafe").withStyle(ChatFormatting.DARK_AQUA));
-            // Phase 3B: the growing Prospector
-            if (Mastery.perk(s, Mastery.Perk.PROSPECTOR) > 0 || s.has(dev.stentik.ctccore.CtcCore.PROSPECTOR_NUGGETS.get())) {
-                int t = Mastery.prospectorTier(s), n = s.getOrDefault(dev.stentik.ctccore.CtcCore.PROSPECTOR_NUGGETS.get(), 0);
-                lines.add(at + 1, Component.literal("Prospector Tier " + Mastery.ROMAN[t] + (t >= 9 ? "  (max: an ingot's worth per find)"
-                        : "  [" + n + " / " + Mastery.PROSPECTOR_TIERS[t + 1] + " nuggets]")).withStyle(ChatFormatting.GOLD));
+            if (prospect || s.has(dev.stentik.ctccore.CtcCore.PROSPECTOR_NUGGETS.get())) {
+                Mastery.ProspectOre o = Mastery.prospectChoice(s);
+                lines.add(at + 1, Component.literal("Prospector Tier " + Mastery.ROMAN[t] + ": " + Mastery.prospectorPerk(t)
+                        + (t >= 9 ? "" : "  [" + n + " / " + Mastery.PROSPECTOR_TIERS[t + 1] + "]")
+                        + "  \u00B7 " + (o == null ? "Auto" : o.id)).withStyle(ChatFormatting.GOLD));
             }
-            if (lvl == Mastery.FOCUS && Mastery.home(s) >= Mastery.HOME_CAP && Mastery.far(s) <= 0)
-                lines.add(at + 1, Component.translatable("ctccore.mastery.tip_far").withStyle(ChatFormatting.GRAY));
         }
+    }
+
+    private static void badge(net.minecraft.network.chat.MutableComponent b, String text, ChatFormatting color) {
+        if (!b.getSiblings().isEmpty()) b.append(Component.literal("  \u00B7  ").withStyle(ChatFormatting.DARK_GRAY));
+        b.append(Component.literal(text).withStyle(color));
+    }
+
+    /** XP into the current level and the size of the level (the same numbers in the tooltip and in H). */
+    public static int[] xpProgress(ItemStack s) {
+        int lvl = Mastery.level(s), xp = Mastery.xp(s);
+        if (lvl >= Mastery.MAX) return new int[] { 1, 1 };
+        int from = lvl == 0 ? 0 : Mastery.XP[lvl - 1], to = Mastery.XP[lvl];
+        return new int[] { Math.max(0, xp - from), to - from };
+    }
+
+    /** Past level 5 only off-world XP counts, and the home XP is full. */
+    public static boolean farOnly(ItemStack s) {
+        return Mastery.level(s) >= Mastery.FOCUS && Mastery.home(s) >= Mastery.HOME_CAP;
+    }
+
+    /** "0 / 3000 XP to level 6 (off-world only)". */
+    public static Component xpLine(ItemStack s) {
+        int lvl = Mastery.level(s);
+        if (lvl >= Mastery.MAX) return Component.translatable("ctccore.mastery.tip_max");
+        int[] p = xpProgress(s);
+        return Component.literal(p[0] + " / " + p[1] + " XP to level " + (lvl + 1) + (farOnly(s) ? "  (only XP mined off-world counts)" : ""));
     }
 
     /** The clone looks like its owner (their skin) holding the tool; it fades into soul particles. */

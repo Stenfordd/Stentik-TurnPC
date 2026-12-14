@@ -519,7 +519,7 @@
   "ctccore.perk.soft_touch": "Soft Touch",
   "ctccore.perk.soft_touch.desc": "Rank 1: sand, gravel, dirt and regolith break instantly. Rank 2: deepslate, tuff, basalt and planet rock mine like stone",
   "ctccore.perk.prospector": "Prospector",
-  "ctccore.perk.prospector.desc": "1/2/3% for a nugget from plain stone: the ore of your climate (hot lands uranium, cold lands lead, mountains zinc)",
+  "ctccore.perk.prospector.desc": "1/2/3% for a nugget from plain rock (stone, deepslate, netherrack, end stone, planet stone). It grows with every nugget it finds: more nuggets per find, then whole ingots. Pick the ore in this panel",
   "ctccore.perk.deep_miner": "Deep Miner",
   "ctccore.perk.deep_miner.desc": "+15% speed per rank below Y 0 and off-world",
   "ctccore.perk.pickobulus": "Pickobulus",
@@ -704,5 +704,18 @@
   "ctccore.aperk.7": "Aegis Overclock (key G): full shield, -40% damage for 6 s, 35 s cooldown",
   "ctccore.aperk.8": "Juggernaut Poise: +30% knockback resistance",
   "ctccore.aperk.9": "Unbreakable Will: harmful effects 25% shorter",
-  "ctccore.aperk.10": "Ascended: a new look, +2 max health"
+  "ctccore.aperk.10": "Ascended: a new look, +2 max health",
+  "ctccore.tip.shift": "Shift: details",
+  "ctccore.prospect.set": "Prospector looks for: %s",
+  "ctccore.prospect.auto": "Auto",
+  "ctccore.prospect.auto_tip": "Any ore that can be found where you dig",
+  "ctccore.prospect.here": "Can be found here",
+  "ctccore.prospect.not_here": "Not here: Auto is used instead",
+  "ctccore.prospect.where": "Overworld: iron, copper, zinc, lead · Nether: gold · End and planets: all five",
+  "ctccore.prospect.ore.iron": "Iron",
+  "ctccore.prospect.ore.copper": "Copper",
+  "ctccore.prospect.ore.zinc": "Zinc",
+  "ctccore.prospect.ore.lead": "Lead",
+  "ctccore.prospect.ore.gold": "Gold",
+  "ctccore.mastery.no_points_tip": "No point to spend"
 }

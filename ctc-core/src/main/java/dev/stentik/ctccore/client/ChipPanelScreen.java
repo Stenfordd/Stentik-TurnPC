@@ -228,38 +228,72 @@ public class ChipPanelScreen extends Screen {
 
     // ================================================================== Mastery tab
 
+    // 2.8.2: flat "pills" instead of a brass frame around every perk, coloured by state
+    private static final int P_MAX = 0, P_PART = 1, P_BUY = 2, P_OPEN = 3, P_LOCKED = 4;
+    private static final int[][] PILL = {   // fill, border, text
+            { 0xFF5A4214, 0xFFE8C860, 0xFFFFE6A0 }, { 0xFF3A3018, 0xFFB08A3A, 0xFFE8D8A8 }, { 0xFF1C3A22, 0xFF7FE07F, 0xFFFFFFFF },
+            { 0xFF2A2C34, 0xFF5A5E6C, 0xFFC8CAD4 }, { 0xFF18191E, 0xFF33343C, 0xFF5C5E68 } };
+
+    private int pill(GuiGraphics g, int x, int y, String text, int rank, int max, int state, Runnable click, List<Component> tip) {
+        int pips = max > 1 ? max * 5 + 2 : max == 1 ? 6 : 0;
+        int w = font.width(text) + 10 + pips, h = 14;
+        boolean hover = mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
+        int[] c = PILL[state];
+        g.fill(x, y, x + w, y + h, c[1]);
+        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, hover && click != null ? brighten(c[0]) : c[0]);
+        g.drawString(font, text, x + 5, y + 3, c[2], false);
+        int px = x + 6 + font.width(text) + 1;
+        for (int i = 0; i < max && max > 0; i++) {   // pips: filled = ranks bought
+            int col = i < rank ? 0xFFE8C860 : state == P_LOCKED ? 0xFF33343C : 0xFF55586A;
+            g.fill(px + i * 5, y + 5, px + i * 5 + 3, y + 9, col);
+        }
+        hits.add(new Hit(x, y, w, h, click == null ? () -> {} : click, tip));
+        return x + w + 4;
+    }
+
+    private static int brighten(int c) {
+        int r = Math.min(255, ((c >> 16) & 255) + 28), gg = Math.min(255, ((c >> 8) & 255) + 28), b = Math.min(255, (c & 255) + 28);
+        return 0xFF000000 | r << 16 | gg << 8 | b;
+    }
+
+    private void divider(GuiGraphics g, int left, int y) {
+        g.fill(left + 6, y, left + W - 6, y + 1, 0x30FFFFFF);
+    }
+
     private void mastery(GuiGraphics g) {
         ItemStack s = minecraft.player.getMainHandItem();
-        int top = frame(g, 236), left = (width - W) / 2;
+        int top = frame(g, 252), left = (width - W) / 2;
         if (!Mastery.tool(s)) {
             g.drawCenteredString(font, Component.translatable("ctccore.mastery.hold"), width / 2, top + 40, 0xFFA0A0A0);
             return;
         }
-        int lvl = Mastery.level(s), xp = Mastery.xp(s), pts = Mastery.points(s);
-        int y = top + 24;
-        CtcUi.row(g, left + 2, y - 4, W - 4, 26);
-        g.renderItem(s, left + 6, y);
-        g.drawString(font, s.getHoverName(), left + 26, y, 0xFF000000 | Mastery.COLORS[Math.max(1, lvl)], false);
+        int lvl = Mastery.level(s), pts = Mastery.points(s);
+        int y = top + 26;
+        // --- header: tool, level, points
+        g.renderItem(s, left + 8, y);
+        g.drawString(font, s.getHoverName(), left + 30, y, 0xFF000000 | Mastery.COLORS[Math.max(1, lvl)], true);
         int stars = Mastery.stars(s);
-        g.drawString(font, Component.translatable("ctccore.mastery.level", lvl).append(stars > 0 ? " \u2605" + stars : ""), left + 26, y + 10, 0xFFE8C860, false);
-        Component pc = Component.translatable("ctccore.mastery.points", pts);
-        g.drawString(font, pc, left + W - 8 - font.width(pc), y, pts > 0 ? 0xFF7FE07F : 0xFF808090, false);
-        // XP bar
-        int bx = left + 90, bw = W - 100, by = y + 11;
-        int from = lvl == 0 ? 0 : Mastery.XP[lvl - 1], to = lvl >= Mastery.MAX ? from : Mastery.XP[lvl];
-        float part = lvl >= Mastery.MAX ? 1f : (xp - from) / (float) Math.max(1, to - from);
-        CtcUi.bar(g, bx, by, bw, 8, part, lvl >= 5 ? 0xFFB07CFF : 0xFF7FE07F);
-        hits.add(new Hit(bx, by, bw, 7, () -> {}, List.of(
-                Component.translatable("ctccore.mastery.tip_xp", xp, lvl >= Mastery.MAX ? xp : to),
-                Component.translatable("ctccore.mastery.xp_rule").withStyle(ChatFormatting.GRAY))));
-        y += 26;
-        // fixed unlocks: Fail-Safe and Chip Focus
-        boolean fs = lvl >= Mastery.FAIL_SAFE;
-        int x = button(g, left + 6, y, Component.translatable("ctccore.mastery.fail_safe").append(fs ? " ✔" : ""), fs ? 0xFF3FB950 : 0xFF404048, null,
-                Component.translatable("ctccore.mastery.fail_safe_tip"));
-        boolean fo = lvl >= Mastery.FOCUS;
-        g.drawString(font, Component.translatable("ctccore.mastery.focus"), x + 2, y + 3, fo ? 0xFFC0C0D0 : 0xFF606068, false);
-        x += font.width(Component.translatable("ctccore.mastery.focus")) + 6;
+        g.drawString(font, Component.translatable("ctccore.mastery.level", lvl).append(stars > 0 ? "  ★" + stars : ""), left + 30, y + 10, 0xFFE8C860, false);
+        String pt = pts == 1 ? "1 point" : pts + " points";
+        int pw = font.width(pt) + 12, ptx = left + W - 8 - pw;
+        g.fill(ptx, y, ptx + pw, y + 14, pts > 0 ? 0xFF7FE07F : 0xFF3A3C46);
+        g.fill(ptx + 1, y + 1, ptx + pw - 1, y + 13, pts > 0 ? 0xFF1C3A22 : 0xFF22242C);
+        g.drawString(font, pt, ptx + 6, y + 3, pts > 0 ? 0xFFB8FFB8 : 0xFF8A8C98, false);
+        // --- XP: the same numbers as the tooltip (MasteryClient.xpLine)
+        y += 24;
+        int[] xpv = MasteryClient.xpProgress(s);
+        float part = xpv[1] <= 0 ? 1f : xpv[0] / (float) xpv[1];
+        CtcUi.bar(g, left + 8, y, W - 16, 8, part, lvl >= 5 ? 0xFFB07CFF : 0xFF7FE07F);
+        Component xl = MasteryClient.xpLine(s);
+        g.drawString(font, xl, left + 8, y + 11, 0xFFB8BAC6, false);
+        hits.add(new Hit(left + 8, y, W - 16, 20, () -> {}, List.of(xl, Component.translatable("ctccore.mastery.xp_rule").withStyle(ChatFormatting.GRAY))));
+        y += 24;
+        // --- level 3 / level 5 unlocks
+        boolean fs = lvl >= Mastery.FAIL_SAFE, fo = lvl >= Mastery.FOCUS;
+        int x = pill(g, left + 8, y, "Fail-Safe", 0, 0, fs ? P_MAX : P_LOCKED, null,
+                List.of(Component.translatable("ctccore.mastery.fail_safe").withStyle(ChatFormatting.GOLD), Component.translatable("ctccore.mastery.fail_safe_tip").withStyle(ChatFormatting.GRAY)));
+        g.drawString(font, "Chip Focus", x + 4, y + 3, fo ? 0xFFC8CAD4 : 0xFF5C5E68, false);
+        x += font.width("Chip Focus") + 10;
         ChipType focus = Mastery.focus(s);
         boolean any = false;
         for (ChipType t : ChipType.of(s)) {
@@ -275,16 +309,15 @@ public class ChipPanelScreen extends Screen {
                     Component.translatable(fo ? "ctccore.mastery.focus_tip" : "ctccore.mastery.needs", Mastery.FOCUS).withStyle(ChatFormatting.GRAY))));
             x += 20;
         }
-        if (!any) g.drawString(font, Component.translatable("ctccore.mastery.focus_empty"), x, y + 3, 0xFF606068, false);
+        if (!any) g.drawString(font, Component.translatable("ctccore.mastery.focus_empty"), x, y + 3, 0xFF5C5E68, false);
         y += 22;
-        // the tree, one row per unlock level
+        divider(g, left, y - 4);
+        // --- the tree: a level label and its perks, no frames
         int[] rows = { 1, 3, 5, 7, 8, 10 };
         for (int need : rows) {
             boolean open = lvl >= need;
-            CtcUi.row(g, left + 2, y - 2, W - 4, 18);
-            CtcUi.header(g, left + 4, y, 28, 12);
-            g.drawString(font, Component.translatable("ctccore.mastery.row", need), left + 9, y + 2, open ? 0xFFFFE6A0 : 0xFF707078, open);
-            x = left + 34;
+            g.drawString(font, "Lv" + need, left + 10, y + 3, open ? 0xFFE8C860 : 0xFF4A4C56, false);
+            x = left + 36;
             for (Mastery.Perk perk : Mastery.Perk.values()) {
                 if (perk.unlock != need) continue;
                 int r = Mastery.rank(s, perk);
@@ -292,8 +325,7 @@ public class ChipPanelScreen extends Screen {
                 if (perk.group != null) for (Mastery.Perk o : Mastery.Perk.values())
                     if (o != perk && perk.group.equals(o.group) && Mastery.rank(s, o) > 0) taken = true;
                 boolean can = open && r < perk.max && pts > 0 && !taken;
-                int col = r >= perk.max ? 0xFF3FB950 : can ? 0xFFE0A030 : r > 0 ? 0xFF4F9F60 : 0xFF505058;
-                MutableComponent label = Component.translatable("ctccore.perk." + perk.id).append(" " + r + "/" + perk.max);
+                int state = !open || taken && r == 0 ? P_LOCKED : r >= perk.max ? P_MAX : can ? P_BUY : r > 0 ? P_PART : P_OPEN;
                 List<Component> tip = new ArrayList<>();
                 tip.add(Component.translatable("ctccore.perk." + perk.id).withStyle(ChatFormatting.GOLD));
                 tip.add(Component.translatable("ctccore.perk." + perk.id + ".desc").withStyle(ChatFormatting.GRAY));
@@ -301,36 +333,74 @@ public class ChipPanelScreen extends Screen {
                 if (perk.group != null) tip.add(Component.translatable("ctccore.mastery.choice").withStyle(ChatFormatting.DARK_AQUA));
                 if (perk == Mastery.Perk.PICKOBULUS || perk == Mastery.Perk.EXCAVATOR)
                     tip.add(Component.translatable("ctccore.mastery.ability_key", MasteryClient.KEY.getTranslatedKeyMessage()).withStyle(ChatFormatting.DARK_AQUA));
-                tip.add(Component.translatable(!open ? "ctccore.mastery.needs" : "ctccore.mastery.buy", need).withStyle(can ? ChatFormatting.YELLOW : ChatFormatting.DARK_GRAY));
+                tip.add(Component.translatable(!open ? "ctccore.mastery.needs" : can ? "ctccore.mastery.buy" : "ctccore.mastery.no_points_tip", need)
+                        .withStyle(can ? ChatFormatting.YELLOW : ChatFormatting.DARK_GRAY));
                 final int ord = perk.ordinal();
-                x = button(g, x, y, label, col, can ? () -> send(MAIN, ChipPanel.PERK, ord) : null, tip.toArray(Component[]::new));
+                x = pill(g, x, y, Component.translatable("ctccore.perk." + perk.id).getString(), r, perk.max, state,
+                        can ? () -> send(MAIN, ChipPanel.PERK, ord) : null, tip);
             }
             y += 18;
         }
-        // 2.7.2 Overflow: endless small upgrades from Mastery Shards (after level 5)
+        divider(g, left, y);
+        y += 5;
+        // --- Prospector: tier, progress and which nuggets
+        if (Mastery.rank(s, Mastery.Perk.PROSPECTOR) > 0) {
+            int t = Mastery.prospectorTier(s), n = s.getOrDefault(CtcCore.PROSPECTOR_NUGGETS.get(), 0);
+            g.drawString(font, "Prospector " + Mastery.ROMAN[t], left + 10, y + 4, 0xFFFFC94A, false);
+            int bx0 = left + 10 + font.width("Prospector IX") + 6;
+            float pp = t >= 9 ? 1f : (n - Mastery.PROSPECTOR_TIERS[t]) / (float) (Mastery.PROSPECTOR_TIERS[t + 1] - Mastery.PROSPECTOR_TIERS[t]);
+            CtcUi.bar(g, bx0, y + 4, 70, 8, pp, 0xFFFFC94A);
+            hits.add(new Hit(bx0, y + 2, 70, 12, () -> {}, List.of(
+                    Component.literal("Prospector Tier " + Mastery.ROMAN[t] + ": " + Mastery.prospectorPerk(t)).withStyle(ChatFormatting.GOLD),
+                    Component.literal(t >= 9 ? n + " nuggets found" : n + " / " + Mastery.PROSPECTOR_TIERS[t + 1] + " nuggets to Tier " + Mastery.ROMAN[t + 1]
+                            + ": " + Mastery.prospectorPerk(t + 1)).withStyle(ChatFormatting.GRAY))));
+            x = bx0 + 78;
+            Mastery.ProspectOre choice = Mastery.prospectChoice(s);
+            var here = java.util.Arrays.asList(Mastery.prospectOres(minecraft.player.level()));
+            // Auto, then the five ores
+            for (int i = -1; i < Mastery.ProspectOre.values().length; i++) {
+                Mastery.ProspectOre o = i < 0 ? null : Mastery.ProspectOre.values()[i];
+                boolean sel = o == choice;
+                final int arg = i;
+                CtcUi.socket(g, x - 1, y - 1, 18, sel ? 0xFFFFC94A : 0);
+                if (o == null) g.drawString(font, "A", x + 5, y + 4, sel ? 0xFFFFE6A0 : 0xFFA0A2AE, false);
+                else {
+                    g.renderItem(new ItemStack(o.nuggetItem()), x, y);
+                    if (!here.contains(o)) g.fill(x + 1, y + 1, x + 15, y + 15, 0x90000000);
+                }
+                hits.add(new Hit(x, y, 16, 16, () -> send(MAIN, ChipPanel.PROSPECT, arg), List.of(
+                        o == null ? Component.translatable("ctccore.prospect.auto").withStyle(ChatFormatting.GOLD)
+                                : Component.translatable("ctccore.prospect.ore." + o.id).withStyle(st -> st.withColor(o.color)),
+                        Component.translatable(o == null ? "ctccore.prospect.auto_tip" : here.contains(o) ? "ctccore.prospect.here" : "ctccore.prospect.not_here")
+                                .withStyle(ChatFormatting.GRAY),
+                        Component.translatable("ctccore.prospect.where").withStyle(ChatFormatting.DARK_GRAY))));
+                x += 19;
+            }
+            y += 20;
+        }
+        // --- Overflow (after level 5) and the rest
         boolean ov = lvl >= Mastery.FOCUS;
         int sh = Mastery.shards(s);
-        g.drawString(font, Component.literal("\u2605"), left + 8, y + 3, ov ? 0xFFC77DFF : 0xFF606068, false);
-        x = left + 20;
+        g.drawString(font, "★ " + sh, left + 10, y + 3, ov ? 0xFFC77DFF : 0xFF4A4C56, false);
+        hits.add(new Hit(left + 8, y, font.width("★ " + sh) + 4, 14, () -> {}, List.of(
+                Component.translatable("ctccore.overflow.title").withStyle(ChatFormatting.LIGHT_PURPLE),
+                Component.translatable("ctccore.overflow.shards", sh).withStyle(ChatFormatting.GRAY),
+                Component.translatable("ctccore.overflow.how").withStyle(ChatFormatting.GRAY))));
+        x = left + 18 + font.width("★ " + sh) + 6;
         for (Mastery.Overflow o : Mastery.Overflow.values()) {
             int r = Mastery.overRank(s, o), cost = Mastery.overCost(r);
             boolean maxed = o == Mastery.Overflow.DURABILITY && r >= 50;
             boolean can = ov && !maxed && sh >= cost;
             final int ord = o.ordinal();
-            x = button(g, x, y, Component.translatable("ctccore.overflow." + o.id).append(" " + r), maxed ? 0xFF3FB950 : can ? 0xFFC77DFF : 0xFF505058,
-                    can ? () -> send(MAIN, ChipPanel.OVERFLOW, ord) : null,
+            x = pill(g, x, y, Component.translatable("ctccore.overflow." + o.id).getString() + " " + r, 0, 0, !ov ? P_LOCKED : maxed ? P_MAX : can ? P_BUY : P_OPEN,
+                    can ? () -> send(MAIN, ChipPanel.OVERFLOW, ord) : null, List.of(
                     Component.translatable("ctccore.overflow." + o.id).withStyle(ChatFormatting.LIGHT_PURPLE),
                     Component.translatable("ctccore.overflow." + o.id + ".desc").withStyle(ChatFormatting.GRAY),
                     Component.translatable("ctccore.mastery.rank_inf", r).withStyle(ChatFormatting.DARK_GRAY),
                     Component.translatable(!ov ? "ctccore.mastery.needs" : maxed ? "ctccore.overflow.max" : "ctccore.overflow.cost", !ov ? Mastery.FOCUS : cost)
-                            .withStyle(can ? ChatFormatting.YELLOW : ChatFormatting.DARK_GRAY));
+                            .withStyle(can ? ChatFormatting.YELLOW : ChatFormatting.DARK_GRAY)));
         }
-        Component shc = Component.translatable("ctccore.overflow.shards", sh);
-        g.drawString(font, shc, left + W - 8 - font.width(shc), y - 15, ov ? 0xFFC77DFF : 0xFF606068, false);   // on the right of the Lv10 row
-        hits.add(new Hit(left + W - 8 - font.width(shc), y - 18, font.width(shc), 12, () -> {}, List.of(
-                Component.translatable("ctccore.overflow.title").withStyle(ChatFormatting.LIGHT_PURPLE),
-                Component.translatable("ctccore.overflow.how").withStyle(ChatFormatting.GRAY))));
-        y += 22;
+        y += 20;
         x = left + 8;
         if (Mastery.perk(s, Mastery.Perk.HEAT_SHIELD) > 0) {
             boolean off = Mastery.flag(s, "heat_off");

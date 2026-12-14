@@ -147,6 +147,35 @@ public class ClientSetup {
 
     @EventBusSubscriber(modid = CtcCore.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.GAME)
     public static class GameBus {
+        /** 2.8.2: the compact view, one line of short badges; broken gear always says so in full. */
+        private static void compact(ItemStack st, List<Component> lines) {
+            String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(st.getItem()).toString();
+            net.minecraft.network.chat.MutableComponent b = Component.empty();
+            String shape = switch (id) {
+                case "ctccore:steel_pickaxe", "ctccore:steel_shovel" -> "1x2";
+                case "ctccore:steel_axe" -> "Fells 2";
+                case "ctccore:tungsten_pickaxe" -> "Drill";
+                default -> null;
+            };
+            if (shape != null) badge(b, shape + (Chips22.digToggle(st) ? (GatherEvents.off(st) ? " OFF" : " ON") : ""),
+                    Chips22.digToggle(st) && GatherEvents.off(st) ? ChatFormatting.RED : ChatFormatting.GOLD);
+            boolean gathering = false;
+            for (ChipType t : ChipType.of(st)) if (t.switchable(Gear.of(st))) gathering = true;
+            if (gathering) badge(b, GatherEvents.off(st) ? "Gathering OFF" : "Gathering ON", GatherEvents.off(st) ? ChatFormatting.RED : ChatFormatting.GREEN);
+            String bonus = Armors.bonusKey(st);
+            if (bonus != null) badge(b, "Set: " + Component.translatable(bonus).getString(), ChatFormatting.GOLD);
+            if (VoidsteelGear.hasBuiltins(st)) badge(b, "Voidsteel", ChatFormatting.LIGHT_PURPLE);
+            if (!b.getSiblings().isEmpty()) lines.add(b);
+            if (Energy.capacity(st) > 0) lines.add(Energy.line(st));
+            if ((st.is(Chips22.STEEL) || st.is(Chips22.STURDY)) && Chips22.broken(st))
+                lines.add(Component.translatable(st.is(Chips22.STEEL) ? "ctccore.gear.steel_broken" : "ctccore.gear.sturdy_broken").withStyle(ChatFormatting.RED));
+        }
+
+        private static void badge(net.minecraft.network.chat.MutableComponent b, String text, ChatFormatting color) {
+            if (!b.getSiblings().isEmpty()) b.append(Component.literal("  \u00B7  ").withStyle(ChatFormatting.DARK_GRAY));
+            b.append(Component.literal(text).withStyle(color));
+        }
+
         /** Gear shows its chips and what they do in it. */
         /** 2.2: what the special gear does (steel set, tungsten, voidsteel, named weapons). */
         private static void gearInfo(ItemStack st, List<Component> lines) {
@@ -199,6 +228,10 @@ public class ClientSetup {
         public static void tooltip(ItemTooltipEvent event) {
             List<ChipType> chips = ChipType.of(event.getItemStack());
             String path = VoidsteelGear.path(event.getItemStack());
+            if (Gear.of(event.getItemStack()) != Gear.NONE && !dev.stentik.ctccore.client.CompactTips.detailed()) {
+                compact(event.getItemStack(), event.getToolTip());   // 2.8.2: badges; the chips are an icon row (CompactTips)
+                return;
+            }
             gearInfo(event.getItemStack(), event.getToolTip());
             if (path.startsWith("cracked_voidsteel_")) {
                 event.getToolTip().add(Component.translatable("ctccore.cracked.tip").withStyle(ChatFormatting.GRAY));
