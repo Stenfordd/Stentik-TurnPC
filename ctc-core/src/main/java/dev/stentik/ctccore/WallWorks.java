@@ -688,6 +688,8 @@ public final class WallWorks extends SavedData {
         built = true;
         setDirty();
         WildsAtmosphere.sendAll(level.getServer());
+        if (net.neoforged.fml.ModList.get().isLoaded("bluemap") && net.neoforged.fml.loading.FMLEnvironment.dist.isDedicatedServer())
+            BlueMapPlaces.update(level.getServer());   // 2.8.3: the finished Wall and its gates on the web map
         for (ServerPlayer p : level.getServer().getPlayerList().getPlayers())
             if (p.hasPermissions(2)) p.sendSystemMessage(Component.literal("The Wall is finished (" + gates.size() + " gates).").withStyle(ChatFormatting.GOLD));
     }
