@@ -8,13 +8,14 @@ import net.minecraft.resources.ResourceLocation;
 public final class CtcUi {
     private static final ResourceLocation PANEL = CtcCore.id("ui/panel"), INSET = CtcCore.id("ui/inset"), ROW = CtcCore.id("ui/row"),
             TAB_ON = CtcCore.id("ui/tab_on"), TAB_OFF = CtcCore.id("ui/tab_off"), BUTTON = CtcCore.id("ui/button"),
-            SOCKET = CtcCore.id("ui/socket"), BAR = CtcCore.id("ui/bar"), HEADER = CtcCore.id("ui/header");
+            SOCKET = CtcCore.id("ui/socket"), BAR = CtcCore.id("ui/bar"), HEADER = CtcCore.id("ui/header"), BG = CtcCore.id("ui/bg");
 
     private CtcUi() {
     }
 
     public static void panel(GuiGraphics g, int x, int y, int w, int h) {
         g.blitSprite(PANEL, x, y, w, h);
+        g.blitSprite(BG, x + 7, y + 7, w - 14, h - 14);   // riveted dark plates, tiled
     }
 
     public static void inset(GuiGraphics g, int x, int y, int w, int h) {
@@ -58,7 +59,7 @@ public final class CtcUi {
     /** A glass tube with brass caps, filled by part (0..1) in col with a light line on top. */
     public static void bar(GuiGraphics g, int x, int y, int w, int h, float part, int col) {
         g.blitSprite(BAR, x, y, w, h);
-        int fx0 = x + 4, fx1 = x + w - 4, fy0 = y + 1, fy1 = y + h - 1;
+        int fx0 = x + 5, fx1 = x + w - 5, fy0 = y + 2, fy1 = y + h - 2;
         int fw = Math.round((fx1 - fx0) * Math.max(0, Math.min(1, part)));
         if (fw <= 0) return;
         g.fill(fx0, fy0, fx0 + fw, fy1, col | 0xFF000000);
