@@ -404,13 +404,19 @@ public final class Mastery {
     public static void prospect(BlockDropsEvent event) {
         ItemStack tool = event.getTool();
         int r = perk(tool, Perk.PROSPECTOR);
-        if (r <= 0 || GatherEvents.busy() || !(event.getBreaker() instanceof Player)) return;
+        if (r <= 0 || !(event.getBreaker() instanceof Player)) return;
         if (!plainRock(event.getState())) return;
+        // 2.9: the extra blocks of a Quarry roll too, at 1/9 (3x3), 1/25 (5x5) or 1/49 (7x7) of the chance
+        float chance = 0.01f * r;
+        if (GatherEvents.busy()) {
+            int side = 2 * GatherEvents.quarryRadius(tool) + 1;
+            chance /= side * side;
+        }
         var silk = event.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
                 .getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH);
         if (tool.getEnchantmentLevel(silk) > 0) return;
         ServerLevel level = event.getLevel();
-        if (level.getRandom().nextFloat() >= 0.01f * r) return;
+        if (level.getRandom().nextFloat() >= chance) return;
         ProspectOre[] here = prospectOres(level);
         ProspectOre pick = prospectChoice(tool);
         if (pick == null || !java.util.Arrays.asList(here).contains(pick)) pick = here[level.getRandom().nextInt(here.length)];

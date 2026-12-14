@@ -305,6 +305,7 @@ public class CtcCore {
         r.playToClient(Fx.Hud.TYPE, Fx.Hud.CODEC, Fx::handleHud);
         r.playToClient(ChipPanel.OreScan.TYPE, ChipPanel.OreScan.CODEC, ChipPanel::handleOreScan);
         r.playToServer(Mastery.Ability.TYPE, Mastery.Ability.CODEC, Mastery::handleAbility);
+        r.playToClient(FurnaceInfo.Data.TYPE, FurnaceInfo.Data.CODEC, FurnaceInfo::handle);
     }
 
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {

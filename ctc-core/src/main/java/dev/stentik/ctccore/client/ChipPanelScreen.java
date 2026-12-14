@@ -135,7 +135,13 @@ public class ChipPanelScreen extends Screen {
             h += ROW + (hasSettings(s) ? SET : 0);
         }
         if (rows.isEmpty()) h += 20;
+        h += 18;   // 2.9: the brass screens switch
         int top = frame(g, h), left = (width - W) / 2;
+        boolean steam = ClientPrefs.steamUi();
+        button(g, left + 4, top + h - 30, Component.translatable(steam ? "ctccore.panel.steam_on" : "ctccore.panel.steam_off"),
+                steam ? 0xFF3FB950 : 0xFFD0402F, () -> ClientPrefs.set("steam_ui", !ClientPrefs.steamUi()),
+                Component.translatable("ctccore.panel.steam_tip"),
+                Component.translatable(SteamScreens.wearing() ? "ctccore.panel.steam_ok" : "ctccore.panel.steam_need").withStyle(ChatFormatting.GRAY));
         g.drawCenteredString(font, Component.translatable("ctccore.panel.hint"), width / 2, top + h - 11, 0xFF707080);
         if (rows.isEmpty()) g.drawCenteredString(font, Component.translatable("ctccore.panel.empty"), width / 2, top + 30, 0xFFA0A0A0);
         int y = top + 24;
