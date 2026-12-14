@@ -40,7 +40,7 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
  */
 @EventBusSubscriber(modid = CtcCore.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.GAME)
 public final class SteamScreens {
-    private enum Kind { NONE, CRAFTING, FURNACE, SMOKER, BLAST, CHEST }
+    private enum Kind { NONE, CRAFTING, FURNACE, SMOKER, BLAST, CHEST, SOPHISTICATED }
 
     private static final Set<String> HELMETS = Set.of("steel_helmet", "titanium_helmet", "tungsten_helmet", "voidsteel_helmet", "cracked_voidsteel_helmet");
     private static final int TITLE = 0xFFFFE2A0, LABEL = 0xFFFFD68C, DIM = 0xFFC8AA6E, LINE = 0xFF785426;
@@ -49,6 +49,7 @@ public final class SteamScreens {
             { 0xFFFFBE5A, 0xFFE66E28, 0xFF963C1E },   // smoker
             { 0xFFDCFAFF, 0xFF6EBEFF, 0xFF325ADC } }; // blast furnace
 
+    private static final String SOPHISTICATED_BASE = "net.p3pp3rf1y.sophisticatedcore.client.gui.StorageScreenBase";
     private static FurnaceInfo.Data info;
     private static Screen infoFor;
 
@@ -79,6 +80,8 @@ public final class SteamScreens {
         if (c == SmokerScreen.class) return Kind.SMOKER;
         if (c == BlastFurnaceScreen.class) return Kind.BLAST;
         if (c == ContainerScreen.class || c == ShulkerBoxScreen.class) return Kind.CHEST;
+        for (Class<?> x = c; x != null; x = x.getSuperclass())
+            if (x.getName().equals(SOPHISTICATED_BASE)) return Kind.SOPHISTICATED;
         return Kind.NONE;
     }
 
@@ -97,6 +100,10 @@ public final class SteamScreens {
     public static void background(AbstractContainerScreen<?> s, GuiGraphics g) {
         Kind k = active(s);
         if (k == Kind.NONE) return;
+        if (k == Kind.SOPHISTICATED) {
+            sophisticated(s, g);
+            return;
+        }
         Font font = Minecraft.getInstance().font;
         int left = s.getGuiLeft(), top = s.getGuiTop(), w = s.getXSize(), h = s.getYSize();
         g.pose().pushPose();
@@ -160,6 +167,66 @@ public final class SteamScreens {
         g.pose().popPose();
     }
 
+    // ------------------------------------------------------------------ Sophisticated Storage (frame only)
+
+    private static java.lang.reflect.Field scrollField, countField;
+    private static java.lang.reflect.Method slotBgMethod;
+    private static boolean sophisticatedBroken;
+
+    /**
+     * Sophisticated chests and barrels: brass frame, header and player inventory sockets, then their own slot grid is drawn
+     * again on top (with filter stripes and remembered items), so nothing they show is lost. With a scroll panel (very big
+     * chests on a small screen) it stays their look.
+     */
+    private static void sophisticated(AbstractContainerScreen<?> s, GuiGraphics g) {
+        if (sophisticatedBroken) return;
+        try {
+            if (scrollField == null) {
+                Class<?> base = Class.forName(SOPHISTICATED_BASE);
+                scrollField = base.getDeclaredField("inventoryScrollPanel");
+                scrollField.setAccessible(true);
+                countField = base.getDeclaredField("visibleSlotsCount");
+                countField.setAccessible(true);
+                slotBgMethod = base.getMethod("drawSlotBg", GuiGraphics.class, int.class);
+            }
+            if (scrollField.get(s) != null) return;
+            int left = s.getGuiLeft(), top = s.getGuiTop(), w = s.getXSize(), h = s.getYSize();
+            g.pose().pushPose();
+            CtcUi.panel(g, left, top, w, h);
+            g.fill(left + 8, top + h - 27, left + w - 8, top + h - 26, LINE);
+            for (Slot sl : s.getMenu().slots)
+                if (sl.isActive() && sl.container instanceof net.minecraft.world.entity.player.Inventory)
+                    CtcUi.socket(g, left + sl.x - 1, top + sl.y - 1, 18, 0);
+            slotBgMethod.invoke(s, g, countField.getInt(s));
+            g.pose().popPose();
+        } catch (Throwable e) {
+            sophisticatedBroken = true;   // their screen changed: stay with their look, never crash
+            com.mojang.logging.LogUtils.getLogger().warn("CtC brass screens: Sophisticated Storage skin off ({})", e.toString());
+        }
+    }
+
+    /** Their labels are drawn by their own code in dark grey; gold text on a header plate goes over them. */
+    @SubscribeEvent
+    public static void sophisticatedLabels(net.neoforged.neoforge.client.event.ContainerScreenEvent.Render.Foreground event) {
+        AbstractContainerScreen<?> s = event.getContainerScreen();
+        if (sophisticatedBroken || active(s) != Kind.SOPHISTICATED) return;
+        try {
+            if (scrollField == null || scrollField.get(s) != null) return;
+        } catch (Throwable e) {
+            return;
+        }
+        Font font = Minecraft.getInstance().font;
+        GuiGraphics g = event.getGuiGraphics();
+        int w = s.getXSize(), h = s.getYSize();
+        String title = font.plainSubstrByWidth(s.getTitle().getString(), w - 40);
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 50);
+        CtcUi.header(g, 4, 3, font.width(title) + 10, 12);
+        g.drawString(font, title, 8, 5, TITLE, true);
+        g.drawString(font, Component.translatable("container.inventory"), 8, h - 94, LABEL, true);
+        g.pose().popPose();
+    }
+
     private static float masteryPart(FurnaceInfo.Data d) {
         int l = Math.max(1, Math.min(5, d.level()));
         if (l >= 5) return 1;
@@ -191,7 +258,7 @@ public final class SteamScreens {
 
     public static boolean labels(AbstractContainerScreen<?> s, GuiGraphics g) {
         Kind k = active(s);
-        if (k == Kind.NONE) return false;
+        if (k == Kind.NONE || k == Kind.SOPHISTICATED) return false;
         Font font = Minecraft.getInstance().font;
         int w = s.getXSize(), h = s.getYSize();
         g.drawString(font, s.getTitle(), (w - font.width(s.getTitle())) / 2, 5, TITLE, true);
