@@ -497,6 +497,18 @@ public final class WallWorks extends SavedData {
         boolean ok = true;
         for (int t = -HALF - BELT - 8; t <= TOWER / 2 + 2; t += 12) ok &= ready(level, lx + f.nx * t, lz + f.nz * t);
         if (!ok) return false;
+        // 2.8.1: whoever stands where this slice goes (villagers, animals, players) steps to the inner side first
+        {
+            int x0 = lx - f.nx * (HALF + 2), z0 = lz - f.nz * (HALF + 2), x1 = lx + f.nx * 13, z1 = lz + f.nz * 13;
+            net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(Math.min(x0, x1) - 1, level.getMinBuildHeight(), Math.min(z0, z1) - 1,
+                    Math.max(x0, x1) + 2, TOP + 10, Math.max(z0, z1) + 2);
+            int sx = lx + f.nx * 16, sz = lz + f.nz * 16;
+            for (net.minecraft.world.entity.LivingEntity e : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, box)) {
+                if (e.isPassenger()) continue;
+                int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, sx, sz);
+                e.teleportTo(sx + 0.5, y, sz + 0.5);
+            }
+        }
         if (off % 16 == 0) {   // ask for what comes next
             int ax = f.lineX(off + 40) - f.nx * 24, az = f.lineZ(off + 40) - f.nz * 24;
             level.getChunkSource().addRegionTicket(TICKET, new ChunkPos(ax >> 4, az >> 4), 4, new ChunkPos(ax >> 4, az >> 4));
