@@ -31,3 +31,5 @@ S3 Champions (phase 1 sabotage 4 nodes + 4-6 escorts; phase 2 100-50 %; phase 3 
   2 cogs. Counter: 4 pylons -> 6 s Chrono-Slow field (Slowness II on warden/crawlers, cogs 50 % slower, players Speed I + Haste I).
 
 S4 Coming Soon plaque: textures/block/sky/coming_soon_sign.png (64x32). Tooltip: "Sealed Sky Ruin — Unlocks in a future CtC update."
+
+Round 2 (15 Dec): data/ctccore/structure/sky/*.nbt (T2-T5 locked ruins, T5 = 4 pieces 36x48x36 at +0/+36, arrival hub, 3 salvage islets, sloop + frigate wrecks, watch balloon + flak buoy) and loot_table/chests/sky/*.json. All block ids vanilla/Create, markers checked.
