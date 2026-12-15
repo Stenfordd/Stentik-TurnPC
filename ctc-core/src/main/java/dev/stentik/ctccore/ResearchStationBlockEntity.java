@@ -42,7 +42,7 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
 
     /** Status shown in the screen. */
     public static final int OK = 0, NO_GEAR = 1, NO_CHIP = 2, HAS_CHIP = 3, NO_FUEL = 4, NO_ENERGY = 5, OUT_FULL = 6, WORKING = 7, NOT_FORMED = 8, CANT_AMP = 9, WRONG_SOCKET = 10, NO_SOCKET_ROOM = 11,
-            TRANSFER_KIND = 12, TRANSFER_NOT_EMPTY = 13, TRANSFER_NO_ROOM = 14;
+            TRANSFER_KIND = 12, TRANSFER_NOT_EMPTY = 13, TRANSFER_NO_ROOM = 14, NOTHING_TO_EXTRACT = 15;
     /** 2.6: moving the chips of an old piece onto a new one (the old one is used up). */
     public static final int TRANSFER_ENERGY = 100_000;
 
@@ -63,6 +63,7 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
             return switch (slot) {
                 case SLOT_GEAR -> Gear.of(stack) != Gear.NONE;
                 case SLOT_CHIP -> stack.getItem() instanceof ChipItem || stack.getItem() instanceof AmplifierItem || Materials.socketTier(stack) > 0 || stack.is(Materials.CHIP_SOCKET.get())
+                        || stack.is(CtcCore.BLANK_CHIP.get())   // 2.9.1: a Blank Chip takes a chosen chip back out
                         || donor(stack);   // 2.6: an old chipped piece whose chips move to the gear above
                 case SLOT_FUEL -> isFuel(stack);
                 default -> false;
@@ -122,6 +123,11 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
         if (!fuelRequired()) return false;
         ItemStack chip = items.getStackInSlot(SLOT_CHIP);
         return chip.getItem() instanceof AmplifierItem || (chip.getItem() instanceof ChipItem c && c.type.boss);
+    }
+
+    /** 2.9.1: a Blank Chip in the chip slot takes the chosen chip out of the gear, whole. */
+    public static boolean extractor(ItemStack stack) {
+        return stack.is(CtcCore.BLANK_CHIP.get());
     }
 
     /** A piece of gear with chips in it, to be sacrificed in the chip slot. */
@@ -218,6 +224,12 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
         if (Gear.of(gear) == Gear.NONE) return NO_GEAR;
         Chips.migrate(gear);
         if (donor(chip)) return transferStatus(gear, chip);
+        if (extractor(chip)) {
+            if (ChipType.of(gear).isEmpty()) return NOTHING_TO_EXTRACT;
+            if (energy.getEnergyStored() < cost() && !running) return NO_ENERGY;
+            if (!items.getStackInSlot(SLOT_OUT).isEmpty() || !items.getStackInSlot(SLOT_REFUND).isEmpty()) return OUT_FULL;
+            return running ? WORKING : OK;
+        }
         if (chip.getItem() instanceof AmplifierItem amp) {
             if (!Chips.canAmplify(gear, targetChip(), amp.tier)) return CANT_AMP;
             if (needsFuel() && items.getStackInSlot(SLOT_FUEL).isEmpty()) return NO_FUEL;
@@ -255,9 +267,10 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
     public void cycleTarget() {
         List<ChipType> chips = ChipType.of(items.getStackInSlot(SLOT_GEAR));
         if (chips.isEmpty()) return;
+        boolean any = extractor(items.getStackInSlot(SLOT_CHIP));   // taking a chip out: every chip can be picked
         for (int i = 1; i <= chips.size(); i++) {
             int t = Math.floorMod(target + i, chips.size());
-            if (chips.get(t).leveled()) {
+            if (any || chips.get(t).leveled()) {
                 target = t;
                 break;
             }
@@ -327,6 +340,27 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
                 if (Mastery.level(gear) >= 5) gear.set(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
             }
             done(level, pos, gear);   // the old piece in the chip slot is used up
+            return;
+        }
+        if (extractor(from)) {   // 2.9.1: the chosen chip comes out whole; its Amplifiers stay on the gear
+            ChipType out = targetChip();
+            if (out != null) {
+                List<String> ids = new ArrayList<>(gear.getOrDefault(CtcCore.CHIPS.get(), List.of()));
+                ids.remove(out.id);
+                if (ids.isEmpty()) gear.remove(CtcCore.CHIPS.get());
+                else gear.set(CtcCore.CHIPS.get(), List.copyOf(ids));
+                boolean relic = gear.getOrDefault(CtcCore.RELIC_CHIPS.get(), List.<String>of()).contains(out.id);
+                Chips.removed(gear, out);
+                List<String> off = new ArrayList<>(gear.getOrDefault(CtcCore.CHIPS_DISABLED.get(), List.of()));
+                if (off.remove(out.id)) {
+                    if (off.isEmpty()) gear.remove(CtcCore.CHIPS_DISABLED.get());
+                    else gear.set(CtcCore.CHIPS_DISABLED.get(), List.copyOf(off));
+                }
+                ItemStack chipItem = new ItemStack(CtcCore.CHIP_ITEMS.get(out).get());
+                if (relic) chipItem.set(CtcCore.RELIC.get(), true);
+                items.setStackInSlot(SLOT_REFUND, chipItem);
+            }
+            done(level, pos, gear);
             return;
         }
         if (items.getStackInSlot(SLOT_CHIP).getItem() instanceof AmplifierItem amp) {
