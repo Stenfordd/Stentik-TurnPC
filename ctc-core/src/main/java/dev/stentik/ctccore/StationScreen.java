@@ -99,7 +99,8 @@ public class StationScreen extends AbstractContainerScreen<StationMenu> {
                 List<ChipType> chips = ChipType.of(gearStack);
                 lines.add(Component.translatable("ctccore.chips", chips.size(), Gear.slots(gearStack))
                         .append("  ").append(Component.translatable("ctccore.upgrades", Chips.amps(gearStack).size(), Gear.upgradeSlots(gearStack)))); colors.add(TEXT);
-                boolean amp = menu.chip().getItem() instanceof AmplifierItem;
+                boolean extract = ResearchStationBlockEntity.extractor(menu.chip());
+                boolean amp = menu.chip().getItem() instanceof AmplifierItem || extract;
                 for (int i = 0; i < chips.size(); i++) {
                     ChipType c = chips.get(i);
                     int lvl = Chips.rawLevel(gearStack, c);
@@ -113,6 +114,14 @@ public class StationScreen extends AbstractContainerScreen<StationMenu> {
                     if (Chips.canAmplify(gearStack, t, a.tier)) {
                         lines.add(Component.translatable("ctccore.station.amp", Component.translatable("item.ctccore." + t.id + "_chip"),
                                 Chips.ROMAN[lvl], Chips.ROMAN[lvl + 1])); colors.add(GOOD);
+                    }
+                }
+                if (extract && !chips.isEmpty()) {   // 2.9.1: take the chosen chip back out
+                    ChipType t = chips.get(Math.floorMod(menu.target(), chips.size()));
+                    lines.add(Component.translatable("ctccore.station.extract", Component.translatable("item.ctccore." + t.id + "_chip"),
+                            String.format("%,d", ResearchStationBlockEntity.ENERGY_PER_IMPLANT))); colors.add(GOLD);
+                    if (Chips.ampCount(gearStack, t) > 0) {
+                        lines.add(Component.translatable("ctccore.station.extract_amps")); colors.add(DIM);
                     }
                 }
                 if (ResearchStationBlockEntity.donor(menu.chip())) {   // 2.6 chip transfer
@@ -159,8 +168,10 @@ public class StationScreen extends AbstractContainerScreen<StationMenu> {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         button.active = menu.status() == ResearchStationBlockEntity.OK;
-        arrow.visible = menu.chip().getItem() instanceof AmplifierItem;
-        button.setMessage(Component.translatable(arrow.visible ? "ctccore.station.amplify"
+        boolean extract = ResearchStationBlockEntity.extractor(menu.chip());
+        arrow.visible = menu.chip().getItem() instanceof AmplifierItem || extract;
+        arrow.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable(extract ? "ctccore.station.extract_target" : "ctccore.station.target")));
+        button.setMessage(Component.translatable(extract ? "ctccore.station.extract_btn" : arrow.visible ? "ctccore.station.amplify"
                 : ResearchStationBlockEntity.donor(menu.chip()) ? "ctccore.station.transfer_btn" : "ctccore.station.implant"));
         super.render(g, mouseX, mouseY, partialTick);
         renderTooltip(g, mouseX, mouseY);

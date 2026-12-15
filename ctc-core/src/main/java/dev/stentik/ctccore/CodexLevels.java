@@ -40,7 +40,7 @@ public final class CodexLevels {
             };
             case KINETIC -> switch (part) {
                 case "weapon" -> "Combo: +2% attack speed per hit, up to " + 10 * n + " hits (+" + pct(20 * n) + ")";
-                case "tool" -> "Momentum: +3% mining speed per block, up to " + 20 * n + " blocks (+" + pct(60 * n) + ")";
+                case "tool" -> "Momentum: +" + (1 + n) + "% mining speed per block in a row, no cap; Ore Rip from 32 / 128 / 512 blocks; not with Quarry";
                 case "helmet" -> "Every " + Math.max(3, 10 - 2 * n) + " hits a spark jumps to 3 monsters (" + (2 + n) + " damage)";
                 case "chest" -> "Knocks attackers back (strength " + String.format(java.util.Locale.ROOT, "%.1f", 0.6 + 0.3 * n) + ")";
                 case "legs" -> "Keep sprinting: up to +" + pct(15 + 5 * n) + " speed";

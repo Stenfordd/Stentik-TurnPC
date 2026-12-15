@@ -58,8 +58,9 @@ public final class ToolChips {
         float speed = event.getNewSpeed();
         int n;
         if ((n = c.getOrDefault(ChipType.COPPER, 0)) > 0) speed *= 1 + 0.15f * n;
-        if (c.containsKey(ChipType.KINETIC) && p.level().getGameTime() - p.getPersistentData().getLong("ctcMined") < 40)
-            speed *= 1 + 0.03f * p.getPersistentData().getInt("ctcMomentum");
+        if ((n = c.getOrDefault(ChipType.KINETIC, 0)) > 0 && Kinetic.works(p, p.getMainHandItem())
+                && p.level().getGameTime() - p.getPersistentData().getLong("ctcMined") < 40)
+            speed *= 1 + Kinetic.speedPerStack(n) * p.getPersistentData().getInt("ctcMomentum");
         // 2.7: Mercury, Gravity, Lunar, Dust and Acid do nothing in tools any more, their old effects are Mastery perks
         event.setNewSpeed(speed);
     }
@@ -77,13 +78,9 @@ public final class ToolChips {
         if (c.isEmpty() || !(p.level() instanceof ServerLevel level)) return;
         int n;
         var data = p.getPersistentData();
-        if ((n = c.getOrDefault(ChipType.KINETIC, 0)) > 0) {
-            // Momentum: every block mined within 2 s of the last one adds +3 % mining speed (up to 20 stacks per level)
-            long now = level.getGameTime();
-            int m = now - data.getLong("ctcMined") < 40 ? Math.min(20 * n, data.getInt("ctcMomentum") + Combos.momentumGain(tool)) : 1;
-            data.putInt("ctcMomentum", m);
-            data.putLong("ctcMined", now);
-            Momentum.show(p, "Momentum", m, 0x7FD4FF);
+        if ((n = c.getOrDefault(ChipType.KINETIC, 0)) > 0 && !GatherEvents.busy() && p instanceof net.minecraft.server.level.ServerPlayer sp
+                && Kinetic.works(p, tool)) {
+            Kinetic.mined(sp, tool, n, level, event.getPos(), event.getState());
         }
         BlockPos pos = event.getPos();
         BlockState state = event.getState();
