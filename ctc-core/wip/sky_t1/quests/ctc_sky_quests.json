@@ -1,0 +1,598 @@
+{
+  "chapter": "Sky Above",
+  "filename": "ctc_sky_quests.json",
+  "default_quest_shape": "circle",
+  "plaques": [
+    {
+      "plaque": "I. TAKING FLIGHT",
+      "x": 0.0,
+      "y": -2.2
+    },
+    {
+      "plaque": "II. ARRIVAL & EXPLORATION",
+      "x": 4.5,
+      "y": -2.2
+    },
+    {
+      "plaque": "III. TIER 1 SKY ARENAS",
+      "x": 9.5,
+      "y": -3.2
+    },
+    {
+      "plaque": "IV. OVERCLOCK & MASTERY",
+      "x": 14.0,
+      "y": -2.2
+    },
+    {
+      "plaque": "V. BIG CANNONS IN THE SKY",
+      "x": 4.5,
+      "y": 2.4
+    }
+  ],
+  "quests": [
+    {
+      "key": "sky_beacon_craft",
+      "title": "Craft the Sky Beacon",
+      "subtitle": "Your airship's ticket above the clouds",
+      "description": [
+        "Build a &6Sky Beacon&r using Brass, Precision Mechanisms, and Electron Tubes.",
+        "Mount it directly onto your &6Create Aeronautics&r airship.",
+        "Without an active Sky Beacon on board, the upper atmosphere turns you back."
+      ],
+      "icon": "ctccore:sky_beacon",
+      "tasks": [
+        {
+          "type": "item",
+          "item": "ctccore:sky_beacon",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "xp",
+          "xp": 100
+        },
+        {
+          "type": "item",
+          "item": "create:brass_ingot",
+          "count": 4
+        }
+      ],
+      "depends_on": [
+        "external:Airships & Vehicles/Build Your First Airship"
+      ],
+      "x": 0.0,
+      "y": 0.0,
+      "size": 1.25,
+      "shape": "gear"
+    },
+    {
+      "key": "climb_above_y350",
+      "title": "Breach the Cloud Ceiling",
+      "subtitle": "Fly above Y 350 with your Sky Beacon on board",
+      "description": [
+        "Make sure your &6Sky Beacon&r is mounted on board your airship, then climb above &6Y 350&r in the Overworld.",
+        "With the Sky Beacon on board, your airship and everyone on it will jump straight into the &6Sky Dimension&r!",
+        "Need to head home? Drop below &6Y -64&r to return to the Overworld at the same X/Z (&6Y 335&r with Slow Falling)."
+      ],
+      "icon": "minecraft:spyglass",
+      "tasks": [
+        {
+          "type": "dimension",
+          "dimension": "ctccore:sky"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "xp",
+          "xp": 150
+        }
+      ],
+      "depends_on": [
+        "sky_beacon_craft"
+      ],
+      "x": 2.2,
+      "y": 0.0,
+      "size": 1.15,
+      "shape": "hexagon"
+    },
+    {
+      "key": "arrival_hub",
+      "title": "The Arrival Hub",
+      "subtitle": "Dock at (0, 115, 0) and read the signposts",
+      "description": [
+        "You arrive near the peaceful &6Arrival Hub&r at &60, 115, 0&r.",
+        "Moor at the airship pier and check the signpost.",
+        "Three &6Tier 1 Arenas&r sit ~400 blocks out, each marked by a tall &6gold sky beam&r."
+      ],
+      "icon": "minecraft:oak_sign",
+      "tasks": [
+        {
+          "type": "checkmark",
+          "title": "Visit the Arrival Hub at (0, 115, 0)"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "xp",
+          "xp": 75
+        },
+        {
+          "type": "item",
+          "item": "minecraft:cooked_beef",
+          "count": 8
+        }
+      ],
+      "depends_on": [
+        "climb_above_y350"
+      ],
+      "x": 4.5,
+      "y": 0.0,
+      "size": 1.0,
+      "shape": "circle"
+    },
+    {
+      "key": "salvage_and_wrecks",
+      "title": "Sky Salvage & Wrecks",
+      "subtitle": "Loot drifting islets and grounded airships",
+      "description": [
+        "Between arenas, keep an eye out for small &6Salvage Islets&r (loot barrels) and &6Airship Wrecks&r (loot chests guarded by mobs).",
+        "They stock brass, iron, gunpowder, coal, and Create spare parts to keep your ship flying."
+      ],
+      "icon": "minecraft:barrel",
+      "tasks": [
+        {
+          "type": "checkmark",
+          "title": "Loot a Salvage Islet or Airship Wreck"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "xp",
+          "xp": 100
+        },
+        {
+          "type": "item",
+          "item": "create:cogwheel",
+          "count": 4
+        }
+      ],
+      "depends_on": [
+        "arrival_hub"
+      ],
+      "x": 6.5,
+      "y": -1.1,
+      "size": 1.0,
+      "shape": "circle"
+    },
+    {
+      "key": "sealed_ruins_teaser",
+      "title": "Sealed Ruins (T2-T5)",
+      "subtitle": "Echoes of higher tiers \u2014 Coming Soon",
+      "description": [
+        "Farther out in the cloud sea lie darker, sealed arena ruins marked &6COMING SOON&r.",
+        "In future updates, &5Sky Beacon Parts&r from the Moon, Mars, Venus, Mercury, and the End will unseal Tiers 2 through 5."
+      ],
+      "icon": "ctccore:sky_beacon_part",
+      "tasks": [
+        {
+          "type": "checkmark",
+          "title": "Spot a Sealed Sky Ruin"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "xp",
+          "xp": 75
+        }
+      ],
+      "depends_on": [
+        "arrival_hub"
+      ],
+      "x": 6.5,
+      "y": 1.1,
+      "size": 0.9,
+      "shape": "circle"
+    },
+    {
+      "key": "arena_rules",
+      "title": "How Sky Arenas Work",
+      "subtitle": "Overload 4 nodes, defeat the Champion",
+      "description": [
+        "Every Tier 1 Arena follows the same battle loop:",
+        "1. Overload all &64 Energy Nodes&r to summon the Arena Champion.",
+        "2. Below &650% HP&r, the Champion triggers &6Overdrive&r using the arena's machinery.",
+        "3. Dying inside an arena &6keeps your inventory&r and respawns you safely on your airship."
+      ],
+      "icon": "minecraft:lodestone",
+      "tasks": [
+        {
+          "type": "checkmark",
+          "title": "Ready to challenge a Tier 1 Arena"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "xp",
+          "xp": 50
+        }
+      ],
+      "depends_on": [
+        "arrival_hub"
+      ],
+      "x": 7.5,
+      "y": 0.0,
+      "size": 1.0,
+      "shape": "hexagon"
+    },
+    {
+      "key": "arena_brass_foundry",
+      "title": "Brass Foundry (North)",
+      "subtitle": "Defeat the Steam Foreman",
+      "description": [
+        "Sail &6North&r from the Arrival Hub toward the gold beam.",
+        "Watch the &6Steam Valves&r when the &6Steam Foreman&r enters Overdrive under 50% HP!",
+        "Claim the &6Steam Pressure Flask&r as your trophy."
+      ],
+      "icon": "ctccore:steam_pressure_flask",
+      "tasks": [
+        {
+          "type": "kill",
+          "entity": "ctccore:sky_t1_steam_foreman",
+          "value": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "ctccore:steam_pressure_flask",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "item": "ctccore:mastery_shard_cache",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "xp": 250
+        }
+      ],
+      "depends_on": [
+        "arena_rules"
+      ],
+      "x": 9.8,
+      "y": -1.7,
+      "size": 1.15,
+      "shape": "diamond"
+    },
+    {
+      "key": "arena_windmill_bastion",
+      "title": "Windmill Bastion (SE)",
+      "subtitle": "Defeat the Gale Captain",
+      "description": [
+        "Sail &6Southeast&r from the Arrival Hub toward the gold beam.",
+        "Use the &6Updraft Fans&r to stay airborne when the &6Gale Captain&r surges into Overdrive!",
+        "Claim the &6Sail Charm&r from the bastion."
+      ],
+      "icon": "ctccore:sail_charm",
+      "tasks": [
+        {
+          "type": "kill",
+          "entity": "ctccore:sky_t1_gale_captain",
+          "value": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "ctccore:sail_charm",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "item": "ctccore:mastery_shard_cache",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "xp": 250
+        }
+      ],
+      "depends_on": [
+        "arena_rules"
+      ],
+      "x": 9.8,
+      "y": 0.0,
+      "size": 1.15,
+      "shape": "diamond"
+    },
+    {
+      "key": "arena_clockwork_dock",
+      "title": "Clockwork Dock (SW)",
+      "subtitle": "Defeat the Gear Warden",
+      "description": [
+        "Sail &6Southwest&r from the Arrival Hub toward the gold beam.",
+        "Disrupt the &6Clockwork Pylons&r when the &6Gear Warden&r overclocks below 50% HP!",
+        "Claim the &6Brass Chronometer&r upon victory."
+      ],
+      "icon": "ctccore:brass_chronometer",
+      "tasks": [
+        {
+          "type": "kill",
+          "entity": "ctccore:sky_t1_gear_warden",
+          "value": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "ctccore:brass_chronometer",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "item": "ctccore:mastery_shard_cache",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "xp": 250
+        }
+      ],
+      "depends_on": [
+        "arena_rules"
+      ],
+      "x": 9.8,
+      "y": 1.7,
+      "size": 1.15,
+      "shape": "diamond"
+    },
+    {
+      "key": "sky_core_and_mastery_lv4",
+      "title": "Sky Core & Mastery Lv 4",
+      "subtitle": "Your first T1 clear raises the Mastery cap",
+      "description": [
+        "Clearing your first Tier 1 Sky Arena awards a &6Sky Core (T1)&r and unlocks &5Weapon/Armor Mastery Lv 4&r!",
+        "Open &6Mastery Shard Caches&r to store shards on your gear.",
+        "To earn Mastery Lv 4 next, head to the Moon and defend a &5Lunar Seismic Drill&r."
+      ],
+      "icon": "ctccore:sky_core_t1",
+      "tasks": [
+        {
+          "type": "item",
+          "item": "ctccore:sky_core_t1",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "ctccore:mastery_shard_cache",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "xp": 350
+        }
+      ],
+      "depends_on": [
+        "arena_brass_foundry",
+        "arena_windmill_bastion",
+        "arena_clockwork_dock"
+      ],
+      "dependency_requirement": "one_completed",
+      "x": 12.6,
+      "y": -0.8,
+      "size": 1.25,
+      "shape": "gear"
+    },
+    {
+      "key": "overclock_challenge",
+      "title": "Overclocked Arena Clear",
+      "subtitle": "Harder fight, richer loot, gilded flag",
+      "description": [
+        "Ready to push your airship crew harder? Activate &6Overclock Mode&r before starting any T1 Arena.",
+        "Enemies hit harder and Overdrive escalates, but victory drops an &6Overclocked Cache (T1)&r and a &6Gilded Champion Flag&r!"
+      ],
+      "icon": "ctccore:overclocked_cache_t1",
+      "tasks": [
+        {
+          "type": "item",
+          "item": "ctccore:overclocked_cache_t1",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "ctccore:mastery_shard_cache",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "xp": 400
+        }
+      ],
+      "depends_on": [
+        "sky_core_and_mastery_lv4"
+      ],
+      "x": 15.0,
+      "y": -0.8,
+      "size": 1.15,
+      "shape": "hexagon"
+    },
+    {
+      "key": "conquer_all_t1",
+      "title": "Master of the T1 Skies",
+      "subtitle": "Defeat all three Tier 1 Champions",
+      "description": [
+        "Clear &6Brass Foundry&r, &6Windmill Bastion&r, and &6Clockwork Dock&r to claim all three relics and banners.",
+        "Hang your Champion Flags proudly on your airship's deck!"
+      ],
+      "icon": "ctccore:mastery_shard_cache",
+      "tasks": [
+        {
+          "type": "item",
+          "item": "ctccore:steam_pressure_flask",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "item": "ctccore:sail_charm",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "item": "ctccore:brass_chronometer",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "ctccore:overclocked_cache_t1",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "item": "ctccore:mastery_shard_cache",
+          "count": 3
+        },
+        {
+          "type": "xp",
+          "xp": 600
+        }
+      ],
+      "depends_on": [
+        "arena_brass_foundry",
+        "arena_windmill_bastion",
+        "arena_clockwork_dock"
+      ],
+      "dependency_requirement": "all_completed",
+      "x": 12.6,
+      "y": 1.1,
+      "size": 1.25,
+      "shape": "diamond"
+    },
+    {
+      "key": "cbc_first_cannon",
+      "title": "Arm Your Airship",
+      "subtitle": "Build your first Create Big Cannon",
+      "description": [
+        "Pirate &6Watch-Balloons&r and &6Brass Flak-Buoys&r patrol the space between islands.",
+        "Craft a &6Cannon Mount&r and a &6Cast Iron Cannon Barrel&r (or Wrought Iron) to arm your airship."
+      ],
+      "icon": "createbigcannons:cast_iron_cannon_barrel",
+      "tasks": [
+        {
+          "type": "item",
+          "item": "createbigcannons:cannon_mount",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "item": "createbigcannons:cast_iron_cannon_barrel",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "createbigcannons:powder_charge",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "xp": 120
+        }
+      ],
+      "depends_on": [
+        "arrival_hub"
+      ],
+      "x": 2.8,
+      "y": 3.8,
+      "size": 1.05,
+      "shape": "gear"
+    },
+    {
+      "key": "cbc_first_shot",
+      "title": "Load & Fire!",
+      "subtitle": "Prepare your first cannon shot",
+      "description": [
+        "Load &6Powder Charges&r and a &6Solid Shot&r (or HE Shell), attach rotational power to aim, and power the mount to fire!",
+        "Test your broadside before closing in on hostile sky pickets."
+      ],
+      "icon": "createbigcannons:solid_shot",
+      "tasks": [
+        {
+          "type": "item",
+          "item": "createbigcannons:solid_shot",
+          "count": 4
+        },
+        {
+          "type": "item",
+          "item": "createbigcannons:powder_charge",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "createbigcannons:he_shell",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "xp": 150
+        }
+      ],
+      "depends_on": [
+        "cbc_first_cannon"
+      ],
+      "x": 5.2,
+      "y": 3.8,
+      "size": 1.0,
+      "shape": "circle"
+    },
+    {
+      "key": "cbc_shoot_balloon",
+      "title": "Clear the Sky Lanes",
+      "subtitle": "Shoot down a Pirate Watch-Balloon or Flak-Buoy",
+      "description": [
+        "Locate a tethered &6Pirate Watch-Balloon&r or &6Brass Flak-Buoy&r floating between islands.",
+        "Blast its turret crew out of the sky with your ship's cannon and claim the salvage!"
+      ],
+      "icon": "createbigcannons:he_shell",
+      "tasks": [
+        {
+          "type": "checkmark",
+          "title": "Destroy a Pirate Watch-Balloon or Brass Flak-Buoy"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "createbigcannons:he_shell",
+          "count": 8
+        },
+        {
+          "type": "item",
+          "item": "create:brass_ingot",
+          "count": 6
+        },
+        {
+          "type": "xp",
+          "xp": 250
+        }
+      ],
+      "depends_on": [
+        "cbc_first_shot"
+      ],
+      "x": 7.8,
+      "y": 3.8,
+      "size": 1.15,
+      "shape": "diamond"
+    }
+  ]
+}
