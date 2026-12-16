@@ -40,7 +40,7 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
  */
 @EventBusSubscriber(modid = CtcCore.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.GAME)
 public final class SteamScreens {
-    private enum Kind { NONE, CRAFTING, FURNACE, SMOKER, BLAST, CHEST, SOPHISTICATED }
+    private enum Kind { NONE, CRAFTING, FURNACE, SMOKER, BLAST, CHEST, SOPHISTICATED, INVENTORY }
 
     private static final Set<String> HELMETS = Set.of("steel_helmet", "titanium_helmet", "tungsten_helmet", "voidsteel_helmet", "cracked_voidsteel_helmet");
     private static final int TITLE = 0xFFFFE2A0, LABEL = 0xFFFFD68C, DIM = 0xFFC8AA6E, LINE = 0xFF785426;
@@ -76,12 +76,13 @@ public final class SteamScreens {
     private static Kind kind(AbstractContainerScreen<?> s) {
         Class<?> c = s.getClass();
         if (c == CraftingScreen.class) return Kind.CRAFTING;
+        if (c == net.minecraft.client.gui.screens.inventory.InventoryScreen.class) return Kind.INVENTORY;
         if (c == FurnaceScreen.class) return Kind.FURNACE;
         if (c == SmokerScreen.class) return Kind.SMOKER;
         if (c == BlastFurnaceScreen.class) return Kind.BLAST;
         if (c == ContainerScreen.class || c == ShulkerBoxScreen.class) return Kind.CHEST;
         for (Class<?> x = c; x != null; x = x.getSuperclass())
-            if (x.getName().equals(SOPHISTICATED_BASE)) return Kind.SOPHISTICATED;
+            if (x.getName().equals(SOPHISTICATED_BASE)) return Kind.NONE;   // 2.9.1: off, their screen paints parts after us (half brass)
         return Kind.NONE;
     }
 
@@ -97,7 +98,7 @@ public final class SteamScreens {
 
     // ------------------------------------------------------------------ background (before the buttons)
 
-    public static void background(AbstractContainerScreen<?> s, GuiGraphics g) {
+    public static void background(AbstractContainerScreen<?> s, GuiGraphics g, int mouseX, int mouseY) {
         Kind k = active(s);
         if (k == Kind.NONE) return;
         if (k == Kind.SOPHISTICATED) {
@@ -150,6 +151,13 @@ public final class SteamScreens {
                 }
                 big = 2;
             }
+            case INVENTORY -> {
+                CtcUi.inset(g, left + 24, top + 6, 53, 74);
+                g.fill(left + 26, top + 8, left + 75, top + 78, 0xFF101218);
+                boolean result = s.getMenu().getSlot(0).hasItem();
+                CtcUi.bar(g, left + 134, top + 32, 18, 8, result ? 1 : 0, 0xFFB040);
+                big = 0;
+            }
             case CHEST -> {
                 int rows = s.getMenu() instanceof ChestMenu c ? c.getRowCount() : 3;
                 CtcUi.inset(g, left + 6, top + 15, w - 12, rows * 18 + 5);
@@ -164,6 +172,9 @@ public final class SteamScreens {
             if (i == big) CtcUi.socket(g, left + sl.x - 5, top + sl.y - 5, 26, 0);
             else CtcUi.socket(g, left + sl.x - 1, top + sl.y - 1, 18, 0);
         }
+        if (k == Kind.INVENTORY && Minecraft.getInstance().player != null)   // the player model was under our paint: draw it again
+            net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventoryFollowsMouse(g, left + 26, top + 8, left + 75, top + 78,
+                    30, 0.0625f, mouseX, mouseY, Minecraft.getInstance().player);
         g.pose().popPose();
     }
 
@@ -203,6 +214,20 @@ public final class SteamScreens {
             sophisticatedBroken = true;   // their screen changed: stay with their look, never crash
             com.mojang.logging.LogUtils.getLogger().warn("CtC brass screens: Sophisticated Storage skin off ({})", e.toString());
         }
+    }
+
+    /** 2.9.1: the inventory draws its own dark "Crafting" label; gold text goes over it. */
+    @SubscribeEvent
+    public static void inventoryLabels(net.neoforged.neoforge.client.event.ContainerScreenEvent.Render.Foreground event) {
+        AbstractContainerScreen<?> s = event.getContainerScreen();
+        if (active(s) != Kind.INVENTORY) return;
+        Font font = Minecraft.getInstance().font;
+        GuiGraphics g = event.getGuiGraphics();
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 50);
+        CtcUi.header(g, 93, 3, font.width(s.getTitle()) + 8, 12);
+        g.drawString(font, s.getTitle(), 97, 5, TITLE, true);
+        g.pose().popPose();
     }
 
     /** Their labels are drawn by their own code in dark grey; gold text on a header plate goes over them. */
@@ -258,7 +283,7 @@ public final class SteamScreens {
 
     public static boolean labels(AbstractContainerScreen<?> s, GuiGraphics g) {
         Kind k = active(s);
-        if (k == Kind.NONE || k == Kind.SOPHISTICATED) return false;
+        if (k == Kind.NONE || k == Kind.SOPHISTICATED || k == Kind.INVENTORY) return false;
         Font font = Minecraft.getInstance().font;
         int w = s.getXSize(), h = s.getYSize();
         g.drawString(font, s.getTitle(), (w - font.width(s.getTitle())) / 2, 5, TITLE, true);

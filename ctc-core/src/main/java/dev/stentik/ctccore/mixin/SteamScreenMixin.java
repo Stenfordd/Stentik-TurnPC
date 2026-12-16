@@ -14,7 +14,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 public abstract class SteamScreenMixin {
     @Inject(method = "renderBackground(Lnet/minecraft/client/gui/GuiGraphics;IIF)V", at = @At("TAIL"), require = 0)
     private void ctc$steamBg(GuiGraphics g, int mouseX, int mouseY, float partial, CallbackInfo ci) {
-        SteamScreens.background((AbstractContainerScreen<?>) (Object) this, g);
+        SteamScreens.background((AbstractContainerScreen<?>) (Object) this, g, mouseX, mouseY);
     }
 
     @Inject(method = "renderLabels", at = @At("HEAD"), cancellable = true, require = 0)
