@@ -64,9 +64,22 @@ public final class ChipHud {
             g.fill(g.guiWidth() / 2 - tw / 2 - 2, ty - 1, g.guiWidth() / 2 + tw / 2 + 2, ty + 8, 0xC0000000);
             g.drawCenteredString(mc.font, t, g.guiWidth() / 2, ty, col);
         }
+        // 2.9.1 Kinetic boots: the dash charges up again in place of the XP bar (blue)
+        float dash = DashClient.charge();
+        boolean dashBar = oc == null && oh == null && dash < 1 && Chips.worn(p, EquipmentSlot.FEET, ChipType.KINETIC) > 0;
+        if (dashBar) {
+            int fill = Math.round(182 * dash);
+            g.fill(x, y, x + 182, y + 5, 0xFF0A1A2A);
+            g.fill(x, y, x + fill, y + 5, 0xFF3F9FE0);
+            g.fill(x, y, x + fill, y + 1, 0xFF9FD8FF);
+            String t = "Dash";
+            int tw = mc.font.width(t), ty = y - 7;
+            g.fill(g.guiWidth() / 2 - tw / 2 - 2, ty - 1, g.guiWidth() / 2 + tw / 2 + 2, ty + 8, 0xC0000000);
+            g.drawCenteredString(mc.font, t, g.guiWidth() / 2, ty, 0xFF7FC8FF);
+        }
         // 2.9.1 Kinetic: Momentum charges up in place of the XP bar (blue) towards the next Ore Rip, full and bright from Ore Rip III
         long[] km = dev.stentik.ctccore.client.ChipHud.charge("kinetic|Momentum");
-        if (oc == null && oh == null && km != null && ChipType.has(p.getMainHandItem(), ChipType.KINETIC)
+        if (!dashBar && oc == null && oh == null && km != null && ChipType.has(p.getMainHandItem(), ChipType.KINETIC)
                 && System.currentTimeMillis() - km[3] < 2500) {
             int m = (int) km[0];
             int[] steps = { 0, Kinetic.RIP_1, Kinetic.RIP_2, Kinetic.RIP_3 };
