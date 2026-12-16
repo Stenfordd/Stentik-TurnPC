@@ -310,10 +310,17 @@ function global:Start-Game($sv) {
     $line = Get-Content (Join-Path $sv.dir 'server.properties') | Where-Object { $_ -match '^server-port=' } | Select-Object -First 1
     if ($line) { $port = [int]($line -replace '^server-port=', '') }
   } catch {}
+  # 2.9.1: join.txt in the server folder = the address to join with (the same one as in your server list,
+  # so mods that keep data per server address don't start over); without it: localhost
+  $join = 'localhost:' + $port
+  try {
+    $jf = Join-Path $sv.dir 'join.txt'
+    if (Test-Path $jf) { $j = (Get-Content $jf -TotalCount 1).Trim(); if ($j) { $join = $j } }
+  } catch {}
   $prism = Find-Prism
   $inst = Find-Instance $sv.name
   if ($prism -and $inst) {
-    Start-Process $prism -ArgumentList @('--launch', ('"' + $inst + '"'), '--server', ('localhost:' + $port))
+    Start-Process $prism -ArgumentList @('--launch', ('"' + $inst + '"'), '--server', $join)
     return
   }
   $cf = "$env:LOCALAPPDATA\Programs\CurseForge Windows\CurseForge.exe"
