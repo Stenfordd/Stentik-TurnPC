@@ -132,6 +132,9 @@ public class CtcCore {
             () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
     public static final Supplier<DataComponentType<Boolean>> CHIPS_OFF = COMPONENTS.register("chips_off",
             () -> DataComponentType.<Boolean>builder().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
+    /** 2.9.1: the Steel / Tungsten wide digging (1x2, 3 deep) switched off on its own in the Chip panel. */
+    public static final Supplier<DataComponentType<Boolean>> WIDE_OFF = COMPONENTS.register("wide_off",
+            () -> DataComponentType.<Boolean>builder().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
 
     /** VoidSteel pickaxe: which built-in gathering mode is on (0 = Vein + Quarry, 1 = Vein, 2 = Quarry). */
     public static final Supplier<DataComponentType<Integer>> TOOL_MODE = COMPONENTS.register("tool_mode",

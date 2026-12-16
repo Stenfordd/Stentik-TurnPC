@@ -32,6 +32,11 @@ public final class ChipHud {
     private ChipHud() {
     }
 
+    /** 2.9.1: the last value of a charge (chip|label), or null. */
+    public static long[] charge(String key) {
+        return CHARGES.get(key);
+    }
+
     public static void add(Fx.Hud h) {
         long now = System.currentTimeMillis();
         if (h.stacks() < 0) {
