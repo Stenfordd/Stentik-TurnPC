@@ -1,13 +1,14 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
   "category": "misc",
   "pattern": [
-    "BEB",
-    "PSP",
-    "CCC"
+    "bbEbb",
+    "bPSPb",
+    "CCCCC"
   ],
   "key": {
-    "B": {
+    "b": {
       "tag": "c:plates/brass"
     },
     "E": {
@@ -26,5 +27,6 @@
   "result": {
     "id": "ctccore:research_station",
     "count": 1
-  }
+  },
+  "show_notification": true
 }

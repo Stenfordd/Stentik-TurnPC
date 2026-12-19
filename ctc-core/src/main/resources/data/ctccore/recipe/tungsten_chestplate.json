@@ -1,18 +1,23 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
   "category": "equipment",
   "pattern": [
     "X X",
-    "XXX",
+    "XPX",
     "XXX"
   ],
   "key": {
     "X": {
       "item": "northstar:tungsten_ingot"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
     }
   },
   "result": {
     "id": "ctccore:tungsten_chestplate",
     "count": 1
-  }
+  },
+  "show_notification": true
 }

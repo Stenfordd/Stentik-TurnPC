@@ -1,18 +1,23 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
   "category": "equipment",
   "pattern": [
     "XXX",
-    "X X",
+    "XPX",
     "X X"
   ],
   "key": {
     "X": {
       "item": "northstar:tungsten_ingot"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
     }
   },
   "result": {
     "id": "ctccore:tungsten_leggings",
     "count": 1
-  }
+  },
+  "show_notification": true
 }
