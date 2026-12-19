@@ -415,7 +415,7 @@ public class ChipPanelScreen extends Screen {
         x = left + 18 + font.width("★ " + sh) + 6;
         for (Mastery.Overflow o : Mastery.Overflow.values()) {
             int r = Mastery.overRank(s, o), cost = Mastery.overCost(r);
-            boolean maxed = o == Mastery.Overflow.DURABILITY && r >= 50;
+            boolean maxed = o == Mastery.Overflow.DURABILITY && r >= 50 || o == Mastery.Overflow.FORTUNE && r >= Mastery.FORTUNE_MAX;
             boolean can = ov && !maxed && sh >= cost;
             final int ord = o.ordinal();
             x = pill(g, x, y, Component.translatable("ctccore.overflow." + o.id).getString() + " " + r, 0, 0, !ov ? P_LOCKED : maxed ? P_MAX : can ? P_BUY : P_OPEN,

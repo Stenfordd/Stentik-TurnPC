@@ -633,7 +633,7 @@
   "ctccore.overflow.durability": "Durability",
   "ctccore.overflow.durability.desc": "-1% wear on the tool per rank (up to 50)",
   "ctccore.overflow.fortune": "Fortune",
-  "ctccore.overflow.fortune.desc": "+0.5% per rank for one more raw ore or gem from ores",
+  "ctccore.overflow.fortune.desc": "+2% per rank that an ore's drop doubles (works on top of the Fortune enchant). Up to 25 ranks = 50%",
   "ctccore.overflow.wisdom": "Wisdom",
   "ctccore.overflow.wisdom.desc": "+1% Mastery XP and Shards per rank",
   "ctccore.overflow.title": "Overflow (endless tree)",

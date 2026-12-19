@@ -567,6 +567,7 @@ public final class Mastery {
         if (level(tool) < FOCUS) return Component.translatable("ctccore.mastery.locked", FOCUS).withStyle(ChatFormatting.RED);
         int r = overRank(tool, o);
         if (o == Overflow.DURABILITY && r >= 50) return null;
+        if (o == Overflow.FORTUNE && r >= FORTUNE_MAX) return null;
         int cost = overCost(r);
         if (shards(tool) < cost) return Component.translatable("ctccore.mastery.no_shards", cost).withStyle(ChatFormatting.RED);
         tool.set(CtcCore.MASTERY_SHARDS.get(), shards(tool) - cost);
@@ -577,17 +578,25 @@ public final class Mastery {
         return Component.translatable("ctccore.mastery.bought", Component.translatable("ctccore.overflow." + o.id), r + 1).withStyle(ChatFormatting.LIGHT_PURPLE);
     }
 
-    /** Fortune: +0.5 % per rank for one more raw ore or gem from an ore. */
-    @SubscribeEvent(priority = EventPriority.LOW)
+    /** 2.9.2 Fortune: +2 % per rank (up to 25 ranks = 50 %) that an ore's drop doubles, Fortune enchant included. */
+    public static final int FORTUNE_MAX = 25;
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void fortune(BlockDropsEvent event) {
-        int r = over(event.getTool(), Overflow.FORTUNE);
+        int r = Math.min(FORTUNE_MAX, over(event.getTool(), Overflow.FORTUNE));
         if (r <= 0 || !event.getState().is(Tags.Blocks.ORES)) return;
-        if (event.getLevel().getRandom().nextFloat() >= 0.005f * r) return;
+        if (event.getLevel().getRandom().nextFloat() >= 0.02f * r) return;
+        boolean any = false;
         for (ItemEntity d : event.getDrops()) {
-            if (d.getItem().is(Tags.Items.RAW_MATERIALS) || d.getItem().is(Tags.Items.GEMS) || d.getItem().is(Tags.Items.INGOTS)) {
-                d.getItem().grow(1);
-                return;
+            ItemStack s = d.getItem();
+            if (s.is(Tags.Items.RAW_MATERIALS) || s.is(Tags.Items.GEMS) || s.is(Tags.Items.INGOTS) || s.is(Tags.Items.DUSTS)) {
+                s.grow(s.getCount());
+                any = true;
             }
+        }
+        if (any) {
+            BlockPos pos = event.getPos();
+            event.getLevel().sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 6, 0.3, 0.3, 0.3, 0);
         }
     }
 
