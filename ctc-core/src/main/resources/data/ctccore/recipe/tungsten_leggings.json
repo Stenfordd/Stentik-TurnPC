@@ -3,13 +3,17 @@
   "accept_mirrored": true,
   "category": "equipment",
   "pattern": [
-    "XXX",
-    "XPX",
-    "X X"
+    "XXXX",
+    "XsPX",
+    "X  X",
+    "X  X"
   ],
   "key": {
     "X": {
       "item": "northstar:tungsten_ingot"
+    },
+    "s": {
+      "item": "northstar:tungsten_sheet"
     },
     "P": {
       "item": "create:precision_mechanism"

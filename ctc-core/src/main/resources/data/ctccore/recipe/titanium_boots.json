@@ -3,12 +3,16 @@
   "accept_mirrored": true,
   "category": "equipment",
   "pattern": [
-    "XPX",
-    "X X"
+    "X  X",
+    "X  X",
+    "sP s"
   ],
   "key": {
     "X": {
       "tag": "c:ingots/titanium"
+    },
+    "s": {
+      "item": "northstar:titanium_sheet"
     },
     "P": {
       "item": "create:precision_mechanism"

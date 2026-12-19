@@ -74,6 +74,8 @@ public final class Materials {
 
     // extra chip slots: the first Chip Socket, then II-IV (2.6: weapons take 2, tools 4, armor 1)
     public static final DeferredItem<Item> CHIP_SOCKET = item("chip_socket");
+    /** 2.9.2: lines an armor piece against radiation at the Research Station. */
+    public static final DeferredItem<Item> LEAD_LINING = item("lead_lining");
     public static final DeferredItem<Item> CHIP_SOCKET_2 = item("chip_socket_ii");
     public static final DeferredItem<Item> CHIP_SOCKET_3 = item("chip_socket_iii");
     public static final DeferredItem<Item> CHIP_SOCKET_4 = item("chip_socket_iv");

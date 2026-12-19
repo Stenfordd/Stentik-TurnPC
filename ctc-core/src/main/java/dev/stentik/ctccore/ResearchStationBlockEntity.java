@@ -42,7 +42,8 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
 
     /** Status shown in the screen. */
     public static final int OK = 0, NO_GEAR = 1, NO_CHIP = 2, HAS_CHIP = 3, NO_FUEL = 4, NO_ENERGY = 5, OUT_FULL = 6, WORKING = 7, NOT_FORMED = 8, CANT_AMP = 9, WRONG_SOCKET = 10, NO_SOCKET_ROOM = 11,
-            TRANSFER_KIND = 12, TRANSFER_NOT_EMPTY = 13, TRANSFER_NO_ROOM = 14, NOTHING_TO_EXTRACT = 15;
+            TRANSFER_KIND = 12, TRANSFER_NOT_EMPTY = 13, TRANSFER_NO_ROOM = 14, NOTHING_TO_EXTRACT = 15,
+            NOT_ARMOR = 16, ALREADY_LINED = 17;
     /** 2.6: moving the chips of an old piece onto a new one (the old one is used up). */
     public static final int TRANSFER_ENERGY = 100_000;
 
@@ -63,6 +64,7 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
             return switch (slot) {
                 case SLOT_GEAR -> Gear.of(stack) != Gear.NONE;
                 case SLOT_CHIP -> stack.getItem() instanceof ChipItem || stack.getItem() instanceof AmplifierItem || Materials.socketTier(stack) > 0 || stack.is(Materials.CHIP_SOCKET.get())
+                        || LeadLining.is(stack)                  // 2.9.2: Lead Lining for armor
                         || stack.is(CtcCore.BLANK_CHIP.get())   // 2.9.1: a Blank Chip takes a chosen chip back out
                         || donor(stack);   // 2.6: an old chipped piece whose chips move to the gear above
                 case SLOT_FUEL -> isFuel(stack);
@@ -224,6 +226,13 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
         if (Gear.of(gear) == Gear.NONE) return NO_GEAR;
         Chips.migrate(gear);
         if (donor(chip)) return transferStatus(gear, chip);
+        if (LeadLining.is(chip)) {
+            if (!LeadLining.fits(gear)) return NOT_ARMOR;
+            if (LeadLining.lined(gear)) return ALREADY_LINED;
+            if (energy.getEnergyStored() < cost() && !running) return NO_ENERGY;
+            if (!items.getStackInSlot(SLOT_OUT).isEmpty()) return OUT_FULL;
+            return running ? WORKING : OK;
+        }
         if (extractor(chip)) {
             if (ChipType.of(gear).isEmpty()) return NOTHING_TO_EXTRACT;
             if (energy.getEnergyStored() < cost() && !running) return NO_ENERGY;
@@ -328,6 +337,7 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
             copy(from, gear, CtcCore.CHIPS.get());
             copy(from, gear, CtcCore.RELIC_CHIPS.get());
             copy(from, gear, CtcCore.AMPS.get());
+            if (LeadLining.lined(from) && LeadLining.fits(gear)) gear.set(CtcCore.LEAD_LINED.get(), true);
             copy(from, gear, CtcCore.CHIPS_DISABLED.get());
             copy(from, gear, CtcCore.QUARRY_SIZE.get());
             copy(from, gear, CtcCore.VOID_FILTER.get());
@@ -340,6 +350,11 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
                 if (Mastery.level(gear) >= 5) gear.set(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
             }
             done(level, pos, gear);   // the old piece in the chip slot is used up
+            return;
+        }
+        if (LeadLining.is(from)) {   // 2.9.2: lined; chips, slots and sockets stay as they are
+            gear.set(CtcCore.LEAD_LINED.get(), true);
+            done(level, pos, gear);
             return;
         }
         if (extractor(from)) {   // 2.9.1: the chosen chip comes out whole; its Amplifiers stay on the gear

@@ -164,6 +164,9 @@ public class CtcCore {
             EFFECTS.register("overheated", () -> new BossChips.Fx(net.minecraft.world.effect.MobEffectCategory.HARMFUL, 0xC8352A));
 
     /** 2.8 Relic chips (only from Seismic Drill crates): on a chip item, and on gear the list of chips that went in as Relics (+1 level, up to V). */
+    /** 2.9.2: armor lined with lead at the Research Station (25% radiation resistance). */
+    public static final Supplier<DataComponentType<Boolean>> LEAD_LINED = COMPONENTS.register("lead_lined",
+            () -> DataComponentType.<Boolean>builder().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
     public static final Supplier<DataComponentType<Boolean>> RELIC = COMPONENTS.register("relic",
             () -> DataComponentType.<Boolean>builder().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
     public static final Supplier<DataComponentType<List<String>>> RELIC_CHIPS = COMPONENTS.register("relic_chips",

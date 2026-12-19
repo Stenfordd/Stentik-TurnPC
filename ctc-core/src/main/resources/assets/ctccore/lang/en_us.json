@@ -732,5 +732,12 @@
   "ctccore.prospect.ore.zinc": "Zinc",
   "ctccore.prospect.ore.lead": "Lead",
   "ctccore.prospect.ore.gold": "Gold",
-  "ctccore.mastery.no_points_tip": "No point to spend"
+  "ctccore.mastery.no_points_tip": "No point to spend",
+  "item.ctccore.lead_lining": "Lead Lining",
+  "item.ctccore.lead_lining.desc": "Research Station: line an armor piece with lead (no chip slot used). Each lined piece gives 25% radiation resistance, a full set makes you immune.",
+  "ctccore.lead_lined": "Lead-lined: 25% radiation resistance",
+  "ctccore.station.lining": "+ Lead Lining: 25% radiation resistance (no chip slot used)",
+  "ctccore.station.lining_btn": "Line",
+  "ctccore.station.status.16": "Lead Lining only goes into armor",
+  "ctccore.station.status.17": "This piece is already lead-lined"
 }

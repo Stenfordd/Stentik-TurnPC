@@ -130,6 +130,9 @@ public class StationScreen extends AbstractContainerScreen<StationMenu> {
                             ResearchStationBlockEntity.transferSockets(from, gearStack), String.format("%,d", ResearchStationBlockEntity.TRANSFER_ENERGY))); colors.add(GOLD);
                     lines.add(Component.translatable("ctccore.station.transfer_warn")); colors.add(BAD);
                 }
+                if (LeadLining.is(menu.chip()) && LeadLining.fits(gearStack) && !LeadLining.lined(gearStack)) {
+                    lines.add(Component.translatable("ctccore.station.lining")); colors.add(GOOD);
+                }
                 int socketTier = Materials.socketTier(menu.chip());
                 if (socketTier > 0) {
                     int have = Gear.sockets(gearStack), max = Gear.maxSockets(gearStack);
@@ -172,7 +175,8 @@ public class StationScreen extends AbstractContainerScreen<StationMenu> {
         arrow.visible = menu.chip().getItem() instanceof AmplifierItem || extract;
         arrow.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable(extract ? "ctccore.station.extract_target" : "ctccore.station.target")));
         button.setMessage(Component.translatable(extract ? "ctccore.station.extract_btn" : arrow.visible ? "ctccore.station.amplify"
-                : ResearchStationBlockEntity.donor(menu.chip()) ? "ctccore.station.transfer_btn" : "ctccore.station.implant"));
+                : ResearchStationBlockEntity.donor(menu.chip()) ? "ctccore.station.transfer_btn"
+                : LeadLining.is(menu.chip()) ? "ctccore.station.lining_btn" : "ctccore.station.implant"));
         super.render(g, mouseX, mouseY, partialTick);
         renderTooltip(g, mouseX, mouseY);
         if (mouseX >= leftPos + 8 && mouseX < leftPos + 18 && mouseY >= topPos + 19 && mouseY < topPos + 93) {
