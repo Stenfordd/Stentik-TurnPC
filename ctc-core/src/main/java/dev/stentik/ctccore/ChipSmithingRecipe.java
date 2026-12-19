@@ -43,7 +43,7 @@ public class ChipSmithingRecipe implements SmithingRecipe {
         if (!basicChip(input.template()) || !input.addition().is(Items.REDSTONE)) return false;
         ItemStack gear = input.base();
         if (Gear.of(gear) == Gear.NONE) return false;
-        ChipType type = ((ChipItem) input.template().getItem()).type;
+        ChipType type = ((ChipItem) input.template().getItem()).type.implantAs();
         return type.fits(gear) && ChipType.canAdd(gear, type) && ChipType.of(gear).size() < Gear.slots(gear);
     }
 
@@ -51,9 +51,10 @@ public class ChipSmithingRecipe implements SmithingRecipe {
     public ItemStack assemble(SmithingRecipeInput input, HolderLookup.Provider registries) {
         ItemStack out = input.base().copyWithCount(1);
         List<String> chips = new ArrayList<>(out.getOrDefault(CtcCore.CHIPS.get(), List.of()));
-        chips.add(((ChipItem) input.template().getItem()).type.id);
+        ChipType type = ((ChipItem) input.template().getItem()).type.implantAs();
+        chips.add(type.id);
         out.set(CtcCore.CHIPS.get(), chips);
-        Chips.implanted(out, input.template(), ((ChipItem) input.template().getItem()).type);
+        Chips.implanted(out, input.template(), type);
         return out;
     }
 

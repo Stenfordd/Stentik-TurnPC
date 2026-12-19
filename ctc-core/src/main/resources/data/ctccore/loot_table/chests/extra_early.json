@@ -100,12 +100,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "ctccore:lumber_chip",
-          "weight": 3
-        },
-        {
-          "type": "minecraft:item",
-          "name": "ctccore:vein_chip",
+          "name": "ctccore:terra_chip",
           "weight": 3
         },
         {

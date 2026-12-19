@@ -70,11 +70,6 @@
         },
         {
           "type": "minecraft:item",
-          "name": "ctccore:harvest_chip",
-          "weight": 4
-        },
-        {
-          "type": "minecraft:item",
           "name": "ctccore:chip_socket",
           "weight": 2
         },

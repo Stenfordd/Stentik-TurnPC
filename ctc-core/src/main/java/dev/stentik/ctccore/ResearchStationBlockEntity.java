@@ -240,11 +240,11 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
         int socketTier = Materials.socketTier(chip);
         boolean socket = socketTier > 0;
         if (!socket && !(chip.getItem() instanceof ChipItem)) return NO_CHIP;
-        if (!socket && !((ChipItem) chip.getItem()).type.fits(gear)) return NO_GEAR;
+        if (!socket && !((ChipItem) chip.getItem()).type.implantAs().fits(gear)) return NO_GEAR;
         if (socket) {
             if (Gear.sockets(gear) >= Gear.maxSockets(gear)) return NO_SOCKET_ROOM;
             if (socketTier != Gear.sockets(gear) + 1) return WRONG_SOCKET;
-        } else if (!ChipType.canAdd(gear, ((ChipItem) chip.getItem()).type)) return HAS_CHIP;
+        } else if (!ChipType.canAdd(gear, ((ChipItem) chip.getItem()).type.implantAs())) return HAS_CHIP;
         if (needsFuel() && items.getStackInSlot(SLOT_FUEL).isEmpty()) return NO_FUEL;
         if (energy.getEnergyStored() < cost() && !running) return NO_ENERGY;
         if (!items.getStackInSlot(SLOT_OUT).isEmpty()) return OUT_FULL;
@@ -387,9 +387,9 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
                 else out.grow(1);
             }
         }
-        ids.add(chip.type.id);
+        ids.add(chip.type.implantAs().id);
         gear.set(CtcCore.CHIPS.get(), List.copyOf(ids));
-        Chips.implanted(gear, items.getStackInSlot(SLOT_CHIP), chip.type);
+        Chips.implanted(gear, items.getStackInSlot(SLOT_CHIP), chip.type.implantAs());
         done(level, pos, gear);
     }
 

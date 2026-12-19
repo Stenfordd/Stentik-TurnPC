@@ -50,6 +50,16 @@ public enum ChipType {
         return this == LUMBER || this == VEIN || this == HARVEST || this == QUARRY;
     }
 
+    /** 2.2: Lumber, Vein and Harvest are old chips: implanted, they go in as a Terra Chip. */
+    public boolean legacy() {
+        return this == LUMBER || this == VEIN || this == HARVEST;
+    }
+
+    /** The chip this one goes into gear as (old chips become Terra). */
+    public ChipType implantAs() {
+        return legacy() ? TERRA : this;
+    }
+
     public boolean fits(ItemStack gear) {
         return switch (this) {
             case LUMBER -> gear.is(net.minecraft.tags.ItemTags.AXES);
