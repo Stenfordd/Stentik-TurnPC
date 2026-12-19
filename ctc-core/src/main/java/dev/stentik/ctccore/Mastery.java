@@ -432,6 +432,11 @@ public final class Mastery {
         if (ingot) level.playSound(null, pos, net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 1.5f);
         int found = tool.getOrDefault(CtcCore.PROSPECTOR_NUGGETS.get(), 0) + (ingot ? 9 : count);
         tool.set(CtcCore.PROSPECTOR_NUGGETS.get(), found);
+        // 2.9.2: the game hands drop events a copy of the tool, so the count has to go on the one in the hand
+        if (event.getBreaker() instanceof Player holder) {
+            ItemStack held = holder.getMainHandItem();
+            if (held != tool && ItemStack.isSameItem(held, tool)) held.set(CtcCore.PROSPECTOR_NUGGETS.get(), found);
+        }
         int now = prospectorTier(tool);
         if (now > tier && event.getBreaker() instanceof ServerPlayer sp) {
             level.playSound(null, pos, net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP, net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 1.2f);
