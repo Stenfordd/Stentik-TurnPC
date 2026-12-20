@@ -1,0 +1,7 @@
+{
+  "type": "ctccore:sky",
+  "generator": {
+    "type": "ctccore:sky",
+    "biome_source": { "type": "minecraft:fixed", "biome": "ctccore:sky" }
+  }
+}
