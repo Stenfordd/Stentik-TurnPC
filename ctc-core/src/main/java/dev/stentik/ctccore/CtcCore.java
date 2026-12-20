@@ -258,6 +258,7 @@ public class CtcCore {
         OreLock.ATTACHMENTS.register(modBus);
         WildsScar.FEATURES.register(modBus);
         dev.stentik.ctccore.sky.SkyWorld.init(modBus);   // 3.0 Sky dimension
+        dev.stentik.ctccore.sky.SkyItems.init();
         modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e) -> e.enqueueWork(() -> { if (Seismic.CREATE) { CreateMachines.stress(); GateWinch.stress(); SchematicNbt.register(); } }));
         modBus.addListener(CtcCore::registerPayloads);
         modBus.addListener(CtcCore::registerCapabilities);

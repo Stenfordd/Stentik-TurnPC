@@ -13,6 +13,7 @@
       "id": "ctccore:seismic_drill",
       "required": false
     },
-    "ctccore:irradiation_chamber"
+    "ctccore:irradiation_chamber",
+    "ctccore:sky_beacon"
   ]
 }

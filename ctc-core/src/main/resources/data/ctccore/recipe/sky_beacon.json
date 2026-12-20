@@ -1,0 +1,16 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "pattern": [" GEG ", "GPCPG", "BBSBB"],
+  "key": {
+    "G": { "item": "minecraft:glass" },
+    "E": { "item": "create:electron_tube" },
+    "P": { "item": "create:precision_mechanism" },
+    "C": { "item": "minecraft:ender_eye" },
+    "B": { "tag": "c:plates/brass" },
+    "S": { "item": "create:brass_casing" }
+  },
+  "result": { "id": "ctccore:sky_beacon", "count": 1 },
+  "show_notification": true
+}
