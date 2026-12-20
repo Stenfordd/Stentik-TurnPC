@@ -18,6 +18,7 @@ import net.neoforged.neoforge.common.Tags;
  * From 32 stacks every mined block also rips the ores around it out of the rock (Ore Rip I: 3x3x3, from 128 II: 5x5x5
  * plus the block behind, from 512 III: 7x7x7). It does nothing while Quarry digs (sneak or switch Quarry off in H).
  */
+@net.neoforged.fml.common.EventBusSubscriber(modid = CtcCore.MODID, bus = net.neoforged.fml.common.EventBusSubscriber.Bus.GAME)
 public final class Kinetic {
     public static final int RIP_1 = 32, RIP_2 = 128, RIP_3 = 512;
     private static final int MAX_RIP = 24;
@@ -34,6 +35,16 @@ public final class Kinetic {
     public static boolean works(Player p, ItemStack tool) {
         boolean quarry = !GatherEvents.off(tool) && VoidsteelGear.active(tool, ChipType.QUARRY);
         return !quarry || p.isShiftKeyDown();
+    }
+
+    /** 3.0.1: a block mined with another tool (shovel for gravel, axe for a plank) keeps the chain alive, adds nothing. */
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void otherTool(net.neoforged.neoforge.event.level.BlockEvent.BreakEvent event) {
+        Player p = event.getPlayer();
+        if (p == null || p.level().isClientSide || GatherEvents.busy()) return;
+        if (Chips.level(p.getMainHandItem(), ChipType.KINETIC) > 0) return;   // the Kinetic tool counts on its own
+        var d = p.getPersistentData();
+        if (d.getInt("ctcMomentum") > 0 && p.level().getGameTime() - d.getLong("ctcMined") < 40) d.putLong("ctcMined", p.level().getGameTime());
     }
 
     public static int rip(int momentum) {

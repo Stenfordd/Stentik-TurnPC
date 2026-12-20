@@ -362,8 +362,7 @@ public final class Combos {
     }
 
     static void afterFreeVein(Player p) {
-        var d = p.getPersistentData();
-        d.putInt("ctcMomentum", d.getInt("ctcMomentum") / 2);   // build it up again
+        // 3.0.1: no longer halves Momentum (it looked like Ore Rip eating the chain)
     }
 
     /** Iron + Kinetic: the ore scan reaches further with momentum, up to 16 blocks. */
