@@ -772,5 +772,6 @@
   "ctccore.sky.arena.overdrive": "%s goes into OVERDRIVE!",
   "ctccore.sky.arena.won": "%s is defeated!",
   "ctccore.sky.arena.reset": "Nobody left in the arena. It resets.",
-  "ctccore.sky.sealed": "Sealed Sky Ruin. Unlocks in a future CtC update."
+  "ctccore.sky.sealed": "Sealed Sky Ruin. Unlocks in a future CtC update.",
+  "ctccore.chip.terra.axe_tool": "Axe: fells the whole tree from one block (Lumber)"
 }

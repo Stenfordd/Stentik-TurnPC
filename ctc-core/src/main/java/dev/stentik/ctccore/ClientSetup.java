@@ -268,6 +268,8 @@ public class ClientSetup {
                         .append(Component.translatable("ctccore.chipname." + chip.id).append(lvl).withStyle(s -> s.withColor(chip.color).withBold(true)))
                         .append(on ? Component.empty() : Component.literal("  (off)").withStyle(ChatFormatting.RED)));
                 lines.add(Component.literal("    ").append(Component.translatable(Chips.effectKey(chip, st))).withStyle(ChatFormatting.GRAY));
+                String extra = Chips.extraKey(chip, st);
+                if (extra != null) lines.add(Component.literal("    ").append(Component.translatable(extra)).withStyle(ChatFormatting.GRAY));
             }
         }
     }

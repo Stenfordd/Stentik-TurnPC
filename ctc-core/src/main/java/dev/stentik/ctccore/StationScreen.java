@@ -148,6 +148,8 @@ public class StationScreen extends AbstractContainerScreen<StationMenu> {
                 if (menu.chip().getItem() instanceof ChipItem chipItem && ChipType.canAdd(gearStack, chipItem.type)) {
                     ChipType t = chipItem.type;
                     lines.add(Component.literal("+ ").append(Component.translatable(Chips.effectKey(t, gearStack)))); colors.add(GOOD);
+                    String extra = Chips.extraKey(t, gearStack);
+                    if (extra != null) { lines.add(Component.literal("+ ").append(Component.translatable(extra))); colors.add(GOOD); }
                     if (chips.size() >= Gear.slots(gearStack)) {
                         lines.add(Component.translatable("ctccore.station.replaces", Component.translatable("item.ctccore." + chips.get(0).id + "_chip"),
                                 chips.get(0).refund().getHoverName())); colors.add(GOLD);

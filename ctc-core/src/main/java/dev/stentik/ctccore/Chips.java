@@ -168,6 +168,12 @@ public final class Chips {
         return "ctccore.chip." + type.id + "." + g.name().toLowerCase(java.util.Locale.ROOT);
     }
 
+    /** 3.0.1: a second line for chips that do two things on this gear (Terra on an axe: roots on hit + fells trees). */
+    public static String extraKey(ChipType type, ItemStack gear) {
+        if (type == ChipType.TERRA && gear.is(net.minecraft.tags.ItemTags.AXES)) return "ctccore.chip.terra.axe_tool";
+        return null;
+    }
+
     /** Levels of the plain chips in one piece. */
     public static EnumMap<ChipType, Integer> leveled(ItemStack stack) {
         EnumMap<ChipType, Integer> out = new EnumMap<>(ChipType.class);
