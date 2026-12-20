@@ -82,7 +82,7 @@ public final class SteamScreens {
         if (c == BlastFurnaceScreen.class) return Kind.BLAST;
         if (c == ContainerScreen.class || c == ShulkerBoxScreen.class) return Kind.CHEST;
         for (Class<?> x = c; x != null; x = x.getSuperclass())
-            if (x.getName().equals(SOPHISTICATED_BASE)) return Kind.NONE;   // 2.9.1: off, their screen paints parts after us (half brass)
+            if (x.getName().equals(SOPHISTICATED_BASE)) return Kind.SOPHISTICATED;   // 2.9.3: drawn from inside their renderBg (SophisticatedScreenMixin)
         return Kind.NONE;
     }
 
@@ -101,16 +101,14 @@ public final class SteamScreens {
     public static void background(AbstractContainerScreen<?> s, GuiGraphics g, int mouseX, int mouseY) {
         Kind k = active(s);
         if (k == Kind.NONE) return;
-        if (k == Kind.SOPHISTICATED) {
-            sophisticated(s, g);
-            return;
-        }
+        if (k == Kind.SOPHISTICATED) return;   // 2.9.3: their renderBg paints after this hook; SophisticatedScreenMixin calls sophisticatedBg
+
         Font font = Minecraft.getInstance().font;
         int left = s.getGuiLeft(), top = s.getGuiTop(), w = s.getXSize(), h = s.getYSize();
         g.pose().pushPose();
         CtcUi.panel(g, left, top, w, h);
         int hw = Math.max(56, font.width(s.getTitle()) + 20);
-        CtcUi.header(g, left + (w - hw) / 2, top + 3, hw, 12);
+        if (k != Kind.INVENTORY) CtcUi.header(g, left + (w - hw) / 2, top + 3, hw, 12);   // the inventory has its own "Crafting" plate
         g.fill(left + 8, top + h - 27, left + w - 8, top + h - 26, LINE);   // between the inventory and the hotbar
 
         int big = -1;   // the output slot gets a larger socket
@@ -189,6 +187,10 @@ public final class SteamScreens {
      * again on top (with filter stripes and remembered items), so nothing they show is lost. With a scroll panel (very big
      * chests on a small screen) it stays their look.
      */
+    public static void sophisticatedBg(AbstractContainerScreen<?> s, GuiGraphics g) {
+        if (active(s) == Kind.SOPHISTICATED) sophisticated(s, g);
+    }
+
     private static void sophisticated(AbstractContainerScreen<?> s, GuiGraphics g) {
         if (sophisticatedBroken) return;
         try {
@@ -247,8 +249,7 @@ public final class SteamScreens {
         g.pose().pushPose();
         g.pose().translate(0, 0, 50);
         CtcUi.header(g, 4, 3, font.width(title) + 10, 12);
-        g.drawString(font, title, 8, 5, TITLE, true);
-        g.drawString(font, Component.translatable("container.inventory"), 8, h - 94, LABEL, true);
+        g.drawString(font, title, 8, 5, TITLE, true);   // their own "Inventory" label stays (ours sat elsewhere = twice)
         g.pose().popPose();
     }
 
