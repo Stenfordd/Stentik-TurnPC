@@ -94,6 +94,9 @@ public final class SkySites {
         ServerLevel level = p.serverLevel();
         Placed placed = placed(level);
         for (Site s : near(p.getBlockX(), p.getBlockZ(), 112)) {
+            if (s.key.matches("t[2-5]_.*") && p.distanceToSqr(s.x, s.y + 10, s.z) < 45 * 45)
+                p.displayClientMessage(net.minecraft.network.chat.Component.translatable("ctccore.sky.sealed")
+                        .withStyle(net.minecraft.ChatFormatting.GOLD), true);
             if (placed.keys.contains(s.key)) continue;
             Optional<StructureTemplate> t = level.getStructureManager().get(ResourceLocation.fromNamespaceAndPath(CtcCore.MODID, s.template));
             if (t.isEmpty()) {   // missing piece: never try again
