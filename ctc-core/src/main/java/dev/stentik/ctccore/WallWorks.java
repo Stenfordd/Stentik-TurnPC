@@ -737,6 +737,8 @@ public final class WallWorks extends SavedData {
     @SubscribeEvent
     public static void breakBlock(BlockEvent.BreakEvent event) {
         if (!(event.getLevel() instanceof Level level) || event.getPlayer().isCreative()) return;
+        // 3.0: a grave of someone who died by the Wall can always be opened
+        if ("gravestone".equals(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(event.getState().getBlock()).getNamespace())) return;
         if (unbreakable(level, event.getPos())) {
             event.setCanceled(true);
             event.getPlayer().displayClientMessage(Component.literal(inWall(event.getPos()) ? "The Wall does not break."
