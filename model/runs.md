@@ -12,3 +12,10 @@ Add each run he sends, including lost ones. Shares come from the in-game Run log
 - Stacks: AtG 25, Ukulele 10 then Polylute 12 (from stage 10), Behemoth 1, Meat Hook 3, N'kuhana 1, Lens-Maker's 9, Syringe 4, Mocha 10, Predatory Instincts 17, Runald's 5, Shatterspleen 5, Perforators 5+1, Laser Scope 3, I.C.B.M. 5, Delicate Watch 18, Shuriken 14.
 - Boss tab: Polylute 13.2% vs Ukulele 3.2%. Mobs tab: Ukulele 4.9% vs Polylute 0.2% (Polylute only in stages 10-11, so not a clean comparison).
 - Confirmed: Polylute corrupts all Ukulele 1:1, later Ukulele pickups become Polylute.
+
+## Run 3: Huntress, Monsoon, Defeat on stage 4
+- 28:16, 1 death (killed by The Planet, last hit 5.20 damage), 47 items, 444 kills, 646k damage, 4,544 damage taken, 14,120 healing, level 17.
+- Loadout: Flurry (primary), Laser Glaive (secondary), Arrow Rain (special).
+- Shares, Both / all stages: Brilliant Behemoth 33.4%, Will-o'-the-wisp 27.7%, Laser Glaive 10.8%, AtG 9.2%, Flurry 7.8%, Molten Perforator 3.0%, Runald's 2.5%, Arrow Rain 2.4%, Kjaro's 1.6%, Missile Drone 1.4%.
+- Boss tab: Behemoth 53.7%, Wisp 16.2%, AtG 10.6%. Mobs tab: Wisp 33.8%, Behemoth 22.7%, Laser Glaive 14.3%.
+- Stack counts not yet given.
