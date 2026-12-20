@@ -73,6 +73,7 @@ public class ChipPanelScreen extends Screen {
     }
 
     private boolean hasSettings(ItemStack s) {
+        if (ChipPanel.wideDig(s)) return true;   // 2.9.1: also the Steel axe (a weapon) gets its 1x2 switch
         return Gear.of(s) == Gear.TOOL && (ChipPanel.gatherSwitch(s) || ChipType.implanted(s, ChipType.QUARRY)
                 || ChipType.implanted(s, ChipType.MALEDICTUS) || ChipType.implanted(s, ChipType.VOID) || VoidsteelGear.builtin(s, ChipType.QUARRY));
     }
@@ -190,6 +191,13 @@ public class ChipPanelScreen extends Screen {
                     : Component.translatable(off ? "ctccore.panel.gather_btn_off" : "ctccore.panel.gather_btn_on");
             x = button(g, x, y, label, off ? 0xFFD0402F : 0xFF3FB950, () -> send(slot, ChipPanel.GATHERING, 0),
                     Component.translatable("ctccore.panel.gather_tip"));
+        }
+        if (ChipPanel.wideDig(s)) {   // 2.9.1: the Steel / Tungsten wide digging on its own
+            boolean off = Boolean.TRUE.equals(s.get(CtcCore.WIDE_OFF.get()));
+            String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).getPath();
+            String what = id.equals("tungsten_pickaxe") ? "3 deep" : "1x2";
+            x = button(g, x, y, Component.literal(what + (off ? " OFF" : " ON")), off ? 0xFFD0402F : 0xFF3FB950, () -> send(slot, ChipPanel.WIDE, 0),
+                    Component.translatable("ctccore.panel.wide_tip"));
         }
         int q = Chips.rawLevel(s, ChipType.QUARRY);
         if (q > 0) {
@@ -407,7 +415,7 @@ public class ChipPanelScreen extends Screen {
         x = left + 18 + font.width("★ " + sh) + 6;
         for (Mastery.Overflow o : Mastery.Overflow.values()) {
             int r = Mastery.overRank(s, o), cost = Mastery.overCost(r);
-            boolean maxed = o == Mastery.Overflow.DURABILITY && r >= 50;
+            boolean maxed = o == Mastery.Overflow.DURABILITY && r >= 50 || o == Mastery.Overflow.FORTUNE && r >= Mastery.FORTUNE_MAX;
             boolean can = ov && !maxed && sh >= cost;
             final int ord = o.ordinal();
             x = pill(g, x, y, Component.translatable("ctccore.overflow." + o.id).getString() + " " + r, 0, 0, !ov ? P_LOCKED : maxed ? P_MAX : can ? P_BUY : P_OPEN,

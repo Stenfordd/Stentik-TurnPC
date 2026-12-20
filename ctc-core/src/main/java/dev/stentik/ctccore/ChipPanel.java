@@ -27,7 +27,7 @@ public final class ChipPanel {
             EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND };
     public static final int TOGGLE_CHIP = 0, QUARRY_SIZE = 1, SILK = 2, GATHERING = 3;
     /** 2.7 Mastery tab: buy a perk rank (arg = perk), take the points back, switch a setting (arg = FLAGS index), Chip Focus (arg = chip, -1 none). */
-    public static final int PERK = 4, RESPEC = 5, FLAG = 6, FOCUS = 7, OVERFLOW = 8, AWAKEN = 9, PROSPECT = 10;
+    public static final int PERK = 4, RESPEC = 5, FLAG = 6, FOCUS = 7, OVERFLOW = 8, AWAKEN = 9, PROSPECT = 10, WIDE = 11;
     public static final String[] FLAGS = { "heat_off", "quarry_all" };
 
     private ChipPanel() {
@@ -56,6 +56,7 @@ public final class ChipPanel {
                 case QUARRY_SIZE -> quarry(gear, a.arg());
                 case SILK -> silk(gear);
                 case GATHERING -> gathering(gear);
+                case WIDE -> wide(gear);
                 case PERK -> a.arg() >= 0 && a.arg() < Mastery.Perk.values().length ? Mastery.buy(gear, Mastery.Perk.values()[a.arg()]) : null;
                 case RESPEC -> Mastery.respec(p, gear);
                 case FLAG -> a.arg() >= 0 && a.arg() < FLAGS.length ? Mastery.toggle(gear, FLAGS[a.arg()]) : null;
@@ -109,6 +110,20 @@ public final class ChipPanel {
         if (off) gear.set(CtcCore.CHIPS_OFF.get(), true);
         else gear.remove(CtcCore.CHIPS_OFF.get());
         return Component.translatable(off ? "ctccore.panel.gather_off" : "ctccore.panel.gather_on").withStyle(off ? ChatFormatting.RED : ChatFormatting.GREEN);
+    }
+
+    /** 2.9.1: Steel pickaxe / shovel / axe and Tungsten pickaxe: their wide digging on its own. */
+    public static boolean wideDig(ItemStack gear) {
+        String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(gear.getItem()).toString();
+        return id.equals("ctccore:steel_pickaxe") || id.equals("ctccore:steel_shovel") || id.equals("ctccore:steel_axe") || id.equals("ctccore:tungsten_pickaxe");
+    }
+
+    private static Component wide(ItemStack gear) {
+        if (!wideDig(gear)) return null;
+        boolean off = !Boolean.TRUE.equals(gear.get(CtcCore.WIDE_OFF.get()));
+        if (off) gear.set(CtcCore.WIDE_OFF.get(), true);
+        else gear.remove(CtcCore.WIDE_OFF.get());
+        return Component.translatable(off ? "ctccore.panel.wide_off" : "ctccore.panel.wide_on").withStyle(off ? ChatFormatting.RED : ChatFormatting.GREEN);
     }
 
     /** Whether the gear has the gathering / smelting / wide-dig switch. */

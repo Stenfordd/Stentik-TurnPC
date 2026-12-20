@@ -16,11 +16,11 @@ w(D + 'ctccore/loot_table/chests/extra_early.json', {"type": "minecraft:chest", 
     {"rolls": {"type": "minecraft:uniform", "min": 1, "max": 2}, "entries": [
         it("create:andesite_alloy", 20, 4, 12), it("create:cogwheel", 10, 2, 6), it("create:shaft", 10, 4, 12), it("create:brass_ingot", 8, 2, 6),
         it("create:zinc_ingot", 10, 2, 8), it("ctccore:copper_chip", 6), it("ctccore:iron_chip", 4), it("ctccore:kinetic_chip", 3),
-        it("ctccore:lumber_chip", 3), it("ctccore:vein_chip", 3), it("create:precision_mechanism", 2), {"type": "minecraft:empty", "weight": 25}]}]})
+        it("ctccore:terra_chip", 3), it("create:precision_mechanism", 2), {"type": "minecraft:empty", "weight": 25}]}]})
 w(D + 'ctccore/loot_table/chests/extra_late.json', {"type": "minecraft:chest", "pools": [
     {"rolls": {"type": "minecraft:uniform", "min": 1, "max": 3}, "entries": [
         it("create:precision_mechanism", 12, 1, 3), it("create:brass_ingot", 12, 4, 10), it("ctccore:blank_chip", 10, 1, 3),
-        it("ctccore:ember_chip", 5), it("ctccore:terra_chip", 5), it("ctccore:kinetic_chip", 5), it("ctccore:harvest_chip", 4),
+        it("ctccore:ember_chip", 5), it("ctccore:terra_chip", 5), it("ctccore:kinetic_chip", 5),
         it("ctccore:chip_socket", 2), {"type": "minecraft:empty", "weight": 20}]},
     {"rolls": 1, "conditions": [{"condition": "neoforge:loot_table_id", "loot_table_id": "minecraft:chests/end_city_treasure"}],
      "entries": [it("ctccore:voidforge_template", 1), {"type": "minecraft:empty", "weight": 6}]}]})

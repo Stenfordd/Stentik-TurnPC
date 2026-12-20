@@ -12,6 +12,15 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public class DashClient {
     private static boolean released;
     private static int used;
+    private static long lastDash = -10_000;
+    private static int lastCd = 1;
+
+    /** 2.9.1: how far the Kinetic boots' dash has charged again (0..1), for the bar in place of the XP bar. */
+    public static float charge() {
+        var p = Minecraft.getInstance().player;
+        if (p == null) return 1;
+        return Math.min(1f, (p.level().getGameTime() - lastDash) / (float) lastCd);
+    }
 
     @SubscribeEvent
     public static void tick(ClientTickEvent.Post event) {
@@ -30,6 +39,11 @@ public class DashClient {
         }
         int lvl = Chips.worn(player, net.minecraft.world.entity.EquipmentSlot.FEET, ChipType.KINETIC);
         if (released && used < (lvl >= 3 ? 2 : 1) && lvl > 0) {
+            long now = player.level().getGameTime();
+            if (used == 0 && now - lastDash >= lastCd) {   // a fresh dash starts the charge bar
+                lastDash = now;
+                lastCd = Combos.dashCooldown(player, DashPayload.cooldown(lvl));
+            }
             used++;
             released = false;   // the second dash needs another press
             PacketDistributor.sendToServer(DashPayload.INSTANCE);

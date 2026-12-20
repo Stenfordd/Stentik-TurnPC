@@ -1,18 +1,27 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
   "category": "equipment",
   "pattern": [
-    "XXX",
-    "X X",
-    "X X"
+    "XXXX",
+    "XsPX",
+    "X  X",
+    "X  X"
   ],
   "key": {
     "X": {
       "tag": "c:ingots/titanium"
+    },
+    "s": {
+      "item": "northstar:titanium_sheet"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
     }
   },
   "result": {
     "id": "ctccore:titanium_leggings",
     "count": 1
-  }
+  },
+  "show_notification": true
 }

@@ -132,6 +132,9 @@ public class CtcCore {
             () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
     public static final Supplier<DataComponentType<Boolean>> CHIPS_OFF = COMPONENTS.register("chips_off",
             () -> DataComponentType.<Boolean>builder().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
+    /** 2.9.1: the Steel / Tungsten wide digging (1x2, 3 deep) switched off on its own in the Chip panel. */
+    public static final Supplier<DataComponentType<Boolean>> WIDE_OFF = COMPONENTS.register("wide_off",
+            () -> DataComponentType.<Boolean>builder().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
 
     /** VoidSteel pickaxe: which built-in gathering mode is on (0 = Vein + Quarry, 1 = Vein, 2 = Quarry). */
     public static final Supplier<DataComponentType<Integer>> TOOL_MODE = COMPONENTS.register("tool_mode",
@@ -161,6 +164,9 @@ public class CtcCore {
             EFFECTS.register("overheated", () -> new BossChips.Fx(net.minecraft.world.effect.MobEffectCategory.HARMFUL, 0xC8352A));
 
     /** 2.8 Relic chips (only from Seismic Drill crates): on a chip item, and on gear the list of chips that went in as Relics (+1 level, up to V). */
+    /** 2.9.2: armor lined with lead at the Research Station (25% radiation resistance). */
+    public static final Supplier<DataComponentType<Boolean>> LEAD_LINED = COMPONENTS.register("lead_lined",
+            () -> DataComponentType.<Boolean>builder().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
     public static final Supplier<DataComponentType<Boolean>> RELIC = COMPONENTS.register("relic",
             () -> DataComponentType.<Boolean>builder().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
     public static final Supplier<DataComponentType<List<String>>> RELIC_CHIPS = COMPONENTS.register("relic_chips",

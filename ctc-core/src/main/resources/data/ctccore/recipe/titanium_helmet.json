@@ -1,17 +1,26 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
   "category": "equipment",
   "pattern": [
-    "XXX",
-    "X X"
+    " XX ",
+    "XsPX",
+    "X  X"
   ],
   "key": {
     "X": {
       "tag": "c:ingots/titanium"
+    },
+    "s": {
+      "item": "northstar:titanium_sheet"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
     }
   },
   "result": {
     "id": "ctccore:titanium_helmet",
     "count": 1
-  }
+  },
+  "show_notification": true
 }

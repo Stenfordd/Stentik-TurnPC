@@ -130,6 +130,9 @@ public class StationScreen extends AbstractContainerScreen<StationMenu> {
                             ResearchStationBlockEntity.transferSockets(from, gearStack), String.format("%,d", ResearchStationBlockEntity.TRANSFER_ENERGY))); colors.add(GOLD);
                     lines.add(Component.translatable("ctccore.station.transfer_warn")); colors.add(BAD);
                 }
+                if (LeadLining.is(menu.chip()) && LeadLining.fits(gearStack) && !LeadLining.lined(gearStack)) {
+                    lines.add(Component.translatable("ctccore.station.lining")); colors.add(GOOD);
+                }
                 int socketTier = Materials.socketTier(menu.chip());
                 if (socketTier > 0) {
                     int have = Gear.sockets(gearStack), max = Gear.maxSockets(gearStack);
@@ -154,15 +157,51 @@ public class StationScreen extends AbstractContainerScreen<StationMenu> {
             lines.add(Component.translatable("ctccore.station.status." + status));
             colors.add(status == ResearchStationBlockEntity.OK || status == ResearchStationBlockEntity.WORKING ? GOOD : BAD);
         }
+        // 2.9.3: long chip texts used to run out of the plate. The status line stays pinned at the bottom,
+        // everything above it is clipped to the plate and scrolls with the mouse wheel.
+        int width = (int) ((INFO_W - 6) / 0.75f);
+        int last = lines.size() - 1;
+        int statusH = last >= 0 ? font.wordWrapHeight(lines.get(last), width) : 0;
+        int viewH = (int) ((INFO_H - 6) / 0.75f) - statusH - 2;
+        int total = 0;
+        for (int i = 0; i < last; i++) total += font.wordWrapHeight(lines.get(i), width) + 1;
+        maxScroll = Math.max(0, total - viewH);
+        scroll = Math.min(scroll, maxScroll);
         g.pose().pushPose();
         g.pose().translate(INFO_X + 3, INFO_Y + 3, 0);
         g.pose().scale(0.75f, 0.75f, 1f);
-        int y = 0, width = (int) ((INFO_W - 6) / 0.75f);
-        for (int i = 0; i < lines.size() && y < 70; i++) {
-            g.drawWordWrap(font, lines.get(i), 0, y, width, colors.get(i));
-            y += font.wordWrapHeight(lines.get(i), width) + 1;
+        int y = -scroll;
+        for (int i = 0; i < last; i++) {   // only whole rows that fit in the view are drawn
+            for (var row : font.split(lines.get(i), width)) {
+                if (y >= 0 && y + font.lineHeight <= viewH) g.drawString(font, row, 0, y, colors.get(i), false);
+                y += font.lineHeight;
+            }
+            y += 1;
         }
         g.pose().popPose();
+        if (last >= 0) {
+            g.pose().pushPose();
+            g.pose().translate(INFO_X + 3, INFO_Y + INFO_H - 3 - statusH * 0.75f, 0);
+            g.pose().scale(0.75f, 0.75f, 1f);
+            g.drawWordWrap(font, lines.get(last), 0, 0, width, colors.get(last));
+            g.pose().popPose();
+        }
+        if (maxScroll > 0) {   // small scroll hint on the right edge
+            int barH = Math.max(6, (int) ((INFO_H - 10) * (viewH / (float) (viewH + maxScroll))));
+            int barY = INFO_Y + 2 + (int) ((INFO_H - 10 - barH) * (scroll / (float) maxScroll));
+            g.fill(INFO_X + INFO_W - 2, barY, INFO_X + INFO_W - 1, barY + barH, 0xAAE0C070);
+        }
+    }
+
+    private int scroll, maxScroll;
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (mouseX >= leftPos + INFO_X && mouseX < leftPos + INFO_X + INFO_W && mouseY >= topPos + INFO_Y && mouseY < topPos + INFO_Y + INFO_H) {
+            scroll = Math.max(0, Math.min(maxScroll, scroll - (int) (scrollY * 9)));
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     @Override
@@ -172,7 +211,8 @@ public class StationScreen extends AbstractContainerScreen<StationMenu> {
         arrow.visible = menu.chip().getItem() instanceof AmplifierItem || extract;
         arrow.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable(extract ? "ctccore.station.extract_target" : "ctccore.station.target")));
         button.setMessage(Component.translatable(extract ? "ctccore.station.extract_btn" : arrow.visible ? "ctccore.station.amplify"
-                : ResearchStationBlockEntity.donor(menu.chip()) ? "ctccore.station.transfer_btn" : "ctccore.station.implant"));
+                : ResearchStationBlockEntity.donor(menu.chip()) ? "ctccore.station.transfer_btn"
+                : LeadLining.is(menu.chip()) ? "ctccore.station.lining_btn" : "ctccore.station.implant"));
         super.render(g, mouseX, mouseY, partialTick);
         renderTooltip(g, mouseX, mouseY);
         if (mouseX >= leftPos + 8 && mouseX < leftPos + 18 && mouseY >= topPos + 19 && mouseY < topPos + 93) {

@@ -496,7 +496,7 @@ public final class Combos {
     }
 
     /** Kinetic + Void: +1 s dash cooldown. */
-    static int dashCooldown(ServerPlayer p, int base) {
+    static int dashCooldown(Player p, int base) {
         return armor(p, ChipType.KINETIC, ChipType.VOID) ? base + 20 : base;
     }
 

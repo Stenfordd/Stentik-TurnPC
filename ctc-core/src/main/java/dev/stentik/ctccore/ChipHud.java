@@ -64,6 +64,37 @@ public final class ChipHud {
             g.fill(g.guiWidth() / 2 - tw / 2 - 2, ty - 1, g.guiWidth() / 2 + tw / 2 + 2, ty + 8, 0xC0000000);
             g.drawCenteredString(mc.font, t, g.guiWidth() / 2, ty, col);
         }
+        // 2.9.1 Kinetic boots: the dash charges up again in place of the XP bar (blue)
+        float dash = DashClient.charge();
+        boolean dashBar = oc == null && oh == null && dash < 1 && Chips.worn(p, EquipmentSlot.FEET, ChipType.KINETIC) > 0;
+        if (dashBar) {
+            int fill = Math.round(182 * dash);
+            g.fill(x, y, x + 182, y + 5, 0xFF0A1A2A);
+            g.fill(x, y, x + fill, y + 5, 0xFF3F9FE0);
+            g.fill(x, y, x + fill, y + 1, 0xFF9FD8FF);
+            String t = "Dash";
+            int tw = mc.font.width(t), ty = y - 7;
+            g.fill(g.guiWidth() / 2 - tw / 2 - 2, ty - 1, g.guiWidth() / 2 + tw / 2 + 2, ty + 8, 0xC0000000);
+            g.drawCenteredString(mc.font, t, g.guiWidth() / 2, ty, 0xFF7FC8FF);
+        }
+        // 2.9.1 Kinetic: Momentum charges up in place of the XP bar (blue) towards the next Ore Rip, full and bright from Ore Rip III
+        long[] km = dev.stentik.ctccore.client.ChipHud.charge("kinetic|Momentum");
+        if (!dashBar && oc == null && oh == null && km != null && ChipType.has(p.getMainHandItem(), ChipType.KINETIC)
+                && System.currentTimeMillis() - km[3] < 2500) {
+            int m = (int) km[0];
+            int[] steps = { 0, Kinetic.RIP_1, Kinetic.RIP_2, Kinetic.RIP_3 };
+            int r = Kinetic.rip(m);
+            float part = r >= 3 ? 1 : (m - steps[r]) / (float) (steps[r + 1] - steps[r]);
+            int fill = Math.round(182 * Math.max(0, Math.min(1, part)));
+            int col = r >= 3 ? 0xFF7FE8FF : 0xFF3F9FE0, light = r >= 3 ? 0xFFE0FAFF : 0xFF9FD8FF;
+            g.fill(x, y, x + 182, y + 5, 0xFF0A1A2A);
+            g.fill(x, y, x + fill, y + 5, col);
+            g.fill(x, y, x + fill, y + 1, light);
+            String t = r == 0 ? m + "/" + Kinetic.RIP_1 : "Ore Rip " + Chips.ROMAN[r] + (r < 3 ? "  " + m + "/" + steps[r + 1] : "  " + m);
+            int tw = mc.font.width(t), ty = y - 7;
+            g.fill(g.guiWidth() / 2 - tw / 2 - 2, ty - 1, g.guiWidth() / 2 + tw / 2 + 2, ty + 8, 0xC0000000);
+            g.drawCenteredString(mc.font, t, g.guiWidth() / 2, ty, col);
+        }
         if (rootTicks > 0) {
             int grow = Math.min(20, rootTicks);   // roots grow in over the first second
             for (int i = 0; i < 182; i += 6) {

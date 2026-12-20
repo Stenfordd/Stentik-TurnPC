@@ -1,0 +1,26 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "pattern": [
+    "LYL",
+    "ZLZ",
+    "LYL"
+  ],
+  "key": {
+    "L": {
+      "tag": "c:ingots/lead"
+    },
+    "Y": {
+      "tag": "c:ingots/brass"
+    },
+    "Z": {
+      "item": "createnuclear:graphite_rod"
+    }
+  },
+  "result": {
+    "id": "ctccore:lead_lining",
+    "count": 1
+  },
+  "show_notification": true
+}

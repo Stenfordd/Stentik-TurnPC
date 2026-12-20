@@ -376,7 +376,7 @@ public final class Chips22 {
         if (digging || !(event.getPlayer() instanceof ServerPlayer p) || p.isShiftKeyDown() || p.isCreative()) return;
         ItemStack tool = p.getMainHandItem();
         String t = id(tool);
-        if (GatherEvents.off(tool) || GatherEvents.busy()) return;
+        if (GatherEvents.off(tool) || GatherEvents.busy() || Boolean.TRUE.equals(tool.get(CtcCore.WIDE_OFF.get()))) return;
         // 2.6: a working Quarry Chip already digs the area, Steel/Tungsten wide digging steps aside (switch Quarry off in the Chip panel to get it back)
         if (VoidsteelGear.active(tool, ChipType.QUARRY) && !p.isShiftKeyDown()) return;
         BlockPos pos = event.getPos();

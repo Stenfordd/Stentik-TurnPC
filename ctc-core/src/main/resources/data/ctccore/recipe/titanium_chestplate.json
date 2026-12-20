@@ -1,18 +1,27 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
   "category": "equipment",
   "pattern": [
-    "X X",
-    "XXX",
-    "XXX"
+    "X  X",
+    "XssX",
+    "XPsX",
+    "XXXX"
   ],
   "key": {
     "X": {
       "tag": "c:ingots/titanium"
+    },
+    "s": {
+      "item": "northstar:titanium_sheet"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
     }
   },
   "result": {
     "id": "ctccore:titanium_chestplate",
     "count": 1
-  }
+  },
+  "show_notification": true
 }

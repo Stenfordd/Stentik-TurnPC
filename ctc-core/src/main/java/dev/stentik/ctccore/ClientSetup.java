@@ -226,6 +226,9 @@ public class ClientSetup {
 
         @SubscribeEvent
         public static void tooltip(ItemTooltipEvent event) {
+            if (LeadLining.is(event.getItemStack())) event.getToolTip().add(Component.translatable("item.ctccore.lead_lining.desc").withStyle(ChatFormatting.GRAY));
+            if (LeadLining.lined(event.getItemStack()) && !event.getToolTip().isEmpty())   // 2.9.2, in both tooltip modes
+                event.getToolTip().add(1, Component.translatable("ctccore.lead_lined").withStyle(s -> s.withColor(0x8A8AB8)));
             List<ChipType> chips = ChipType.of(event.getItemStack());
             String path = VoidsteelGear.path(event.getItemStack());
             if (Gear.of(event.getItemStack()) != Gear.NONE && !dev.stentik.ctccore.client.CompactTips.detailed()) {

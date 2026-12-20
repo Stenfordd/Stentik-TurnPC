@@ -45,8 +45,8 @@ public final class PanelButton {
         var g = event.getGuiGraphics();
         int x = x(s), y = y(s);
         boolean hover = over(s, event.getMouseX(), event.getMouseY());
-        g.fill(x, y, x + SIZE, y + SIZE, hover ? 0xFFE8C860 : 0xFF5A5A6A);
-        g.fill(x + 1, y + 1, x + SIZE - 1, y + SIZE - 1, 0xFF262630);
+        g.fill(x, y, x + SIZE, y + SIZE, hover ? 0xFFE8C860 : 0xFFAD722C);   // 2.9.3: brass rim like the rest of the screen
+        g.fill(x + 1, y + 1, x + SIZE - 1, y + SIZE - 1, 0xFF14131A);
         g.pose().pushPose();
         g.pose().translate(x - 1, y - 1, 0);
         g.pose().scale(SIZE / 16f + 0.01f, SIZE / 16f + 0.01f, 1);

@@ -19,12 +19,13 @@ public class ChipItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         if (relic(stack)) lines.add(Component.literal("Relic: +1 level in the gear it goes into (up to V)").withStyle(ChatFormatting.GOLD));
-        lines.add(Component.translatable(type.basic() ? "ctccore.chip.hint_basic" : "ctccore.chip.hint").withStyle(ChatFormatting.DARK_GRAY));
-        if (type == ChipType.LUMBER || type == ChipType.VEIN || type == ChipType.HARVEST) {
-            String g = type == ChipType.LUMBER ? "weapon" : "tool";
-            lines.add(Component.translatable("ctccore.chip." + type.id + "." + g).withStyle(s -> s.withColor(type.color)));
+        if (type.legacy()) {   // 2.9.2: old chip, no recipe; implanted it goes in as a Terra Chip
+            lines.add(Component.translatable("ctccore.chip.legacy").withStyle(ChatFormatting.RED));
+            lines.add(Component.translatable("ctccore.chip.legacy_terra").withStyle(s -> s.withColor(ChipType.TERRA.color)));
+            lines.add(Component.translatable("ctccore.chip.hint_basic").withStyle(ChatFormatting.DARK_GRAY));
             return;
         }
+        lines.add(Component.translatable(type.basic() ? "ctccore.chip.hint_basic" : "ctccore.chip.hint").withStyle(ChatFormatting.DARK_GRAY));
         String[] parts = type.leveled() ? new String[] { "weapon", "helmet", "chest", "legs", "boots", "tool" } : new String[] { "weapon", "armor", "tool" };
         for (String part : parts) {
             lines.add(Component.translatable("ctccore.gear." + part).withStyle(ChatFormatting.GRAY)
