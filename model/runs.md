@@ -19,3 +19,10 @@ Add each run he sends, including lost ones. Shares come from the in-game Run log
 - Shares, Both / all stages: Brilliant Behemoth 33.4%, Will-o'-the-wisp 27.7%, Laser Glaive 10.8%, AtG 9.2%, Flurry 7.8%, Molten Perforator 3.0%, Runald's 2.5%, Arrow Rain 2.4%, Kjaro's 1.6%, Missile Drone 1.4%.
 - Boss tab: Behemoth 53.7%, Wisp 16.2%, AtG 10.6%. Mobs tab: Wisp 33.8%, Behemoth 22.7%, Laser Glaive 14.3%.
 - Stack counts not yet given.
+
+## Run 4: Engineer, Monsoon, ended "Gifted with Rebirth"
+- 18 stages, run time 135:55, 0 deaths, 2,222 kills, 615 items, 1.04B own damage plus 341.7M minion damage, level 38. Same three artifact icons as run 2.
+- Shares, Both / all stages: AtG 48.4%, Shatterspleen 34.4%, Ukulele 2.6%, N'kuhana's 2.5%, Brilliant Behemoth 2.4%, Kjaro's 1.8%, Will-o'-the-wisp 1.6%, Runald's 1.6%, Ceremonial Dagger 1.4%, Gasoline 1.0%, Shuriken 0.8%.
+- Boss tab: Shatterspleen 64.9% (210M in 32 hits, max hit 176M), AtG 16.9%, Behemoth 5.5%, Runald's 5.3%. Mobs tab: AtG 58.1%, Shatterspleen 25.0%.
+- Shatterspleen is the surprise: run 2 had 5 stacks and 0.7%. Wiki: explosion 400% (+400%/stack) plus 15% (+15%/stack) of the dying enemy's max health, so it likely scales with enemy HP (Monsoon, late stages) and stacks. The guide's "Core x1" is contradicted by this run.
+- Stack counts not yet given.
