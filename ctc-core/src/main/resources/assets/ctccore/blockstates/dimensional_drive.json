@@ -1,0 +1,1 @@
+{ "variants": { "lit=false": { "model": "ctccore:block/dimensional_drive" }, "lit=true": { "model": "ctccore:block/dimensional_drive_on" } } }

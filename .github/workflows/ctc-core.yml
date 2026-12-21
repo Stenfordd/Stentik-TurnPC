@@ -41,6 +41,18 @@ jobs:
           # GeckoLib (2.8 3D armor), the same version as in the pack, compile only
           url=$(curl -fsSL 'https://api.modrinth.com/v2/project/geckolib/version?loaders=%5B%22neoforge%22%5D&game_versions=%5B%221.21.1%22%5D' | jq -r '[.[].files[] | select(.filename == "geckolib-neoforge-1.21.1-4.9.3.jar")][0].url')
           curl -fsSL "$url" -o ctc-core/libs/geckolib.jar
+      - name: Sable (ships), the exact versions of the pack
+        run: |
+          get() { url=$(curl -fsSL "https://api.modrinth.com/v2/project/$1/version?loaders=%5B%22neoforge%22%5D&game_versions=%5B%221.21.1%22%5D" | jq -r --arg f "$2" '[.[].files[] | select(.filename == $f)][0].url'); curl -fsSL "$url" -o "$3"; }
+          mkdir -p ship-mods tmp-sable
+          get sable sable-neoforge-1.21.1-2.0.6.jar ship-mods/sable.jar
+          get create create-1.21.1-6.0.10.jar ship-mods/create.jar
+          get create-aeronautics create-aeronautics-bundled-1.21.1-1.3.2.jar ship-mods/aeronautics.jar
+          get northstar-redux Northstar-0.6.6+1.21.1.jar ship-mods/northstar.jar
+          cp ship-mods/sable.jar ctc-core/libs/sable.jar
+          unzip -j -o ship-mods/sable.jar 'META-INF/jarjar/*.jar' -d tmp-sable
+          mv tmp-sable/sable-companion-*.jar ctc-core/libs/sable-companion.jar
+          mv tmp-sable/veil-*.jar ctc-core/libs/veil.jar
       - name: Check event subscribers (client classes are not loaded by the boot test)
         working-directory: ctc-core
         run: |
@@ -66,6 +78,15 @@ jobs:
           timeout 900 gradle runServer --no-daemon 2>&1 | tee boot.log | grep -E "CTC BOOT|ERROR|Exception|Mixin" | head -80 || true
           grep -q "CTC BOOT OK" boot.log || (echo "Server did not boot with the mod" && tail -80 boot.log && exit 1)
           # recipes that use items of other mods (Create, Northstar...) fail here on purpose: those mods are not in the test server
+      - name: Ship test (a small ship flies to the Moon and back)
+        working-directory: ctc-core
+        run: |
+          rm -rf run && mkdir -p run/mods && echo "eula=true" > run/eula.txt
+          printf 'level-type=minecraft\\:flat\nmax-tick-time=-1\n' > run/server.properties
+          cp libs/geckolib.jar ../ship-mods/*.jar run/mods/
+          timeout 1200 gradle runServer -PshipTest=1 -PneoVersion=21.1.264 --no-daemon > ship.log 2>&1 || true
+          grep -E "shiptest|ctccore/ships|CTC SHIP|Exception|Caused by|^\s+at dev\.(stentik|ryanhcode)" ship.log | head -80
+          grep -q "CTC SHIP OK" ship.log || (tail -60 ship.log && exit 1)
       - name: Uložit jar
         run: |
           mkdir -p download

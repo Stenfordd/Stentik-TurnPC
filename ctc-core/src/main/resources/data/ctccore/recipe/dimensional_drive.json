@@ -1,0 +1,16 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "pattern": ["VTITV", "TCMCT", "IMLMI", "TCMCT", "VTITV"],
+  "key": {
+    "V": { "item": "ctc:voidsteel_ingot" },
+    "I": { "item": "cataclysm:ignitium_ingot" },
+    "T": { "tag": "c:plates/titanium" },
+    "C": { "item": "northstar:circuit" },
+    "M": { "item": "northstar:hardened_precision_mechanism" },
+    "L": { "item": "northstar:targeting_computer" }
+  },
+  "result": { "id": "ctccore:dimensional_drive", "count": 1 },
+  "show_notification": true
+}

@@ -1,0 +1,1 @@
+{ "parent": "minecraft:block/cube_column", "textures": { "side": "ctccore:block/dimensional_drive_side", "end": "ctccore:block/dimensional_drive_top" } }

@@ -259,6 +259,8 @@ public class CtcCore {
         WildsScar.FEATURES.register(modBus);
         dev.stentik.ctccore.sky.SkyWorld.init(modBus);   // 3.0 Sky dimension
         dev.stentik.ctccore.sky.SkyItems.init();
+        dev.stentik.ctccore.drive.DriveBlock.init();   // 3.1 Dimensional Drive
+        if (System.getenv("CTC_CI_SHIP") != null) dev.stentik.ctccore.drive.ShipSelfTest.start();
         modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e) -> e.enqueueWork(() -> { if (Seismic.CREATE) { CreateMachines.stress(); GateWinch.stress(); SchematicNbt.register(); } }));
         modBus.addListener(CtcCore::registerPayloads);
         modBus.addListener(CtcCore::registerCapabilities);
@@ -267,7 +269,7 @@ public class CtcCore {
         modBus.addListener((net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent e) ->
                 e.modify(net.minecraft.world.level.block.entity.BlockEntityType.HOPPER, ELECTRIC_HOPPER.get()));
         modBus.addListener(CtcCore::unbreakableVoidsteel);
-        if (System.getenv("CTC_CI_BOOT") != null) {
+        if (System.getenv("CTC_CI_BOOT") != null && System.getenv("CTC_CI_SHIP") == null) {
             // CI only: the server came up with the mod, recipes and mixins loaded -> say so and shut down
             net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStartedEvent e) -> {
                 try {
