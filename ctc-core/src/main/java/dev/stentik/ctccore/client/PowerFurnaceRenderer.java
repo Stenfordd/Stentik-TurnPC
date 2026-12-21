@@ -24,9 +24,10 @@ import net.minecraft.world.level.block.state.BlockState;
  * blue glow while it cooks, one light per Amplifier. The block itself stays vanilla.
  */
 public class PowerFurnaceRenderer<T extends AbstractFurnaceBlockEntity> implements BlockEntityRenderer<T> {
-    private static final ResourceLocation SIDE = tex("side"), TOP = tex("top"), GLOW = tex("glow");
+    private static final ResourceLocation SIDE = tex("side"), TOP = tex("top"), COIL_ON = tex("coil_on"), COIL_OFF = tex("coil_off");
     private static final ResourceLocation[] FRONT = { tex("front_0"), tex("front_1"), tex("front_2"), tex("front_3") };
     private static final float OUT = 0.004f;
+    private static final int FRAMES = 32;   // both coil textures are strips of 32 pictures under each other
 
     public PowerFurnaceRenderer(BlockEntityRendererProvider.Context ctx) {
     }
@@ -45,7 +46,13 @@ public class PowerFurnaceRenderer<T extends AbstractFurnaceBlockEntity> implemen
         for (Direction d : Direction.Plane.HORIZONTAL) {
             if (hidden(be, d)) continue;
             face(pose, buffers, d == front ? FRONT[Math.min(3, power - 1)] : SIDE, d, OUT, light(be, d));
-            if (d == front && state.getValue(AbstractFurnaceBlock.LIT)) face(pose, buffers, GLOW, d, OUT * 2, LightTexture.FULL_BRIGHT);
+            if (d != front) continue;
+            // the window: a still copper coil with a slow shimmer, or a turning blue one with arcs while it cooks (faster with Amplifiers)
+            boolean lit = state.getValue(AbstractFurnaceBlock.LIT);
+            double time = be.getLevel().getGameTime() % 96_000 + partial;
+            int frame = (int) (time * (lit ? 0.75 + 0.25 * power : 0.4)) % FRAMES;
+            quad(pose, buffers, lit ? COIL_ON : COIL_OFF, d, OUT * 2, lit ? LightTexture.FULL_BRIGHT : light(be, d),
+                    3 / 16f, 9 / 16f, 13 / 16f, 14 / 16f, frame / (float) FRAMES, (frame + 1) / (float) FRAMES);
         }
         if (!hidden(be, Direction.UP)) face(pose, buffers, TOP, Direction.UP, OUT, light(be, Direction.UP));
     }
@@ -61,16 +68,22 @@ public class PowerFurnaceRenderer<T extends AbstractFurnaceBlockEntity> implemen
     }
 
     private static void face(PoseStack pose, MultiBufferSource buffers, ResourceLocation tex, Direction d, float out, int light) {
+        quad(pose, buffers, tex, d, out, light, 0, 0, 1, 1, 0, 1);
+    }
+
+    /** A picture on side d, x and y from the top left corner of the side (0-1), v0-v1 = the part of the texture's height. */
+    private static void quad(PoseStack pose, MultiBufferSource buffers, ResourceLocation tex, Direction d, float out, int light,
+                             float x0, float y0, float x1, float y1, float v0, float v1) {
         pose.pushPose();
         pose.translate(0.5, 0.5, 0.5);
         if (d == Direction.UP) pose.mulPose(Axis.XP.rotationDegrees(-90));
         else pose.mulPose(Axis.YP.rotationDegrees(-d.toYRot()));   // the quad below looks south
         VertexConsumer v = buffers.getBuffer(RenderType.entityCutoutNoCull(tex));
         float z = 0.5f + out;
-        vertex(v, pose, -0.5f, -0.5f, z, 0, 1, light);
-        vertex(v, pose, 0.5f, -0.5f, z, 1, 1, light);
-        vertex(v, pose, 0.5f, 0.5f, z, 1, 0, light);
-        vertex(v, pose, -0.5f, 0.5f, z, 0, 0, light);
+        vertex(v, pose, x0 - 0.5f, 0.5f - y1, z, 0, v1, light);
+        vertex(v, pose, x1 - 0.5f, 0.5f - y1, z, 1, v1, light);
+        vertex(v, pose, x1 - 0.5f, 0.5f - y0, z, 1, v0, light);
+        vertex(v, pose, x0 - 0.5f, 0.5f - y0, z, 0, v0, light);
         pose.popPose();
     }
 
