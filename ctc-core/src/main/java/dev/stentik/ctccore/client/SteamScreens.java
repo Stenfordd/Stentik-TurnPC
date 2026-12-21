@@ -49,6 +49,9 @@ public final class SteamScreens {
             { 0xFFFFBE5A, 0xFFE66E28, 0xFF963C1E },   // smoker
             { 0xFFDCFAFF, 0xFF6EBEFF, 0xFF325ADC } }; // blast furnace
 
+    private static final int[] POWER_FLAME = { 0xFFDCFAFF, 0xFF78D2FF, 0xFF2878DC };   // on FE
+    private static final int FE_MAX = 20_000;
+
     private static final String SOPHISTICATED_BASE = "net.p3pp3rf1y.sophisticatedcore.client.gui.StorageScreenBase";
     private static FurnaceInfo.Data info;
     private static Screen infoFor;
@@ -108,10 +111,11 @@ public final class SteamScreens {
         g.pose().pushPose();
         CtcUi.panel(g, left, top, w, h);
         int hw = Math.max(56, font.width(s.getTitle()) + 20);
-        if (k != Kind.INVENTORY) CtcUi.header(g, left + (w - hw) / 2, top + 3, hw, 12);   // the inventory has its own "Crafting" plate
+        if (k != Kind.INVENTORY) CtcUi.header(g, left + (w - hw) / 2, top + (furnace(k) ? 2 : 3), hw, 12);   // the inventory has its own "Crafting" plate
         g.fill(left + 8, top + h - 27, left + w - 8, top + h - 26, LINE);   // between the inventory and the hotbar
 
         int big = -1;   // the output slot gets a larger socket
+        boolean noFuel = false;
         switch (k) {
             case CRAFTING -> {
                 CtcUi.inset(g, left + 25, top + 13, 126, 59);
@@ -123,28 +127,31 @@ public final class SteamScreens {
             }
             case FURNACE, SMOKER, BLAST -> {
                 var m = (AbstractFurnaceMenu) s.getMenu();
-                CtcUi.inset(g, left + 26, top + 13, 120, 59);
-                CtcUi.inset(g, left + 55, top + 35, 18, 17);
-                if (m.isLit()) flame(g, left + 58, top + 37, m.getLitProgress(), FLAMES[k == Kind.SMOKER ? 1 : k == Kind.BLAST ? 2 : 0]);
                 FurnaceInfo.Data d = info(s);
                 boolean powered = d != null && d.power() > 0;
-                CtcUi.bar(g, left + 79, top + 39, 28, 8, m.getBurnProgress(), powered ? 0x78C8FF : 0xFFB040);
-                if (d != null) {
-                    CtcUi.bar(g, left + 79, top + 58, 28, 8, masteryPart(d), 0xE8C860);
-                    if (powered) {
-                        CtcUi.inset(g, left + 7, top + 15, 11, 56);
-                        int fh = Math.round(52 * Math.min(1f, d.energy() / 20_000f));
-                        if (fh > 0) {
-                            g.fill(left + 9, top + 69 - fh, left + 16, top + 69, 0xFFDC2828);
-                            for (int y = top + 69 - fh; y < top + 69; y += 4) g.fill(left + 9, y, left + 16, y + 1, 0xFFFF7864);
+                CtcUi.inset(g, left + 43, top + 15, 103, 57);
+                CtcUi.inset(g, left + 55, top + 35, 18, 17);
+                if (m.isLit()) flame(g, left + 58, top + 37, powered ? 1 : m.getLitProgress(), powered ? POWER_FLAME : FLAMES[k == Kind.SMOKER ? 1 : k == Kind.BLAST ? 2 : 0]);
+                CtcUi.bar(g, left + 79, top + 34, 28, 8, m.getBurnProgress(), powered ? 0x78C8FF : 0xFFB040);
+                if (d != null) CtcUi.bar(g, left + 79, top + 49, 28, 8, masteryPart(d), 0xE8C860);
+                if (powered) {
+                    CtcUi.inset(g, left + 6, top + 15, 15, 56);
+                    int fh = Math.round(40 * Math.min(1f, d.energy() / (float) FE_MAX));
+                    g.fill(left + 9, top + 28, left + 18, top + 69, 0xFF140A0C);
+                    if (fh > 0) {
+                        g.fill(left + 9, top + 69 - fh, left + 18, top + 69, 0xFFDC2828);
+                        for (int y = top + 69 - fh; y < top + 69; y += 4) g.fill(left + 9, y, left + 18, y + 1, 0xFFFF7864);
+                    }
+                    for (int i = 0; i < 3; i++) {
+                        CtcUi.socket(g, left + 150, top + 16 + i * 18, 18, 0);
+                        if (i < d.amps().size()) {
+                            ResourceLocation id = ResourceLocation.tryParse(d.amps().get(i));
+                            if (id != null) g.renderItem(new ItemStack(BuiltInRegistries.ITEM.get(id)), left + 151, top + 17 + i * 18);
                         }
-                        for (int i = 0; i < 3; i++) {
-                            CtcUi.socket(g, left + 150, top + 14 + i * 19, 18, 0);
-                            if (i < d.amps().size()) {
-                                ResourceLocation id = ResourceLocation.tryParse(d.amps().get(i));
-                                if (id != null) g.renderItem(new ItemStack(BuiltInRegistries.ITEM.get(id)), left + 151, top + 15 + i * 19);
-                            }
-                        }
+                    }
+                    if (!s.getMenu().getSlot(1).hasItem()) {   // no fuel needed: a bolt instead of the empty fuel slot
+                        noFuel = true;
+                        bolt(g, left + 56, top + 53);
                     }
                 }
                 big = 2;
@@ -166,7 +173,7 @@ public final class SteamScreens {
         List<Slot> slots = s.getMenu().slots;
         for (int i = 0; i < slots.size(); i++) {
             Slot sl = slots.get(i);
-            if (!sl.isActive()) continue;
+            if (!sl.isActive() || noFuel && i == 1) continue;
             if (i == big) CtcUi.socket(g, left + sl.x - 5, top + sl.y - 5, 26, 0);
             else CtcUi.socket(g, left + sl.x - 1, top + sl.y - 1, 18, 0);
         }
@@ -178,8 +185,8 @@ public final class SteamScreens {
 
     // ------------------------------------------------------------------ Sophisticated Storage (frame only)
 
-    private static java.lang.reflect.Field scrollField, countField;
-    private static java.lang.reflect.Method slotBgMethod;
+    private static java.lang.reflect.Field scrollField, countField, searchField;
+    private static java.lang.reflect.Method slotBgMethod, searchOpen, titleRoom;
     private static boolean sophisticatedBroken;
 
     /**
@@ -201,6 +208,12 @@ public final class SteamScreens {
                 countField = base.getDeclaredField("visibleSlotsCount");
                 countField.setAccessible(true);
                 slotBgMethod = base.getMethod("drawSlotBg", GuiGraphics.class, int.class);
+                searchField = base.getDeclaredField("searchBox");
+                searchField.setAccessible(true);
+                searchOpen = searchField.getType().getDeclaredMethod("isExpandedOrFocused");
+                searchOpen.setAccessible(true);
+                titleRoom = base.getDeclaredMethod("getTitleMaxWidth");
+                titleRoom.setAccessible(true);
             }
             if (scrollField.get(s) != null) return;
             int left = s.getGuiLeft(), top = s.getGuiTop(), w = s.getXSize(), h = s.getYSize();
@@ -245,7 +258,16 @@ public final class SteamScreens {
         Font font = Minecraft.getInstance().font;
         GuiGraphics g = event.getGuiGraphics();
         int w = s.getXSize(), h = s.getYSize();
-        String title = font.plainSubstrByWidth(s.getTitle().getString(), w - 40);
+        int room = w - 40;
+        try {   // 3.0.1: an open search box lies over the title; our plate hid the first letters typed into it
+            Object box = searchField.get(s);
+            if (box != null && (Boolean) searchOpen.invoke(box)) return;
+            room = Math.max(0, Math.min(room, (Integer) titleRoom.invoke(s)));
+        } catch (Throwable e) {
+            return;   // better no plate than one over their search box
+        }
+        String title = font.plainSubstrByWidth(s.getTitle().getString(), room);
+        if (title.isEmpty()) return;
         g.pose().pushPose();
         g.pose().translate(0, 0, 50);
         CtcUi.header(g, 4, 3, font.width(title) + 10, 12);
@@ -270,6 +292,17 @@ public final class SteamScreens {
         }
     }
 
+    /** 3.0.1: a blue lightning bolt, 16x16, where a powered furnace would have its fuel. */
+    private static void bolt(GuiGraphics g, int x, int y) {
+        String[] px = { ".....xxxx", "....xxxx.", "...xxxx..", "..xxxx...", ".xxxxxxx.", "xxxxxxx..", "...xxx...", "..xxx....", "..xx.....", ".xx......", ".x......." };
+        for (int r = 0; r < px.length; r++)
+            for (int c = 0; c < px[r].length(); c++)
+                if (px[r].charAt(c) == 'x') {
+                    g.fill(x + 4 + c, y + 4 + r, x + 5 + c, y + 5 + r, 0xFF10243C);
+                    g.fill(x + 3 + c, y + 3 + r, x + 4 + c, y + 4 + r, r < 5 ? 0xFFC8F0FF : 0xFF6EBEFF);
+                }
+    }
+
     /** A small brass cog, just for looks. */
     private static void gear(GuiGraphics g, int cx, int cy, int r) {
         int c = 0xFF8C6428;
@@ -287,15 +320,29 @@ public final class SteamScreens {
         if (k == Kind.NONE || k == Kind.SOPHISTICATED || k == Kind.INVENTORY) return false;
         Font font = Minecraft.getInstance().font;
         int w = s.getXSize(), h = s.getYSize();
-        g.drawString(font, s.getTitle(), (w - font.width(s.getTitle())) / 2, 5, TITLE, true);
+        g.drawString(font, s.getTitle(), (w - font.width(s.getTitle())) / 2, furnace(k) ? 4 : 5, TITLE, true);
         g.drawString(font, Component.translatable("container.inventory"), 8, h - 94, LABEL, true);
         FurnaceInfo.Data d = info(s);
         if (furnace(k) && d != null) {
-            g.drawString(font, "Lv" + Math.max(1, d.level()), 110, 59, LABEL, true);
-            if (d.power() > 1) g.drawString(font, "x" + d.power(), 86, 28, 0xFF96D2FF, true);
-            if (d.power() > 0) g.drawString(font, "FE", 7, 5, DIM, true);
+            int l = Math.max(1, d.level());
+            small(g, font, "Lv" + l + (l >= 5 ? " max" : "  " + d.xp() + "/" + FurnaceMastery.LEVELS[l + 1]), 76, 60, 68, LABEL);
+            if (d.power() > 1) g.drawString(font, "x" + d.power(), 86, 22, 0xFF96D2FF, true);
+            if (d.power() > 0) {
+                g.drawString(font, "FE", 8, 18, DIM, true);
+                small(g, font, "Amps", 150, 8, 18, DIM);
+            }
         }
         return true;
+    }
+
+    /** Text shrunk to fit that width. */
+    private static void small(GuiGraphics g, Font font, String text, int x, int y, int width, int color) {
+        float k = Math.min(1f, width / (float) font.width(text));
+        g.pose().pushPose();
+        g.pose().translate(x, y + (1 - k) * 4, 0);
+        g.pose().scale(k, k, 1);
+        g.drawString(font, text, 0, 0, color, true);
+        g.pose().popPose();
     }
 
     // ------------------------------------------------------------------ tooltips for the furnace extras
@@ -307,19 +354,21 @@ public final class SteamScreens {
         if (d == null || !s.getMenu().getCarried().isEmpty()) return;
         int mx = event.getMouseX() - s.getGuiLeft(), my = event.getMouseY() - s.getGuiTop();
         List<Component> tip = new ArrayList<>();
-        if (in(mx, my, 79, 58, 28, 8) || in(mx, my, 108, 57, 20, 11)) {
+        if (in(mx, my, 79, 49, 28, 8) || in(mx, my, 76, 59, 68, 11)) {
             int l = Math.max(1, d.level());
             tip.add(Component.literal("Furnace Mastery Lv" + l).withStyle(ChatFormatting.GOLD));
             tip.add(Component.literal(l >= 5 ? d.xp() + " XP (max)" : d.xp() + " / " + FurnaceMastery.LEVELS[l + 1] + " XP").withStyle(ChatFormatting.GRAY));
-        } else if (d.power() > 0 && in(mx, my, 7, 15, 11, 56)) {
-            tip.add(Component.literal(d.energy() + " / 20000 FE").withStyle(ChatFormatting.RED));
+        } else if (d.power() > 0 && in(mx, my, 6, 15, 15, 56)) {
+            tip.add(Component.literal(String.format(java.util.Locale.ROOT, "%,d / %,d FE", d.energy(), FE_MAX).replace(',', ' ')).withStyle(ChatFormatting.RED));
             tip.add(Component.literal("Uses " + 10 * d.power() + " FE/t while cooking").withStyle(ChatFormatting.GRAY));
-        } else if (d.power() > 0 && in(mx, my, 79, 26, 28, 22)) {
+        } else if (d.power() > 0 && in(mx, my, 79, 20, 28, 22)) {
             tip.add(Component.literal("Powered: cooks x" + d.power()).withStyle(ChatFormatting.AQUA));
-        } else if (d.power() > 0 && in(mx, my, 150, 14, 18, 57)) {
+        } else if (d.power() > 0 && in(mx, my, 150, 7, 18, 63)) {
             tip.add(Component.literal("Amplifiers: " + d.amps().size() + " / 3").withStyle(ChatFormatting.GOLD));
             tip.add(Component.literal("Right-click the furnace with an Amplifier to add one").withStyle(ChatFormatting.GRAY));
         }
+        else if (d.power() > 0 && !s.getMenu().getSlot(1).hasItem() && in(mx, my, 55, 52, 18, 18))
+            tip.add(Component.literal("Runs on FE, no fuel needed").withStyle(ChatFormatting.AQUA));
         if (!tip.isEmpty()) event.getGuiGraphics().renderComponentTooltip(Minecraft.getInstance().font, tip, event.getMouseX(), event.getMouseY());
     }
 

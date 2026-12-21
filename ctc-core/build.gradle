@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.78'
 }
 
-version = "0.30.1"
+version = "0.30.2"
 // 2.8 beta 4
 group = 'dev.stentik.ctccore'
 base { archivesName = 'ctccore' }
@@ -11,7 +11,7 @@ base { archivesName = 'ctccore' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 neoForge {
-    version = '21.1.200'
+    version = findProperty('neoVersion') ?: '21.1.200'   // the ship test needs a newer one (Sable)
     mods {
         ctccore {
             sourceSet sourceSets.main
@@ -23,6 +23,7 @@ neoForge {
             server()
             programArgument '--nogui'
             environment 'CTC_CI_BOOT', '1'
+            if (findProperty('shipTest')) environment 'CTC_CI_SHIP', '1'
         }
     }
 }
@@ -38,6 +39,8 @@ dependencies {
     compileOnly files('libs/flow-math.jar')
     // GeckoLib for the 2.8 3D armor, downloaded by the workflow (in the pack at runtime)
     compileOnly files('libs/geckolib.jar')
+    // Sable (the ships of Create Aeronautics) for the Sky Beacon, compile only
+    compileOnly files('libs/sable.jar', 'libs/sable-companion.jar', 'libs/veil.jar')
 }
 
 tasks.withType(JavaCompile).configureEach {

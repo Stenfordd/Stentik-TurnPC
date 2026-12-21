@@ -17,6 +17,7 @@
   "client": [
     "DragonGlowMixin",
     "JetpackCapeMixin",
+    "FurnaceSmokeMixin",
     "SteamScreenMixin",
     "SophisticatedScreenMixin"
   ]

@@ -259,6 +259,7 @@ public class CtcCore {
         WildsScar.FEATURES.register(modBus);
         dev.stentik.ctccore.sky.SkyWorld.init(modBus);   // 3.0 Sky dimension
         dev.stentik.ctccore.sky.SkyItems.init();
+        if (System.getenv("CTC_CI_SHIP") != null) dev.stentik.ctccore.sky.ShipSelfTest.start();
         modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e) -> e.enqueueWork(() -> { if (Seismic.CREATE) { CreateMachines.stress(); GateWinch.stress(); SchematicNbt.register(); } }));
         modBus.addListener(CtcCore::registerPayloads);
         modBus.addListener(CtcCore::registerCapabilities);
@@ -267,7 +268,7 @@ public class CtcCore {
         modBus.addListener((net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent e) ->
                 e.modify(net.minecraft.world.level.block.entity.BlockEntityType.HOPPER, ELECTRIC_HOPPER.get()));
         modBus.addListener(CtcCore::unbreakableVoidsteel);
-        if (System.getenv("CTC_CI_BOOT") != null) {
+        if (System.getenv("CTC_CI_BOOT") != null && System.getenv("CTC_CI_SHIP") == null) {
             // CI only: the server came up with the mod, recipes and mixins loaded -> say so and shut down
             net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStartedEvent e) -> {
                 try {
@@ -313,6 +314,7 @@ public class CtcCore {
         r.playToClient(Fx.Hud.TYPE, Fx.Hud.CODEC, Fx::handleHud);
         r.playToClient(ChipPanel.OreScan.TYPE, ChipPanel.OreScan.CODEC, ChipPanel::handleOreScan);
         r.playToServer(Mastery.Ability.TYPE, Mastery.Ability.CODEC, Mastery::handleAbility);
+        r.playToClient(PowerLook.Look.TYPE, PowerLook.Look.CODEC, PowerLook::handle);
         r.playToClient(FurnaceInfo.Data.TYPE, FurnaceInfo.Data.CODEC, FurnaceInfo::handle);
     }
 

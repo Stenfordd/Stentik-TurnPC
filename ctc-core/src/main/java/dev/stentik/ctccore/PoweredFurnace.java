@@ -56,6 +56,7 @@ public final class PoweredFurnace {
     public static void tick(Level level, BlockState state, AbstractFurnaceBlockEntity be) {
         int lvl = level(be);
         if (lvl <= 0) return;
+        PowerLook.tick(level, be, lvl);
         ItemStack input = be.getItem(0);
         int cost = COST * lvl;
         if (input.isEmpty() || ElectricHopper.energy(be) < cost) return;
@@ -105,6 +106,7 @@ public final class PoweredFurnace {
         be.setChanged();
         level.invalidateCapabilities(pos);
         int now = level(be);
+        if (level instanceof ServerLevel sl) PowerLook.send(sl, pos, now);
         p.displayClientMessage(Component.literal("Powered furnace: runs on FE" + (now > 1 ? ", cooks x" + now : "") + ". Connect a cable on any side.")
                 .withStyle(ChatFormatting.YELLOW), true);
         level.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.5f, 1.6f);
@@ -118,6 +120,7 @@ public final class PoweredFurnace {
         if (be == null || !furnace(event.getState().getBlock()) || level(be) <= 0) return;
         ServerLevel level = event.getLevel();
         BlockPos pos = event.getPos();
+        PowerLook.send(level, pos, 0);
         event.getDrops().add(new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, new ItemStack(CtcCore.POWER_CHIP.get())));
         for (var t : be.getPersistentData().getList(AMPS, 8)) {
             var item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(t.getAsString()));
