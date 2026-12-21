@@ -25,4 +25,4 @@ Add each run he sends, including lost ones. Shares come from the in-game Run log
 - Shares, Both / all stages: AtG 48.4%, Shatterspleen 34.4%, Ukulele 2.6%, N'kuhana's 2.5%, Brilliant Behemoth 2.4%, Kjaro's 1.8%, Will-o'-the-wisp 1.6%, Runald's 1.6%, Ceremonial Dagger 1.4%, Gasoline 1.0%, Shuriken 0.8%.
 - Boss tab: Shatterspleen 64.9% (210M in 32 hits, max hit 176M), AtG 16.9%, Behemoth 5.5%, Runald's 5.3%. Mobs tab: AtG 58.1%, Shatterspleen 25.0%.
 - Shatterspleen is the surprise: run 2 had 5 stacks and 0.7%. Wiki: explosion 400% (+400%/stack) plus 15% (+15%/stack) of the dying enemy's max health, so it likely scales with enemy HP (Monsoon, late stages) and stacks. The guide's "Core x1" is contradicted by this run.
-- Stack counts not yet given.
+- Stacks (David's answer, my mapping of his list): Shatterspleen 19, AtG 11, Ukulele 10, N'kuhana's 7, Kjaro's 20, Runald's 20, Wisp 10; Behemoth not given. Also Harvester's Scythe 42 (lots of healing, which fed N'kuhana's together with 3 turrets carrying 11 Bustling Fungus). Artifact Command confirmed.
