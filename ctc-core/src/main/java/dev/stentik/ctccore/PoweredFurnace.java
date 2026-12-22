@@ -72,6 +72,18 @@ public final class PoweredFurnace {
         ElectricHopper.setEnergy(be, ElectricHopper.energy(be) - cost);
     }
 
+    /**
+     * 3.1: the block has to show that it burns. The furnace only looks for a change during its own tick, and ours is lit
+     * before that, so on FE it never turned on (no light, no blue coil, no Mastery speed).
+     */
+    public static void light(Level level, BlockPos pos, AbstractFurnaceBlockEntity be) {
+        if (level(be) <= 0) return;
+        BlockState s = level.getBlockState(pos);
+        boolean burns = ((dev.stentik.ctccore.mixin.FurnaceAccessor) be).ctc$litTime() > 0;
+        var lit = net.minecraft.world.level.block.AbstractFurnaceBlock.LIT;
+        if (s.hasProperty(lit) && s.getValue(lit) != burns) level.setBlock(pos, s.setValue(lit, burns), 3);
+    }
+
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void use(PlayerInteractEvent.RightClickBlock event) {
         Level level = event.getLevel();

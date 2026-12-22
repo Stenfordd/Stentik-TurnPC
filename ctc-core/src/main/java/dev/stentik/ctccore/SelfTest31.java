@@ -124,6 +124,18 @@ public final class SelfTest31 {
         BlockState left = l.getBlockState(breach.at(2, breach.floor, 0)), right = l.getBlockState(breach.at(12, breach.floor, 0));
         check(left.is(WallBreach.ASPHALT_EDGE.get()) && left.getValue(WallBreach.Marked.FLIP) != right.getValue(WallBreach.Marked.FLIP), "edge lines not mirrored");
         LOG.info("edge lines {} {}", left, right);
+        // a powered furnace that cooks has to be lit (in the passage, it is loaded)
+        BlockPos fp = breach.at(7, breach.floor + 1, 0);
+        if (l.getBlockState(fp).isAir()) {
+            l.setBlock(fp, Blocks.FURNACE.defaultBlockState(), Block.UPDATE_ALL);
+            var be = (net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity) l.getBlockEntity(fp);
+            be.getPersistentData().putInt("ctcPower", 1);
+            be.setItem(0, new net.minecraft.world.item.ItemStack(Items.RAW_IRON, 4));
+            ElectricHopper.setEnergy(be, 100_000);
+            net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity.serverTick(l, fp, l.getBlockState(fp), be);
+            check(l.getBlockState(fp).getValue(net.minecraft.world.level.block.FurnaceBlock.LIT), "a furnace on FE does not light up");
+            l.removeBlock(fp, false);
+        }
         check(WallWorks.protectedSpot(l, breach.at(30, breach.floor, -20)), "building allowed next to the passage");
         return true;
     }
