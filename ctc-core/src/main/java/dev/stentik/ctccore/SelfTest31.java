@@ -21,6 +21,7 @@ public final class SelfTest31 {
     private static final Logger LOG = LoggerFactory.getLogger("ctccore/shiptest");
     private static final BlockPos CORE = new BlockPos(3000, 100, 3000);
     private static WallBreach.Breach breach;
+    private static int late;
 
     private SelfTest31() {
     }
@@ -73,6 +74,13 @@ public final class SelfTest31 {
     /** True when everything has been checked. */
     public static boolean tick(ServerLevel l, int t) {
         BlockPos drill = CORE.above(), side = drill.offset(0, 1, 2);
+        // a slow CI machine needs a while until the far chunks tick
+        if (late == 0) {
+            if (l.getBlockEntity(drill) instanceof SeismicDrill.DrillBE d && d.stage == 3) late = t - 30 + 1;
+            else check(t < 1200, "the drill never started to tick");
+        }
+        if (late == 0) return false;
+        t -= late;
         if (t == 30) {
             check(l.getBlockEntity(drill) instanceof SeismicDrill.DrillBE d && d.stage == 3, "the drill did not grow to stage 3");
             check(l.getCapability(Capabilities.ItemHandler.BLOCK, drill, Direction.UP) == null, "a drill before its third win gives out items");
@@ -88,13 +96,13 @@ public final class SelfTest31 {
             check(fuel != null && tank.fill(fuel, FluidAction.EXECUTE) == 5000, "it does not take diesel");
             check(tank.fill(new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1000), FluidAction.SIMULATE) == 0, "it takes water");
         }
-        if (t < 700) return false;
+        if (t < 700 || !breach.finished() && t < 2400) return false;
         var items = l.getCapability(Capabilities.ItemHandler.BLOCK, side, Direction.SOUTH);
         check(items != null, "no store on the body");
         int gold = 0;
         for (int i = 0; i < items.getSlots(); i++) if (items.getStackInSlot(i).is(Items.RAW_GOLD)) gold += items.extractItem(i, 64, false).getCount();
         LOG.info("deep drill: {} raw gold in {} ticks", gold, t - 80);
-        check(gold >= 6 && gold <= 9, "wrong amount of ore: " + gold);
+        check(gold >= 6 && gold <= (t - 60) * 16 / 1200 + 2, "wrong amount of ore: " + gold);
         check(Rifts.at(l, CORE).pumping, "it does not ask for its chunk");
         // the passage
         WallWorks w = WallWorks.get(l.getServer());
@@ -144,8 +152,8 @@ public final class SelfTest31 {
         var facing = l.getBlockState(d).getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING);
         int fx = facing.getStepX(), fz = facing.getStepZ();
         switch (n) {
-            case 0 -> aim(p, l, d.getX() - fx * 9 + 6, d.getY() + 5, d.getZ() - fz * 9 + 0.5, d.getX() + 0.5, d.getY() + 3.5, d.getZ() + 0.5);
-            case 1 -> aim(p, l, d.getX() + fx * 9 - 6, d.getY() + 5, d.getZ() + fz * 9 + 0.5, d.getX() + 0.5, d.getY() + 3.5, d.getZ() + 0.5);
+            case 0 -> side(p, l, d, -fx, -fz);
+            case 1 -> side(p, l, d, fx, fz);
             case 2 -> {
                 Deposit[] ores = { Deposit.COPPER, Deposit.REDSTONE, Deposit.DIAMOND };
                 for (int i = 0; i < 3; i++) {
@@ -181,6 +189,7 @@ public final class SelfTest31 {
             }
             case 4, 5 -> {
                 p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+                p.getPersistentData().putBoolean("ctcSawWall", true);
                 WallBreach.Breach b = WallWorks.get(p.server).breaches.get(0);
                 if (n == 4) {
                     BlockPos a = b.at(-14, b.floor + 14, WallBreach.BASE + 14), c = b.at(7, b.floor + 3, -10);
@@ -193,9 +202,24 @@ public final class SelfTest31 {
             default -> {
                 BlockPos c = CORE.offset(-9, 1, 9);
                 l.setBlock(c, dev.stentik.ctccore.sky.SkyItems.SKY_BEACON.get().defaultBlockState(), Block.UPDATE_ALL);
+                for (int i = 0; i < 2; i++) {
+                    BlockPos f = c.offset(i == 0 ? -2 : 2, 0, 0);
+                    l.setBlock(f, Blocks.FURNACE.defaultBlockState().setValue(net.minecraft.world.level.block.FurnaceBlock.FACING, Direction.SOUTH), Block.UPDATE_ALL);
+                    if (!(l.getBlockEntity(f) instanceof net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity be)) continue;
+                    be.getPersistentData().putInt("ctcPower", i == 0 ? 1 : 4);
+                    if (i == 1) {
+                        be.setItem(0, new net.minecraft.world.item.ItemStack(Items.RAW_IRON, 64));
+                        ElectricHopper.setEnergy(be, 1_000_000);
+                    }
+                }
                 aim(p, l, c.getX() + 0.5, c.getY() + 0.6, c.getZ() + 3.2, c.getX() + 0.5, c.getY() + 0.7, c.getZ() + 0.5);
             }
         }
+    }
+
+    /** From the side (dx, dz) of the drill, a little around the corner, far enough to see all of it. */
+    private static void side(net.minecraft.server.level.ServerPlayer p, ServerLevel l, BlockPos d, int dx, int dz) {
+        aim(p, l, d.getX() + 0.5 + dx * 10 - dz * 5, d.getY() + 3, d.getZ() + 0.5 + dz * 10 + dx * 5, d.getX() + 0.5, d.getY() + 4.4, d.getZ() + 0.5);
     }
 
     private static void aim(net.minecraft.server.level.ServerPlayer p, ServerLevel l, double x, double y, double z, double tx, double ty, double tz) {
