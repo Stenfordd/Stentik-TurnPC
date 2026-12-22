@@ -93,11 +93,25 @@ jobs:
           timeout 1200 gradle runServer -PshipTest=1 -PneoVersion=21.1.264 --no-daemon > ship.log 2>&1 || true
           grep -E "shiptest|CTC SHIP" ship.log | head -80
           grep -q "CTC SHIP OK" ship.log || (tail -60 ship.log && exit 1)
+      - name: Client test (the real game on a software screen, with pictures)
+        working-directory: ctc-core
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libegl1 libopenal1 > /dev/null
+          mkdir -p runclient/mods runclient/saves && cp libs/geckolib.jar ../ship-mods/*.jar runclient/mods/
+          cp -r run/world runclient/saves/shiptest
+          printf 'onboardAccessibility:false\ntutorialStep:none\nskipMultiplayerWarning:true\nrenderDistance:8\nsimulationDistance:6\npauseOnLostFocus:false\nsoundCategory_master:0.0\nguiScale:2\nmaxFps:30\n' > runclient/options.txt
+          LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=4.6 timeout 1500 xvfb-run -a -s "-screen 0 1280x720x24" gradle runClient -PneoVersion=21.1.264 --no-daemon > client.log 2>&1 || true
+          grep -E "clienttest|CTC CLIENT|geckolib|Missing|Unable to load model|---- Minecraft Crash" client.log | grep -iE "ctc|clienttest|crash" | head -60
+          mkdir -p wip/shots && rm -f wip/shots/*.png wip/shots/client.txt && cp runclient/screenshots/*.png wip/shots/ 2>/dev/null || true
+          grep -n -A40 "Minecraft Crash Report\|Exception" client.log | head -200 > wip/shots/client.txt || true
+          rm -rf runclient
+          grep -q "CTC CLIENT OK" client.log || (tail -60 client.log && exit 1)
       - name: Uložit jar
         run: |
           mkdir -p download
           cp ctc-core/build/libs/ctccore-*.jar download/ctccore.jar
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add download/ctccore.jar
+          git add download/ctccore.jar ctc-core/wip/shots || true
           git diff --cached --quiet || (git commit -m "CtC Core: build" && git pull --rebase -X theirs -q && git push)

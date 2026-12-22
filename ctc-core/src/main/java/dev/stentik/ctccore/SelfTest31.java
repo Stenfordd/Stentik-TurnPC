@@ -119,4 +119,87 @@ public final class SelfTest31 {
         check(WallWorks.protectedSpot(l, breach.at(30, breach.floor, -20)), "building allowed next to the passage");
         return true;
     }
+
+    // ---------- pictures for the client test ----------
+
+    private static final String[] VIEWS = { "1_deep_drill_front", "2_deep_drill_back", "3_stages", "4_beams_scanner", "5_passage_road", "6_passage_inside", "7_beacon_furnace" };
+
+    public static String view(int n) {
+        return n < VIEWS.length ? VIEWS[n] : null;
+    }
+
+    /** Sets up the scene and puts the player where it looks good. */
+    public static void look(net.minecraft.server.level.ServerPlayer p, int n) {
+        ServerLevel l = p.server.overworld();
+        BlockPos d = CORE.above();
+        if (n == 0) {
+            l.setDayTime(6000);
+            l.setWeatherParameters(99999, 0, false, false);
+            p.server.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, p.server);
+            p.server.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, p.server);
+            p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+            for (int x = -12; x <= 60; x++) for (int z = -12; z <= 12; z++) if (l.getBlockState(CORE.offset(x, 0, z)).isAir())
+                l.setBlock(CORE.offset(x, 0, z), Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        var facing = l.getBlockState(d).getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING);
+        int fx = facing.getStepX(), fz = facing.getStepZ();
+        switch (n) {
+            case 0 -> aim(p, l, d.getX() - fx * 9 + 6, d.getY() + 5, d.getZ() - fz * 9 + 0.5, d.getX() + 0.5, d.getY() + 3.5, d.getZ() + 0.5);
+            case 1 -> aim(p, l, d.getX() + fx * 9 - 6, d.getY() + 5, d.getZ() + fz * 9 + 0.5, d.getX() + 0.5, d.getY() + 3.5, d.getZ() + 0.5);
+            case 2 -> {
+                Deposit[] ores = { Deposit.COPPER, Deposit.REDSTONE, Deposit.DIAMOND };
+                for (int i = 0; i < 3; i++) {
+                    BlockPos c = CORE.offset(18 + i * 7, 0, 0);
+                    l.setBlock(c, Seismic.CORE.get().defaultBlockState().setValue(AnomalyCore.ACTIVE, false), Block.UPDATE_ALL);
+                    l.setBlock(c.above(), CreateMachines.DRILL.get().defaultBlockState(), Block.UPDATE_ALL);
+                    if (l.getBlockEntity(c.above()) instanceof SeismicDrill.DrillBE be) {
+                        be.stage = i + 1;
+                        be.ore = ores[i];
+                        be.sendData();
+                    }
+                }
+                aim(p, l, CORE.getX() + 25.5, CORE.getY() + 6, CORE.getZ() + 15, CORE.getX() + 25.5, CORE.getY() + 4, CORE.getZ() + 0.5);
+            }
+            case 3 -> {
+                Deposit[] ores = Deposit.values();
+                for (int i = 0; i < ores.length; i++) {
+                    BlockPos c = CORE.offset(16 + i * 4, 0, -10);
+                    l.setBlock(c, Seismic.CORE.get().defaultBlockState(), Block.UPDATE_ALL);
+                    if (l.getBlockEntity(c) instanceof AnomalyCore.BE be) be.setOre(ores[i]);
+                }
+                p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+                p.getAbilities().flying = true;
+                p.onUpdateAbilities();
+                var s = new net.minecraft.world.item.ItemStack(Seismic.SCANNER.get());
+                new Scanner.Found(Deposit.REDSTONE, l.dimension().location().toString(), CORE.getX() + 400, CORE.getZ() - 300, Deposit.REDSTONE, 2).to(s);
+                p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, s);
+                double x = CORE.getX() + 34, y = CORE.getY() + 9, z = CORE.getZ() + 16;
+                aim(p, l, x, y, z, x, y + 1, CORE.getZ() - 10);
+                var from = new net.minecraft.world.phys.Vec3(x, y + 1.1, z);
+                var dir = new net.minecraft.world.phys.Vec3(0.55, 0, -0.83);
+                Guide.beam(p, from.add(dir.scale(1.5)), from.add(dir.scale(48)), Deposit.REDSTONE.color, 200);
+            }
+            case 4, 5 -> {
+                p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+                WallBreach.Breach b = WallWorks.get(p.server).breaches.get(0);
+                if (n == 4) {
+                    BlockPos a = b.at(-14, b.floor + 14, WallBreach.BASE + 14), c = b.at(7, b.floor + 3, -10);
+                    aim(p, l, a.getX(), a.getY(), a.getZ(), c.getX(), c.getY(), c.getZ());
+                } else {
+                    BlockPos a = b.at(5, b.floor + 3, -3), c = b.at(7, b.floor + 3, -50);
+                    aim(p, l, a.getX() + 0.5, a.getY(), a.getZ() + 0.5, c.getX() + 0.5, c.getY(), c.getZ() + 0.5);
+                }
+            }
+            default -> {
+                BlockPos c = CORE.offset(-9, 1, 9);
+                l.setBlock(c, dev.stentik.ctccore.sky.SkyItems.SKY_BEACON.get().defaultBlockState(), Block.UPDATE_ALL);
+                aim(p, l, c.getX() + 0.5, c.getY() + 0.6, c.getZ() + 3.2, c.getX() + 0.5, c.getY() + 0.7, c.getZ() + 0.5);
+            }
+        }
+    }
+
+    private static void aim(net.minecraft.server.level.ServerPlayer p, ServerLevel l, double x, double y, double z, double tx, double ty, double tz) {
+        double dx = tx - x, dy = ty - y - p.getEyeHeight(), dz = tz - z;
+        p.teleportTo(l, x, y, z, (float) Math.toDegrees(Math.atan2(dz, dx)) - 90, (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
+    }
 }

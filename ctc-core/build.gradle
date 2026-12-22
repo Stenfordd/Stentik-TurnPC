@@ -25,6 +25,12 @@ neoForge {
             environment 'CTC_CI_BOOT', '1'
             if (findProperty('shipTest')) environment 'CTC_CI_SHIP', '1'
         }
+        // CI: the real game on the ship test's world, takes pictures
+        client {
+            client()
+            environment 'CTC_CI_CLIENT', '1'
+            gameDirectory = file('runclient')
+        }
     }
 }
 
