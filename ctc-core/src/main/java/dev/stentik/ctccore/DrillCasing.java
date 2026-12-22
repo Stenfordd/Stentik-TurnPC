@@ -26,11 +26,14 @@ public class DrillCasing extends Block {
         return RenderShape.INVISIBLE;
     }
 
+    /** 3.1: the Deep Drill's body: 5 x 5 at the bottom (outlet and fuel pipe end at its edge), 3 x 3 above, up to 9 high. */
+    static final int DEEP_HEIGHT = 8;
+
     /** The drill this casing belongs to (null if it is gone). */
     static BlockPos drill(Level level, BlockPos pos) {
-        for (int dy = 0; dy >= -3; dy--)
-            for (int dx = -1; dx <= 1; dx++)
-                for (int dz = -1; dz <= 1; dz++) {
+        for (int dy = 0; dy >= -DEEP_HEIGHT; dy--)
+            for (int dx = -2; dx <= 2; dx++)
+                for (int dz = -2; dz <= 2; dz++) {
                     BlockPos p = pos.offset(dx, dy, dz);
                     if (Seismic.isDrill(level.getBlockState(p))) return p;
                 }
@@ -72,6 +75,35 @@ public class DrillCasing extends Block {
         for (BlockPos p : spots(drill)) if (level.getBlockState(p).canBeReplaced()) level.setBlock(p, Seismic.CASING.get().defaultBlockState(), Block.UPDATE_ALL);
     }
 
+    /** 3.1: the growing derrick of the second and third run (5 and 7 blocks high). */
+    static void buildStage(Level level, BlockPos drill, int stage) {
+        build(level, drill);
+        for (int dy = 4; dy < (stage >= 3 ? 7 : stage == 2 ? 5 : 4); dy++) {
+            BlockPos p = drill.above(dy);
+            if (level.getBlockState(p).canBeReplaced()) level.setBlock(p, Seismic.CASING.get().defaultBlockState(), Block.UPDATE_ALL);
+        }
+    }
+
+    static java.util.List<BlockPos> deepSpots(BlockPos drill) {
+        java.util.List<BlockPos> out = new java.util.ArrayList<>();
+        for (int dy = 0; dy <= DEEP_HEIGHT; dy++) {
+            int r = dy <= 1 ? 2 : 1;
+            for (int dx = -r; dx <= r; dx++)
+                for (int dz = -r; dz <= r; dz++) if (dx != 0 || dy != 0 || dz != 0) out.add(drill.offset(dx, dy, dz));
+        }
+        return out;
+    }
+
+    /** 3.1: the Deep Drill's body. Whatever stands there drops as an item (blocks that cannot be broken stay). */
+    static void buildDeep(Level level, BlockPos drill) {
+        for (BlockPos p : deepSpots(drill)) {
+            BlockState s = level.getBlockState(p);
+            if (s.is(Seismic.CASING.get()) || s.getDestroySpeed(level, p) < 0) continue;
+            if (!s.canBeReplaced()) level.destroyBlock(p, true);
+            level.setBlock(p, Seismic.CASING.get().defaultBlockState(), Block.UPDATE_ALL);
+        }
+    }
+
     /**
      * 2.8.1: real Create shafts in the four open sides of the drill's level, so the shaft ports on the model (now at the
      * drill's height, poking out of the casing) take a shaft placed against them. Only into empty spots.
@@ -93,6 +125,6 @@ public class DrillCasing extends Block {
             var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(p).getBlock());
             if (id.getNamespace().equals("create") && id.getPath().equals("shaft")) level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         }
-        for (BlockPos p : spots(drill)) if (level.getBlockState(p).is(Seismic.CASING.get())) level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        for (BlockPos p : deepSpots(drill)) if (level.getBlockState(p).is(Seismic.CASING.get())) level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
     }
 }

@@ -3,6 +3,11 @@ package dev.stentik.ctccore;
 import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
@@ -41,10 +46,41 @@ public class AnomalyCore extends BaseEntityBlock {
         return new BE(pos, state);
     }
 
-    /** Only there for the beam renderer. */
+    /** For the beam renderer: the ore of the deposit gives the beam its colour. */
     public static class BE extends BlockEntity {
+        public Deposit ore;
+
         public BE(BlockPos pos, BlockState state) {
             super(Seismic.CORE_BE.get(), pos, state);
+        }
+
+        void setOre(Deposit d) {
+            if (d == null || d == ore) return;
+            ore = d;
+            setChanged();
+            if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+
+        @Override
+        protected void saveAdditional(CompoundTag tag, HolderLookup.Provider lookup) {
+            super.saveAdditional(tag, lookup);
+            if (ore != null) tag.putString("ore", ore.name());
+        }
+
+        @Override
+        protected void loadAdditional(CompoundTag tag, HolderLookup.Provider lookup) {
+            super.loadAdditional(tag, lookup);
+            ore = Deposit.byName(tag.getString("ore"));
+        }
+
+        @Override
+        public CompoundTag getUpdateTag(HolderLookup.Provider lookup) {
+            return saveWithoutMetadata(lookup);
+        }
+
+        @Override
+        public Packet<ClientGamePacketListener> getUpdatePacket() {
+            return ClientboundBlockEntityDataPacket.create(this);
         }
     }
 }

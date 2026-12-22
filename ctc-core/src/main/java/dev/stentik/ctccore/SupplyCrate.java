@@ -187,6 +187,7 @@ public class SupplyCrate extends BaseEntityBlock {
                 default -> {
                     add(out, "createnuclear:raw_uranium", (int) (roll(r, 8, 14) * m));
                     add(out, "createnuclear:raw_thorium", (int) (roll(r, 8, 14) * m));
+                    add(out, "createpropulsion:raw_platinum", (int) (roll(r, 4, 8) * m));   // 3.1: the only source of platinum
                 }
             }
             // factory materials: two of these

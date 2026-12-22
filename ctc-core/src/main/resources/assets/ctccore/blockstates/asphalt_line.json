@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "axis=z,flip=false": {
+      "model": "ctccore:block/asphalt_line"
+    },
+    "axis=z,flip=true": {
+      "model": "ctccore:block/asphalt_line",
+      "y": 180
+    },
+    "axis=x,flip=false": {
+      "model": "ctccore:block/asphalt_line",
+      "y": 90
+    },
+    "axis=x,flip=true": {
+      "model": "ctccore:block/asphalt_line",
+      "y": 270
+    }
+  }
+}

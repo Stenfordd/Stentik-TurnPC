@@ -81,6 +81,7 @@ public class ClientSetup {
                 event.registerEntityRenderer(en.getValue().get(), ctx -> dev.stentik.ctccore.client.GeoMobRenderer.mob(ctx, kind));
             }
             event.registerBlockEntityRenderer(Seismic.CORE_BE.get(), dev.stentik.ctccore.client.AnomalyBeamRenderer::new);
+            event.registerBlockEntityRenderer(dev.stentik.ctccore.sky.SkyItems.SKY_BEACON_BE.get(), dev.stentik.ctccore.client.SkyBeaconRenderer::new);
             event.registerBlockEntityRenderer(Seismic.TROPHY_BE.get(), dev.stentik.ctccore.client.TrophyRenderer::new);
             event.registerBlockEntityRenderer(net.minecraft.world.level.block.entity.BlockEntityType.FURNACE, dev.stentik.ctccore.client.PowerFurnaceRenderer::new);
             event.registerBlockEntityRenderer(net.minecraft.world.level.block.entity.BlockEntityType.SMOKER, dev.stentik.ctccore.client.PowerFurnaceRenderer::new);

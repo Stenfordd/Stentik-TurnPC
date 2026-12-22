@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "up": "ctccore:block/asphalt_line",
+    "down": "ctccore:block/asphalt",
+    "north": "ctccore:block/asphalt",
+    "south": "ctccore:block/asphalt",
+    "east": "ctccore:block/asphalt",
+    "west": "ctccore:block/asphalt",
+    "particle": "ctccore:block/asphalt"
+  }
+}

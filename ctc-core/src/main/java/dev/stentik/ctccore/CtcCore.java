@@ -128,6 +128,9 @@ public class CtcCore {
     /** 2.8 Phase 3B: nuggets a tool's Prospector perk has found (it grows through 9 tiers). */
     public static final Supplier<DataComponentType<Integer>> PROSPECTOR_NUGGETS = COMPONENTS.register("prospector_nuggets",
             () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+    /** 3.1 Seismic Scanner: what it looks for and what it found last ({@link Scanner.Found}). */
+    public static final Supplier<DataComponentType<String>> SCAN = COMPONENTS.register("scan",
+            () -> DataComponentType.<String>builder().persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8).build());
     public static final Supplier<DataComponentType<Integer>> ENERGY = COMPONENTS.register("energy",
             () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
     public static final Supplier<DataComponentType<Boolean>> CHIPS_OFF = COMPONENTS.register("chips_off",
@@ -213,6 +216,7 @@ public class CtcCore {
         Ranged.init();
         Seismic.init();
         WallWorks.init();
+        WallBreach.init();
         if (Seismic.CREATE) CreateMachines.init();
     }
 
@@ -315,12 +319,14 @@ public class CtcCore {
         r.playToClient(ChipPanel.OreScan.TYPE, ChipPanel.OreScan.CODEC, ChipPanel::handleOreScan);
         r.playToServer(Mastery.Ability.TYPE, Mastery.Ability.CODEC, Mastery::handleAbility);
         r.playToClient(PowerLook.Look.TYPE, PowerLook.Look.CODEC, PowerLook::handle);
+        r.playToClient(Guide.Lines.TYPE, Guide.Lines.CODEC, Guide::handle);
         r.playToClient(FurnaceInfo.Data.TYPE, FurnaceInfo.Data.CODEC, FurnaceInfo::handle);
     }
 
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, STATION_BE.get(), (be, side) -> be.energy);
         Energy.registerItems(event);
+        if (Seismic.CREATE) DeepDrill.capabilities(event);
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, FLOODLIGHT_BE.get(), (be, side) -> be.energy);
         event.registerBlock(Capabilities.EnergyStorage.BLOCK, (level, pos, state, be, side) -> be == null ? null : ElectricHopper.storage(be), ELECTRIC_HOPPER.get());
         event.registerBlock(Capabilities.EnergyStorage.BLOCK, (level, pos, state, be, side) -> PoweredFurnace.level(be) > 0 ? ElectricHopper.storage(be) : null,

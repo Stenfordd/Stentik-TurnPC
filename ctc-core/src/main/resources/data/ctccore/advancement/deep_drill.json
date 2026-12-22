@@ -1,0 +1,19 @@
+{
+  "display": {
+    "icon": {
+      "id": "ctccore:seismic_drill"
+    },
+    "title": "Deep Pockets",
+    "description": "Win all three runs of an anomaly and get a Deep Drill.",
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "ctccore:drill_defended"
+}

@@ -17,7 +17,7 @@ import net.minecraft.world.item.Items;
 
 /** One line of where_to_find.json: an ore or a deposit, where it is, how deep and what you need. */
 public record WhereEntry(List<ItemStack> items, String place, String where, Integer ymin, Integer ymax, Integer best,
-        String how, String note, boolean deposit) {
+        String how, String note, boolean deposit, String kind) {
 
     private static Integer num(JsonObject o, String key) {
         JsonElement e = o.get(key);
@@ -43,7 +43,7 @@ public record WhereEntry(List<ItemStack> items, String place, String where, Inte
                 }
                 if (stacks.isEmpty()) continue;      // that mod is not installed
                 out.add(new WhereEntry(stacks, str(o, "place"), str(o, "where"), num(o, "ymin"), num(o, "ymax"), num(o, "best"),
-                        str(o, "how"), str(o, "note"), o.get("deposit").getAsBoolean()));
+                        str(o, "how"), str(o, "note"), o.get("deposit").getAsBoolean(), str(o, "kind")));
             }
         } catch (Exception e) {
             org.slf4j.LoggerFactory.getLogger("ctccore").warn("where_to_find.json could not be read", e);

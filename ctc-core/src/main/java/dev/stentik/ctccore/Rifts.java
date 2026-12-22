@@ -28,13 +28,18 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * a crack lined with layered coloured glass, a 3x3 platform with the Anomaly Core for the Seismic Drill and a beam.
  * They are found with the Seismic Scanner: the nearest one in the dimension, or a new one 350-800 blocks away
  * (in the Overworld only outside the Wall, in the End only out on the outer islands). The rift is built in the world
- * when a player comes near, fitted to the ground there. Each one lasts 2-3 drill runs.
+ * when a player comes near, fitted to the ground there. Each one lasts 3 drill runs (3.1), then its deposit is open: the
+ * drill stays there as a Deep Drill and digs that ore on diesel or gasoline.
  */
 @EventBusSubscriber(modid = CtcCore.MODID, bus = EventBusSubscriber.Bus.GAME)
 public final class Rifts extends SavedData {
     public static final class Rift {
         public int x, y = Integer.MIN_VALUE, z, runs;
         public boolean built, northSouth;
+        /** 3.1: the ore under it (colour of the beam, what the Deep Drill digs). */
+        public Deposit ore = Deposit.IRON;
+        /** 3.1: a fuelled Deep Drill stands here, keep its chunk loaded while someone is online. */
+        public boolean pumping;
 
         public BlockPos core() {
             return new BlockPos(x, y, z);
@@ -62,6 +67,8 @@ public final class Rifts extends SavedData {
             rift.runs = c.getInt("runs");
             rift.built = c.getBoolean("built");
             rift.northSouth = c.getBoolean("ns");
+            rift.ore = Deposit.byName(c.getString("ore"));   // null in worlds from before 3.1: picked in tick()
+            rift.pumping = c.getBoolean("pumping");
             r.list.add(rift);
         }
         r.firstDone = tag.getBoolean("firstDone");
@@ -79,6 +86,8 @@ public final class Rifts extends SavedData {
             c.putInt("runs", rift.runs);
             c.putBoolean("built", rift.built);
             c.putBoolean("ns", rift.northSouth);
+            if (rift.ore != null) c.putString("ore", rift.ore.name());
+            c.putBoolean("pumping", rift.pumping);
             l.add(c);
         }
         tag.put("rifts", l);
@@ -112,7 +121,12 @@ public final class Rifts extends SavedData {
 
     /** The rift whose core is at this position. */
     public static Rift at(ServerLevel level, BlockPos core) {
-        for (Rift r : get(level).list) if (r.built && r.x == core.getX() && r.y == core.getY() && r.z == core.getZ()) return r;
+        Rifts data = get(level);
+        for (Rift r : data.list) {
+            if (!r.built || r.x != core.getX() || r.y != core.getY() || r.z != core.getZ()) continue;
+            if (r.ore == null) data.fillOres(level);
+            return r;
+        }
         return null;
     }
 
@@ -122,15 +136,23 @@ public final class Rifts extends SavedData {
         return true;
     }
 
-    /** The nearest rift with runs left, or a new one when there is none within 2500 blocks. */
-    public static Rift nearest(ServerLevel level, BlockPos from) {
+    /** The number of runs an anomaly lasts. */
+    public static final int RUNS = 3;
+
+    /**
+     * The nearest rift with runs left, or a new one when there is none within 2500 blocks. With a filter only rifts over
+     * that ore count, and a new one is further away (1000-2000 blocks instead of 350-800).
+     */
+    public static Rift nearest(ServerLevel level, BlockPos from, Deposit filter) {
         String place = place(level);
         if (place == null) return null;
         Rifts data = get(level);
+        data.fillOres(level);
+        if (filter != null && !Deposit.of(place).contains(filter)) filter = null;
         Rift best = null;
         double bd = Double.MAX_VALUE;
         for (Rift r : data.list) {
-            if (r.runs <= 0) continue;
+            if (r.runs <= 0 || filter != null && r.ore != filter) continue;
             double d = Math.hypot(r.x - from.getX(), r.z - from.getZ());
             if (d < bd) {
                 bd = d;
@@ -140,13 +162,14 @@ public final class Rifts extends SavedData {
         if (best != null && bd <= 2500) return best;
         RandomSource rnd = level.getRandom();
         for (int i = 0; i < 60; i++) {
-            double a = rnd.nextDouble() * Math.PI * 2, d = 350 + rnd.nextDouble() * 450;
+            double a = rnd.nextDouble() * Math.PI * 2, d = filter == null ? 350 + rnd.nextDouble() * 450 : 1000 + rnd.nextDouble() * 1000;
             int x = (int) (from.getX() + Math.cos(a) * d), z = (int) (from.getZ() + Math.sin(a) * d);
             if (!allowed(place, x, z)) continue;
             Rift r = new Rift();
             r.x = x;
             r.z = z;
-            r.runs = 2 + rnd.nextInt(2);
+            r.runs = RUNS;
+            r.ore = filter != null ? filter : Deposit.random(place, rnd);
             r.northSouth = rnd.nextBoolean();
             data.list.add(r);
             data.setDirty();
@@ -155,14 +178,41 @@ public final class Rifts extends SavedData {
         return best;
     }
 
+    /** Worlds from before 3.1: rifts without an ore get one. */
+    private void fillOres(ServerLevel level) {
+        for (Rift r : list) {
+            if (r.ore != null) continue;
+            r.ore = Deposit.random(place(level), RandomSource.create(BlockPos.asLong(r.x, 0, r.z)));
+            setDirty();
+        }
+    }
+
     // ---------- building ----------
+
+    /** Keeps the chunk of a fuelled Deep Drill loaded (5 s at a time, renewed every 2 s). */
+    private static final net.minecraft.server.level.TicketType<net.minecraft.world.level.ChunkPos> DEEP_DRILL =
+            net.minecraft.server.level.TicketType.create("ctccore_deep_drill", java.util.Comparator.comparingLong(net.minecraft.world.level.ChunkPos::toLong), 100);
 
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post event) {
         if (event.getServer().getTickCount() % 40 != 0) return;
+        boolean online = event.getServer().getPlayerCount() > 0;
         for (ServerLevel level : event.getServer().getAllLevels()) {
-            if (place(level) == null || level.players().isEmpty()) continue;
+            if (place(level) == null) continue;
             Rifts data = get(level);
+            if (data.list.isEmpty()) continue;
+            data.fillOres(level);
+            for (Rift r : data.list) {
+                if (!r.built || r.y == Integer.MIN_VALUE) continue;
+                if (r.pumping && online) {
+                    var c = new net.minecraft.world.level.ChunkPos(r.core());
+                    level.getChunkSource().addRegionTicket(DEEP_DRILL, c, 2, c);
+                    level.resetEmptyTime();   // a dimension without players stops its machines after 15 s otherwise
+                }
+                // the core tells the clients which colour its beam has
+                if (level.getChunkSource().hasChunk(r.x >> 4, r.z >> 4) && level.getBlockEntity(r.core()) instanceof AnomalyCore.BE be) be.setOre(r.ore);
+            }
+            if (level.players().isEmpty()) continue;
             for (Rift r : new ArrayList<>(data.list)) {
                 if (r.built) continue;
                 boolean near = false;
@@ -321,7 +371,7 @@ public final class Rifts extends SavedData {
         level.playSound(null, r.core(), net.minecraft.sounds.SoundEvents.WARDEN_EMERGE, net.minecraft.sounds.SoundSource.AMBIENT, 2f, 0.6f);
     }
 
-    /** One drill run used up; the core goes dark when none are left. */
+    /** One drill run used up; the core goes dark when none are left (its deposit is open then). */
     public static void used(ServerLevel level, Rift r) {
         r.runs = Math.max(0, r.runs - 1);
         get(level).setDirty();

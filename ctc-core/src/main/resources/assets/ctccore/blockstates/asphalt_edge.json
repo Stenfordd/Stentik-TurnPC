@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "axis=z,flip=false": {
+      "model": "ctccore:block/asphalt_edge"
+    },
+    "axis=z,flip=true": {
+      "model": "ctccore:block/asphalt_edge",
+      "y": 180
+    },
+    "axis=x,flip=false": {
+      "model": "ctccore:block/asphalt_edge",
+      "y": 90
+    },
+    "axis=x,flip=true": {
+      "model": "ctccore:block/asphalt_edge",
+      "y": 270
+    }
+  }
+}

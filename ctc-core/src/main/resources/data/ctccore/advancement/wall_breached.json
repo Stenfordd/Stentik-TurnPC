@@ -1,0 +1,19 @@
+{
+  "display": {
+    "icon": {
+      "id": "ctccore:wall_breacher"
+    },
+    "title": "Through, Not Over",
+    "description": "Open a passage through the Wall with a Wall Breacher.",
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "ctccore:drill_defended"
+}

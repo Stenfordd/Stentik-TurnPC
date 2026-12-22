@@ -31,7 +31,9 @@ public final class SkyItems {
     private SkyItems() {}
 
     public static final DeferredBlock<SkyBeaconBlock> SKY_BEACON = CtcCore.BLOCKS.register("sky_beacon",
-            () -> new SkyBeaconBlock(BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(3.5f).sound(SoundType.COPPER).lightLevel(s -> 11).noOcclusion()));
+            () -> new SkyBeaconBlock(BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(3.5f).sound(SoundType.COPPER).lightLevel(s -> 11).noOcclusion().randomTicks()));
+    public static final java.util.function.Supplier<net.minecraft.world.level.block.entity.BlockEntityType<SkyBeaconBlock.BE>> SKY_BEACON_BE = CtcCore.BLOCK_ENTITIES.register("sky_beacon",
+            () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(SkyBeaconBlock.BE::new, SKY_BEACON.get()).build(null));
     public static final DeferredItem<BlockItem> SKY_BEACON_ITEM = CtcCore.ITEMS.register("sky_beacon",
             () -> new BlockItem(SKY_BEACON.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<Item> SKY_CORE_T1 = CtcCore.ITEMS.register("sky_core_t1", () -> new Lore(new Item.Properties().rarity(Rarity.RARE), "sky_core_t1"));

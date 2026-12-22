@@ -121,6 +121,12 @@ final class BlueMapPlaces {
                     for (WallWorks.Gate g : wall.gates)
                         w.getMarkers().put("gate_" + n, POIMarker.builder().label("Wall Gate " + n++)
                                 .position(g.x + 0.5, g.ground + 1, g.z + 0.5).icon("assets/ctc/gate.png", 16, 16).maxDistance(100_000).build());
+                    n = 1;
+                    for (WallBreach.Breach q : wall.breaches) {
+                        var c = q.at(WallBreach.MID, q.floor + 1, 0);
+                        w.getMarkers().put("passage_" + n, POIMarker.builder().label("Wall Passage " + n++)
+                                .position(c.getX() + 0.5, c.getY(), c.getZ() + 0.5).icon("assets/ctc/gate.png", 16, 16).maxDistance(100_000).build());
+                    }
                 }
             }
         }));

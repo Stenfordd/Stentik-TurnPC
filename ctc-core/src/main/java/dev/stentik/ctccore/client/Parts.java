@@ -13,7 +13,7 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.neoforged.neoforge.client.model.data.ModelData;
 
-/** 2.9: Gemini's JSON part models for the drill and the trophies, drawn by hand in their block entity renderers. */
+/** 2.9: Gemini's JSON part models for the trophies, drawn by hand in their block entity renderer. */
 public final class Parts {
     public static final String[] PLACES = { "wilds", "moon", "mars", "venus", "mercury", "end" };
 
@@ -21,7 +21,7 @@ public final class Parts {
     }
 
     public static List<String> all() {
-        List<String> out = new ArrayList<>(List.of("seismic_drill_body", "seismic_drill_bit"));
+        List<String> out = new ArrayList<>();
         for (String p : PLACES) for (String part : new String[] { "base", "crystal", "shards" }) out.add("rift_trophy_" + p + "_" + part);
         return out;
     }

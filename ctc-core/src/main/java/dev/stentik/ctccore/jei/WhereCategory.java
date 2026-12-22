@@ -80,8 +80,8 @@ public class WhereCategory implements IRecipeCategory<WhereEntry> {
     public void draw(WhereEntry e, IRecipeSlotsView slots, GuiGraphics g, double mouseX, double mouseY) {
         Font font = Minecraft.getInstance().font;
         int y = 21;
-        String head = e.deposit() ? "Deposit · drill it, do not mine it" : placeName(e.place());
-        g.drawString(font, head, 1, y, e.deposit() ? 0xFFC84A : placeColor(e.place()), false);
+        String head = "seismic".equals(e.kind()) ? placeName(e.place()) + " · Seismic Drill" : "deep".equals(e.kind()) ? "Deep Drill" : e.deposit() ? "Deposit · drill it, do not mine it" : placeName(e.place());
+        g.drawString(font, head, 1, y, e.deposit() || e.kind() != null ? 0xFFC84A : placeColor(e.place()), false);
         y += 10;
         y = lines(g, font, e.where(), y, 0x404040);
         if (e.ymin() != null && e.ymax() != null) {

@@ -45,7 +45,10 @@ public final class ShipSelfTest {
                     Vec3 real = SkyBeaconBlock.world(l, Vec3.atCenterOf(inside));
                     LOG.info("beacon block at {}, really at {}", inside, real);
                     if (real.distanceTo(Vec3.atCenterOf(o.offset(1, 1, 1))) > 3) throw new IllegalStateException("wrong place: " + real);
-                    LOG.info("CTC SHIP OK (block Y {} is really Y {})", inside.getY(), (int) real.y);
+                    LOG.info("beacon ok (block Y {} is really Y {})", inside.getY(), (int) real.y);
+                    dev.stentik.ctccore.SelfTest31.start(l);
+                } else if (tick > 40 && dev.stentik.ctccore.SelfTest31.tick(l, tick - 40)) {
+                    LOG.info("CTC SHIP OK");
                     e.getServer().halt(false);
                 }
             } catch (Throwable t) {

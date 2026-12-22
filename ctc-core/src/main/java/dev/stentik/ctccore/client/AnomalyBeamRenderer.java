@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** 2.8: the soft pillar of light over an Anomaly Core that still has runs left, coloured by place. */
+/** 2.8: the soft pillar of light over an Anomaly Core that still has runs left, coloured by its ore. */
 public class AnomalyBeamRenderer implements BlockEntityRenderer<AnomalyCore.BE> {
     public AnomalyBeamRenderer(BlockEntityRendererProvider.Context ctx) {
     }
@@ -25,7 +25,8 @@ public class AnomalyBeamRenderer implements BlockEntityRenderer<AnomalyCore.BE> 
         String place = Rifts.place(be.getLevel());
         // Phase 3B (Gemini): a soft see-through pillar from Gemini's beam textures: a narrow core and a wider aura turning the
         // other way, tinted per place, fading out towards the top
-        int color = switch (place == null ? "" : place) {
+        // 3.1: the colour of the ore under it (the place's colour until the server has said which)
+        int color = be.ore != null ? be.ore.color : switch (place == null ? "" : place) {
             case "moon" -> 0x9FC4FF;
             case "mars" -> 0xFF8A4C;
             case "venus" -> 0x9BE04A;

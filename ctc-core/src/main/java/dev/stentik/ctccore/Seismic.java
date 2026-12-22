@@ -4,9 +4,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -23,7 +21,6 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -143,50 +140,6 @@ public final class Seismic {
     }
 
     // ---------- items ----------
-
-    /** Points to the nearest Seismic anomaly in this dimension (makes a new one 350-800 blocks away when none is left). */
-    public static class Scanner extends Item {
-        public Scanner(Properties p) {
-            super(p);
-        }
-
-        @Override
-        public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-            ItemStack stack = player.getItemInHand(hand);
-            if (level.isClientSide || !(level instanceof ServerLevel sl) || !(player instanceof ServerPlayer sp)) return InteractionResultHolder.success(stack);
-            player.getCooldowns().addCooldown(this, 40);
-            if (Rifts.place(sl) == null) {
-                sp.displayClientMessage(Component.literal("No seismic activity in this dimension.").withStyle(ChatFormatting.GRAY), true);
-                return InteractionResultHolder.success(stack);
-            }
-            if (Rifts.place(sl).equals("wilds") && Wall.inside(sp.getX(), sp.getZ())) {
-                sp.displayClientMessage(Component.literal("The ground here is quiet. The anomalies are out in the Wilds, beyond the Wall.").withStyle(ChatFormatting.GRAY), true);
-                return InteractionResultHolder.success(stack);
-            }
-            Rifts.Rift r = Rifts.nearest(sl, sp.blockPosition());
-            if (r == null) {
-                sp.displayClientMessage(Component.literal("No anomaly found.").withStyle(ChatFormatting.GRAY), true);
-                return InteractionResultHolder.success(stack);
-            }
-            double d = Math.hypot(r.x - sp.getX(), r.z - sp.getZ());
-            String runs = r.runs + (r.runs == 1 ? " run" : " runs") + " left";
-            sp.displayClientMessage(Component.literal(d < 12 ? "You are at the anomaly (" + runs + ")."
-                    : "Seismic anomaly: " + Rifts.direction(sp.blockPosition(), r.x, r.z) + " (" + runs + ")").withStyle(ChatFormatting.GOLD), true);
-            level.playSound(null, sp.blockPosition(), SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 0.6f, d < 100 ? 1.8f : d < 300 ? 1.3f : 0.8f);
-            if (d >= 12) {
-                Vec3 dir = new Vec3(r.x - sp.getX(), 0, r.z - sp.getZ()).normalize();
-                for (int i = 2; i <= 12; i++)
-                    sl.sendParticles(sp, ParticleTypes.END_ROD, true, sp.getX() + dir.x * i, sp.getY() + 1.2, sp.getZ() + dir.z * i, 1, 0, 0, 0, 0);
-            }
-            return InteractionResultHolder.success(stack);
-        }
-
-        @Override
-        public void appendHoverText(ItemStack s, TooltipContext ctx, List<Component> lines, TooltipFlag f) {
-            lines.add(Component.literal("Right-click: direction and distance to the nearest Seismic anomaly").withStyle(ChatFormatting.GRAY));
-            lines.add(Component.literal("Wilds (beyond the Wall), Moon, Mars, Venus, Mercury, the outer End").withStyle(ChatFormatting.DARK_GRAY));
-        }
-    }
 
     /** Right-click with a tool in the other hand: +250 Mastery Shards for its Overflow. */
     public static class ShardCache extends Item {

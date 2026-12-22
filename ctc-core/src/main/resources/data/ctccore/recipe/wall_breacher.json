@@ -1,0 +1,34 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "pattern": [
+    "XTTTX",
+    "TUPUT",
+    "TPRPT",
+    "TUPUT",
+    "XTTTX"
+  ],
+  "key": {
+    "X": {
+      "item": "createnuclear:steel_block"
+    },
+    "T": {
+      "item": "minecraft:tnt"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    },
+    "U": {
+      "item": "createnuclear:raw_uranium"
+    },
+    "R": {
+      "item": "ctccore:resonant_core"
+    }
+  },
+  "result": {
+    "id": "ctccore:wall_breacher",
+    "count": 1
+  },
+  "show_notification": true
+}

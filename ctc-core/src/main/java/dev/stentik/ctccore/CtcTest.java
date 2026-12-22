@@ -97,6 +97,16 @@ public final class CtcTest {
                         .executes(c -> masteryXp(c, true))
                         .then(Commands.literal("far").executes(c -> masteryXp(c, false)))))
                 .then(Commands.literal("rift").executes(CtcTest::rift))
+                // 3.1: all runs of the nearest anomaly won (its drill grows into the Deep Drill)
+                .then(Commands.literal("opendeposit").executes(c -> {
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    for (Rifts.Rift r : Rifts.get(p.serverLevel()).list)
+                        if (r.built && r.runs > 0 && r.core().closerThan(p.blockPosition(), 64)) {
+                            while (r.runs > 0) Rifts.used(p.serverLevel(), r);
+                            return ok(c, "Deposit open: " + r.ore.label + ".");
+                        }
+                    return fail(c, "No anomaly with runs left within 64 blocks.");
+                }))
                 .then(Commands.literal("wave").executes(c -> {
                     if (!Seismic.CREATE) return fail(c, "Create is missing.");
                     ServerPlayer p = c.getSource().getPlayerOrException();
@@ -254,7 +264,8 @@ public final class CtcTest {
         var look = p.getLookAngle().normalize();
         r.x = (int) Math.round(p.getX() + look.x * 22);
         r.z = (int) Math.round(p.getZ() + look.z * 22);
-        r.runs = 3;
+        r.runs = Rifts.RUNS;
+        r.ore = Deposit.random(Rifts.place(l), l.random);
         r.northSouth = Math.abs(look.z) > Math.abs(look.x);
         data.list.add(r);
         data.setDirty();

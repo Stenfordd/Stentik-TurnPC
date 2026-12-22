@@ -22,6 +22,9 @@ public class CtcJeiPlugin implements IModPlugin {
         java.util.List<ItemStack> gone = new java.util.ArrayList<>();
         net.minecraft.core.registries.BuiltInRegistries.ITEM.getTagOrEmpty(dev.stentik.ctccore.RemoveTagLoot.REMOVED_GEAR)
                 .forEach(h -> gone.add(new ItemStack(h)));
+        // 3.1: platinum does not grow in the world, and the creative thrusters are not for survival
+        for (String id : new String[] { "platinum_ore", "deepslate_platinum_ore", "creative_thruster", "creative_vector_thruster" })
+            net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(ResourceLocation.fromNamespaceAndPath("createpropulsion", id)).ifPresent(i -> gone.add(new ItemStack(i)));
         if (!gone.isEmpty()) rt.getIngredientManager().removeIngredientsAtRuntime(mezz.jei.api.constants.VanillaTypes.ITEM_STACK, gone);
         // item finder: the ingredient under the mouse in the JEI list, bookmarks or an open recipe
         dev.stentik.ctccore.ItemFinderClient.jeiHovered = () -> {

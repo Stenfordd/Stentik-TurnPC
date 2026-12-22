@@ -103,6 +103,8 @@ public final class WallWorks extends SavedData {
     public boolean clearing;
     public int clearSegment, clearOffset;   // /ctcwall clearold progress
     public final List<Gate> gates = new ArrayList<>();
+    /** 3.1: passages opened with a Wall Breacher. */
+    final List<WallBreach.Breach> breaches = new ArrayList<>();
 
     private static final Factory<WallWorks> FACTORY = new Factory<>(WallWorks::new, WallWorks::load, null);
 
@@ -121,6 +123,17 @@ public final class WallWorks extends SavedData {
         w.clearOffset = tag.getInt("clearOffset");
         for (long r : tag.getLongArray("redo")) w.redo.add(r);
         w.winchesPending = tag.getBoolean("winchesPending");
+        for (Tag t : tag.getList("breaches", Tag.TAG_COMPOUND)) {
+            CompoundTag c = (CompoundTag) t;
+            WallBreach.Breach b = new WallBreach.Breach();
+            b.seg = c.getInt("seg");
+            b.off = c.getInt("off");
+            b.floor = c.getInt("floor");
+            b.done = c.getInt("done");
+            b.fromWilds = c.getBoolean("fromWilds");
+            b.kinds = c.getIntArray("kinds");
+            if (b.seg >= 0 && b.seg < Wall.POINTS.length) w.breaches.add(b);
+        }
         for (Tag t : tag.getList("gates", Tag.TAG_COMPOUND)) {
             CompoundTag c = (CompoundTag) t;
             Gate g = new Gate();
@@ -160,6 +173,18 @@ public final class WallWorks extends SavedData {
             l.add(c);
         }
         tag.put("gates", l);
+        ListTag br = new ListTag();
+        for (WallBreach.Breach b : breaches) {
+            CompoundTag c = new CompoundTag();
+            c.putInt("seg", b.seg);
+            c.putInt("off", b.off);
+            c.putInt("floor", b.floor);
+            c.putInt("done", b.done);
+            c.putBoolean("fromWilds", b.fromWilds);
+            c.putIntArray("kinds", b.kinds);
+            br.add(c);
+        }
+        tag.put("breaches", br);
         return tag;
     }
 
@@ -311,7 +336,7 @@ public final class WallWorks extends SavedData {
     }
 
     /** Tower centres on a stretch (offsets from its start), every 250 blocks, not near its ends or a gate. */
-    private List<Integer> towers(int seg) {
+    List<Integer> towers(int seg) {
         Frame f = frame(seg);
         List<Integer> out = new ArrayList<>();
         for (int c = TOWER_EVERY / 2; c <= f.len - 40; c += TOWER_EVERY) {
@@ -375,7 +400,12 @@ public final class WallWorks extends SavedData {
         for (int x = 0; x < m.sx; x++)
             for (int y = 0; y < m.sy; y++)
                 for (int z = 0; z < m.sz; z++)
-                    if (m.is(x, y, z, Blocks.IRON_BARS) || tunnelDoor(x, y, z)) level.setBlock(gateSpot(g, x, y, z), fill, Block.UPDATE_ALL);
+                    if (m.is(x, y, z, Blocks.IRON_BARS) || tunnelDoor(x, y, z)) {
+                        // 3.1: tracks and whatever else players put into the opening stay, the gate closes around them
+                        BlockPos p = gateSpot(g, x, y, z);
+                        BlockState old = level.getBlockState(p);
+                        if (open ? old.is(GATE.get()) || old.is(Blocks.IRON_BARS) : old.isAir() || !old.getFluidState().isEmpty() && old.canBeReplaced()) level.setBlock(p, fill, Block.UPDATE_ALL);
+                    }
         g.open = open;
         if (open) g.everOpened = true;
         get(level.getServer()).setDirty();
@@ -422,7 +452,7 @@ public final class WallWorks extends SavedData {
     }
 
     /** Whether the chunks around a spot are loaded; if not, asks for them (loaded in the background) and says no. */
-    private static boolean ready(ServerLevel level, int x, int z) {
+    static boolean ready(ServerLevel level, int x, int z) {
         boolean ok = true;
         for (int cx = (x >> 4) - 1; cx <= (x >> 4) + 1; cx++)
             for (int cz = (z >> 4) - 1; cz <= (z >> 4) + 1; cz++)
@@ -672,6 +702,7 @@ public final class WallWorks extends SavedData {
             if (winchesPending) {
                 winchesPending = false;
                 for (Gate g : gates) placeWinch(level, g);
+                reopenBreaches();
                 for (ServerPlayer p : level.getServer().getPlayerList().getPlayers())
                     if (p.hasPermissions(2)) p.sendSystemMessage(Component.literal("The gates are rebuilt (" + gates.size() + ").").withStyle(ChatFormatting.GOLD));
             }
@@ -682,7 +713,13 @@ public final class WallWorks extends SavedData {
         return true;
     }
 
+    /** A rebuilt stretch of the Wall has no passages any more: they are cut again. */
+    private void reopenBreaches() {
+        for (WallBreach.Breach b : breaches) b.done = 0;
+    }
+
     private void finish(ServerLevel level) {
+        reopenBreaches();
         for (Gate g : gates) placeWinch(level, g);
         Scar.flush(level);
         built = true;
@@ -702,6 +739,26 @@ public final class WallWorks extends SavedData {
     }
 
     /**
+     * 3.1: where players may place and break anything although it is in or by the Wall: inside a passage of a Wall Breacher,
+     * in the free space of a gate, and in the strip (32 wide) that leads up to a gate on both sides.
+     */
+    static boolean passage(Level level, BlockPos pos) {
+        if (WallBreach.part(level.getServer(), pos) == 1) return true;
+        for (Gate g : get(level.getServer()).gates) {
+            if (Math.abs(g.x - pos.getX()) > HALF + BELT + 2 || Math.abs(g.z - pos.getZ()) > HALF + BELT + 2) continue;
+            Frame f = frame(segmentOf(g.x, g.z));
+            int mx = (pos.getX() - g.x) * f.xx + (pos.getZ() - g.z) * f.xz + GATE_LEN / 2, t = (pos.getX() - g.x) * f.nx + (pos.getZ() - g.z) * f.nz;
+            if (mx < 0 || mx >= GATE_LEN || t > HALF + NO_BUILD + 1 || t < -HALF - BELT - 2) continue;
+            if (Math.abs(t) > HALF) return true;
+            WallModules.Module m = WallModules.get(level.getServer(), "wall_gate");
+            int my = pos.getY() - (g.ground - 17), mz = t + HALF;
+            if (my < 0 || my >= m.sy) return false;
+            return m.get(mx, my, mz, Rotation.NONE) == null || m.is(mx, my, mz, Blocks.IRON_BARS) || m.is(mx, my, mz, Blocks.LODESTONE) || tunnelDoor(mx, my, mz);
+        }
+        return false;
+    }
+
+    /**
      * No building near the wall: 8 blocks in front of its base side, and the whole scarred belt on the Wilds side
      * (except around the gates).
      */
@@ -709,6 +766,7 @@ public final class WallWorks extends SavedData {
         if (level.isClientSide || level.dimension() != Level.OVERWORLD || level.getServer() == null || !active(level.getServer())) return false;
         double x = pos.getX() + 0.5, z = pos.getZ() + 0.5, d = Wall.distance(x, z);
         if (d > HALF + BELT + 1.5) return false;
+        if (passage(level, pos)) return false;
         if (Wall.inside(x, z) && d > HALF + NO_BUILD + 0.5) return false;
         return get(level.getServer()).gateNear(pos.getX(), pos.getZ(), GATE_HALF + 6) == null;
     }
@@ -716,6 +774,8 @@ public final class WallWorks extends SavedData {
     /** No breaking the wall, nor mining in the scarred belt (except around the gates). */
     static boolean unbreakable(Level level, BlockPos pos) {
         if (level.isClientSide || level.dimension() != Level.OVERWORLD || level.getServer() == null || !active(level.getServer())) return false;
+        if (passage(level, pos)) return level.getBlockState(pos).is(GATE.get());
+        if (WallBreach.part(level.getServer(), pos) == 2) return true;   // walls, roof and asphalt of a passage
         if (inWall(pos)) return true;
         double x = pos.getX() + 0.5, z = pos.getZ() + 0.5;
         if (Wall.inside(x, z) || Wall.distance(x, z) > HALF + BELT + 1.5) return false;
@@ -727,6 +787,7 @@ public final class WallWorks extends SavedData {
         if (!(event.getLevel() instanceof Level level)) return;
         if (event.getEntity() instanceof ServerPlayer p && p.isCreative()) return;
         if (Seismic.CREATE && CreateMachines.isWinch(event.getPlacedBlock())) return;
+        if (level.dimension() == Level.OVERWORLD && !level.isClientSide && active(level.getServer()) && passage(level, event.getPos())) return;
         if (protectedSpot(level, event.getPos()) || inWall(event.getPos()) && active(level.getServer())) {
             event.setCanceled(true);
             if (event.getEntity() instanceof ServerPlayer p)
@@ -741,7 +802,8 @@ public final class WallWorks extends SavedData {
         if ("gravestone".equals(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(event.getState().getBlock()).getNamespace())) return;
         if (unbreakable(level, event.getPos())) {
             event.setCanceled(true);
-            event.getPlayer().displayClientMessage(Component.literal(inWall(event.getPos()) ? "The Wall does not break."
+            event.getPlayer().displayClientMessage(Component.literal(WallBreach.part(level.getServer(), event.getPos()) == 2 ? "The passage itself does not break, only what you built in it."
+                    : inWall(event.getPos()) ? "The Wall does not break."
                     : "The scarred ground in front of the Wall cannot be dug.").withStyle(ChatFormatting.RED), true);
         }
     }
