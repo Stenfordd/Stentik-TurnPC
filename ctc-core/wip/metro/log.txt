@@ -8,8 +8,12 @@ create-1.21.1-6.0.10.jar
 geckolib-neoforge-1.21.1-4.9.3.jar
 railways.jar
 resourcefullib-neoforge-1.21-3.0.12.jar
+/home/runner/work/Stentik-TurnPC/Stentik-TurnPC/ctc-core/src/main/java/dev/stentik/ctccore/client/ClientSelfTest.java:40: error: illegal record component name wait
+    private record Shot(String name, int wait, Act act) {}
+                                         ^
+Note: Some input files use or override a deprecated API.
 > Task :compileJava FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798021991592.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798022176555.json
 
 FAILURE: Build failed with an exception.
 
@@ -21,5 +25,5 @@ Execution failed for task ':compileJava'.
 > Run with --info option to get more log output.
 > Run with --scan to get full insights.
 
-BUILD FAILED in 1m 37s
+BUILD FAILED in 2m 11s
 2 actionable tasks: 2 executed
