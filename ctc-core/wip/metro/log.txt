@@ -23,36 +23,30 @@ ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
 ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
 ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
-[14:21:36] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
+[14:32:00] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
 java.lang.IllegalStateException: Failed to open OpenAL device
-[14:21:39] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.TitleScreen
-[14:22:10] [Render thread/INFO] [ctccore/clienttest/]: clienttest metro_1_tunnel at BlockPos{x=6, y=-49, z=6} in minecraft:overworld
-[14:22:25] [Render thread/INFO] [ctccore/clienttest/]: clienttest drill_0wilds_1 at BlockPos{x=200, y=-60, z=85} in minecraft:overworld
-[14:22:31] [Render thread/INFO] [ctccore/clienttest/]: clienttest drill_0wilds_2 at BlockPos{x=200, y=-60, z=125} in minecraft:overworld
-[14:22:36] [Render thread/INFO] [ctccore/clienttest/]: clienttest drill_1moon_1 at BlockPos{x=224, y=-60, z=85} in minecraft:overworld
-[14:22:42] [Render thread/INFO] [ctccore/clienttest/]: clienttest drill_1moon_2 at BlockPos{x=224, y=-60, z=125} in minecraft:overworld
-[14:22:48] [Render thread/INFO] [ctccore/clienttest/]: clienttest drill_2mars_1 at BlockPos{x=248, y=-60, z=85} in minecraft:overworld
-[14:22:54] [Render thread/INFO] [ctccore/clienttest/]: clienttest drill_2mars_2 at BlockPos{x=248, y=-60, z=125} in minecraft:overworld
-[14:22:59] [Render thread/INFO] [ctccore/clienttest/]: clienttest drill_3venus_1 at BlockPos{x=272, y=-60, z=85} in minecraft:overworld
-[14:23:05] [Render thread/INFO] [ctccore/clienttest/]: clienttest drill_3venus_2 at BlockPos{x=272, y=-60, z=125} in minecraft:overworld
-[14:23:11] [Render thread/INFO] [ctccore/clienttest/]: clienttest drill_4mercury_1 at BlockPos{x=296, y=-60, z=85} in minecraft:overworld
-[14:23:17] [Render thread/INFO] [ctccore/clienttest/]: clienttest drill_4mercury_2 at BlockPos{x=296, y=-60, z=125} in minecraft:overworld
-[14:23:22] [Render thread/INFO] [ctccore/clienttest/]: clienttest drill_5end_1 at BlockPos{x=320, y=-60, z=85} in minecraft:overworld
-[14:23:28] [Render thread/INFO] [ctccore/clienttest/]: clienttest drill_5end_2 at BlockPos{x=320, y=-60, z=125} in minecraft:overworld
-[14:23:38] [Render thread/INFO] [ctccore/clienttest/]: clienttest keystone at BlockPos{x=200, y=-60, z=164} in minecraft:overworld
-[14:23:39] [Render thread/INFO] [ctccore/clienttest/]: CTC CLIENT OK (14 pictures)
-[14:23:39] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/minecraft:overworld
-[14:23:40] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/ctccore:creative
-[14:23:40] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/ctccore:sky
-[14:23:40] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/minecraft:the_nether
-[14:23:40] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/minecraft:the_end
-[14:23:40] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (metro): All chunks are saved
-[14:23:40] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (creative): All chunks are saved
-[14:23:40] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (sky): All chunks are saved
-[14:23:40] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[14:23:40] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[14:23:40] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798035539089.json
+[14:32:04] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.TitleScreen
+[14:32:32] [Render thread/INFO] [ctccore/clienttest/]: clienttest metro_1_tunnel at BlockPos{x=6, y=-49, z=6} in minecraft:overworld
+[14:32:47] [Render thread/INFO] [ctccore/clienttest/]: clienttest drill_0wilds_1 at BlockPos{x=200, y=-60, z=85} in minecraft:overworld
+[14:32:54] [Render thread/INFO] [ctccore/clienttest/]: clienttest hud_1 at BlockPos{x=200, y=-60, z=86} in minecraft:overworld
+[14:33:00] [Render thread/INFO] [ctccore/clienttest/]: clienttest hud_2 at BlockPos{x=200, y=-60, z=86} in minecraft:overworld
+[14:33:06] [Render thread/INFO] [ctccore/clienttest/]: clienttest hud_3 at BlockPos{x=200, y=-60, z=86} in minecraft:overworld
+[14:33:12] [Render thread/INFO] [ctccore/clienttest/]: clienttest hud_4 at BlockPos{x=200, y=-60, z=86} in minecraft:overworld
+[14:33:19] [Render thread/INFO] [ctccore/clienttest/]: clienttest hud_5 at BlockPos{x=200, y=-60, z=86} in minecraft:overworld
+[14:33:25] [Render thread/INFO] [ctccore/clienttest/]: clienttest hud_6 at BlockPos{x=200, y=-60, z=86} in minecraft:overworld
+[14:33:25] [Render thread/INFO] [ctccore/clienttest/]: CTC CLIENT OK (8 pictures)
+[14:33:26] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/minecraft:overworld
+[14:33:26] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/minecraft:the_end
+[14:33:26] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/ctccore:creative
+[14:33:26] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/minecraft:the_nether
+[14:33:26] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/ctccore:sky
+[14:33:26] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (metro): All chunks are saved
+[14:33:26] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[14:33:26] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (creative): All chunks are saved
+[14:33:26] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[14:33:26] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (sky): All chunks are saved
+[14:33:26] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798036183862.json
 
-BUILD SUCCESSFUL in 4m 45s
+BUILD SUCCESSFUL in 3m 48s
 7 actionable tasks: 7 executed
