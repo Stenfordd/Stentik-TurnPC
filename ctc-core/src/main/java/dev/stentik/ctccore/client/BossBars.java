@@ -64,6 +64,11 @@ public final class BossBars {
         if (boss.getName().getString().startsWith("Seismic Drill")) {   // 2.8.2: the drill's bar as a brass gauge
             event.setCanceled(true);
             GuiGraphics g = event.getGuiGraphics();
+            int took = DrillHud.fight(g, event.getX() + 91, event.getY() - 8);   // 3.2: the whole panel instead of the bar
+            if (took > 0) {
+                event.setIncrement(took + 8);
+                return;
+            }
             int x = event.getX(), y = event.getY() + 1;
             CtcUi.bar(g, x - 6, y, 194, 10, boss.getProgress(), 0xFFE8A040);
             var font = Minecraft.getInstance().font;
