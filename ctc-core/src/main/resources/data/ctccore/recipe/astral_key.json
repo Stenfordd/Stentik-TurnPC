@@ -1,40 +1,113 @@
 {
-  "type": "create:mechanical_crafting",
-  "accept_mirrored": true,
-  "category": "misc",
-  "pattern": [
-    "OOO  ",
-    "ONOT ",
-    "OOTRS",
-    " TRUF",
-    "  SUF"
-  ],
-  "key": {
-    "O": {
-      "item": "minecraft:crying_obsidian"
-    },
-    "N": {
-      "item": "ctccore:resonant_core"
-    },
-    "T": {
-      "item": "createnuclear:raw_thorium"
-    },
-    "R": {
-      "item": "ctccore:rubrium_ingot"
-    },
-    "S": {
-      "item": "ctccore:selenite"
-    },
-    "U": {
-      "item": "ctccore:sulfurite"
-    },
-    "F": {
-      "item": "ctccore:solarite"
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "ctccore:unforged_key"
+  },
+  "loops": 1,
+  "results": [
+    {
+      "id": "ctccore:astral_key"
     }
-  },
-  "result": {
-    "id": "ctccore:astral_key",
-    "count": 1
-  },
-  "show_notification": true
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "ctccore:incomplete_astral_key"
+        },
+        {
+          "item": "ctccore:resonant_core"
+        }
+      ],
+      "results": [
+        {
+          "id": "ctccore:incomplete_astral_key"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "ctccore:incomplete_astral_key"
+        },
+        {
+          "item": "createnuclear:raw_thorium"
+        }
+      ],
+      "results": [
+        {
+          "id": "ctccore:incomplete_astral_key"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "ctccore:incomplete_astral_key"
+        },
+        {
+          "item": "ctccore:selenite"
+        }
+      ],
+      "results": [
+        {
+          "id": "ctccore:incomplete_astral_key"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "ctccore:incomplete_astral_key"
+        },
+        {
+          "item": "ctccore:rubrium_ingot"
+        }
+      ],
+      "results": [
+        {
+          "id": "ctccore:incomplete_astral_key"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "ctccore:incomplete_astral_key"
+        },
+        {
+          "item": "ctccore:sulfurite"
+        }
+      ],
+      "results": [
+        {
+          "id": "ctccore:incomplete_astral_key"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "ctccore:incomplete_astral_key"
+        },
+        {
+          "item": "ctccore:solarite"
+        }
+      ],
+      "results": [
+        {
+          "id": "ctccore:incomplete_astral_key"
+        }
+      ]
+    }
+  ],
+  "transitional_item": {
+    "id": "ctccore:incomplete_astral_key"
+  }
 }
