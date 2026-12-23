@@ -88,7 +88,7 @@ public final class SkyMobRenderer {
             rot(m, "body", -hit * 0.35f, 0, 0);
             for (int i = 0; i < 8; i++) {   // the legs step in two groups
                 float phase = step * 2 + ((i / 2 + i) % 2) * Mth.PI, side = i % 2 == 0 ? -1 : 1;
-                rot(m, "leg" + i, 0, Mth.cos(phase) * far * 0.45f * side, Math.max(0, Mth.sin(phase)) * far * 0.45f * side);
+                rot(m, "leg" + i, 0, Mth.cos(phase) * far * 0.45f * side, -Math.max(0, Mth.sin(phase)) * far * 0.45f * side);
             }
             return;
         }
