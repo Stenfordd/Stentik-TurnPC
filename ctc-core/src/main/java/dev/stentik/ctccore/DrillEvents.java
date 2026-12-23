@@ -66,6 +66,26 @@ public final class DrillEvents {
         blink = -1;
     }
 
+    /** The most urgent danger right now, for the line in the panel, or null. */
+    String alert() {
+        if (flareWarn > 0) return "Solar flare! Hide behind a block  " + (flareWarn / 20 + 1);
+        if (flare > 0) return "Stay in the shade!";
+        for (Hazard h : hazards) if (h.t <= h.warn + h.live) switch (h.kind) {
+            case METEOR -> { return "Meteors! Step out of the circles"; }
+            case GEYSER -> { return "Geysers! Step off the bubbling ground"; }
+            case SPIKE -> { return "Spikes! Step aside"; }
+            case ROOTS -> { return "Roots! Step out of the circle"; }
+            case POOL -> { return "Acid! Keep out of the puddles"; }
+            case RIFT -> { return "A rift pulls you in! Sneak to hold on"; }
+        }
+        return storm > 0 ? "Dust storm! Drill Breakers are coming" : null;
+    }
+
+    int alertColor() {
+        if (flareWarn > 0 || flare > 0) return SUN & 0xFFFFFF;
+        return hazards.isEmpty() ? 0xF0A070 : color(hazards.get(0).kind) & 0xFFFFFF;
+    }
+
     /** What to look out for; said once when a run starts. */
     static String warning(String place) {
         return switch (place == null ? "" : place) {
@@ -170,7 +190,7 @@ public final class DrillEvents {
                 l.sendParticles(p, live ? ParticleTypes.FLAME : ParticleTypes.END_ROD, true, s.x, s.y, s.z, 0, -sun.x, -sun.y, -sun.z, live ? 0.9 : 0.3);
             }
             if ((live ? flare : flareWarn) % 10 == 0)
-                p.displayClientMessage(net.minecraft.network.chat.Component.literal(safe ? "In the shade" : live ? "The sun burns you!" : "The sun can see you!  " + (flareWarn / 20 + 1))
+                p.displayClientMessage(net.minecraft.network.chat.Component.literal(safe ? "In the shade" : live ? "Too hot! Find shade" : "The sun can see you!  " + (flareWarn / 20 + 1))
                         .withStyle(safe ? net.minecraft.ChatFormatting.GREEN : net.minecraft.ChatFormatting.RED), true);
             if (live && !safe && flare % 20 == 0) {
                 p.hurt(l.damageSources().onFire(), 5);
@@ -455,6 +475,7 @@ public final class DrillEvents {
         for (Kind k : Kind.values()) {
             DrillEvents e = new DrillEvents();
             e.add(l, new Hazard(k, Vec3.atBottomCenterOf(at), 2, 10, 20, champ));
+            if (e.alert() == null) return k + " says nothing";
             for (int t = 0; t < 40; t++) e.tick(l, at, "wilds", t, List.of(), null, n -> { });
             if (!e.hazards.isEmpty()) return k + " never ends";
         }

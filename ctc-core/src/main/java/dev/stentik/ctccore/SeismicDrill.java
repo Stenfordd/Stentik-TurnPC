@@ -69,15 +69,14 @@ import net.minecraft.world.phys.Vec3;
  * the machine, snipers further out, Combo Elites (2 chips) from the Moon on or in overcharged runs, and a Rift Champion
  * at the end. Kill the champion to finish the run. If the breakers wreck the drill (integrity 0) it overheats and the run
  * fails, but nothing is destroyed. While running, the drill turns its side shafts (Create rotation) for turrets and traps.
- * After a win a Supply Crate appears; sneak-right-click the drill within 30 s to Push Your Luck: one more hard wave,
- * and if you hold out the crate gets a jackpot.
+ * After a win a Supply Crate appears next to the drill. (The bonus wave "Push Your Luck" was taken out in 3.2.)
  * 3.1: an anomaly lasts three runs and the drill grows with each of them. After the third it stays for good as a Deep
  * Drill ({@link DeepDrill}): no rotation, it burns diesel or gasoline and digs the ore of the deposit.
  */
 public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicDrill.DrillBE> {
     public static final int RPM = 32, CAPACITY = 64;   // 64 SU per RPM -> 2048 SU while running
     public static final int RUN_FUEL = 16, WAVES = 6, WAVE_TICKS = 900;
-    public static final int IDLE = 0, RUNNING = 1, PUSH_WINDOW = 2, BONUS = 3;
+    public static final int IDLE = 0, RUNNING = 1, DONE = 2, OLD_BONUS = 3;
 
     public SeismicDrill(Properties p) {
         super(p);
@@ -161,7 +160,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
 
     @Override
     protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
-        if (level.getBlockEntity(pos) instanceof DrillBE be && be.state != IDLE && be.state != PUSH_WINDOW) return 0;
+        if (level.getBlockEntity(pos) instanceof DrillBE be && be.state != IDLE && be.state != DONE) return 0;
         return super.getDestroyProgress(state, player, level, pos);
     }
 
@@ -273,7 +272,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
                 if (level != null && level.getGameTime() - growStart < 50) return s.setAndContinue(RawAnimation.begin().thenPlayAndHold("animation.seismic_drill.grow"));
                 if (stage >= DeepDrill.STAGE)
                     return s.setAndContinue(RawAnimation.begin().thenLoop("animation.seismic_drill." + (deep.running ? "running" : deep.fuel.isEmpty() ? "out_of_fuel" : "idle")));
-                String a = state == RUNNING || state == BONUS ? (integrity < 35 ? "overheat" : "running") : state == PUSH_WINDOW ? "success" : "idle";
+                String a = state == RUNNING ? (integrity < 35 ? "overheat" : "running") : state == DONE ? "success" : "idle";
                 return s.setAndContinue(RawAnimation.begin().thenLoop("animation.seismic_drill." + a));
             }));
         }
@@ -290,7 +289,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
 
         @Override
         public float getGeneratedSpeed() {
-            return state == RUNNING || state == BONUS ? RPM : 0;
+            return state == RUNNING ? RPM : 0;
         }
 
         @Override
@@ -372,11 +371,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
                 deep.use(p);
                 return;
             }
-            if (state == PUSH_WINDOW && p.isShiftKeyDown()) {
-                pushLuck();
-                return;
-            }
-            if (state == RUNNING || state == BONUS) {
+            if (state == RUNNING) {
                 p.displayClientMessage(Component.literal("Defend the drill! Integrity " + integrity + "%").withStyle(ChatFormatting.RED), true);
                 return;
             }
@@ -428,10 +423,10 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
             super.tick();
             if (level == null) return;
             if (level.isClientSide) {
-                if ((state == RUNNING || state == BONUS) && level.getRandom().nextInt(3) == 0)
+                if ((state == RUNNING) && level.getRandom().nextInt(3) == 0)
                     level.addParticle(integrity < 35 ? ParticleTypes.LARGE_SMOKE : ParticleTypes.CAMPFIRE_COSY_SMOKE, worldPosition.getX() + 0.5,
                             worldPosition.getY() + 3.95, worldPosition.getZ() + 0.5, 0, 0.04, 0);
-                if ((state == RUNNING || state == BONUS) && integrity < 35 && level.getRandom().nextInt(4) == 0)
+                if ((state == RUNNING) && integrity < 35 && level.getRandom().nextInt(4) == 0)
                     level.addParticle(ParticleTypes.FLAME, worldPosition.getX() + 0.5, worldPosition.getY() + 3.9, worldPosition.getZ() + 0.5, 0, 0.03, 0);
                 return;
             }
@@ -456,8 +451,16 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
                 return;
             }
             t++;
-            if (state == PUSH_WINDOW) {
-                if (t >= 600) {
+            if (state == OLD_BONUS) {   // a world saved in the middle of a bonus wave: the crate is simply theirs
+                despawnMobs();
+                if (crate != null && level.getBlockEntity(crate) instanceof SupplyCrate.CrateBE cb) cb.unlock(false);
+                state = IDLE;
+                champion = null;
+                setChanged();
+                return;
+            }
+            if (state == DONE) {
+                if (t >= 160) {
                     state = IDLE;
                     setChanged();
                 }
@@ -465,6 +468,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
             }
             events();
             if (t % 20 == 0) second();
+            if (state == RUNNING && t % 10 == 1) info();
             if (state == RUNNING && wave < WAVES && t >= wave * WAVE_TICKS + 40) {
                 if (wave > 0) CombatMastery.drillXp(sl(), worldPosition, fighters, CombatMastery.WAVE_XP, Rifts.place(sl()));   // 2.8: a wave held
                 spawnWave(wave);
@@ -474,6 +478,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
         }
 
         private final DrillEvents events = new DrillEvents();
+        private long lastHit = -100;
 
         /** 3.2: meteors, storms, geysers, flares and rifts, depending on where the drill stands. */
         private void events() {
@@ -522,7 +527,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
             }
             noPlayers = near == 0 ? noPlayers + 1 : 0;
             if (noPlayers >= 30) {
-                fail("Nobody defended the drill. The run is lost.");
+                fail("Nobody was near the drill, so it stopped. Come back and try again!");
                 return;
             }
             mobs.removeIf(u -> !(l.getEntity(u) instanceof Mob m) || !m.isAlive());
@@ -531,6 +536,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
                 if (m.getTags().contains(Seismic.BREAKER)) {
                     if (m.distanceToSqr(c) <= 3.2 * 3.2) {
                         integrity -= overcharged ? 4 : 3;
+                        lastHit = l.getGameTime();
                         m.swing(InteractionHand.MAIN_HAND);
                         if (m instanceof CtcGeoMob g) g.playSpecial();
                         l.playSound(null, worldPosition, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.4f, 1.4f);
@@ -546,38 +552,60 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
                     else m.getNavigation().moveTo(c.x, c.y, c.z, 1.0);   // nobody near: go for the drill
                 }
             }
-            updateBar(near);
+            updateBar();
             sendData();   // integrity for the model's overheat look
             if (integrity <= 0) {
                 l.sendParticles(ParticleTypes.LAVA, c.x, c.y + 0.5, c.z, 30, 0.5, 0.5, 0.5, 0.2);
                 l.playSound(null, worldPosition, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 1.5f, 0.8f);
-                fail("The drill overheated! The run failed, nothing was destroyed.");
+                fail("The drill got too hot and stopped. Nothing is broken, load fuel and try again!");
                 return;
             }
             boolean champDead = champion == null ? mobs.isEmpty() : !(l.getEntity(champion) instanceof Mob m && m.isAlive());
             if (state == RUNNING && wave >= WAVES && champDead) succeed();
-            else if (state == BONUS && champDead) jackpot();
-            else if (state == RUNNING && t > WAVES * WAVE_TICKS + 4 * 1200) fail("The rift closed before the champion fell. The run failed.");
-            else if (state == BONUS && t > 3 * 1200) fail("The bonus wave was too much. The crate keeps its normal loot.");
+            else if (state == RUNNING && t > WAVES * WAVE_TICKS + 4 * 1200) fail("Time ran out before the champion was beaten. Try again!");
             setChanged();
         }
 
-        private void updateBar(int near) {
-            if (bar == null) bar = new ServerBossEvent(Component.literal("Seismic Drill"), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10);
-            String title = state == BONUS ? "Push Your Luck!" : "Seismic Drill  Wave " + Math.max(1, wave) + "/" + WAVES + (overcharged ? "  (overcharged)" : "");
-            // 2.8 HUD: the next wave in, and how many enemies are still up
-            int alive = 0;
-            for (UUID u : mobs) if (sl().getEntity(u) instanceof Mob m && m.isAlive()) alive++;
-            String extra = "";
-            if (state == RUNNING && wave < WAVES) extra = "  Next " + Math.max(0, (wave * WAVE_TICKS + 40 - t) / 20) + "s";
-            if (alive > 0) extra += "  Enemies " + alive;
-            bar.setName(Component.literal(title + "  Integrity " + Math.max(0, integrity) + "%" + extra));
+        private void updateBar() {
+            if (bar == null) bar = new ServerBossEvent(Component.literal("Seismic Drill"), BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.PROGRESS);
             bar.setProgress(Math.max(0, integrity) / 100f);
             Vec3 c = centre();
             for (ServerPlayer p : sl().players()) {
                 if (p.distanceToSqr(c) < 64 * 64) bar.addPlayer(p);
                 else bar.removePlayer(p);
             }
+        }
+
+        /** 3.2: the panel (client/DrillHud): numbers, and one sentence that says what to do now. */
+        private void info() {
+            ServerLevel l = sl();
+            int alive = 0;
+            for (UUID u : mobs) if (l.getEntity(u) instanceof Mob m && m.isAlive()) alive++;
+            float champ = champion != null && l.getEntity(champion) instanceof Mob m && m.isAlive() ? m.getHealth() / m.getMaxHealth() : -1;
+            int next = wave < WAVES ? Math.max(0, (wave * WAVE_TICKS + 40 - t + 19) / 20) : 0;
+            boolean attacked = l.getGameTime() - lastHit < 30;
+            String line;
+            int color = 0xF6E2C0;
+            String danger = events.alert();
+            if (danger != null) {
+                line = danger;
+                color = events.alertColor();
+            } else if (attacked) {
+                line = integrity <= 30 ? "The drill needs help! Stop the Drill Breakers" : "Drill Breakers are at the drill, stop them!";
+                color = 0xFF9A6A;
+            } else if (champ >= 0) line = alive > 1 ? "Beat the champion and its helpers" : "Beat the champion to win!";
+            else if (wave >= WAVES) line = alive > 0 ? "Last ones! " + alive + " to go" : "Well done!";
+            else if (wave == 0) line = "Get ready! First wave in " + next + " s";
+            else if (alive == 0) {
+                line = "All clear! Next wave in " + next + " s";
+                color = 0x9BE07A;
+            } else line = "Keep them away. Next wave in " + next + " s";
+            send(new DrillInfo(DrillInfo.FIGHT, worldPosition, wave, WAVES, Math.max(0, integrity), next, alive, champ, attacked, line, color));
+        }
+
+        private void send(DrillInfo i) {
+            for (ServerPlayer p : sl().players())
+                if (p.distanceToSqr(centre()) < 64 * 64) net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, i);
         }
 
         private void hideBar() {
@@ -607,13 +635,12 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
 
         private void fail(String why) {
             despawnMobs();
-            if (state == BONUS && crate != null && level.getBlockEntity(crate) instanceof SupplyCrate.CrateBE cb) cb.unlock(false);
             state = IDLE;
             champion = null;
             hideBar();
-            say(why, ChatFormatting.RED);
+            send(new DrillInfo(DrillInfo.LOST, worldPosition, wave, WAVES, 0, 0, 0, -1, false, why, 0));
             for (ServerPlayer pl : sl().players())
-                if (pl.distanceToSqr(centre()) < 80 * 80) Momentum.burst(pl, null, "THE DRILL IS LOST", 0xE04040, 4);
+                if (pl.distanceToSqr(centre()) < 80 * 80) Momentum.burst(pl, null, "THE DRILL STOPPED", 0xFFB860, 1);
             updateGeneratedRotation();
             sendData();
             setChanged();
@@ -623,7 +650,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
             ServerLevel l = sl();
             Fx.at(l, Fx.Shape.RING, Vec3.atBottomCenterOf(worldPosition), 30f, 0xFF7FE07F, 40);
             for (ServerPlayer pl : l.players())
-                if (pl.distanceToSqr(centre()) < 80 * 80) Momentum.burst(pl, null, "RIFT SEALED - DRILL DEFENDED", 0x7FE07F, 3);
+                if (pl.distanceToSqr(centre()) < 80 * 80) Momentum.burst(pl, null, "DRILL DEFENDED!", 0x7FE07F, 3);
             despawnMobs();
             Rifts.Rift rift = Rifts.at(l, worldPosition.below());
             if (rift != null) Rifts.used(l, rift);
@@ -634,14 +661,15 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
             boolean opened = rift != null && rift.runs <= 0;
             if (opened) DeepDrill.foundation(l, worldPosition);   // the crate lands outside the Deep Drill's body
             crate = placeCrate(first, opened ? 4 : 2);
-            state = PUSH_WINDOW;
+            state = DONE;
             t = 0;
             champion = null;
             hideBar();
             l.playSound(null, worldPosition, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.BLOCKS, 1f, 1f);
-            say("Run complete! Open the Supply Crate. Sneak + right-click the drill within 30 s to Push Your Luck: one more hard wave for a jackpot.", ChatFormatting.GREEN);
-            if (opened) say("The " + rift.ore.label + " deposit is open! The drill stays here as a Deep Drill: bring it diesel or gasoline.", ChatFormatting.AQUA);
-            else if (rift != null) say(rift.runs + (rift.runs == 1 ? " run" : " runs") + " left until the " + rift.ore.label + " deposit opens.", ChatFormatting.GRAY);
+            String then = opened ? " The " + rift.ore.label + " deposit is open too! Bring the drill diesel or gasoline."
+                    : rift != null ? " " + rift.runs + (rift.runs == 1 ? " more run" : " more runs") + " and the " + rift.ore.label + " deposit opens." : "";
+            send(new DrillInfo(DrillInfo.WON, worldPosition, WAVES, WAVES, Math.max(0, integrity), 0, 0, -1, false, "Your Supply Crate is next to the drill." + then, 0));
+            say("Drill defended! Your Supply Crate is next to the drill." + then, ChatFormatting.GREEN);
             for (UUID u : fighters) if (l.getPlayerByUUID(u) instanceof ServerPlayer p) Seismic.advancement(p, "drill_defended");
             CombatMastery.drillXp(l, worldPosition, fighters, CombatMastery.CHAMPION_XP, Rifts.place(l));   // 2.8: the champion fell
             updateGeneratedRotation();
@@ -663,36 +691,6 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
             return null;
         }
 
-        private void pushLuck() {
-            if (crate == null || !(level.getBlockEntity(crate) instanceof SupplyCrate.CrateBE cb)) return;
-            cb.locked = true;
-            cb.setChanged();
-            state = BONUS;
-            t = 0;
-            events.clear();
-            integrity = 100;
-            noPlayers = 0;
-            say("You pushed your luck! Hold out against one more wave...", ChatFormatting.DARK_RED);
-            sl().playSound(null, worldPosition, SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 1f, 1.2f);
-            spawnWave(WAVES);
-            updateGeneratedRotation();
-            sendData();
-            setChanged();
-        }
-
-        private void jackpot() {
-            despawnMobs();
-            if (crate != null && level.getBlockEntity(crate) instanceof SupplyCrate.CrateBE cb) cb.unlock(true);
-            state = IDLE;
-            champion = null;
-            hideBar();
-            sl().playSound(null, worldPosition, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 1f, 0.8f);
-            say("Jackpot! The Supply Crate got an extra roll.", ChatFormatting.GOLD);
-            updateGeneratedRotation();
-            sendData();
-            setChanged();
-        }
-
         // ---------- waves ----------
 
         private void spawnWave(int k) {
@@ -700,24 +698,18 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
             int tier = Math.max(1, Rifts.tier(l));
             int players = (int) l.players().stream().filter(p -> p.distanceToSqr(centre()) < 64 * 64).count();
             double scale = 1 + 0.5 * Math.max(0, players - 1);
-            boolean last = k == WAVES - 1, bonus = k >= WAVES;
+            boolean last = k == WAVES - 1;
             int swarm = (int) Math.round((5 + k * 1.5) * scale), breakers = (int) Math.round((2 + k / 2) * scale);
             int snipers = k >= 1 ? (int) Math.round((1 + k / 3) * scale) : 0;
             int elites = (tier >= 2 || overcharged) && k >= 2 ? (int) Math.round((1 + (overcharged ? 1 : 0)) * scale) : 0;
-            if (bonus) {
-                swarm = (int) Math.round(4 * scale);
-                breakers = (int) Math.round(2 * scale);
-                snipers = (int) Math.round(2 * scale);
-                elites = (int) Math.round(2 * scale);
-            }
             String place = Rifts.place(l);
-            // 2.8: the wave arrives with a red shock ring over the rift, and a wave banner on everybody's HUD
+            // 2.8: the wave arrives with a golden ring over the rift, and a wave banner on everybody's HUD
             Vec3 c0 = Vec3.atBottomCenterOf(worldPosition);
-            Fx.at(l, Fx.Shape.RING, c0, 22f, 0xFFE04040, 30);
+            Fx.at(l, Fx.Shape.RING, c0, 22f, 0xFFFFC860, 30);
             Fx.at(l, Fx.Shape.PILLAR, c0, 1.5f, 0xFFB04DFF, 12);
             for (ServerPlayer pl : l.players())
                 if (pl.distanceToSqr(centre()) < 80 * 80)
-                    Momentum.burst(pl, null, bonus ? "BONUS WAVE" : last ? "FINAL WAVE " + (k + 1) + "/" + WAVES : "WAVE " + (k + 1) + "/" + WAVES, 0xE04040, last ? 6 : 3);
+                    Momentum.burst(pl, null, last ? "LAST WAVE!" : "WAVE " + (k + 1) + " OF " + WAVES, 0xFFC860, last ? 3 : 1);
             for (int i = 0; i < swarm; i++) spawn(pick(l.random, place.equals("moon") ? new EntityType<?>[] { EntityType.ZOMBIE, EntityType.STRAY, EntityType.SPIDER }
                     : new EntityType<?>[] { EntityType.ZOMBIE, EntityType.HUSK, EntityType.SPIDER }), 12, 22, tier, 0, null);
             // 2.8 Phase 2: Drill Breakers, Rift Disruptors (half of the snipers) and the Siege Warden when GeckoLib is there
@@ -729,7 +721,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
             for (int i = 0; i < snipers; i++) spawn(geo && i % 2 == 0 ? geoType(CtcGeoMob.Kind.RIFT_DISRUPTOR)
                     : place.equals("moon") ? EntityType.STRAY : EntityType.SKELETON, 20, 28, tier, 0, null);
             for (int i = 0; i < elites; i++) spawn(pick(l.random, new EntityType<?>[] { EntityType.ZOMBIE, EntityType.WITHER_SKELETON }), 14, 24, tier, 2, null);
-            if (last || bonus) {
+            if (last) {
                 Mob champ = spawn(geo ? geoType(CtcGeoMob.Kind.SIEGE_WARDEN) : place.equals("end") ? EntityType.WITHER_SKELETON : EntityType.RAVAGER, 14, 22, tier,
                         geo ? 2 : 3, Seismic.CHAMPION);
                 if (champ != null) {
@@ -737,19 +729,18 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
                     Fx.at(l, Fx.Shape.PILLAR, champ.position(), 2.5f, 0xFFFFB030, 16);
                     Fx.at(l, Fx.Shape.RING, champ.position(), 6f, 0xFFFFB030, 20);
                     for (ServerPlayer pl : l.players())
-                        if (pl.distanceToSqr(centre()) < 80 * 80) Momentum.burst(pl, null, "THE CHAMPION ARRIVES", 0xFFB030, 5);
+                        if (pl.distanceToSqr(centre()) < 80 * 80) Momentum.burst(pl, null, "HERE COMES THE CHAMPION", 0xFFB030, 3);
                     var hp = champ.getAttribute(Attributes.MAX_HEALTH);
                     if (hp != null) {
-                        hp.addPermanentModifier(new AttributeModifier(CtcCore.id("rift_champion"), champ instanceof CtcGeoMob ? (bonus ? 0.5 : 0) + 0.2 * (tier - 1)
-                                : (bonus ? 1.5 : 1.0) * (1 + 0.5 * tier), AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+                        hp.addPermanentModifier(new AttributeModifier(CtcCore.id("rift_champion"), champ instanceof CtcGeoMob ? 0.2 * (tier - 1)
+                                : 1 + 0.5 * tier, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
                         champ.setHealth(champ.getMaxHealth());
                     }
                     // keep the chip words in front (the client reads the implant colours from them)
                     String chipWords = champ.getCustomName() == null ? "" : chipPrefix(champ.getCustomName().getString());
-                    champ.setCustomName(Component.literal(chipWords + (bonus ? "Rift Overlord" : "Rift Champion")).withStyle(ChatFormatting.GOLD));
+                    champ.setCustomName(Component.literal(chipWords + "Rift Champion").withStyle(ChatFormatting.GOLD));
                     champ.setCustomNameVisible(true);
                     champ.addEffect(new MobEffectInstance(MobEffects.GLOWING, 20 * 60 * 30, 0, false, false));
-                    say((bonus ? "The Rift Overlord" : "The Rift Champion") + " has appeared!", ChatFormatting.DARK_PURPLE);
                 }
             }
             l.playSound(null, worldPosition, SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 4f, 1f);

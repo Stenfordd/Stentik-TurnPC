@@ -74,7 +74,7 @@ public final class ScannerHud {
     }
 
     /** An arrow made of rows, pointing up at 0 degrees and turning to the right. */
-    private static void arrow(GuiGraphics g, int cx, int cy, float turn, int color) {
+    static void arrow(GuiGraphics g, int cx, int cy, float turn, int color) {
         var pose = g.pose();
         pose.pushPose();
         pose.translate(cx, cy, 0);

@@ -43,7 +43,7 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 /**
- * 2.8 Phase 2 GeckoLib mobs: the Siege Warden (drill champion / Push Your Luck boss), Drill Breaker and Rift Disruptor
+ * 2.8 Phase 2 GeckoLib mobs: the Siege Warden (drill champion), Drill Breaker and Rift Disruptor
  * (drill waves) and the four planet minibosses. One class, the {@link Kind} says how each one fights.
  * Every kind plays idle / walk / attack_melee / attack_special / death from animations/entity/&lt;id&gt;.animation.json.
  */
@@ -474,7 +474,7 @@ public class CtcGeoMob extends Monster implements GeoEntity {
     @Override
     public void startSeenByPlayer(ServerPlayer p) {
         super.startSeenByPlayer(p);
-        if (bar != null && !getTags().contains(CLONE)) bar.addPlayer(p);
+        if (bar != null && !getTags().contains(CLONE) && !getTags().contains(Seismic.CHAMPION)) bar.addPlayer(p);   // 3.2: the drill's panel shows its champion
     }
 
     @Override
