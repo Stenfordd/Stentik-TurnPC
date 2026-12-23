@@ -17,7 +17,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -73,12 +72,10 @@ public final class Seismic {
     public static final Supplier<BlockEntityType<RiftTrophy.BE>> TROPHY_BE = CtcCore.BLOCK_ENTITIES.register("rift_trophy",
             () -> BlockEntityType.Builder.of(RiftTrophy.BE::new, TROPHY_BLOCK.get()).build(null));
     public static final DeferredItem<Item> RESONANT_CORE = info("resonant_core", Rarity.EPIC, 16,
-            "From a Seismic Drill in the Wilds. Part of the Wall Breacher and of the Astral Keystone, which opens the End.");
-    /** 3.2: opens the End for the whole server; also a block. */
-    public static final DeferredBlock<Block> KEYSTONE_BLOCK = CtcCore.BLOCKS.register("astral_keystone",
-            () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(3.0f, 1200.0f).sound(SoundType.LODESTONE).lightLevel(st -> 10)));
-    public static final DeferredItem<Routes.Keystone> KEYSTONE = listed(CtcCore.ITEMS.register("astral_keystone",
-            () -> new Routes.Keystone(KEYSTONE_BLOCK.get(), new Item.Properties().rarity(Rarity.EPIC).stacksTo(16).fireResistant())));
+            "From a Seismic Drill in the Wilds. Part of the Wall Breacher and of the Astral Key, which opens the End.");
+    /** 3.2: opens the End for the whole server. */
+    public static final DeferredItem<EndRitual.Key> KEY = listed(CtcCore.ITEMS.register("astral_key",
+            () -> new EndRitual.Key(new Item.Properties().rarity(Rarity.EPIC).stacksTo(1).fireResistant())));
     public static final DeferredItem<Item> NAV_MARS = listed(CtcCore.ITEMS.register("nav_data_mars",
             () -> new Routes.RouteData(new Item.Properties().rarity(Rarity.RARE).stacksTo(16), false, "From a drill on the Moon. Charts the route to Mars.")));
     public static final DeferredItem<Item> NAV_INNER = listed(CtcCore.ITEMS.register("nav_data_inner",

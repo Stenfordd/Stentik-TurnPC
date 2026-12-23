@@ -1,10 +1,10 @@
 {
   "display": {
     "icon": {
-      "id": "ctccore:astral_keystone"
+      "id": "ctccore:astral_key"
     },
-    "title": "The Portal Grows Calm",
-    "description": "Calm the End portal with an Astral Keystone.",
+    "title": "The End Is Open",
+    "description": "Throw the Astral Key into the End portal.",
     "frame": "goal",
     "show_toast": true,
     "announce_to_chat": true,
