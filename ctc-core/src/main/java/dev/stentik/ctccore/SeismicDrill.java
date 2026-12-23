@@ -414,7 +414,10 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
             fighters.add(p.getUUID());
             sl().playSound(null, worldPosition, SoundEvents.WARDEN_SONIC_CHARGE, SoundSource.BLOCKS, 2f, 0.5f);
             String run = "Run " + Math.min(Rifts.RUNS, Rifts.RUNS + 1 - rift.runs) + " of " + Rifts.RUNS + ". ";
+            events.clear();
+            String look = DrillEvents.warning(Rifts.place(sl()));
             say(run + (overcharged ? "The drill roars to life, overcharged! Defend it for 6 waves." : "The drill bites into the rift. Defend it for 6 waves!"), ChatFormatting.GOLD);
+            if (look != null) say(look, ChatFormatting.AQUA);
             updateGeneratedRotation();
             sendData();
             setChanged();
@@ -460,6 +463,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
                 }
                 return;
             }
+            events();
             if (t % 20 == 0) second();
             if (state == RUNNING && wave < WAVES && t >= wave * WAVE_TICKS + 40) {
                 if (wave > 0) CombatMastery.drillXp(sl(), worldPosition, fighters, CombatMastery.WAVE_XP, Rifts.place(sl()));   // 2.8: a wave held
@@ -467,6 +471,23 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
                 wave++;
                 setChanged();
             }
+        }
+
+        private final DrillEvents events = new DrillEvents();
+
+        /** 3.2: meteors, storms, geysers, flares and rifts, depending on where the drill stands. */
+        private void events() {
+            ServerLevel l = sl();
+            List<Mob> up = new ArrayList<>();
+            for (UUID u : mobs) if (l.getEntity(u) instanceof Mob m && m.isAlive()) up.add(m);
+            Mob champ = champion != null && l.getEntity(champion) instanceof Mob m && m.isAlive() ? m : null;
+            events.tick(l, worldPosition, Rifts.place(l), t, up, champ, n -> {
+                if (up.size() > 40 || !GeoMobs.available()) return;
+                for (int i = 0; i < n; i++) {
+                    Mob b = spawn(geoType(CtcGeoMob.Kind.DRILL_BREAKER), 9, 13, Math.max(1, Rifts.tier(l)), 0, Seismic.BREAKER);
+                    if (b != null) l.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, b.getX(), b.getY() + 1, b.getZ(), 25, 0.6, 0.8, 0.6, 0.02);
+                }
+            });
         }
 
         /** 3.1: between the runs the drill grows with the anomaly: one step a run won, after the third the Deep Drill. */
@@ -648,6 +669,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
             cb.setChanged();
             state = BONUS;
             t = 0;
+            events.clear();
             integrity = 100;
             noPlayers = 0;
             say("You pushed your luck! Hold out against one more wave...", ChatFormatting.DARK_RED);
