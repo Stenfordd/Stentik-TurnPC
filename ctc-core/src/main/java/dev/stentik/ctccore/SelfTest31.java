@@ -44,6 +44,9 @@ public final class SelfTest31 {
         String drill = DrillEvents.selfTest(l, CORE.above(3));
         check(drill == null, "drill events: " + drill);
         LOG.info("drill events ok");
+        String end = EndRitual.selfTest(l, CORE.above(6));
+        check(end == null, "end ritual: " + end);
+        LOG.info("end ritual ok");
         // an anomaly with all runs won, over gold
         for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) l.setChunkForced((CORE.getX() >> 4) + x, (CORE.getZ() >> 4) + z, true);
         Rifts data = Rifts.get(l);

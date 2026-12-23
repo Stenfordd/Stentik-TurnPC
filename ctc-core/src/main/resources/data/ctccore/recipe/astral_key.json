@@ -3,37 +3,37 @@
   "accept_mirrored": true,
   "category": "misc",
   "pattern": [
-    "OTSTO",
-    "RFUFR",
-    "SUNUS",
-    "RFUFR",
-    "OTSTO"
+    "OOO  ",
+    "ONOT ",
+    "OOTRS",
+    " TRUF",
+    "  SUF"
   ],
   "key": {
     "O": {
       "item": "minecraft:crying_obsidian"
     },
+    "N": {
+      "item": "ctccore:resonant_core"
+    },
     "T": {
       "item": "createnuclear:raw_thorium"
-    },
-    "S": {
-      "item": "ctccore:selenite"
     },
     "R": {
       "item": "ctccore:rubrium_ingot"
     },
-    "F": {
-      "item": "ctccore:solarite"
+    "S": {
+      "item": "ctccore:selenite"
     },
     "U": {
       "item": "ctccore:sulfurite"
     },
-    "N": {
-      "item": "ctccore:resonant_core"
+    "F": {
+      "item": "ctccore:solarite"
     }
   },
   "result": {
-    "id": "ctccore:astral_keystone",
+    "id": "ctccore:astral_key",
     "count": 1
   },
   "show_notification": true

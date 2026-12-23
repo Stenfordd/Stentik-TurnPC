@@ -41,8 +41,7 @@ import org.joml.Vector3f;
 /**
  * 2.8 progress unlocked by the drills, server-wide:
  * - The End portal is built as always, but stays unstable (red crackling sparks) and lets nobody through until someone
- *   right-clicks a frame with an Astral Keystone (3.2: made of something from every drill but the End's, the End is the
- *   finale). Then it glows a calm blue-green.
+ *   throws an Astral Key into it ({@link EndRitual}, 3.2: the End is the finale). Then it glows a calm blue-green.
  * - Rockets to Mars need the route charted with Navigation Data: Mars (Moon drill), to Venus and Mercury with
  *   Navigation Data: Venus & Mercury (Mars drill). Right-click the data to chart the route for everyone.
  */
@@ -77,7 +76,7 @@ public final class Routes extends SavedData {
         return tag;
     }
 
-    private void remember(BlockPos pos) {
+    void remember(BlockPos pos) {
         for (BlockPos p : portals) if (p.closerThan(pos, 8)) return;
         portals.add(pos.immutable());
         if (portals.size() > 8) portals.remove(0);
@@ -86,7 +85,7 @@ public final class Routes extends SavedData {
 
     // ---------- the End portal ----------
 
-    public static final String UNSTABLE = "The portal is unstable. Only an Astral Keystone can calm it: it takes something from the drills of the Wilds, the Moon, Mars, Venus and Mercury.";
+    public static final String UNSTABLE = "The portal is unstable. Only an Astral Key can open it, forged from the ores of the Wilds, the Moon, Mars, Venus and Mercury.";
 
     @SubscribeEvent
     public static void travel(EntityTravelToDimensionEvent event) {
@@ -94,8 +93,9 @@ public final class Routes extends SavedData {
         MinecraftServer server = event.getEntity().getServer();
         if (server == null) return;
         Routes r = get(server);
-        if (r.endStable) return;
+        if (r.endStable && !EndRitual.running()) return;
         event.setCanceled(true);
+        if (r.endStable) return;   // the key is turning right now
         r.remember(event.getEntity().blockPosition());
         if (event.getEntity() instanceof ServerPlayer p) {
             long now = p.level().getGameTime();
@@ -120,6 +120,7 @@ public final class Routes extends SavedData {
 
     @SubscribeEvent
     public static void sparks(ServerTickEvent.Post event) {
+        EndRitual.tick();
         if (event.getServer().getTickCount() % 8 != 0) return;
         ServerLevel level = event.getServer().overworld();
         Routes r = get(event.getServer());
@@ -191,42 +192,6 @@ public final class Routes extends SavedData {
         public void appendHoverText(ItemStack s, TooltipContext ctx, List<Component> lines, TooltipFlag f) {
             lines.add(Component.literal(text).withStyle(ChatFormatting.GRAY));
             lines.add(Component.literal("Right-click to chart the route for everyone").withStyle(ChatFormatting.DARK_AQUA));
-        }
-    }
-
-    /** Right-click an End portal frame: the portal is stable for the whole server. */
-    public static class Keystone extends net.minecraft.world.item.BlockItem {
-        public Keystone(net.minecraft.world.level.block.Block block, Properties p) {
-            super(block, p);
-        }
-
-        @Override
-        public InteractionResult useOn(UseOnContext ctx) {
-            Level level = ctx.getLevel();
-            if (!level.getBlockState(ctx.getClickedPos()).is(Blocks.END_PORTAL_FRAME)) return super.useOn(ctx);   // anywhere else it is a block to build with
-            if (level.isClientSide) return InteractionResult.SUCCESS;
-            if (level.getServer() == null) return InteractionResult.PASS;
-            Routes r = get(level.getServer());
-            if (r.endStable) {
-                if (ctx.getPlayer() != null) ctx.getPlayer().displayClientMessage(Component.literal("The portal is already stable.").withStyle(ChatFormatting.GRAY), true);
-                return InteractionResult.FAIL;
-            }
-            r.endStable = true;
-            r.remember(ctx.getClickedPos());
-            r.setDirty();
-            if (ctx.getPlayer() != null && !ctx.getPlayer().getAbilities().instabuild) ctx.getItemInHand().shrink(1);
-            level.playSound(null, ctx.getClickedPos(), SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 2f, 0.7f);
-            level.playSound(null, ctx.getClickedPos(), SoundEvents.END_PORTAL_SPAWN, SoundSource.BLOCKS, 1f, 1.2f);
-            level.getServer().getPlayerList().broadcastSystemMessage(Component.literal("The Astral Keystone sings and the End portal grows calm. The way to the End is open.").withStyle(ChatFormatting.DARK_AQUA), false);
-            if (level instanceof ServerLevel sl)
-                for (ServerPlayer p : sl.players()) if (p.blockPosition().closerThan(ctx.getClickedPos(), 32)) Seismic.advancement(p, "portal_stabilized");
-            return InteractionResult.CONSUME;
-        }
-
-        @Override
-        public void appendHoverText(ItemStack s, TooltipContext ctx, List<Component> lines, TooltipFlag f) {
-            lines.add(Component.literal("Something from every Seismic Drill, from the Wilds to Mercury.").withStyle(ChatFormatting.GRAY));
-            lines.add(Component.literal("Right-click an End portal frame to stabilize the portal for everyone").withStyle(ChatFormatting.DARK_AQUA));
         }
     }
 }

@@ -648,7 +648,7 @@
   "block.ctccore.seismic_drill": "Seismic Drill",
   "block.ctccore.supply_crate": "Supply Crate",
   "item.ctccore.seismic_scanner": "Seismic Scanner",
-  "block.ctccore.astral_keystone": "Astral Keystone",
+  "item.ctccore.astral_key": "Astral Key",
   "item.ctccore.resonant_core": "Resonant Core",
   "item.ctccore.rift_trophy": "Rift Trophy",
   "item.ctccore.mastery_shard_cache": "Mastery Shard Cache",
