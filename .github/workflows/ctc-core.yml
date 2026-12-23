@@ -64,6 +64,44 @@ jobs:
       - name: Metro pictures
         working-directory: ctc-core
         run: |
+<<<<<<< HEAD
+=======
+          python3 - <<'PY'
+          import re, glob, sys
+          bad = []
+          for f in glob.glob('src/main/java/**/*.java', recursive=True):
+              s = open(f).read()
+              for m in re.finditer(r'@SubscribeEvent(?:\([^)]*\))?\s*(/\*\*.*?\*/\s*)?(?:public|private|protected)?\s*static\s+\w+\s+(\w+)\s*\(([^)]*)\)', s, re.S):
+                  if m.group(1) or ',' in re.sub(r'<[^>]*>', '', m.group(3)): bad.append(f + ': ' + m.group(2))
+          print('\n'.join(bad) or 'subscribers ok')
+          sys.exit(1 if bad else 0)
+          PY
+      - name: Build
+        working-directory: ctc-core
+        run: gradle build --no-daemon --stacktrace
+      - name: Boot test (headless server with the mod)
+        working-directory: ctc-core
+        run: |
+          mkdir -p run/mods && echo "eula=true" > run/eula.txt
+          # GeckoLib is a required dependency since 2.8 (3D armor and mobs)
+          cp libs/geckolib.jar run/mods/
+          timeout 900 gradle runServer --no-daemon 2>&1 | tee boot.log | grep -E "CTC BOOT|ERROR|Exception|Mixin" | head -80 || true
+          grep -q "CTC BOOT OK" boot.log || (echo "Server did not boot with the mod" && tail -80 boot.log && exit 1)
+          # recipes that use items of other mods (Create, Northstar...) fail here on purpose: those mods are not in the test server
+      - name: Ship test (Sky Beacon on an airship, Deep Drill, Wall Breacher, the new flight mods)
+        working-directory: ctc-core
+        run: |
+          rm -rf run && mkdir -p run/mods && echo "eula=true" > run/eula.txt
+          printf 'level-type=minecraft\\:flat\nmax-tick-time=-1\n' > run/server.properties
+          cp libs/geckolib.jar ../ship-mods/*.jar run/mods/
+          timeout 1200 gradle runServer -PshipTest=1 -PneoVersion=21.1.264 --no-daemon > ship.log 2>&1 || true
+          grep -E "shiptest|CTC SHIP" ship.log | head -80
+          grep -q "CTC SHIP OK" ship.log || (echo "::error::$(grep -E 'shiptest|IllegalState|Crash|Exception' ship.log | cut -c1-300 | tail -12 | tr '\n' '~')"; tail -60 ship.log; exit 1)
+      - name: Client test (the real game on a software screen, with pictures)
+        working-directory: ctc-core
+        continue-on-error: true
+        run: |
+>>>>>>> origin/ctc-3.0
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libegl1 libopenal1 > /dev/null
           mkdir -p runclient/mods
           python3 wip/metro/mods.py runclient/mods

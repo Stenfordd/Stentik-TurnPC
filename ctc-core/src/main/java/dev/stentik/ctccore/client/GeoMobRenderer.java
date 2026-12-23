@@ -12,16 +12,29 @@ import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 
 /** 2.8 GeckoLib renderers: the Phase 2 mobs (model, texture and animations named after the kind) and the Void Herald. */
 public final class GeoMobRenderer {
+    /** Only for pictures in the client test: draw the drill's mobs as if they stood in this place. */
+    public static String show;
+
+    private static String place(CtcGeoMob mob, boolean drill) {
+        return !drill || mob.level() == null ? null : show != null ? show : Rifts.place(mob.level());
+    }
+
     private GeoMobRenderer() {
     }
 
     public static GeoEntityRenderer<CtcGeoMob> mob(EntityRendererProvider.Context ctx, CtcGeoMob.Kind kind) {
         boolean drill = kind == CtcGeoMob.Kind.DRILL_BREAKER || kind == CtcGeoMob.Kind.RIFT_DISRUPTOR || kind == CtcGeoMob.Kind.SIEGE_WARDEN;
         GeoEntityRenderer<CtcGeoMob> r = new GeoEntityRenderer<>(ctx, new DefaultedEntityGeoModel<CtcGeoMob>(CtcCore.id(kind.id), true) {
-            // Phase 3: the drill's mobs wear the colours of the place they are summoned in
+            // Phase 3: the drill's mobs wear the colours of the place they are summoned in; 3.2: and have a model of their own there
+            @Override
+            public ResourceLocation getModelResource(CtcGeoMob mob) {
+                String place = place(mob, drill);
+                return place == null ? super.getModelResource(mob) : CtcCore.id("geo/entity/" + kind.id + "_" + place + ".geo.json");
+            }
+
             @Override
             public ResourceLocation getTextureResource(CtcGeoMob mob) {
-                String place = drill && mob.level() != null ? Rifts.place(mob.level()) : null;
+                String place = place(mob, drill);
                 return place == null ? super.getTextureResource(mob) : CtcCore.id("textures/entity/" + kind.id + "_" + place + ".png");
             }
         });

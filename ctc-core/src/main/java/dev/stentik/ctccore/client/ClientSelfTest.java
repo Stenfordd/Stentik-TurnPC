@@ -69,6 +69,13 @@ public final class ClientSelfTest {
         }
         String[][] teams = { { "t1_0", "Boiler Stoker", "Steam Foreman" }, { "t1_1", "Sail Skirmisher", "Gale Captain" }, { "t1_2", "Cog Crawler", "Gear Warden" } };
         for (String[] a : teams) SHOTS.add(new Shot("arena_" + a[0], 700, p -> team(p, a[0], a[1], a[2])));
+        String[] places = { "wilds", "moon", "mars", "venus", "mercury", "end" };
+        for (int i = 0; i < 6; i++) {
+            int n = i;
+            SHOTS.add(new Shot("drill_" + i + places[i] + "_1", i == 0 ? 300 : 110, p -> drillMobs(p, places[n], n, 0)));
+            SHOTS.add(new Shot("drill_" + i + places[i] + "_2", 110, p -> drillMobs(p, places[n], n, 180)));
+        }
+        SHOTS.add(new Shot("keystone", 200, ClientSelfTest::keystone));
         SHOTS.add(new Shot("new_arena", 700, ClientSelfTest::arena));
         SHOTS.add(new Shot("sky_00_hub", 700, p -> { dev.stentik.ctccore.sky.SkyWorld.send(p); site(p, "hub", 40, 30); }));
         double[][] at = { { 22, 150, 14, 0, 120, -40 }, { 1.5, 128, -10, 4, 122, -60 }, { 14, 150, -96, 6, 130, -140 }, { 0, 152, -352, 0, 142, -400 },
@@ -173,6 +180,51 @@ public final class ClientSelfTest {
     }
 
     /** A champion between two of its mobs, in its own arena. */
+    private static void drillMobs(ServerPlayer p, String place, int n, int turn) {
+        GeoMobRenderer.show = place;
+        ServerLevel l = p.serverLevel();
+        BlockPos o = M.offset(n * 24, 0, turn == 0 ? 80 : 120);
+        net.minecraft.world.level.block.Block floor = switch (place) {
+            case "moon" -> Blocks.LIGHT_GRAY_CONCRETE_POWDER; case "mars" -> Blocks.RED_SANDSTONE; case "venus" -> Blocks.SMOOTH_SANDSTONE;
+            case "mercury" -> Blocks.SMOOTH_BASALT; case "end" -> Blocks.END_STONE; default -> Blocks.MOSS_BLOCK; };
+        for (int x = -10; x <= 10; x++) for (int z = -10; z <= 10; z++) {
+            l.setBlock(o.offset(x, -1, z), floor.defaultBlockState(), 2);
+            if (z == -10) for (int y = 0; y < 14; y++) l.setBlock(o.offset(x, y, z), Blocks.GRAY_CONCRETE.defaultBlockState(), 2);
+        }
+        var kinds = new dev.stentik.ctccore.CtcGeoMob.Kind[] { dev.stentik.ctccore.CtcGeoMob.Kind.SIEGE_WARDEN, dev.stentik.ctccore.CtcGeoMob.Kind.DRILL_BREAKER, dev.stentik.ctccore.CtcGeoMob.Kind.RIFT_DISRUPTOR };
+        double[][] at = { { 0.5, -1 }, { -2.4, 0.8 }, { 3.1, 0.8 } };
+        for (int i = 0; i < 3; i++) {
+            net.minecraft.world.entity.Mob m = (net.minecraft.world.entity.Mob) dev.stentik.ctccore.GeoMobs.TYPES.get(kinds[i]).get().create(l);
+            float yaw = turn + (i == 0 ? -10 : i == 1 ? -25 : 22);
+            m.moveTo(o.getX() + at[i][0], o.getY(), o.getZ() + at[i][1], yaw, 0);
+            m.setYHeadRot(yaw);
+            m.setYBodyRot(yaw);
+            m.setNoAi(true);
+            m.setInvulnerable(true);
+            m.setPersistenceRequired();
+            m.setSilent(true);
+            l.addFreshEntity(m);
+        }
+        aim(p, o, 0.5, 2.3, 5.4, 0.4, 1.7, 0);
+    }
+
+    private static void keystone(ServerPlayer p) {
+        ServerLevel l = p.serverLevel();
+        BlockPos o = M.offset(0, 0, 160);
+        for (int x = -6; x <= 6; x++) for (int z = -6; z <= 6; z++) {
+            l.setBlock(o.offset(x, -1, z), Blocks.STONE_BRICKS.defaultBlockState(), 2);
+            if (z == -6) for (int y = 0; y < 6; y++) l.setBlock(o.offset(x, y, z), Blocks.MOSSY_STONE_BRICKS.defaultBlockState(), 2);
+        }
+        for (int i = -1; i <= 1; i++) {
+            l.setBlock(o.offset(i, 0, -2), Blocks.END_PORTAL_FRAME.defaultBlockState().setValue(net.minecraft.world.level.block.EndPortalFrameBlock.HAS_EYE, true), 2);
+        }
+        var key = BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("ctccore:astral_keystone")).defaultBlockState();
+        l.setBlock(o.offset(-2, 0, 0), key, 2);
+        l.setBlock(o.offset(1, 0, 1), key, 2);
+        l.setBlock(o.offset(1, 1, 1), key, 2);
+        aim(p, o, 0.2, 2.6, 4.2, 0, 0.6, 0);
+    }
+
     private static void team(ServerPlayer p, String site, String minion, String boss) {
         ServerLevel l = p.server.getLevel(dev.stentik.ctccore.sky.SkyWorld.DIM);
         dev.stentik.ctccore.sky.SkySites.ensure(l, site);

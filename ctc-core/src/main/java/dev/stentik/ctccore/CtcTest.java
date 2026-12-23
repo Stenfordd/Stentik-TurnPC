@@ -206,6 +206,7 @@ public final class CtcTest {
         give(p, "ctccore:irradiation_chamber", 1);
         give(p, "createnuclear:lead_block", 8);
         give(p, "ctccore:resonant_core", 1);
+        give(p, "ctccore:astral_keystone", 1);
         give(p, "ctccore:nav_data_mars", 1);
         give(p, "ctccore:nav_data_inner", 1);
         give(p, "ctccore:mastery_shard_cache", 4);
