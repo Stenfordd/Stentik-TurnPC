@@ -60,6 +60,14 @@ public final class ClientSelfTest {
             String nm = mobs[i][1].isEmpty() ? mobs[i][0].split(":")[1] : mobs[i][1].startsWith("+") ? "elite_" + mobs[i][0].split(":")[1] : mobs[i][1].toLowerCase().replace(' ', '_');
             SHOTS.add(new Shot("mob_" + (i < 10 ? "0" : "") + i + "_" + nm, i == 0 ? 260 : 70, p -> mob(p, n, mobs[n][0], mobs[n][1])));
         }
+        String[] fresh = { "Boiler Stoker", "minecraft:husk" };
+        for (int i = 0; i < fresh.length; i += 2) {
+            int n = i;
+            String nm = fresh[i].toLowerCase().replace(' ', '_');
+            SHOTS.add(new Shot("new_" + nm + "_1", 90, p -> mob(p, 30 + n, fresh[n + 1], fresh[n] + "@-28")));
+            SHOTS.add(new Shot("new_" + nm + "_2", 90, p -> mob(p, 31 + n, fresh[n + 1], fresh[n] + "@148")));
+        }
+        SHOTS.add(new Shot("new_arena", 700, ClientSelfTest::arena));
         SHOTS.add(new Shot("sky_00_hub", 700, p -> { dev.stentik.ctccore.sky.SkyWorld.send(p); site(p, "hub", 40, 30); }));
         String[] keys = { "t1_0", "t1_1", "t1_2", "t2_0", "t3_0", "t4_0", "t5_", "islet_1", "islet_2", "islet_3", "sloop", "frigate", "balloon", "buoy" };
         int[] far = { 62, 62, 62, 36, 42, 48, 80, 17, 18, 15, 24, 36, 12, 12 };
@@ -130,7 +138,7 @@ public final class ClientSelfTest {
         for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) l.setBlock(o.offset(x, 12, z), Blocks.STONE.defaultBlockState(), 2);
         var e = BuiltInRegistries.ENTITY_TYPE.get(net.minecraft.resources.ResourceLocation.parse(id)).create(l);
         if (!(e instanceof net.minecraft.world.entity.Mob m)) return;
-        float yaw = id.endsWith("dragon") ? -30 : -20;   // the dragon model looks the other way
+        float yaw = id.endsWith("dragon") ? -30 : name.contains("@") ? Float.parseFloat(name.split("@")[1]) : -20;   // the dragon model looks the other way
         m.moveTo(o.getX() + 0.5, o.getY() + (id.endsWith("dragon") ? 1.5 : 0), o.getZ() + 0.5, yaw, 0);
         m.setYHeadRot(yaw);
         m.setYBodyRot(yaw);
@@ -139,7 +147,7 @@ public final class ClientSelfTest {
         m.setPersistenceRequired();
         m.setSilent(true);
         if (name.startsWith("+")) dev.stentik.ctccore.Elites.equip(m, java.util.List.of(dev.stentik.ctccore.ChipType.valueOf(name.substring(1))), true);
-        else if (!name.isEmpty()) m.setCustomName(net.minecraft.network.chat.Component.literal(name));
+        else if (!name.isEmpty()) m.setCustomName(net.minecraft.network.chat.Component.literal(name.split("@")[0]));
         if (id.endsWith("skeleton")) m.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BOW));
         if (id.endsWith("vindicator")) m.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(name.startsWith("Gear") ? net.minecraft.world.item.Items.IRON_AXE : net.minecraft.world.item.Items.IRON_SWORD));
         if (id.endsWith("husk") || id.endsWith("skeleton") || id.endsWith("zombie")) m.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 99999, 0, false, false));
@@ -147,6 +155,29 @@ public final class ClientSelfTest {
         double h = Math.min(m.getBbHeight(), 5), d = id.endsWith("dragon") ? 13 : h * 1.0 + m.getBbWidth() * 0.5 + 0.7;
         if (id.endsWith("dragon")) aim(p, o, 4.5, 5, -10.5, 0.5, 3, 0.5);
         else aim(p, o, 0.5, h * 0.62 + 0.2, 0.5 + d, 0.5, h * 0.52, 0.5);
+    }
+
+    /** Three Boiler Stokers in the Brass Foundry. */
+    private static void arena(ServerPlayer p) {
+        ServerLevel l = p.server.getLevel(dev.stentik.ctccore.sky.SkyWorld.DIM);
+        dev.stentik.ctccore.sky.SkySites.ensure(l, "t1_0");
+        BlockPos c = null;
+        for (var s : dev.stentik.ctccore.sky.SkySites.near(0, -420, 60)) if (s.key().equals("t1_0")) c = new BlockPos(s.x(), s.y() + 30, s.z());
+        while (l.getBlockState(c.below()).isAir() && c.getY() > 100) c = c.below();
+        double[][] at = { { 0.5, 0.5, -15 }, { -3.5, -2, 10 }, { 4, -3, -40 } };
+        for (double[] a : at) {
+            var m = net.minecraft.world.entity.EntityType.HUSK.create(l);
+            m.moveTo(c.getX() + a[0], c.getY(), c.getZ() + a[1], (float) a[2], 0);
+            m.setYHeadRot((float) a[2]);
+            m.setYBodyRot((float) a[2]);
+            m.setNoAi(true);
+            m.setPersistenceRequired();
+            m.setCustomName(net.minecraft.network.chat.Component.literal("Boiler Stoker"));
+            l.addFreshEntity(m);
+            LOG.info("clienttest arena mob at {}", m.position());
+        }
+        double x = c.getX() + 2.2, y = c.getY() + 2.4, z = c.getZ() + 5.2, dx = c.getX() + 0.3 - x, dy = c.getY() + 1.5 - y, dz = c.getZ() - 1 - z;
+        p.teleportTo(l, x, y - p.getEyeHeight(), z, (float) Math.toDegrees(Math.atan2(dz, dx)) - 90, (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
     }
 
     private static void site(ServerPlayer p, String key, int far, int pitch) {
