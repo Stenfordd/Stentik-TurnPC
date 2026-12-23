@@ -90,6 +90,11 @@ public final class Materials {
         if (s.is(CHIP_SOCKET_4.get())) return 4;
         return 0;
     }
+    /** 3.2: takes the rest of a fluid out of a Spout. */
+    public static final DeferredItem<SpoutFlask> SPOUT_FLASK = CtcCore.ITEMS.register("spout_flask", () -> new SpoutFlask(new Item.Properties().stacksTo(1)));
+    static {
+        ALL.add(SPOUT_FLASK);
+    }
     public static final DeferredItem<Item> VOIDFORGE_TEMPLATE = item("voidforge_template");
 
     static void init() {

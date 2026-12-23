@@ -1,0 +1,13 @@
+{
+  "parent": "neoforge:item/default",
+  "loader": "neoforge:fluid_container",
+  "fluid": "minecraft:empty",
+  "flip_gases": false,
+  "cover_is_mask": false,
+  "apply_fluid_luminosity": true,
+  "textures": {
+    "particle": "ctccore:item/spout_flask",
+    "base": "ctccore:item/spout_flask",
+    "fluid": "ctccore:item/spout_flask_fluid"
+  }
+}
