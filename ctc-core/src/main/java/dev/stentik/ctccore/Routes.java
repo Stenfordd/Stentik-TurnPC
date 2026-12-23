@@ -107,6 +107,11 @@ public final class Routes extends SavedData {
         }
     }
 
+    @SubscribeEvent
+    public static void leftover(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
+        if (!event.getLevel().isClientSide && event.loadedFromDisk() && EndRitual.leftover(event.getEntity())) event.setCanceled(true);
+    }
+
     /** Filling a frame with an Eye of Ender: remember where the portal is (for its sparks). */
     @SubscribeEvent
     public static void eye(PlayerInteractEvent.RightClickBlock event) {

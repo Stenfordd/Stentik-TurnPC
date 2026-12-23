@@ -7,12 +7,17 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.FloatTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -38,20 +43,41 @@ public final class EndRitual {
 
     private final ServerLevel level;
     private final Vec3 centre;
-    private final ItemEntity key;
+    private final Display.ItemDisplay key;
     private int t;
 
     private EndRitual(ServerLevel level, Vec3 centre, ItemStack stack) {
         this.level = level;
         this.centre = centre;
-        key = new ItemEntity(level, centre.x, centre.y + 0.4, centre.z, stack.copyWithCount(1));
-        key.setNoGravity(true);
-        key.setNeverPickUp();
-        key.setInvulnerable(true);
-        key.setGlowingTag(true);
-        key.setDeltaMovement(Vec3.ZERO);
+        key = new Display.ItemDisplay(EntityType.ITEM_DISPLAY, level);
+        CompoundTag tag = new CompoundTag();   // three times as big as a dropped item, turning slowly
+        tag.put("item", stack.copyWithCount(1).save(level.registryAccess()));
+        tag.putInt("teleport_duration", 2);
+        tag.putFloat("view_range", 3);
+        CompoundTag light = new CompoundTag();
+        light.putInt("block", 15);
+        light.putInt("sky", 15);
+        tag.put("brightness", light);
+        CompoundTag shape = new CompoundTag();
+        shape.put("translation", floats(0, 0, 0));
+        shape.put("scale", floats(1.6f, 1.6f, 1.6f));
+        shape.put("left_rotation", floats(0, 0, 0.9239f, 0.3827f));   // the key hangs straight down
+        shape.put("right_rotation", floats(0, 0, 0, 1));
+        tag.put("transformation", shape);
+        key.load(tag);
+        key.setPos(centre.x, centre.y + 0.4, centre.z);
         key.addTag("ctc_ritual");
-        key.lifespan = LENGTH + 40;   // never left behind, not even by a crash
+    }
+
+    private static ListTag floats(float... f) {
+        ListTag l = new ListTag();
+        for (float v : f) l.add(FloatTag.valueOf(v));
+        return l;
+    }
+
+    /** A key left floating by a crash in the middle of the show. */
+    static boolean leftover(Entity e) {
+        return e instanceof Display && e.getTags().contains("ctc_ritual") && RUNNING.stream().noneMatch(x -> x.key == e);
     }
 
     static boolean running() {
@@ -80,8 +106,8 @@ public final class EndRitual {
         r.remember(BlockPos.containing(c));
         r.setDirty();
         EndRitual e = new EndRitual(level, c, stack);
-        level.addFreshEntity(e.key);
         RUNNING.add(e);
+        level.addFreshEntity(e.key);
         e.sound(SoundEvents.BEACON_ACTIVATE, 2f, 0.6f);
         e.sound(SoundEvents.END_PORTAL_FRAME_FILL, 2f, 0.6f);
         return true;
@@ -100,9 +126,8 @@ public final class EndRitual {
         double up = 3.2 * Math.min(1, t / 70.0);
         Vec3 k = centre.add(0, 0.4 + up, 0);
         if (key.isAlive()) {
-            key.setPos(k.x, k.y, k.z);
-            key.setDeltaMovement(Vec3.ZERO);
-            key.hasImpulse = true;
+            key.setPos(k.x, k.y + 0.4, k.z);
+            key.setYRot(key.getYRot() + 4 + t * 0.12f);
         }
         Vec3 mid = k.add(0, 0.35, 0);
         if (t < 100) {   // five streams of ore light wind up to the key, tighter and faster
@@ -163,7 +188,7 @@ public final class EndRitual {
         /** Thrown into the portal. */
         @Override
         public boolean onEntityItemUpdate(ItemStack stack, ItemEntity e) {
-            if (!(e.level() instanceof ServerLevel l) || e.tickCount % 2 != 0 || e.getTags().contains("ctc_ritual")) return false;
+            if (!(e.level() instanceof ServerLevel l) || e.tickCount % 2 != 0) return false;
             BlockPos p = e.blockPosition();
             if (!l.getBlockState(p).is(Blocks.END_PORTAL) && !l.getBlockState(p.below()).is(Blocks.END_PORTAL)) return false;
             if (start(l, p, stack)) {
