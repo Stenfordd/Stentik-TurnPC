@@ -754,6 +754,12 @@ public final class SkyArena {
         for (Fight f : FIGHTS) if (f != null && f.phase == 2 && f.spots.contains(event.getPos())) event.setCanceled(true);
     }
 
+    /** A copper node that has to be broken right now. */
+    static boolean node(BlockPos pos) {
+        for (Fight f : FIGHTS) if (f != null && f.phase == 1 && f.spots.contains(pos)) return true;
+        return false;
+    }
+
     static Map<Integer, Fight> active() {
         Map<Integer, Fight> m = new HashMap<>();
         for (int i = 0; i < 3; i++) if (FIGHTS[i] != null) m.put(i, FIGHTS[i]);

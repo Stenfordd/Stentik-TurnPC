@@ -56,6 +56,10 @@ public final class SkySites {
 
     private static final int ISLET = 220, WRECK = 450;
 
+    static List<Site> fixed() {
+        return FIXED;
+    }
+
     /** Every site whose centre is within range of x/z. */
     public static List<Site> near(int x, int z, int range) {
         List<Site> out = new ArrayList<>();
@@ -75,7 +79,7 @@ public final class SkySites {
                 if ((long) sx * sx + (long) sz * sz < 220L * 220L) continue;   // keep the arrival area clear
                 boolean clash = false;
                 for (Site f : FIXED) if (Math.abs(f.x - sx) < 90 && Math.abs(f.z - sz) < 90) clash = true;
-                if (clash) continue;
+                if (clash || SkyParkour.near(sx, sz, 45)) continue;   // 3.2: nor on the parkour routes
                 if (kind == 'i') {
                     out.add(new Site("i" + gx + "_" + gz, "sky/sky_salvage_islet_" + (1 + Math.floorMod(h >> 24, 3)), sx, 100 + (int) Math.floorMod(h >> 30, 24), sz));
                 } else {
@@ -93,6 +97,7 @@ public final class SkySites {
         if (!(event.getEntity() instanceof ServerPlayer p) || !SkyWorld.isIn(p) || p.tickCount % 40 != 7) return;
         ServerLevel level = p.serverLevel();
         Placed placed = placed(level);
+        SkyParkour.place(level, placed, p.getBlockX(), p.getBlockZ(), 112);
         for (Site s : near(p.getBlockX(), p.getBlockZ(), 112)) {
             if (s.key.matches("t[2-5]_.*") && p.distanceToSqr(s.x, s.y + 10, s.z) < 45 * 45)
                 p.displayClientMessage(net.minecraft.network.chat.Component.translatable("ctccore.sky.sealed")

@@ -38,6 +38,9 @@ public final class SelfTest31 {
             check(BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(id)).orElse(Items.AIR) != Items.AIR, "missing item " + id);
         for (String id : new String[] { "createpropulsion:crushing/scorchia", "create:splashing/crushed_raw_gold", "createpropulsion:stonecutting/copycat_wing_from_zinc" })
             check(l.getServer().getRecipeManager().byKey(ResourceLocation.parse(id)).isPresent(), "missing recipe " + id);
+        String sky = dev.stentik.ctccore.sky.SkyParkour.selfTest(l.getServer().getLevel(dev.stentik.ctccore.sky.SkyWorld.DIM));
+        check(sky == null, "sky parkour: " + sky);
+        LOG.info("sky parkour ok");
         // an anomaly with all runs won, over gold
         for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) l.setChunkForced((CORE.getX() >> 4) + x, (CORE.getZ() >> 4) + z, true);
         Rifts data = Rifts.get(l);
