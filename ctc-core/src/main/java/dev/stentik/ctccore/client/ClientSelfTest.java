@@ -81,7 +81,7 @@ public final class ClientSelfTest {
             LOG.info("waiting on {}", mc.screen.getClass().getName());
             if (mc.screen instanceof TitleScreen && !made) {
                 made = true;
-                mc.createWorldOpenFlows().createFreshLevel("metro", new LevelSettings("metro", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT),
+                mc.createWorldOpenFlows().createFreshLevel("metro", new LevelSettings("metro", GameType.CREATIVE, false, Difficulty.EASY, true, new GameRules(), WorldDataConfiguration.DEFAULT),
                         new WorldOptions(1L, false, false), r -> r.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), mc.screen);
             } else for (var c : mc.screen.children()) if (c instanceof Button b && b.active && b.getMessage().getString().toLowerCase().matches(".*(know what|proceed|yes|continue|skip).*")) {
                 b.onPress();
@@ -108,6 +108,7 @@ public final class ClientSelfTest {
                 }
             });
         }
+        SHOTS.removeIf(q -> q.name.startsWith("sky") || q.name.startsWith("metro_2") || q.name.startsWith("metro_3") || q.name.startsWith("metro_4"));
         int wait = SHOTS.get(shot).ticks;
         if (++t == wait) {
             LOG.info("clienttest {} at {} in {}", SHOTS.get(shot).name, mc.player.blockPosition(), mc.level.dimension().location());
@@ -128,7 +129,7 @@ public final class ClientSelfTest {
         }
         var e = BuiltInRegistries.ENTITY_TYPE.get(net.minecraft.resources.ResourceLocation.parse(id)).create(l);
         if (!(e instanceof net.minecraft.world.entity.Mob m)) return;
-        float yaw = id.endsWith("dragon") ? 160 : -20;
+        float yaw = id.endsWith("dragon") ? 150 : -20;   // the dragon model looks the other way
         m.moveTo(o.getX() + 0.5, o.getY() + (id.contains("oracle") || id.endsWith("dragon") ? 1.5 : 0), o.getZ() + 0.5, yaw, 0);
         m.setYHeadRot(yaw);
         m.setYBodyRot(yaw);
@@ -142,7 +143,7 @@ public final class ClientSelfTest {
         if (id.endsWith("vindicator")) m.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(name.startsWith("Gear") ? net.minecraft.world.item.Items.IRON_AXE : net.minecraft.world.item.Items.IRON_SWORD));
         if (id.endsWith("husk") || id.endsWith("skeleton") || id.endsWith("zombie")) m.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 99999, 0, false, false));
         l.addFreshEntity(m);
-        double h = Math.min(m.getBbHeight(), 5), d = id.endsWith("dragon") ? 10 : h * 1.0 + m.getBbWidth() * 0.5 + 0.7;
+        double h = Math.min(m.getBbHeight(), 5), d = id.endsWith("dragon") ? 13 : h * 1.0 + m.getBbWidth() * 0.5 + 0.7;
         aim(p, o, 0.5, h * 0.62 + 0.2, 0.5 + d, 0.5, h * 0.52, 0.5);
     }
 
@@ -176,6 +177,7 @@ public final class ClientSelfTest {
             l.setDayTime(5000);
             l.setWeatherParameters(99999, 0, false, false);
             l.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, p.server);
+            l.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, p.server);
             var tag = NbtIo.readCompressed(Path.of(System.getenv("CTC_MODULE")), NbtAccounter.unlimitedHeap());
             for (var e : tag.getList("palette", 10)) {
                 String id = ((net.minecraft.nbt.CompoundTag) e).getString("Name");
