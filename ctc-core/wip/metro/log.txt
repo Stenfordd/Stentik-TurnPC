@@ -8,22 +8,75 @@ create-1.21.1-6.0.10.jar
 geckolib-neoforge-1.21.1-4.9.3.jar
 railways.jar
 resourcefullib-neoforge-1.21-3.0.12.jar
-/home/runner/work/Stentik-TurnPC/Stentik-TurnPC/ctc-core/src/main/java/dev/stentik/ctccore/client/ClientSelfTest.java:40: error: illegal record component name wait
-    private record Shot(String name, int wait, Act act) {}
-                                         ^
-Note: Some input files use or override a deprecated API.
-> Task :compileJava FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798022176555.json
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+[10:43:20] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
+java.lang.IllegalStateException: Failed to open OpenAL device
+[10:43:23] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.TitleScreen
+[10:43:56] [Render thread/INFO] [ctccore/clienttest/]: clienttest metro_1_tunnel at BlockPos{x=6, y=-49, z=6} in minecraft:overworld
+[10:44:02] [Render thread/INFO] [ctccore/clienttest/]: clienttest metro_2_wall at BlockPos{x=9, y=-49, z=26} in minecraft:overworld
+[10:44:08] [Render thread/INFO] [ctccore/clienttest/]: clienttest metro_3_ceiling at BlockPos{x=8, y=-50, z=19} in minecraft:overworld
+[10:44:15] [Render thread/INFO] [ctccore/clienttest/]: clienttest metro_4_front at BlockPos{x=6, y=-48, z=-8} in minecraft:overworld
+[10:44:28] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_00_siege_warden at BlockPos{x=200, y=-60, z=5} in minecraft:overworld
+[10:44:32] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_01_drill_breaker at BlockPos{x=224, y=-61, z=3} in minecraft:overworld
+[10:44:35] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_02_rift_disruptor at BlockPos{x=248, y=-61, z=3} in minecraft:overworld
+[10:44:39] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_03_lunar_sentinel at BlockPos{x=272, y=-60, z=4} in minecraft:overworld
+[10:44:43] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_04_martian_warden at BlockPos{x=296, y=-60, z=4} in minecraft:overworld
+[10:44:47] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_05_venusian_oracle at BlockPos{x=320, y=-60, z=4} in minecraft:overworld
+[10:44:50] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_06_solar_herald at BlockPos{x=344, y=-60, z=4} in minecraft:overworld
+[10:44:54] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_07_void_herald at BlockPos{x=368, y=-59, z=7} in minecraft:overworld
+[10:44:58] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_08_wither at BlockPos{x=392, y=-60, z=5} in minecraft:overworld
+[10:45:02] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_09_ender_dragon at BlockPos{x=416, y=-59, z=10} in minecraft:overworld
+[10:45:05] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_10_boiler_stoker at BlockPos{x=440, y=-61, z=3} in minecraft:overworld
+[10:45:09] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_11_sail_skirmisher at BlockPos{x=464, y=-61, z=3} in minecraft:overworld
+[10:45:13] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_12_cog_crawler at BlockPos{x=488, y=-61, z=2} in minecraft:overworld
+[10:45:17] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_13_steam_foreman at BlockPos{x=512, y=-61, z=3} in minecraft:overworld
+[10:45:20] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_14_gale_captain at BlockPos{x=536, y=-61, z=3} in minecraft:overworld
+[10:45:24] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_15_gear_warden at BlockPos{x=560, y=-61, z=3} in minecraft:overworld
+[10:45:28] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_16_elite_zombie at BlockPos{x=584, y=-61, z=3} in minecraft:overworld
+[10:45:32] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_17_elite_skeleton at BlockPos{x=608, y=-61, z=3} in minecraft:overworld
+[10:45:35] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_18_elite_creeper at BlockPos{x=632, y=-61, z=3} in minecraft:overworld
+[10:45:39] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_19_elite_enderman at BlockPos{x=656, y=-60, z=4} in minecraft:overworld
+[10:46:14] [Render thread/INFO] [ctccore/clienttest/]: clienttest sky_00_hub at BlockPos{x=19, y=141, z=28} in ctccore:sky
+[10:46:43] [Render thread/INFO] [ctccore/clienttest/]: clienttest sky_01_t1_0 at BlockPos{x=32, y=172, z=-373} in ctccore:sky
+[10:47:12] [Render thread/INFO] [ctccore/clienttest/]: clienttest sky_02_t1_1 at BlockPos{x=396, y=172, z=257} in ctccore:sky
+[10:47:40] [Render thread/INFO] [ctccore/clienttest/]: clienttest sky_03_t1_2 at BlockPos{x=-332, y=172, z=257} in ctccore:sky
+[10:48:08] [Render thread/INFO] [ctccore/clienttest/]: clienttest sky_04_t2_0 at BlockPos{x=798, y=169, z=-423} in ctccore:sky
+[10:48:36] [Render thread/INFO] [ctccore/clienttest/]: clienttest sky_05_t3_0 at BlockPos{x=1422, y=189, z=31} in ctccore:sky
+[10:49:05] [Render thread/INFO] [ctccore/clienttest/]: clienttest sky_06_t4_0 at BlockPos{x=975, y=209, z=-1609} in ctccore:sky
+[10:49:33] [Render thread/INFO] [ctccore/clienttest/]: clienttest sky_07_t5_ at BlockPos{x=42, y=244, z=-2440} in ctccore:sky
+[10:50:01] [Render thread/INFO] [ctccore/clienttest/]: clienttest sky_08_islet_1 at BlockPos{x=-2943, y=133, z=-2252} in ctccore:sky
+[10:50:29] [Render thread/INFO] [ctccore/clienttest/]: clienttest sky_09_islet_2 at BlockPos{x=-2927, y=112, z=-2485} in ctccore:sky
+[10:50:58] [Render thread/INFO] [ctccore/clienttest/]: clienttest sky_10_islet_3 at BlockPos{x=-2981, y=116, z=-1017} in ctccore:sky
+[10:51:26] [Render thread/INFO] [ctccore/clienttest/]: clienttest sky_11_sloop at BlockPos{x=-2869, y=160, z=-2477} in ctccore:sky
+[10:51:54] [Render thread/INFO] [ctccore/clienttest/]: clienttest sky_12_frigate at BlockPos{x=-2919, y=149, z=2886} in ctccore:sky
+[10:52:22] [Render thread/INFO] [ctccore/clienttest/]: clienttest sky_13_balloon at BlockPos{x=286, y=146, z=-476} in ctccore:sky
+[10:52:51] [Render thread/INFO] [ctccore/clienttest/]: clienttest sky_14_buoy at BlockPos{x=566, y=145, z=9} in ctccore:sky
+[10:52:52] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/minecraft:overworld
+[10:52:52] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/ctccore:sky
+[10:52:52] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/minecraft:the_end
+[10:52:52] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/ctccore:creative
+[10:52:52] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/minecraft:the_nether
+[10:52:52] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (metro): All chunks are saved
+[10:52:52] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (sky): All chunks are saved
+[10:52:52] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[10:52:52] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (creative): All chunks are saved
+[10:52:52] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[10:52:52] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798022394458.json
 
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':compileJava'.
-> Compilation failed; see the compiler error output for details.
-
-* Try:
-> Run with --info option to get more log output.
-> Run with --scan to get full insights.
-
-BUILD FAILED in 2m 11s
-2 actionable tasks: 2 executed
+BUILD SUCCESSFUL in 13m 3s
+7 actionable tasks: 7 executed
