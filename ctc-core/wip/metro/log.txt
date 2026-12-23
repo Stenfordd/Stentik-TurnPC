@@ -23,43 +23,28 @@ ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
 ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
 ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
-[10:57:21] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
-java.lang.IllegalStateException: Failed to open OpenAL device
-[10:57:24] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.TitleScreen
-[10:57:55] [Render thread/INFO] [ctccore/clienttest/]: clienttest metro_1_tunnel at BlockPos{x=6, y=-49, z=6} in minecraft:overworld
-[10:58:08] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_00_siege_warden at BlockPos{x=200, y=-60, z=5} in minecraft:overworld
-[10:58:12] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_01_drill_breaker at BlockPos{x=224, y=-61, z=3} in minecraft:overworld
-[10:58:15] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_02_rift_disruptor at BlockPos{x=248, y=-61, z=3} in minecraft:overworld
-[10:58:19] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_03_lunar_sentinel at BlockPos{x=272, y=-60, z=4} in minecraft:overworld
-[10:58:23] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_04_martian_warden at BlockPos{x=296, y=-60, z=4} in minecraft:overworld
-[10:58:27] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_05_venusian_oracle at BlockPos{x=320, y=-60, z=4} in minecraft:overworld
-[10:58:30] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_06_solar_herald at BlockPos{x=344, y=-60, z=4} in minecraft:overworld
-[10:58:34] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_07_void_herald at BlockPos{x=368, y=-59, z=7} in minecraft:overworld
-[10:58:38] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_08_wither at BlockPos{x=392, y=-60, z=5} in minecraft:overworld
-[10:58:42] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_09_ender_dragon at BlockPos{x=416, y=-59, z=13} in minecraft:overworld
-[10:58:45] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_10_boiler_stoker at BlockPos{x=440, y=-61, z=3} in minecraft:overworld
-[10:58:49] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_11_sail_skirmisher at BlockPos{x=464, y=-61, z=3} in minecraft:overworld
-[10:58:53] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_12_cog_crawler at BlockPos{x=488, y=-61, z=2} in minecraft:overworld
-[10:58:57] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_13_steam_foreman at BlockPos{x=512, y=-61, z=3} in minecraft:overworld
-[10:59:00] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_14_gale_captain at BlockPos{x=536, y=-61, z=3} in minecraft:overworld
-[10:59:04] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_15_gear_warden at BlockPos{x=560, y=-61, z=3} in minecraft:overworld
-[10:59:08] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_16_elite_zombie at BlockPos{x=584, y=-61, z=3} in minecraft:overworld
-[10:59:12] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_17_elite_skeleton at BlockPos{x=608, y=-61, z=3} in minecraft:overworld
-[10:59:15] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_18_elite_creeper at BlockPos{x=632, y=-61, z=3} in minecraft:overworld
-[10:59:19] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_19_elite_enderman at BlockPos{x=656, y=-60, z=4} in minecraft:overworld
-[10:59:19] [Render thread/INFO] [ctccore/clienttest/]: CTC CLIENT OK (21 pictures)
-[10:59:20] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/minecraft:overworld
-[10:59:20] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/minecraft:the_end
-[10:59:20] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/ctccore:creative
-[10:59:20] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/minecraft:the_nether
-[10:59:20] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/ctccore:sky
-[10:59:20] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (metro): All chunks are saved
-[10:59:20] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[10:59:20] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (creative): All chunks are saved
-[10:59:20] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[10:59:20] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (sky): All chunks are saved
-[10:59:20] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798023276860.json
+[11:03:35] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 4096x4096x4 minecraft:textures/atlas/blocks.png-atlas
+[11:03:35] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x4 minecraft:textures/atlas/signs.png-atlas
+[11:03:38] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.TitleScreen
+[11:04:07] [Render thread/INFO] [ctccore/clienttest/]: clienttest metro_1_tunnel at BlockPos{x=6, y=-49, z=6} in minecraft:overworld
+[11:04:21] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_00_siege_warden at BlockPos{x=200, y=-60, z=5} in minecraft:overworld
+[11:04:24] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_05_venusian_oracle at BlockPos{x=320, y=-60, z=4} in minecraft:overworld
+[11:04:28] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_09_ender_dragon at BlockPos{x=416, y=-59, z=13} in minecraft:overworld
+[11:04:32] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_16_elite_zombie at BlockPos{x=584, y=-61, z=3} in minecraft:overworld
+[11:04:36] [Render thread/INFO] [ctccore/clienttest/]: clienttest mob_17_elite_skeleton at BlockPos{x=608, y=-61, z=3} in minecraft:overworld
+[11:04:36] [Render thread/INFO] [ctccore/clienttest/]: CTC CLIENT OK (6 pictures)
+[11:04:37] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/minecraft:overworld
+[11:04:37] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/minecraft:the_nether
+[11:04:37] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/ctccore:creative
+[11:04:37] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/minecraft:the_end
+[11:04:37] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/ctccore:sky
+[11:04:37] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (metro): All chunks are saved
+[11:04:37] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[11:04:37] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (creative): All chunks are saved
+[11:04:37] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[11:04:37] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (sky): All chunks are saved
+[11:04:37] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798023681273.json
 
-BUILD SUCCESSFUL in 4m 49s
+BUILD SUCCESSFUL in 3m 19s
 7 actionable tasks: 7 executed
