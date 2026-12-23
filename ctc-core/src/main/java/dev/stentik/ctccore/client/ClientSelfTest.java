@@ -108,7 +108,7 @@ public final class ClientSelfTest {
                 }
             });
         }
-        SHOTS.removeIf(q -> q.name.startsWith("sky") || q.name.startsWith("mob") && !q.name.matches("mob_(09).*") || q.name.startsWith("metro_2") || q.name.startsWith("metro_3") || q.name.startsWith("metro_4"));
+        SHOTS.removeIf(q -> !q.name.matches(System.getenv("CTC_SHOTS")));
         int wait = SHOTS.get(shot).ticks;
         if (++t == wait) {
             LOG.info("clienttest {} at {} in {}", SHOTS.get(shot).name, mc.player.blockPosition(), mc.level.dimension().location());

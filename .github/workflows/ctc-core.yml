@@ -6,6 +6,7 @@ on:
       - 'ctc-core/**'
       - '.github/workflows/ctc-core.yml'
       - '!ctc-core/wip/metro/*.png'
+      - '!ctc-core/wip/metro/sheets/**'
   workflow_dispatch:
 permissions:
   contents: write
@@ -70,7 +71,7 @@ jobs:
           curl -fsSL -A "ctc-core-ci" "https://www.curseforge.com/api/v1/mods/1414670/files/8243336/download" -o runclient/mods/railways.jar || rm -f runclient/mods/railways.jar
           ls -la runclient/mods
           printf 'onboardAccessibility:false\ntutorialStep:none\nskipMultiplayerWarning:true\nrenderDistance:10\nsimulationDistance:5\npauseOnLostFocus:false\nsoundCategory_master:0.0\nguiScale:2\nmaxFps:30\n' > runclient/options.txt
-          CTC_MODULE=$PWD/wip/metro/module.nbt LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=4.6 timeout 2400 xvfb-run -a -s "-screen 0 1400x800x24" gradle runClient -PneoVersion=21.1.264 --no-daemon > client.log 2>&1 || true
+          CTC_SHOTS="$(cat wip/metro/shots.txt)" CTC_MODULE=$PWD/wip/metro/module.nbt LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=4.6 timeout 2400 xvfb-run -a -s "-screen 0 1400x800x24" gradle runClient -PneoVersion=21.1.264 --no-daemon > client.log 2>&1 || true
           rm -f wip/metro/*.png; cp runclient/screenshots/*.png wip/metro/ 2>/dev/null || true
           (ls runclient/mods; grep -A3 "error:" client.log | head -60; grep -E "clienttest|CTC CLIENT|Missing or unsupported|requires|Crash" client.log | head -40; grep -A30 "Crash Report" client.log | head -60; tail -15 client.log) > wip/metro/log.txt || true
           rm -rf runclient
