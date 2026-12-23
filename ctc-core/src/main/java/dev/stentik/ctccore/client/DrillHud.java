@@ -3,7 +3,6 @@ package dev.stentik.ctccore.client;
 import dev.stentik.ctccore.CtcCore;
 import dev.stentik.ctccore.DrillInfo;
 import dev.stentik.ctccore.CreateMachines;
-import dev.stentik.ctccore.Seismic;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -137,7 +136,7 @@ public final class DrillHud {
         g.pose().pushPose();
         g.pose().translate(x + 6, y + h / 2f - 12, 0);
         g.pose().scale(1.5f, 1.5f, 1);
-        g.renderItem(new ItemStack(won ? Seismic.CRATE.get() : CreateMachines.DRILL.get()), 0, 0);
+        g.renderItem(new ItemStack(won ? net.minecraft.world.level.block.Blocks.CHEST : CreateMachines.DRILL.get()), 0, 0);
         g.pose().popPose();
         g.drawString(mc.font, title, x + 38, y + 7, won ? GREEN : YELLOW, true);
         for (int k = 0; k < lines.size(); k++) g.drawString(mc.font, lines.get(k), x + 38, y + 19 + k * 10, CREAM, true);
