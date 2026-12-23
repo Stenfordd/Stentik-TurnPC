@@ -1,1 +1,1 @@
-metro_1.*|drill_.*|keystone
+metro_1.*|drill_0.*_1|hud_.*

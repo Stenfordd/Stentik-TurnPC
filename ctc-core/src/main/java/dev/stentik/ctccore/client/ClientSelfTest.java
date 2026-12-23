@@ -75,6 +75,12 @@ public final class ClientSelfTest {
             SHOTS.add(new Shot("drill_" + i + places[i] + "_1", i == 0 ? 300 : 110, p -> drillMobs(p, places[n], n, 0)));
             SHOTS.add(new Shot("drill_" + i + places[i] + "_2", 110, p -> drillMobs(p, places[n], n, 180)));
         }
+        SHOTS.add(new Shot("hud_1", 120, p -> hud(p, 0, 1, 100, 14, 0, -1, false, "Get ready! First wave in 2 s", 0xF6E2C0)));
+        SHOTS.add(new Shot("hud_2", 120, p -> hud(p, 0, 3, 72, 21, 9, -1, true, "Drill Breakers are at the drill, stop them!", 0xFF9A6A)));
+        SHOTS.add(new Shot("hud_3", 120, p -> hud(p, 0, 4, 55, 8, 6, -1, false, "Solar flare! Hide behind a block  4", 0xFFC040)));
+        SHOTS.add(new Shot("hud_4", 120, p -> hud(p, 0, 6, 41, 0, 4, 0.63f, false, "Beat the champion and its helpers", 0xF6E2C0)));
+        SHOTS.add(new Shot("hud_5", 120, p -> hud(p, 1, 6, 41, 0, 0, -1, false, "Your Supply Crate is next to the drill. 2 more runs and the Gold deposit opens.", 0)));
+        SHOTS.add(new Shot("hud_6", 120, p -> hud(p, 2, 6, 0, 0, 0, -1, false, "The drill got too hot and stopped. Nothing is broken, load fuel and try again!", 0)));
         SHOTS.add(new Shot("keystone", 200, ClientSelfTest::keystone));
         SHOTS.add(new Shot("new_arena", 700, ClientSelfTest::arena));
         SHOTS.add(new Shot("sky_00_hub", 700, p -> { dev.stentik.ctccore.sky.SkyWorld.send(p); site(p, "hub", 40, 30); }));
@@ -206,6 +212,22 @@ public final class ClientSelfTest {
             l.addFreshEntity(m);
         }
         aim(p, o, 0.5, 2.3, 5.4, 0.4, 1.7, 0);
+    }
+
+    private static net.minecraft.server.level.ServerBossEvent hudBar;
+
+    private static void hud(ServerPlayer p, int state, int wave, int integrity, int next, int enemies, float champ, boolean hit, String line, int color) {
+        ServerLevel l = p.serverLevel();
+        BlockPos o = M.offset(0, 0, 80);
+        var drill = BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("ctccore:seismic_drill")).defaultBlockState();
+        l.setBlock(o.offset(6, 0, -3), drill, 2);
+        aim(p, o, 0.5, 2.3, 6.4, 1.4, 2.4, 0);
+        DrillHud.hold = true;
+        if (hudBar == null) hudBar = new net.minecraft.server.level.ServerBossEvent(net.minecraft.network.chat.Component.literal("Seismic Drill"),
+                net.minecraft.world.BossEvent.BossBarColor.YELLOW, net.minecraft.world.BossEvent.BossBarOverlay.PROGRESS);
+        if (state == 0) hudBar.addPlayer(p);
+        else hudBar.removePlayer(p);
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new dev.stentik.ctccore.DrillInfo(state, enemies == 6 ? o.offset(40, 0, -30) : o.offset(6, 0, -3), wave, 6, integrity, next, enemies, champ, hit, line, color));
     }
 
     private static void keystone(ServerPlayer p) {
