@@ -108,7 +108,7 @@ public final class ClientSelfTest {
                 }
             });
         }
-        SHOTS.removeIf(q -> q.name.startsWith("sky") || q.name.startsWith("metro_2") || q.name.startsWith("metro_3") || q.name.startsWith("metro_4"));
+        SHOTS.removeIf(q -> q.name.startsWith("sky") || q.name.startsWith("mob") && !q.name.matches("mob_(05|09|16|17).*") && !q.name.startsWith("mob_00") || q.name.startsWith("metro_2") || q.name.startsWith("metro_3") || q.name.startsWith("metro_4"));
         int wait = SHOTS.get(shot).ticks;
         if (++t == wait) {
             LOG.info("clienttest {} at {} in {}", SHOTS.get(shot).name, mc.player.blockPosition(), mc.level.dimension().location());
@@ -127,10 +127,11 @@ public final class ClientSelfTest {
             l.setBlock(o.offset(x, -1, z), Blocks.SMOOTH_STONE.defaultBlockState(), 2);
             if (z == -14) for (int y = 0; y < 14; y++) l.setBlock(o.offset(x, y, z), Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState(), 2);
         }
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) l.setBlock(o.offset(x, 12, z), Blocks.STONE.defaultBlockState(), 2);
         var e = BuiltInRegistries.ENTITY_TYPE.get(net.minecraft.resources.ResourceLocation.parse(id)).create(l);
         if (!(e instanceof net.minecraft.world.entity.Mob m)) return;
-        float yaw = id.endsWith("dragon") ? 150 : -20;   // the dragon model looks the other way
-        m.moveTo(o.getX() + 0.5, o.getY() + (id.contains("oracle") || id.endsWith("dragon") ? 1.5 : 0), o.getZ() + 0.5, yaw, 0);
+        float yaw = id.endsWith("dragon") ? -30 : -20;   // the dragon model looks the other way
+        m.moveTo(o.getX() + 0.5, o.getY() + (id.endsWith("dragon") ? 1.5 : 0), o.getZ() + 0.5, yaw, 0);
         m.setYHeadRot(yaw);
         m.setYBodyRot(yaw);
         m.setNoAi(true);
