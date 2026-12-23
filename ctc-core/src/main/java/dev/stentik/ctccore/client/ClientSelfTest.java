@@ -209,6 +209,7 @@ public final class ClientSelfTest {
             m.setInvulnerable(true);
             m.setPersistenceRequired();
             m.setSilent(true);
+            m.addTag("ctc_rift_champion");
             l.addFreshEntity(m);
         }
         aim(p, o, 0.5, 2.3, 5.4, 0.4, 1.7, 0);
