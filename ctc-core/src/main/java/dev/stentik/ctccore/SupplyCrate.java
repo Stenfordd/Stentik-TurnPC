@@ -183,7 +183,10 @@ public class SupplyCrate extends BaseEntityBlock {
                     add(out, "northstar:raw_tungsten_ore", (int) (roll(r, 8, 14) * m));
                     add(out, "ctccore:solarite", (int) (roll(r, 6, 12) * m));
                 }
-                case "end" -> add(out, "ctc:voidsteel_ore", (int) (roll(r, 4, 8) * m));
+                case "end" -> {
+                    add(out, "ctc:voidsteel_ore", (int) (roll(r, 4, 8) * m));
+                    add(out, "northstar:raw_titanium_ore", (int) (roll(r, 4, 8) * m));   // 3.2: a start for the first rocket
+                }
                 default -> {
                     add(out, "createnuclear:raw_uranium", (int) (roll(r, 8, 14) * m));
                     add(out, "createnuclear:raw_thorium", (int) (roll(r, 8, 14) * m));
