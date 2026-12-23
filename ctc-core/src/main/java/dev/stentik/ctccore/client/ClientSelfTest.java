@@ -71,6 +71,18 @@ public final class ClientSelfTest {
         for (String[] a : teams) SHOTS.add(new Shot("arena_" + a[0], 700, p -> team(p, a[0], a[1], a[2])));
         SHOTS.add(new Shot("new_arena", 700, ClientSelfTest::arena));
         SHOTS.add(new Shot("sky_00_hub", 700, p -> { dev.stentik.ctccore.sky.SkyWorld.send(p); site(p, "hub", 40, 30); }));
+        double[][] at = { { 22, 150, 14, 0, 120, -40 }, { 1.5, 128, -10, 4, 122, -60 }, { 14, 150, -96, 6, 130, -140 }, { 0, 152, -352, 0, 142, -400 },
+                { 170, 150, 160, 215, 138, 140 }, { 322, 156, 275, 364, 142, 236 }, { -170, 150, 160, -215, 138, 140 }, { -322, 156, 277, -364, 142, 238 } };
+        for (int i = 0; i < at.length; i++) {
+            double[] a = at[i];
+            SHOTS.add(new Shot("path_" + i, 600, p -> {
+                ServerLevel l = p.server.getLevel(dev.stentik.ctccore.sky.SkyWorld.DIM);
+                p.server.overworld().setDayTime(5000);
+                dev.stentik.ctccore.sky.SkySites.ensure(l, "hub");
+                double dx = a[3] - a[0], dy = a[4] - a[1], dz = a[5] - a[2];
+                p.teleportTo(l, a[0], a[1] - p.getEyeHeight(), a[2], (float) Math.toDegrees(Math.atan2(dz, dx)) - 90, (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
+            }));
+        }
         String[] keys = { "t1_0", "t1_1", "t1_2", "t2_0", "t3_0", "t4_0", "t5_", "islet_1", "islet_2", "islet_3", "sloop", "frigate", "balloon", "buoy" };
         int[] far = { 62, 62, 62, 36, 42, 48, 80, 17, 18, 15, 24, 36, 12, 12 };
         for (int i = 0; i < keys.length; i++) {
