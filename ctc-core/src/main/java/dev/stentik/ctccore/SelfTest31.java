@@ -47,6 +47,7 @@ public final class SelfTest31 {
         String end = EndRitual.selfTest(l, CORE.above(6));
         check(end == null, "end ritual: " + end);
         LOG.info("end ritual ok");
+        key(l);
         // an anomaly with all runs won, over gold
         for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) l.setChunkForced((CORE.getX() >> 4) + x, (CORE.getZ() >> 4) + z, true);
         Rifts data = Rifts.get(l);
@@ -167,6 +168,23 @@ public final class SelfTest31 {
         l.removeBlock(pos, false);
         check(l.getServer().getRecipeManager().byKey(CtcCore.id("spout_flask")).isPresent(), "no recipe for the flask");
         LOG.info("spout flask ok");
+    }
+
+    /** The Astral Key's recipes; Create Nuclear is not on the test server, so another ore stands in for its thorium. */
+    private static void key(ServerLevel l) {
+        check(l.getServer().getRecipeManager().byKey(CtcCore.id("unforged_key")).isPresent(), "no recipe for the Unforged Key");
+        String json;
+        try (var in = SelfTest31.class.getResourceAsStream("/data/ctccore/recipe/astral_key.json")) {
+            json = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).replace("createnuclear:raw_thorium", "ctccore:selenite");
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException(e);
+        }
+        var recipe = net.minecraft.world.item.crafting.Recipe.CODEC.parse(l.registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE),
+                com.google.gson.JsonParser.parseString(json)).getOrThrow();
+        check(recipe instanceof com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe s && s.getSequence().size() == 6
+                && s.getLoops() == 1 && s.getTransitionalItem().is(CreateMachines.INCOMPLETE_KEY.get()) && s.getIngredient().test(new net.minecraft.world.item.ItemStack(Seismic.UNFORGED_KEY.get())),
+                "the Astral Key's assembly is wrong: " + recipe);
+        LOG.info("astral key ok");
     }
 
     // ---------- pictures for the client test ----------
