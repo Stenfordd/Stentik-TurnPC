@@ -108,7 +108,7 @@ public final class ClientSelfTest {
                 }
             });
         }
-        SHOTS.removeIf(q -> q.name.startsWith("sky") || q.name.startsWith("mob") && !q.name.matches("mob_(05|09|16|17).*") && !q.name.startsWith("mob_00") || q.name.startsWith("metro_2") || q.name.startsWith("metro_3") || q.name.startsWith("metro_4"));
+        SHOTS.removeIf(q -> q.name.startsWith("sky") || q.name.startsWith("mob") && !q.name.matches("mob_(09).*") || q.name.startsWith("metro_2") || q.name.startsWith("metro_3") || q.name.startsWith("metro_4"));
         int wait = SHOTS.get(shot).ticks;
         if (++t == wait) {
             LOG.info("clienttest {} at {} in {}", SHOTS.get(shot).name, mc.player.blockPosition(), mc.level.dimension().location());
@@ -125,7 +125,7 @@ public final class ClientSelfTest {
         BlockPos o = M.offset(n * 24, 0, 0);
         for (int x = -9; x <= 9; x++) for (int z = -14; z <= 14; z++) {
             l.setBlock(o.offset(x, -1, z), Blocks.SMOOTH_STONE.defaultBlockState(), 2);
-            if (z == -14) for (int y = 0; y < 14; y++) l.setBlock(o.offset(x, y, z), Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState(), 2);
+            if (z == (id.endsWith("dragon") ? 14 : -14)) for (int y = 0; y < 14; y++) l.setBlock(o.offset(x, y, z), Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState(), 2);
         }
         for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) l.setBlock(o.offset(x, 12, z), Blocks.STONE.defaultBlockState(), 2);
         var e = BuiltInRegistries.ENTITY_TYPE.get(net.minecraft.resources.ResourceLocation.parse(id)).create(l);
@@ -145,7 +145,8 @@ public final class ClientSelfTest {
         if (id.endsWith("husk") || id.endsWith("skeleton") || id.endsWith("zombie")) m.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 99999, 0, false, false));
         l.addFreshEntity(m);
         double h = Math.min(m.getBbHeight(), 5), d = id.endsWith("dragon") ? 13 : h * 1.0 + m.getBbWidth() * 0.5 + 0.7;
-        aim(p, o, 0.5, h * 0.62 + 0.2, 0.5 + d, 0.5, h * 0.52, 0.5);
+        if (id.endsWith("dragon")) aim(p, o, 4.5, 5, -10.5, 0.5, 3, 0.5);
+        else aim(p, o, 0.5, h * 0.62 + 0.2, 0.5 + d, 0.5, h * 0.52, 0.5);
     }
 
     private static void site(ServerPlayer p, String key, int far, int pitch) {
