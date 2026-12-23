@@ -68,7 +68,7 @@ jobs:
           for f in glob.glob('src/main/java/**/*.java', recursive=True):
               s = open(f).read()
               for m in re.finditer(r'@SubscribeEvent(?:\([^)]*\))?\s*(/\*\*.*?\*/\s*)?(?:public|private|protected)?\s*static\s+\w+\s+(\w+)\s*\(([^)]*)\)', s, re.S):
-                  if m.group(1) or ',' in m.group(3): bad.append(f + ': ' + m.group(2))
+                  if m.group(1) or ',' in re.sub(r'<[^>]*>', '', m.group(3)): bad.append(f + ': ' + m.group(2))
           print('\n'.join(bad) or 'subscribers ok')
           sys.exit(1 if bad else 0)
           PY
