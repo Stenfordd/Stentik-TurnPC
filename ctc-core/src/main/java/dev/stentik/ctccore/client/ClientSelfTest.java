@@ -37,7 +37,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 public final class ClientSelfTest {
     private static final boolean ON = System.getenv("CTC_CI_CLIENT") != null;
     private static final Logger LOG = LoggerFactory.getLogger("ctccore/clienttest");
-    private record Shot(String name, int wait, Act act) {}
+    private record Shot(String name, int ticks, Act act) {}
     private interface Act { void go(ServerPlayer p) throws Exception; }
     private static final java.util.List<Shot> SHOTS = new java.util.ArrayList<>();
     private static final BlockPos T = new BlockPos(0, -50, 0), M = new BlockPos(200, -60, 0);
@@ -108,7 +108,7 @@ public final class ClientSelfTest {
                 }
             });
         }
-        int wait = SHOTS.get(shot).wait;
+        int wait = SHOTS.get(shot).ticks;
         if (++t == wait) {
             LOG.info("clienttest {} at {} in {}", SHOTS.get(shot).name, mc.player.blockPosition(), mc.level.dimension().location());
             Screenshot.grab(mc.gameDirectory, SHOTS.get(shot).name + ".png", mc.getMainRenderTarget(), c -> { });
