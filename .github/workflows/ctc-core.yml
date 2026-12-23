@@ -80,4 +80,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add ctc-core/wip/metro
-          git diff --cached --quiet || (git commit -m "Metro pictures" && git pull --rebase origin metro-shots && git push)
+          git diff --cached --quiet || (git commit -m "Metro pictures" && git pull --rebase -X theirs origin metro-shots && git push)
