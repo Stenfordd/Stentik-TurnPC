@@ -37,11 +37,37 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 public final class ClientSelfTest {
     private static final boolean ON = System.getenv("CTC_CI_CLIENT") != null;
     private static final Logger LOG = LoggerFactory.getLogger("ctccore/clienttest");
-    private static final int WAIT = 160;
-    private static final String[] VIEWS = { "1_tunnel", "2_wall", "3_ceiling", "4_front", "5_half", "6_half_close" };
-    private static final BlockPos T = new BlockPos(0, -50, 0), H = new BlockPos(60, -58, 0);
+    private record Shot(String name, int wait, Act act) {}
+    private interface Act { void go(ServerPlayer p) throws Exception; }
+    private static final java.util.List<Shot> SHOTS = new java.util.ArrayList<>();
+    private static final BlockPos T = new BlockPos(0, -50, 0), M = new BlockPos(200, -60, 0);
     private static int waiting, shot, t;
     private static boolean made;
+
+    static {
+        SHOTS.add(new Shot("metro_1_tunnel", 460, p -> { metro(p); aim(p, T, 6.5, 3.2, 6, 6.5, 3.0, 40); }));
+        SHOTS.add(new Shot("metro_2_wall", 120, p -> aim(p, T, 9.2, 3.4, 26, 1.5, 3.2, 26)));
+        SHOTS.add(new Shot("metro_3_ceiling", 120, p -> aim(p, T, 8.6, 2.6, 19, 3, 5.0, 27)));
+        SHOTS.add(new Shot("metro_4_front", 120, p -> aim(p, T, 6.5, 4.0, -8, 6.5, 3.8, 10)));
+        String[][] mobs = { { "ctccore:siege_warden", "" }, { "ctccore:drill_breaker", "" }, { "ctccore:rift_disruptor", "" }, { "ctccore:lunar_sentinel", "" },
+                { "ctccore:martian_warden", "" }, { "ctccore:venusian_oracle", "" }, { "ctccore:solar_herald", "" }, { "ctccore:void_herald", "" },
+                { "minecraft:wither", "" }, { "minecraft:ender_dragon", "" },
+                { "minecraft:husk", "Boiler Stoker" }, { "minecraft:skeleton", "Sail Skirmisher" }, { "minecraft:spider", "Cog Crawler" },
+                { "minecraft:vindicator", "Steam Foreman" }, { "minecraft:vindicator", "Gale Captain" }, { "minecraft:vindicator", "Gear Warden" },
+                { "minecraft:zombie", "+KINETIC" }, { "minecraft:skeleton", "+LUNAR" }, { "minecraft:creeper", "+EMBER" }, { "minecraft:enderman", "+VOID" } };
+        for (int i = 0; i < mobs.length; i++) {
+            int n = i;
+            String nm = mobs[i][1].isEmpty() ? mobs[i][0].split(":")[1] : mobs[i][1].startsWith("+") ? "elite_" + mobs[i][0].split(":")[1] : mobs[i][1].toLowerCase().replace(' ', '_');
+            SHOTS.add(new Shot("mob_" + (i < 10 ? "0" : "") + i + "_" + nm, i == 0 ? 260 : 70, p -> mob(p, n, mobs[n][0], mobs[n][1])));
+        }
+        SHOTS.add(new Shot("sky_00_hub", 700, p -> { dev.stentik.ctccore.sky.SkyWorld.send(p); site(p, "hub", 40, 30); }));
+        String[] keys = { "t1_0", "t1_1", "t1_2", "t2_0", "t3_0", "t4_0", "t5_", "islet_1", "islet_2", "islet_3", "sloop", "frigate", "balloon", "buoy" };
+        int[] far = { 62, 62, 62, 36, 42, 48, 80, 17, 18, 15, 24, 36, 12, 12 };
+        for (int i = 0; i < keys.length; i++) {
+            int n = i;
+            SHOTS.add(new Shot("sky_" + (i < 9 ? "0" : "") + (i + 1) + "_" + keys[i], 560, p -> site(p, keys[n], far[n], n < 7 ? 22 : 12)));
+        }
+    }
 
     private ClientSelfTest() {
     }
@@ -68,7 +94,7 @@ public final class ClientSelfTest {
         var server = mc.getSingleplayerServer();
         if (server == null) return;
         if (t == 0) {
-            if (shot >= VIEWS.length) {
+            if (shot >= SHOTS.size()) {
                 LOG.info("CTC CLIENT OK ({} pictures)", shot);
                 mc.stop();
                 return;
@@ -76,22 +102,76 @@ public final class ClientSelfTest {
             int n = shot;
             server.execute(() -> {
                 try {
-                    look(server.getPlayerList().getPlayers().get(0), n);
+                    SHOTS.get(n).act.go(server.getPlayerList().getPlayers().get(0));
                 } catch (Throwable e) {
-                    LOG.error("CTC CLIENT FAILED", e);
+                    LOG.error("clienttest FAILED {}", SHOTS.get(n).name, e);
                 }
             });
         }
-        if (++t == WAIT + (shot == 0 ? 300 : 0)) Screenshot.grab(mc.gameDirectory, VIEWS[shot] + ".png", mc.getMainRenderTarget(), c -> LOG.info("picture"));
-        if (t > WAIT + 5 + (shot == 0 ? 300 : 0)) {
+        int wait = SHOTS.get(shot).wait;
+        if (++t == wait) {
+            LOG.info("clienttest {} at {} in {}", SHOTS.get(shot).name, mc.player.blockPosition(), mc.level.dimension().location());
+            Screenshot.grab(mc.gameDirectory, SHOTS.get(shot).name + ".png", mc.getMainRenderTarget(), c -> { });
+        }
+        if (t > wait + 4) {
             t = 0;
             shot++;
         }
     }
 
-    private static void look(ServerPlayer p, int n) throws Exception {
+    private static void mob(ServerPlayer p, int n, String id, String name) {
         ServerLevel l = p.serverLevel();
-        if (n == 0) {
+        BlockPos o = M.offset(n * 24, 0, 0);
+        for (int x = -9; x <= 9; x++) for (int z = -14; z <= 14; z++) {
+            l.setBlock(o.offset(x, -1, z), Blocks.SMOOTH_STONE.defaultBlockState(), 2);
+            if (z == -14) for (int y = 0; y < 14; y++) l.setBlock(o.offset(x, y, z), Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState(), 2);
+        }
+        var e = BuiltInRegistries.ENTITY_TYPE.get(net.minecraft.resources.ResourceLocation.parse(id)).create(l);
+        if (!(e instanceof net.minecraft.world.entity.Mob m)) return;
+        float yaw = id.endsWith("dragon") ? 160 : -20;
+        m.moveTo(o.getX() + 0.5, o.getY() + (id.contains("oracle") || id.endsWith("dragon") ? 1.5 : 0), o.getZ() + 0.5, yaw, 0);
+        m.setYHeadRot(yaw);
+        m.setYBodyRot(yaw);
+        m.setNoAi(true);
+        m.setInvulnerable(true);
+        m.setPersistenceRequired();
+        m.setSilent(true);
+        if (name.startsWith("+")) dev.stentik.ctccore.Elites.equip(m, java.util.List.of(dev.stentik.ctccore.ChipType.valueOf(name.substring(1))), true);
+        else if (!name.isEmpty()) m.setCustomName(net.minecraft.network.chat.Component.literal(name));
+        if (id.endsWith("skeleton")) m.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BOW));
+        if (id.endsWith("vindicator")) m.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(name.startsWith("Gear") ? net.minecraft.world.item.Items.IRON_AXE : net.minecraft.world.item.Items.IRON_SWORD));
+        if (id.endsWith("husk") || id.endsWith("skeleton") || id.endsWith("zombie")) m.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 99999, 0, false, false));
+        l.addFreshEntity(m);
+        double h = Math.min(m.getBbHeight(), 5), d = id.endsWith("dragon") ? 10 : h * 1.0 + m.getBbWidth() * 0.5 + 0.7;
+        aim(p, o, 0.5, h * 0.62 + 0.2, 0.5 + d, 0.5, h * 0.52, 0.5);
+    }
+
+    private static void site(ServerPlayer p, String key, int far, int pitch) {
+        ServerLevel l = p.server.getLevel(dev.stentik.ctccore.sky.SkyWorld.DIM);
+        dev.stentik.ctccore.sky.SkySites.Site s = null;
+        for (var c : dev.stentik.ctccore.sky.SkySites.near(0, 0, 3000)) {
+            boolean fixed = c.key().equals(key) || key.equals("t5_") && c.key().startsWith("t5_");
+            if (fixed) dev.stentik.ctccore.sky.SkySites.ensure(l, c.key());
+            if (s == null && (fixed || c.template().endsWith(key))) s = c;
+        }
+        if (s == null) {
+            LOG.info("clienttest no site {}", key);
+            return;
+        }
+        double x = s.x(), z = s.z(), h = l.getStructureManager().get(CtcCore.id(s.template())).map(q -> q.getSize().getY()).orElse(20);
+        if (key.equals("t5_")) {
+            x = 0;
+            z = -2500;
+        }
+        double y = s.y() + h * 0.45, a = Math.toRadians(35), up = Math.toRadians(pitch);
+        double cx = x + Math.sin(a) * far * Math.cos(up), cz = z + Math.cos(a) * far * Math.cos(up), cy = y + far * Math.sin(up);
+        double dx = x - cx, dy = y - cy, dz = z - cz;
+        p.teleportTo(l, cx, cy - p.getEyeHeight(), cz, (float) Math.toDegrees(Math.atan2(dz, dx)) - 90, (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
+    }
+
+    private static void metro(ServerPlayer p) throws Exception {
+        ServerLevel l = p.serverLevel();
+        {
             p.setGameMode(GameType.SPECTATOR);
             l.setDayTime(5000);
             l.setWeatherParameters(99999, 0, false, false);
@@ -114,24 +194,13 @@ public final class ClientSelfTest {
                     if (in && x > 4) break;
                     l.setBlock(b, Blocks.DEEPSLATE.defaultBlockState(), 18);
                 }
-            // one module cut in half, in daylight
-            s.placeInWorld(l, H, H, set, l.random, 18);
-            for (int x = 7; x < 13; x++) for (int y = 0; y < 8; y++) for (int z = 0; z < 17; z++) l.setBlock(H.offset(x, y, z), Blocks.AIR.defaultBlockState(), 18);
             for (var e : l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(T).inflate(100))) e.discard();
-        }
-        switch (n) {
-            case 0 -> aim(p, l, T, 6.5, 3.2, 6, 6.5, 3.0, 40);
-            case 1 -> aim(p, l, T, 9.2, 3.4, 26, 1.5, 3.2, 26);
-            case 2 -> aim(p, l, T, 8.6, 2.6, 19, 3, 5.0, 27);
-            case 3 -> aim(p, l, T, 6.5, 4.0, -11, 6.5, 3.8, 10);
-            case 4 -> aim(p, l, H, 20, 5.5, 8.5, 3, 3.6, 8.5);
-            default -> aim(p, l, H, 9.5, 3.6, 4.5, 2, 3.2, 4.5);
         }
     }
 
     /** The given height is that of the eyes. */
-    private static void aim(ServerPlayer p, ServerLevel l, BlockPos o, double x, double y, double z, double tx, double ty, double tz) {
+    private static void aim(ServerPlayer p, BlockPos o, double x, double y, double z, double tx, double ty, double tz) {
         double dx = tx - x, dy = ty - y, dz = tz - z;
-        p.teleportTo(l, o.getX() + x, o.getY() + y - p.getEyeHeight(), o.getZ() + z, (float) Math.toDegrees(Math.atan2(dz, dx)) - 90, (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
+        p.teleportTo(p.serverLevel(), o.getX() + x, o.getY() + y - p.getEyeHeight(), o.getZ() + z, (float) Math.toDegrees(Math.atan2(dz, dx)) - 90, (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
     }
 }
