@@ -1,0 +1,31 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "pattern": [
+    "GBG  ",
+    "B B  ",
+    "GBPO ",
+    "  OGO",
+    "   OB"
+  ],
+  "key": {
+    "G": {
+      "item": "create:golden_sheet"
+    },
+    "B": {
+      "item": "create:brass_ingot"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    },
+    "O": {
+      "item": "minecraft:crying_obsidian"
+    }
+  },
+  "result": {
+    "id": "ctccore:unforged_key",
+    "count": 1
+  },
+  "show_notification": true
+}

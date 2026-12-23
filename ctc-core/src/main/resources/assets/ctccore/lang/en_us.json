@@ -648,6 +648,8 @@
   "block.ctccore.seismic_drill": "Seismic Drill",
   "block.ctccore.supply_crate": "Supply Crate",
   "item.ctccore.seismic_scanner": "Seismic Scanner",
+  "item.ctccore.unforged_key": "Unforged Key",
+  "item.ctccore.incomplete_astral_key": "Incomplete Astral Key",
   "item.ctccore.astral_key": "Astral Key",
   "item.ctccore.resonant_core": "Resonant Core",
   "item.ctccore.rift_trophy": "Rift Trophy",

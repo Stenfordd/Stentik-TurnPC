@@ -26,6 +26,15 @@ public final class CreateMachines {
     public static final DeferredBlock<SeismicDrill> DRILL = CtcCore.BLOCKS.register("seismic_drill",
             () -> new SeismicDrill(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0f, 1200.0f)
                     .requiresCorrectToolForDrops().sound(SoundType.METAL).noOcclusion()));
+    /** 3.2: the Astral Key while Deployers set its parts; every part shows on the item ("ctccore:parts"). */
+    public static final DeferredItem<net.minecraft.world.item.Item> INCOMPLETE_KEY = CtcCore.ITEMS.register("incomplete_astral_key",
+            () -> new com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem(new net.minecraft.world.item.Item.Properties()));
+
+    public static float keyParts(net.minecraft.world.item.ItemStack stack) {
+        var s = stack.get(com.simibubi.create.AllDataComponents.SEQUENCED_ASSEMBLY);
+        return s == null ? 0 : s.step() / 10f;
+    }
+
     public static final DeferredItem<BlockItem> DRILL_ITEM = CtcCore.ITEMS.register("seismic_drill",
             () -> new BlockItem(DRILL.get(), new Item.Properties().rarity(Rarity.UNCOMMON)) {
                 @Override

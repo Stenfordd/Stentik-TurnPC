@@ -61,7 +61,7 @@ public final class EndRitual {
         CompoundTag shape = new CompoundTag();
         shape.put("translation", floats(0, 0, 0));
         shape.put("scale", floats(1.6f, 1.6f, 1.6f));
-        shape.put("left_rotation", floats(0, 0, 0.9239f, 0.3827f));   // the key hangs straight down
+        shape.put("left_rotation", floats(0, 0, -0.3827f, 0.9239f));   // the key hangs straight down
         shape.put("right_rotation", floats(0, 0, 0, 1));
         tag.put("transformation", shape);
         key.load(tag);

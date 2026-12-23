@@ -73,6 +73,9 @@ public final class Seismic {
             () -> BlockEntityType.Builder.of(RiftTrophy.BE::new, TROPHY_BLOCK.get()).build(null));
     public static final DeferredItem<Item> RESONANT_CORE = info("resonant_core", Rarity.EPIC, 16,
             "From a Seismic Drill in the Wilds. Part of the Wall Breacher and of the Astral Key, which opens the End.");
+    /** 3.2: the key's body from the Mechanical Crafter; Deployers then set the parts one by one (each one shows on the item). */
+    public static final DeferredItem<Item> UNFORGED_KEY = info("unforged_key", Rarity.RARE, 16,
+            "Deployers fill it: Resonant Core, Raw Thorium, Selenite, Rubrium, Sulfurite, Solarite.");
     /** 3.2: opens the End for the whole server. */
     public static final DeferredItem<EndRitual.Key> KEY = listed(CtcCore.ITEMS.register("astral_key",
             () -> new EndRitual.Key(new Item.Properties().rarity(Rarity.EPIC).stacksTo(1).fireResistant())));
