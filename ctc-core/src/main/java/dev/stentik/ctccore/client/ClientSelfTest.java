@@ -81,7 +81,9 @@ public final class ClientSelfTest {
         SHOTS.add(new Shot("hud_4", 120, p -> hud(p, 0, 6, 41, 0, 4, 0.63f, false, "Beat the champion and its helpers", 0xF6E2C0)));
         SHOTS.add(new Shot("hud_5", 120, p -> hud(p, 1, 6, 41, 0, 0, -1, false, "Your Supply Crate is next to the drill. 2 more runs and the Gold deposit opens.", 0)));
         SHOTS.add(new Shot("hud_6", 120, p -> hud(p, 2, 6, 0, 0, 0, -1, false, "The drill got too hot and stopped. Nothing is broken, load fuel and try again!", 0)));
-        SHOTS.add(new Shot("keystone", 200, p -> { DrillHud.hold = false; keystone(p); }));
+        SHOTS.add(new Shot("end_00", 200, p -> endPortal(p, false)));
+        SHOTS.add(new Shot("end_01", 40, p -> endPortal(p, true)));
+        for (int i = 2; i < 14; i++) SHOTS.add(new Shot("end_" + (i < 10 ? "0" : "") + i, 9, p -> { }));
         SHOTS.add(new Shot("new_arena", 700, ClientSelfTest::arena));
         SHOTS.add(new Shot("sky_00_hub", 700, p -> { dev.stentik.ctccore.sky.SkyWorld.send(p); site(p, "hub", 40, 30); }));
         double[][] at = { { 22, 150, 14, 0, 120, -40 }, { 1.5, 128, -10, 4, 122, -60 }, { 14, 150, -96, 6, 130, -140 }, { 0, 152, -352, 0, 142, -400 },
@@ -231,21 +233,31 @@ public final class ClientSelfTest {
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new dev.stentik.ctccore.DrillInfo(state, enemies == 6 ? o.offset(40, 0, -30) : o.offset(6, 0, -3), wave, 6, integrity, next, enemies, champ, hit, line, color));
     }
 
-    private static void keystone(ServerPlayer p) {
+    private static void endPortal(ServerPlayer p, boolean go) {
+        DrillHud.hold = false;
         ServerLevel l = p.serverLevel();
         BlockPos o = M.offset(0, 0, 160);
-        for (int x = -6; x <= 6; x++) for (int z = -6; z <= 6; z++) {
+        if (go) {
+            var e = new net.minecraft.world.entity.item.ItemEntity(l, o.getX() + 0.5, o.getY() + 1, o.getZ() + 0.5, new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse("ctccore:astral_key"))));
+            e.setDeltaMovement(0, 0, 0);
+            l.addFreshEntity(e);
+            return;
+        }
+        l.setDayTime(18000);
+        for (int x = -9; x <= 9; x++) for (int z = -9; z <= 9; z++) {
             l.setBlock(o.offset(x, -1, z), Blocks.STONE_BRICKS.defaultBlockState(), 2);
-            if (z == -6) for (int y = 0; y < 6; y++) l.setBlock(o.offset(x, y, z), Blocks.MOSSY_STONE_BRICKS.defaultBlockState(), 2);
+            if (z == -9 || x == -9 || x == 9) for (int y = 0; y < 9; y++) l.setBlock(o.offset(x, y, z), ((x * 7 + y * 5 + z * 3) % 4 == 0 ? Blocks.MOSSY_STONE_BRICKS : Blocks.STONE_BRICKS).defaultBlockState(), 2);
         }
+        for (int[] t : new int[][] { { -6, -6 }, { 6, -6 }, { -6, 4 }, { 6, 4 } }) l.setBlock(o.offset(t[0], 0, t[1]), Blocks.SOUL_LANTERN.defaultBlockState(), 2);
+        var frame = Blocks.END_PORTAL_FRAME.defaultBlockState().setValue(net.minecraft.world.level.block.EndPortalFrameBlock.HAS_EYE, true);
         for (int i = -1; i <= 1; i++) {
-            l.setBlock(o.offset(i, 0, -2), Blocks.END_PORTAL_FRAME.defaultBlockState().setValue(net.minecraft.world.level.block.EndPortalFrameBlock.HAS_EYE, true), 2);
+            l.setBlock(o.offset(i, 0, -2), frame, 2);
+            l.setBlock(o.offset(i, 0, 2), frame, 2);
+            l.setBlock(o.offset(-2, 0, i), frame, 2);
+            l.setBlock(o.offset(2, 0, i), frame, 2);
+            for (int k = -1; k <= 1; k++) l.setBlock(o.offset(i, 0, k), Blocks.END_PORTAL.defaultBlockState(), 2);
         }
-        var key = BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("ctccore:astral_keystone")).defaultBlockState();
-        l.setBlock(o.offset(-2, 0, 0), key, 2);
-        l.setBlock(o.offset(1, 0, 1), key, 2);
-        l.setBlock(o.offset(1, 1, 1), key, 2);
-        aim(p, o, 0.2, 2.6, 4.2, 0, 0.6, 0);
+        aim(p, o, 1.2, 3.4, 7.2, 0.4, 2.0, 0);
     }
 
     private static void team(ServerPlayer p, String site, String minion, String boss) {

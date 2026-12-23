@@ -1,1 +1,1 @@
-metro_1.*|drill_0.*_1|hud_.*
+metro_1.*|end_.*
