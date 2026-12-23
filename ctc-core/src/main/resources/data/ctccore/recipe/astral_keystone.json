@@ -1,0 +1,40 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "pattern": [
+    "OTSTO",
+    "RFUFR",
+    "SUNUS",
+    "RFUFR",
+    "OTSTO"
+  ],
+  "key": {
+    "O": {
+      "item": "minecraft:crying_obsidian"
+    },
+    "T": {
+      "item": "createnuclear:raw_thorium"
+    },
+    "S": {
+      "item": "ctccore:selenite"
+    },
+    "R": {
+      "item": "ctccore:rubrium_ingot"
+    },
+    "F": {
+      "item": "ctccore:solarite"
+    },
+    "U": {
+      "item": "ctccore:sulfurite"
+    },
+    "N": {
+      "item": "ctccore:resonant_core"
+    }
+  },
+  "result": {
+    "id": "ctccore:astral_keystone",
+    "count": 1
+  },
+  "show_notification": true
+}

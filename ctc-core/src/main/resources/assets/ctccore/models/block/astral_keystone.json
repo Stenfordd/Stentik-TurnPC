@@ -1,0 +1,1 @@
+{"parent": "minecraft:block/cube_bottom_top", "textures": {"top": "ctccore:block/astral_keystone_top", "side": "ctccore:block/astral_keystone_side", "bottom": "ctccore:block/astral_keystone_bottom"}}

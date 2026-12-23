@@ -1,10 +1,10 @@
 {
   "display": {
     "icon": {
-      "id": "ctccore:resonant_core"
+      "id": "ctccore:astral_keystone"
     },
-    "title": "Resonance",
-    "description": "Stabilize the End portal with a Resonant Core.",
+    "title": "The Portal Grows Calm",
+    "description": "Calm the End portal with an Astral Keystone.",
     "frame": "goal",
     "show_toast": true,
     "announce_to_chat": true,
