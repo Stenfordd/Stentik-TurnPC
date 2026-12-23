@@ -136,8 +136,28 @@ public final class SelfTest31 {
             check(l.getBlockState(fp).getValue(net.minecraft.world.level.block.FurnaceBlock.LIT), "a furnace on FE does not light up");
             l.removeBlock(fp, false);
         }
+        flask(l, fp);
         check(WallWorks.protectedSpot(l, breach.at(30, breach.floor, -20)), "building allowed next to the passage");
         return true;
+    }
+
+    /** 3.2: 250 mB left in a Spout go into the flask and from there into a tank; other fluids do not mix. */
+    private static void flask(ServerLevel l, BlockPos pos) {
+        l.setBlock(pos, BuiltInRegistries.BLOCK.get(ResourceLocation.parse("create:spout")).defaultBlockState(), Block.UPDATE_ALL);
+        var water = net.minecraft.world.level.material.Fluids.WATER;
+        var spout = l.getCapability(Capabilities.FluidHandler.BLOCK, pos, Direction.UP);
+        check(spout != null && spout.fill(new FluidStack(water, 250), FluidAction.EXECUTE) == 250, "the spout takes no water");
+        var flask = new net.minecraft.world.item.ItemStack(Materials.SPOUT_FLASK.get());
+        check(SpoutFlask.use(flask, l, pos, Direction.DOWN, false) == 250 && SpoutFlask.fluid(flask).getAmount() == 250, "the flask did not take the rest");
+        check(spout.getFluidInTank(0).isEmpty(), "the spout is not empty");
+        spout.fill(new FluidStack(net.minecraft.world.level.material.Fluids.LAVA, 500), FluidAction.EXECUTE);
+        check(SpoutFlask.use(flask, l, pos, Direction.NORTH, true) == 0 && SpoutFlask.use(flask, l, pos, Direction.NORTH, false) == 0, "the flask mixes fluids");
+        l.setBlock(pos, BuiltInRegistries.BLOCK.get(ResourceLocation.parse("create:fluid_tank")).defaultBlockState(), Block.UPDATE_ALL);
+        check(SpoutFlask.use(flask, l, pos, Direction.NORTH, false) == -250 && SpoutFlask.fluid(flask).isEmpty(), "the flask did not pour out");
+        check(SpoutFlask.use(flask, l, pos, Direction.NORTH, false) == 250, "the flask takes nothing from a tank");
+        l.removeBlock(pos, false);
+        check(l.getServer().getRecipeManager().byKey(CtcCore.id("spout_flask")).isPresent(), "no recipe for the flask");
+        LOG.info("spout flask ok");
     }
 
     // ---------- pictures for the client test ----------

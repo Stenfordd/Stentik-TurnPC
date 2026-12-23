@@ -54,6 +54,12 @@ public class ClientSetup {
         }
 
         /** 2.3.4: a thin blue energy bar above the durability bar on anything that holds FE. */
+        /** 3.2: the fluid in a Spout Flask has its own colour. */
+        @SubscribeEvent
+        public static void flaskColors(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item event) {
+            event.register(new net.neoforged.neoforge.client.model.DynamicFluidContainerModel.Colors(), Materials.SPOUT_FLASK.get());
+        }
+
         @SubscribeEvent
         public static void decorations(net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent event) {
             net.neoforged.neoforge.client.IItemDecorator bar = (g, font, stack, x, y) -> {

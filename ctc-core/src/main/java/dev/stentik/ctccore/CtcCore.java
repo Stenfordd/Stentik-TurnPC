@@ -168,6 +168,10 @@ public class CtcCore {
 
     /** 2.8 Relic chips (only from Seismic Drill crates): on a chip item, and on gear the list of chips that went in as Relics (+1 level, up to V). */
     /** 2.9.2: armor lined with lead at the Research Station (25% radiation resistance). */
+    /** 3.2: what a Spout Flask holds. */
+    public static final java.util.function.Supplier<DataComponentType<net.neoforged.neoforge.fluids.SimpleFluidContent>> FLASK_FLUID = COMPONENTS.register("flask_fluid",
+            () -> DataComponentType.<net.neoforged.neoforge.fluids.SimpleFluidContent>builder().persistent(net.neoforged.neoforge.fluids.SimpleFluidContent.CODEC)
+                    .networkSynchronized(net.neoforged.neoforge.fluids.SimpleFluidContent.STREAM_CODEC).build());
     public static final Supplier<DataComponentType<Boolean>> LEAD_LINED = COMPONENTS.register("lead_lined",
             () -> DataComponentType.<Boolean>builder().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
     public static final Supplier<DataComponentType<Boolean>> RELIC = COMPONENTS.register("relic",
@@ -326,6 +330,7 @@ public class CtcCore {
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, STATION_BE.get(), (be, side) -> be.energy);
         Energy.registerItems(event);
+        SpoutFlask.capabilities(event);
         if (Seismic.CREATE) DeepDrill.capabilities(event);
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, FLOODLIGHT_BE.get(), (be, side) -> be.energy);
         event.registerBlock(Capabilities.EnergyStorage.BLOCK, (level, pos, state, be, side) -> be == null ? null : ElectricHopper.storage(be), ELECTRIC_HOPPER.get());
