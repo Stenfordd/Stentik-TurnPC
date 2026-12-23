@@ -8,26 +8,18 @@ create-1.21.1-6.0.10.jar
 geckolib-neoforge-1.21.1-4.9.3.jar
 railways.jar
 resourcefullib-neoforge-1.21-3.0.12.jar
-[10:04:59] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.TitleScreen
-[10:05:27] [IO-Worker-2/INFO] [ctccore/clienttest/]: picture
-[10:05:35] [IO-Worker-4/INFO] [ctccore/clienttest/]: picture
-[10:05:44] [IO-Worker-2/INFO] [ctccore/clienttest/]: picture
-[10:05:52] [IO-Worker-6/INFO] [ctccore/clienttest/]: picture
-[10:06:00] [IO-Worker-2/INFO] [ctccore/clienttest/]: picture
-[10:06:09] [IO-Worker-1/INFO] [ctccore/clienttest/]: picture
-[10:06:09] [Render thread/INFO] [ctccore/clienttest/]: CTC CLIENT OK (6 pictures)
-[10:06:09] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/minecraft:overworld
-[10:06:10] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/ctccore:sky
-[10:06:10] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/ctccore:creative
-[10:06:10] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/minecraft:the_end
-[10:06:10] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/minecraft:the_nether
-[10:06:10] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (metro): All chunks are saved
-[10:06:10] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (sky): All chunks are saved
-[10:06:10] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (creative): All chunks are saved
-[10:06:10] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[10:06:10] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[10:06:10] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798020178966.json
+> Task :compileJava FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798021991592.json
 
-BUILD SUCCESSFUL in 3m 14s
-7 actionable tasks: 7 executed
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava'.
+> Compilation failed; see the compiler error output for details.
+
+* Try:
+> Run with --info option to get more log output.
+> Run with --scan to get full insights.
+
+BUILD FAILED in 1m 37s
+2 actionable tasks: 2 executed
