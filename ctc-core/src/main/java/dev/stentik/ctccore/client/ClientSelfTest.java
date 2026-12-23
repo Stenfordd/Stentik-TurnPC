@@ -81,7 +81,7 @@ public final class ClientSelfTest {
         SHOTS.add(new Shot("hud_4", 120, p -> hud(p, 0, 6, 41, 0, 4, 0.63f, false, "Beat the champion and its helpers", 0xF6E2C0)));
         SHOTS.add(new Shot("hud_5", 120, p -> hud(p, 1, 6, 41, 0, 0, -1, false, "Your Supply Crate is next to the drill. 2 more runs and the Gold deposit opens.", 0)));
         SHOTS.add(new Shot("hud_6", 120, p -> hud(p, 2, 6, 0, 0, 0, -1, false, "The drill got too hot and stopped. Nothing is broken, load fuel and try again!", 0)));
-        SHOTS.add(new Shot("keystone", 200, ClientSelfTest::keystone));
+        SHOTS.add(new Shot("keystone", 200, p -> { DrillHud.hold = false; keystone(p); }));
         SHOTS.add(new Shot("new_arena", 700, ClientSelfTest::arena));
         SHOTS.add(new Shot("sky_00_hub", 700, p -> { dev.stentik.ctccore.sky.SkyWorld.send(p); site(p, "hub", 40, 30); }));
         double[][] at = { { 22, 150, 14, 0, 120, -40 }, { 1.5, 128, -10, 4, 122, -60 }, { 14, 150, -96, 6, 130, -140 }, { 0, 152, -352, 0, 142, -400 },
@@ -125,7 +125,7 @@ public final class ClientSelfTest {
             return;
         }
         if (mc.screen != null) mc.setScreen(null);
-        mc.options.hideGui = true;
+        mc.options.hideGui = !DrillHud.hold;
         var server = mc.getSingleplayerServer();
         if (server == null) return;
         if (t == 0) {
