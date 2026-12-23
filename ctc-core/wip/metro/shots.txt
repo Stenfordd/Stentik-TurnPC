@@ -1,1 +1,1 @@
-metro_1.*|new_.*
+metro_1.*|new_(sail|cog|steam|gale|gear).*|arena_.*

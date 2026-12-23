@@ -60,13 +60,15 @@ public final class ClientSelfTest {
             String nm = mobs[i][1].isEmpty() ? mobs[i][0].split(":")[1] : mobs[i][1].startsWith("+") ? "elite_" + mobs[i][0].split(":")[1] : mobs[i][1].toLowerCase().replace(' ', '_');
             SHOTS.add(new Shot("mob_" + (i < 10 ? "0" : "") + i + "_" + nm, i == 0 ? 260 : 70, p -> mob(p, n, mobs[n][0], mobs[n][1])));
         }
-        String[] fresh = { "Boiler Stoker", "minecraft:husk" };
+        String[] fresh = { "Boiler Stoker", "minecraft:husk", "Sail Skirmisher", "minecraft:skeleton", "Cog Crawler", "minecraft:spider", "Steam Foreman", "minecraft:vindicator", "Gale Captain", "minecraft:vindicator", "Gear Warden", "minecraft:vindicator" };
         for (int i = 0; i < fresh.length; i += 2) {
             int n = i;
             String nm = fresh[i].toLowerCase().replace(' ', '_');
-            SHOTS.add(new Shot("new_" + nm + "_1", 90, p -> mob(p, 30 + n, fresh[n + 1], fresh[n] + "@-28")));
+            SHOTS.add(new Shot("new_" + nm + "_1", n == 0 ? 260 : 90, p -> mob(p, 30 + n, fresh[n + 1], fresh[n] + "@-28")));
             SHOTS.add(new Shot("new_" + nm + "_2", 90, p -> mob(p, 31 + n, fresh[n + 1], fresh[n] + "@148")));
         }
+        String[][] teams = { { "t1_0", "Boiler Stoker", "Steam Foreman" }, { "t1_1", "Sail Skirmisher", "Gale Captain" }, { "t1_2", "Cog Crawler", "Gear Warden" } };
+        for (String[] a : teams) SHOTS.add(new Shot("arena_" + a[0], 700, p -> team(p, a[0], a[1], a[2])));
         SHOTS.add(new Shot("new_arena", 700, ClientSelfTest::arena));
         SHOTS.add(new Shot("sky_00_hub", 700, p -> { dev.stentik.ctccore.sky.SkyWorld.send(p); site(p, "hub", 40, 30); }));
         String[] keys = { "t1_0", "t1_1", "t1_2", "t2_0", "t3_0", "t4_0", "t5_", "islet_1", "islet_2", "islet_3", "sloop", "frigate", "balloon", "buoy" };
@@ -135,7 +137,7 @@ public final class ClientSelfTest {
             l.setBlock(o.offset(x, -1, z), Blocks.SMOOTH_STONE.defaultBlockState(), 2);
             if (z == (id.endsWith("dragon") ? 14 : -14)) for (int y = 0; y < 14; y++) l.setBlock(o.offset(x, y, z), Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState(), 2);
         }
-        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) l.setBlock(o.offset(x, 12, z), Blocks.STONE.defaultBlockState(), 2);
+        if (!name.contains("@")) for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) l.setBlock(o.offset(x, 12, z), Blocks.STONE.defaultBlockState(), 2);
         var e = BuiltInRegistries.ENTITY_TYPE.get(net.minecraft.resources.ResourceLocation.parse(id)).create(l);
         if (!(e instanceof net.minecraft.world.entity.Mob m)) return;
         float yaw = id.endsWith("dragon") ? -30 : name.contains("@") ? Float.parseFloat(name.split("@")[1]) : -20;   // the dragon model looks the other way
@@ -148,13 +150,40 @@ public final class ClientSelfTest {
         m.setSilent(true);
         if (name.startsWith("+")) dev.stentik.ctccore.Elites.equip(m, java.util.List.of(dev.stentik.ctccore.ChipType.valueOf(name.substring(1))), true);
         else if (!name.isEmpty()) m.setCustomName(net.minecraft.network.chat.Component.literal(name.split("@")[0]));
+        if (name.startsWith("Sail")) m.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.LEATHER_HELMET));
         if (id.endsWith("skeleton")) m.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BOW));
         if (id.endsWith("vindicator")) m.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(name.startsWith("Gear") ? net.minecraft.world.item.Items.IRON_AXE : net.minecraft.world.item.Items.IRON_SWORD));
-        if (id.endsWith("husk") || id.endsWith("skeleton") || id.endsWith("zombie")) m.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 99999, 0, false, false));
+        if (id.endsWith("husk") || id.endsWith("vindicator") || id.endsWith("skeleton") || id.endsWith("zombie")) m.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 99999, 0, false, false));
         l.addFreshEntity(m);
         double h = Math.min(m.getBbHeight(), 5), d = id.endsWith("dragon") ? 13 : h * 1.0 + m.getBbWidth() * 0.5 + 0.7;
         if (id.endsWith("dragon")) aim(p, o, 4.5, 5, -10.5, 0.5, 3, 0.5);
         else aim(p, o, 0.5, h * 0.62 + 0.2, 0.5 + d, 0.5, h * 0.52, 0.5);
+    }
+
+    /** A champion between two of its mobs, in its own arena. */
+    private static void team(ServerPlayer p, String site, String minion, String boss) {
+        ServerLevel l = p.server.getLevel(dev.stentik.ctccore.sky.SkyWorld.DIM);
+        dev.stentik.ctccore.sky.SkySites.ensure(l, site);
+        BlockPos c = null;
+        for (var s : dev.stentik.ctccore.sky.SkySites.near(0, 0, 600)) if (s.key().equals(site)) c = new BlockPos(s.x(), s.y() + 30, s.z());
+        while (l.getBlockState(c.below()).isAir() && c.getY() > 100) c = c.below();
+        Object[][] at = { { 0.5, -0.5, 0f, boss }, { -2.6, 0.8, -20f, minion }, { 3.6, 0.8, 20f, minion } };
+        for (Object[] a : at) {
+            String name = (String) a[3];
+            net.minecraft.world.entity.Mob m = (name == boss ? net.minecraft.world.entity.EntityType.VINDICATOR : name.startsWith("Cog") ? net.minecraft.world.entity.EntityType.SPIDER
+                    : name.startsWith("Sail") ? net.minecraft.world.entity.EntityType.SKELETON : net.minecraft.world.entity.EntityType.HUSK).create(l);
+            float yaw = (float) a[2];
+            m.moveTo(c.getX() + (double) a[0], c.getY(), c.getZ() + (double) a[1], yaw, 0);
+            m.setYHeadRot(yaw);
+            m.setYBodyRot(yaw);
+            m.setNoAi(true);
+            m.setPersistenceRequired();
+            m.setCustomName(net.minecraft.network.chat.Component.literal(name));
+            if (name.startsWith("Sail")) m.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.LEATHER_HELMET));
+            l.addFreshEntity(m);
+        }
+        double x = c.getX() + 1.4, y = c.getY() + 1.9, z = c.getZ() + 4.6, dx = c.getX() + 0.5 - x, dy = c.getY() + 1.4 - y, dz = c.getZ() - z;
+        p.teleportTo(l, x, y - p.getEyeHeight(), z, (float) Math.toDegrees(Math.atan2(dz, dx)) - 90, (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
     }
 
     /** Three Boiler Stokers in the Brass Foundry. */
