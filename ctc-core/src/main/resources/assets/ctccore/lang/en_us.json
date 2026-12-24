@@ -915,10 +915,11 @@
   "ctccore.ponder.tunnel_bore_use.text_1": "The Tunnel Bore stands near the start of the tunnel and never moves. Only its cutting head does",
   "ctccore.ponder.tunnel_bore_use.text_2": "Rotation comes in from behind. The faster it turns, the faster the tunnel grows",
   "ctccore.ponder.tunnel_bore_use.text_3": "Storage with the building material goes on any other side: barrels, chests, vaults",
-  "ctccore.ponder.tunnel_bore_use.text_4": "Copy a finished piece with a Tunnel Plan: right-click two opposite corners, the second one while you look the way the tunnel goes on",
-  "ctccore.ponder.tunnel_bore_use.text_5": "Put the plan into the bore, then right-click it with an empty hand and press Start",
-  "ctccore.ponder.tunnel_bore_use.text_6": "The head drives into the rock. Right behind it the bore builds the next piece, and the next one, up to 2048 blocks",
-  "ctccore.ponder.tunnel_bore_use.text_7": "What it digs goes into the storage. Put cobblestone and the like on the void list in its screen to get rid of it",
-  "ctccore.ponder.tunnel_bore_use.text_8": "If something is missing it stops, tells you what, and goes on by itself as soon as it is there",
-  "ctccore.ponder.tunnel_bore_use.text_9": "It can also build any Create schematic: place it like for the Schematicannon, then sneak + right-click the bore with it"
+  "ctccore.ponder.tunnel_bore_use.text_4": "Without a plan it builds the CtC metro, right in front of it. For any other tunnel it needs a Tunnel Plan",
+  "ctccore.ponder.tunnel_bore_use.text_5": "Copy a finished piece with a Tunnel Plan: right-click two opposite corners, the second one while you look the way the tunnel goes on",
+  "ctccore.ponder.tunnel_bore_use.text_6": "Put the plan into the bore, then right-click it with an empty hand: set the length, look at the preview, press Start",
+  "ctccore.ponder.tunnel_bore_use.text_7": "The head drives into the rock. Right behind it the bore builds the next piece, and the next one, up to 2048 blocks",
+  "ctccore.ponder.tunnel_bore_use.text_8": "What it digs goes into the storage. Put cobblestone and the like on the void list in its screen to get rid of it",
+  "ctccore.ponder.tunnel_bore_use.text_9": "If something is missing it stops, tells you what, and goes on by itself as soon as it is there",
+  "ctccore.ponder.tunnel_bore_use.text_10": "It can also build any Create schematic: place it like for the Schematicannon, then sneak + right-click the bore with it. It is built once, as a whole"
 }
