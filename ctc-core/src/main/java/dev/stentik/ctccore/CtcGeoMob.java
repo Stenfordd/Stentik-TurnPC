@@ -229,7 +229,6 @@ public class CtcGeoMob extends Monster implements GeoEntity {
     /** Ranged kinds keep 10-20 blocks to their target. */
     static class KeepDistance extends Goal {
         final CtcGeoMob mob;
-
         private int run, rest;
 
         KeepDistance(CtcGeoMob mob) {
@@ -243,6 +242,16 @@ public class CtcGeoMob extends Monster implements GeoEntity {
         }
 
         @Override
+        public void stop() {
+            mob.go(null, 0);
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
         public void tick() {
             LivingEntity t = mob.getTarget();
             if (t == null) return;
@@ -250,18 +259,29 @@ public class CtcGeoMob extends Monster implements GeoEntity {
             double d = mob.distanceTo(t);
             if (rest > 0) rest--;
             if (d < 7 && rest <= 0) {   // 3.4: a few steps back, then it has to stand for a while (nobody wants to run after it for minutes)
-                Vec3 away = mob.position().subtract(t.position()).multiply(1, 0, 1).normalize().scale(6).add(mob.position());
-                mob.getNavigation().moveTo(away.x, away.y, away.z, 1.1);
-                if (++run > 25) {
+                if (run % 10 == 0) mob.go(mob.position().subtract(t.position()).multiply(1, 0, 1).normalize().scale(6).add(mob.position()), 1.1);
+                if (++run > 40) {
                     run = 0;
-                    rest = 70;
-                    mob.getNavigation().stop();
+                    rest = 80;
+                    mob.go(null, 0);
                 }
-            } else if (d < 10) {
-                if (rest > 0) mob.getNavigation().stop();
-            } else if (d > 20 || !mob.hasLineOfSight(t)) mob.getNavigation().moveTo(t, 1.0);
-            else mob.getNavigation().stop();
+            } else if (d > 20 || !mob.hasLineOfSight(t)) {
+                if (mob.tickCount % 10 == 0) mob.go(t.position(), 1);
+            } else if (d >= 10 || rest > 0) mob.go(null, 0);
         }
+    }
+
+    /** Where a floating one glides to. Vanilla's paths only work on the ground: until 3.4 these mobs never moved from the spot. */
+    private Vec3 glide;
+    private double glideSpeed;
+
+    /** Walk or glide there; null = stop. */
+    void go(Vec3 to, double speed) {
+        if (kind.floats()) {
+            glide = to;
+            glideSpeed = speed;
+        } else if (to == null) getNavigation().stop();
+        else getNavigation().moveTo(to.x, to.y, to.z, speed);
     }
 
     // ---------- fighting ----------
@@ -545,6 +565,15 @@ public class CtcGeoMob extends Monster implements GeoEntity {
         }
         double want = ground + 1.5;
         Vec3 v = getDeltaMovement();
+        if (glide != null) {
+            Vec3 d = glide.subtract(position()).multiply(1, 0, 1);
+            if (d.length() < 0.5) glide = null;
+            else {
+                double f = Math.min(d.length(), getAttributeValue(Attributes.MOVEMENT_SPEED) * 0.55 * glideSpeed);
+                v = d.normalize().scale(f).add(0, v.y, 0);
+                if (horizontalCollision) want += 2.5;   // over the wall
+            }
+        }
         setDeltaMovement(v.x, (want - getY()) * 0.1, v.z);
     }
 
