@@ -44,6 +44,12 @@ public final class SelfTest31 {
         String drill = DrillEvents.selfTest(l, CORE.above(3));
         check(drill == null, "drill events: " + drill);
         LOG.info("drill events ok");
+        check(Omen.selfTest() == null, "omens: " + Omen.selfTest());
+        ServerLevel upper = l.getServer().getLevel(dev.stentik.ctccore.sky.SkyWorld.DIM);
+        String high = dev.stentik.ctccore.sky.SkyBoss.selfTest(upper, net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(upper));
+        check(high == null, "upper sky: " + high);
+        LOG.info("upper sky ok");
+        for (String id : new String[] { "storm_lens" }) check(l.getServer().getRecipeManager().byKey(CtcCore.id(id)).isPresent(), "no recipe " + id);
         String end = EndRitual.selfTest(l, CORE.above(6));
         check(end == null, "end ritual: " + end);
         LOG.info("end ritual ok");

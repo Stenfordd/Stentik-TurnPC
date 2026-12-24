@@ -29,10 +29,39 @@ import software.bernie.geckolib.cache.object.GeoBone;
 public final class SkyMobRenderer {
     /** The arms at rest and how far a blow swings the right one, in radians; positive is forward. */
     private record Look(String id, float right, float left, float blow) {}
-    static final Map<String, Look> FULL = Map.of("Boiler Stoker", new Look("sky_boiler_stoker", 0.35f, 0.12f, 1.3f),
-            "Sail Skirmisher", new Look("sky_sail_skirmisher", 0.9f, 0.45f, 0.4f), "Cog Crawler", new Look("sky_cog_crawler", 0, 0, 0),
-            "Steam Foreman", new Look("sky_steam_foreman", 0.35f, 0.15f, 1.6f), "Gale Captain", new Look("sky_gale_captain", 0.45f, 0.1f, 1.5f),
-            "Gear Warden", new Look("sky_gear_warden", 0.35f, 0.55f, 1.6f));
+    static final Map<String, Look> FULL = new java.util.HashMap<>();
+    static {
+        look("Boiler Stoker", "sky_boiler_stoker", 0.35f, 0.12f, 1.3f);
+        look("Sail Skirmisher", "sky_sail_skirmisher", 0.9f, 0.45f, 0.4f);
+        look("Cog Crawler", "sky_cog_crawler", 0, 0, 0);
+        look("Steam Foreman", "sky_steam_foreman", 0.35f, 0.15f, 1.6f);
+        look("Gale Captain", "sky_gale_captain", 0.45f, 0.1f, 1.5f);
+        look("Gear Warden", "sky_gear_warden", 0.35f, 0.55f, 1.6f);
+        // 3.3: the upper Sky
+        look("Star Cartographer", "sky_star_cartographer", 0.35f, 0.9f, 1.4f);
+        look("Tide Marshal", "sky_tide_marshal", 0.4f, 0.55f, 1.5f);
+        look("Eclipse Regent", "sky_eclipse_regent", 0.5f, 0.7f, 1.6f);
+        look("Tempest Engine", "sky_tempest_engine", 0.2f, 0.2f, 1.7f);
+        look("Grand Horologist", "sky_grand_horologist", 0.4f, 0.5f, 1.5f);
+        look("Star Gazer", "sky_star_gazer", 0.8f, 0.4f, 0.4f);
+        look("Harpooner", "sky_harpooner", 0.9f, 0.5f, 0.4f);
+        look("Solar Sentry", "sky_solar_sentry", 0.8f, 0.4f, 0.4f);
+        look("Pressure Diver", "sky_pressure_diver", 0.35f, 0.15f, 1.4f);
+        look("Umbral Acolyte", "sky_umbral_acolyte", 0.6f, 0.6f, 1.4f);
+        look("Coil Trooper", "sky_coil_trooper", 0.4f, 0.4f, 1.3f);
+        look("Hour Hand", "sky_hour_hand", 0.45f, 0.1f, 1.3f);
+        look("Orbit Drone", "sky_orbit_drone", 0, 0, 0);
+        look("Broken Minute", "sky_broken_minute", 0, 0, 0);
+        look("Volt Hound", "sky_volt_hound", 0, 0, 0);
+    }
+
+    private static void look(String name, String id, float right, float left, float blow) {
+        FULL.put(name, new Look(id, right, left, blow));
+    }
+
+    private static boolean flies(String id) {
+        return id.endsWith("drone") || id.endsWith("minute");
+    }
     /** How the bones stand in the model file (the pose is added to it); a resource reload makes new bones. */
     private static final Map<GeoBone, float[]> BASE = new java.util.WeakHashMap<>();
 
@@ -54,8 +83,10 @@ public final class SkyMobRenderer {
         pose(model, look, e, partial, age, headYaw, Mth.lerp(partial, e.xRotO, e.getXRot()));
         PoseStack pose = event.getPoseStack();
         pose.pushPose();
+        pose.scale(e.getScale(), e.getScale(), e.getScale());
+        if (flies(id)) pose.translate(0, 0.12 * Mth.sin(age * 0.12f), 0);
         pose.mulPose(Axis.YP.rotationDegrees(180 - bodyYaw));
-        if (e.deathTime > 0) pose.mulPose(Axis.ZP.rotationDegrees(Math.min(1, Mth.sqrt((e.deathTime + partial - 1) / 20f * 1.6f)) * (id.endsWith("crawler") ? 180 : 90)));
+        if (e.deathTime > 0) pose.mulPose(Axis.ZP.rotationDegrees(Math.min(1, Mth.sqrt((e.deathTime + partial - 1) / 20f * 1.6f)) * (id.endsWith("crawler") || flies(id) ? 180 : 90)));
         int overlay = LivingEntityRenderer.getOverlayCoords(e, 0);
         var base = event.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(ChipImplants.tex(id)));
         for (GeoBone b : model.topLevelBones()) ChipImplants.bone(pose, b, base, event.getPackedLight(), overlay, 0xFFFFFFFF);
@@ -72,6 +103,10 @@ public final class SkyMobRenderer {
             b.setRotY(r[1] + y);
             b.setRotZ(r[2] + z);
         });
+    }
+
+    private static float easeOut(float t) {
+        return 1 - (1 - t) * (1 - t);
     }
 
     /** Positive X lifts an arm or a leg forward. */
@@ -92,14 +127,82 @@ public final class SkyMobRenderer {
             }
             return;
         }
-        boolean aims = look.id.endsWith("skirmisher") && e instanceof net.minecraft.world.entity.Mob mob && mob.isAggressive();
+        if (flies(look.id)) {
+            rot(m, "body", -headPitch * Mth.DEG_TO_RAD - hit * 0.6f, 0, Mth.sin(age * 0.09f) * 0.15f);
+            return;
+        }
+        if (look.id.endsWith("hound")) {
+            rot(m, "body", -hit * 0.3f, 0, Mth.sin(step * 2) * far * 0.05f);
+            rot(m, "tail", 0, Mth.sin(age * 0.2f) * 0.35f, 0);
+            for (int i = 0; i < 4; i++) rot(m, "paw" + i, Mth.cos(step * 1.6f + (i == 0 || i == 3 ? 0 : Mth.PI)) * far * 0.9f, 0, 0);
+            return;
+        }
+        rot(m, "cape", -0.05f - far * 0.35f + breath * 0.04f, 0, 0);
+        rot(m, "cape_r", -0.05f - far * 0.35f + breath * 0.05f, 0, 0);
+        rot(m, "cape_l", -0.05f - far * 0.35f - breath * 0.05f, 0, 0);
+        rot(m, "pendulum", 0, 0, Mth.sin(age * 0.157f) * 0.5f);
+        boolean aims = m.getBone("crossbow").isPresent() && e instanceof net.minecraft.world.entity.Mob mob && mob.isAggressive();
         rot(m, "body", -hit * 0.25f, -swing * 0.12f, Mth.sin(step) * far * 0.08f);
         rot(m, "right_leg", swing, 0, 0);
         rot(m, "left_leg", -swing, 0, 0);
         float right = (aims ? 1.45f - headPitch * Mth.DEG_TO_RAD : look.right + breath * 0.04f - swing * 0.35f) + hit * look.blow;
         float left = (aims ? 1.1f : look.left - breath * 0.04f + swing * (look.left > 0.4f ? 0.15f : 0.7f));
-        rot(m, "right_arm", right, 0, 0.06f);
-        rot(m, "left_arm", left, aims ? -0.4f : 0, -0.06f);
+        // 3.3: the big attacks: wind up until the mark on the ground is full, then the blow
+        dev.stentik.ctccore.Omen.Move move = MobMoves.move(e.getId());
+        float rz = 0.06f, lz = -0.06f, bodyX = 0, bodyY = 0, headX = 0;
+        if (move != null) {
+            float p = MobMoves.progress(e.getId(), partial), up = p < 1 ? easeOut(p) : 0, down = p >= 1 ? 1 - (p - 1) : 0, shake = Mth.sin(age * 1.9f) * 0.05f;
+            switch (move) {
+                case SLAM -> {
+                    right = left = 2.7f * up + 0.7f * down;
+                    bodyX = -0.3f * up + 0.55f * down;
+                }
+                case SWEEP -> {
+                    right = 1.35f;
+                    rz = 1.2f * up - 1.1f * down;
+                    bodyY = -0.8f * up + 0.9f * down;
+                }
+                case CAST -> {
+                    right = left = 1.5f * up + 2.6f * down;
+                    rz = 0.7f * up + 1.0f * down;
+                    lz = -rz;
+                    headX = 0.35f * (up + down);
+                    bodyX = shake;
+                }
+                case SPIN -> {
+                    right = left = 0.2f;
+                    rz = 1.45f * (up + down);
+                    lz = -rz;
+                    bodyY = age * 0.75f * (up + down);
+                }
+                case POINT -> {
+                    right = 1.55f * (up + down);
+                    bodyY = 0.35f * (up + down);
+                    left = -0.4f * (up + down);
+                }
+                case ROAR -> {
+                    right = left = -0.5f * (up + down);
+                    rz = 0.9f * (up + down) + shake;
+                    lz = -rz;
+                    headX = 0.7f * (up + down);
+                    bodyX = -0.25f * (up + down) + shake;
+                }
+                case STAGGER -> {
+                    float s = Math.min(1, p * 6) * (p < 1 ? 1 : down);
+                    right = left = 0.35f * s + shake * 2;
+                    bodyX = 0.5f * s;
+                    headX = -0.6f * s;
+                }
+                case LEAP -> {
+                    right = left = -0.9f * up + 1.9f * down;
+                    bodyX = 0.45f * up;
+                }
+            }
+            rot(m, "body", bodyX - hit * 0.25f, bodyY, 0);
+            rot(m, "head", headX - headPitch * Mth.DEG_TO_RAD, move == dev.stentik.ctccore.Omen.Move.SPIN ? 0 : -bodyY - Mth.clamp(headYaw, -60, 60) * Mth.DEG_TO_RAD, 0);
+        }
+        rot(m, "right_arm", right, 0, rz);
+        rot(m, "left_arm", left, aims ? -0.4f : 0, lz);
         rot(m, "crossbow", (aims ? -headPitch * Mth.DEG_TO_RAD : 0) - right, 0, 0);   // stays level
         rot(m, "shield", -left, 0, 0);
         rot(m, "right_coat", Math.min(0, swing) * 0.5f - far * 0.2f + breath * 0.03f, 0, 0);

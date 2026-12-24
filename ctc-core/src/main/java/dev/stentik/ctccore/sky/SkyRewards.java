@@ -87,6 +87,44 @@ public final class SkyRewards {
         }
     }
 
+    /** 3.3: Tier 2 and 3. */
+    static void rewardHigh(ServerLevel level, ServerPlayer p, SkyBoss.Trial t, boolean overclock) {
+        Cleared c = cleared(level);
+        boolean first = c.first.computeIfAbsent(t.index(), k -> new HashSet<>()).add(p.getUUID());
+        boolean firstOc = overclock && c.overclock.computeIfAbsent(t.index(), k -> new HashSet<>()).add(p.getUUID());
+        c.setDirty();
+        boolean top = t.tier == 3;
+        if (first) {
+            give(p, new ItemStack(SkyItems.gadget(t)));
+            give(p, new ItemStack((top ? SkyItems.SKY_CORE_T3 : SkyItems.SKY_CORE_T2).get()));
+            give(p, stack("ctccore:mastery_shard_cache", top ? 8 : 5));
+            give(p, new ItemStack((top ? CtcCore.VOIDSTEEL_AMP : CtcCore.TITANIUM_AMP).get()));
+            give(p, chip(p));
+            if (top) give(p, chip(p));
+            give(p, stack("create:precision_mechanism", top ? 12 : 8));
+            give(p, stack("create:brass_ingot", top ? 32 : 20));
+            p.sendSystemMessage(Component.translatable("ctccore.sky.first_clear_high").withStyle(ChatFormatting.GOLD));
+        } else {
+            give(p, stack("ctccore:mastery_shard_cache", top ? 3 : 2));
+            give(p, stack("create:precision_mechanism", top ? 4 : 2));
+            give(p, stack("create:brass_ingot", 8));
+            if (p.getRandom().nextInt(top ? 3 : 4) == 0) give(p, new ItemStack((top ? SkyItems.SKY_CORE_T3 : SkyItems.SKY_CORE_T2).get()));
+        }
+        if (overclock) {
+            give(p, stack("ctccore:mastery_shard_cache", firstOc ? 4 : 1));
+            if (firstOc) {
+                give(p, new ItemStack((top ? SkyItems.SKY_CORE_T3 : SkyItems.SKY_CORE_T2).get()));
+                give(p, new ItemStack((top ? CtcCore.VOIDSTEEL_AMP : CtcCore.TITANIUM_AMP).get()));
+                p.sendSystemMessage(Component.translatable("ctccore.sky.first_overclock_high").withStyle(ChatFormatting.LIGHT_PURPLE));
+            }
+        }
+    }
+
+    static void mark(ServerLevel level, UUID player, int what) {
+        Cleared c = cleared(level);
+        if (c.first.computeIfAbsent(what, k -> new HashSet<>()).add(player)) c.setDirty();
+    }
+
     public static boolean hasCleared(ServerLevel level, UUID player, int arena) {
         Set<UUID> s = cleared(level).first.get(arena);
         return s != null && s.contains(player);

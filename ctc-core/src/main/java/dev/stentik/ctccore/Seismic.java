@@ -85,7 +85,7 @@ public final class Seismic {
             () -> new Routes.RouteData(new Item.Properties().rarity(Rarity.RARE).stacksTo(16), true, "From a drill on Mars. Charts the routes to Venus and Mercury.")));
     public static final DeferredItem<Item> IRRADIATED_CORE = info("irradiated_core", Rarity.RARE, 64,
             "Made in an Irradiation Chamber next to a running reactor. Fuel for Seismic Drills on Mars, Venus, Mercury and in the End.");
-    public static final DeferredItem<Item> SKY_PART = info("sky_beacon_part", Rarity.EPIC, 16, "From Venus and Mercury. A part of the Sky Beacon (coming in 2.9).");
+    public static final DeferredItem<Item> SKY_PART = info("sky_beacon_part", Rarity.EPIC, 16, "From Venus and Mercury. The heart of the Zenith Lens for the Sky Beacon.");
 
     public static final DeferredBlock<IrradiationChamber> CHAMBER = CtcCore.BLOCKS.register("irradiation_chamber",
             () -> new IrradiationChamber(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(4.0f, 8.0f)

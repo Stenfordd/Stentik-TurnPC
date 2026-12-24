@@ -41,13 +41,18 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 @EventBusSubscriber(modid = CtcCore.MODID, bus = EventBusSubscriber.Bus.GAME)
 public final class SkyParkour {
     private static final String CHECKPOINT = "ctcSkyCheckpoint", ON_ROUTE = "ctcSkyOnRoute", LAST_Y = "ctcSkyLastY";
-    private static final String[] ARENAS = { "steam_foreman", "gale_captain", "gear_warden" };
+    private static final String[] ARENAS = { "steam_foreman", "gale_captain", "gear_warden", "star_cartographer", "tide_marshal", "eclipse_regent", "tempest_engine", "grand_horologist" };
 
     /** top, second top, beam, checkpoint floor, checkpoint rim, under the pads */
     private static final Block[][] STYLE = {
             { Blocks.WAXED_CUT_COPPER, Blocks.BRICKS, Blocks.WAXED_COPPER_BLOCK, Blocks.POLISHED_DEEPSLATE, Blocks.WAXED_CUT_COPPER, Blocks.CHAIN },
             { Blocks.SPRUCE_PLANKS, Blocks.WHITE_WOOL, Blocks.STRIPPED_SPRUCE_LOG, Blocks.SPRUCE_PLANKS, Blocks.STRIPPED_DARK_OAK_LOG, Blocks.CHAIN },
-            { Blocks.DEEPSLATE_TILES, Blocks.GOLD_BLOCK, Blocks.CHISELED_DEEPSLATE, Blocks.DEEPSLATE_BRICKS, Blocks.GOLD_BLOCK, Blocks.CHAIN } };
+            { Blocks.DEEPSLATE_TILES, Blocks.GOLD_BLOCK, Blocks.CHISELED_DEEPSLATE, Blocks.DEEPSLATE_BRICKS, Blocks.GOLD_BLOCK, Blocks.CHAIN },
+            { Blocks.BLUE_CONCRETE, Blocks.SEA_LANTERN, Blocks.WAXED_OXIDIZED_CUT_COPPER, Blocks.DEEPSLATE_TILES, Blocks.WAXED_CUT_COPPER, Blocks.CHAIN },
+            { Blocks.PRISMARINE_BRICKS, Blocks.SEA_LANTERN, Blocks.DARK_PRISMARINE, Blocks.PRISMARINE_BRICKS, Blocks.WAXED_OXIDIZED_CUT_COPPER, Blocks.CHAIN },
+            { Blocks.POLISHED_BLACKSTONE, Blocks.GOLD_BLOCK, Blocks.GILDED_BLACKSTONE, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.GOLD_BLOCK, Blocks.CHAIN },
+            { Blocks.POLISHED_DEEPSLATE, Blocks.LIGHT_BLUE_CONCRETE, Blocks.WAXED_CUT_COPPER, Blocks.POLISHED_DEEPSLATE, Blocks.WAXED_CUT_COPPER, Blocks.CHAIN },
+            { Blocks.SMOOTH_QUARTZ, Blocks.GOLD_BLOCK, Blocks.PURPLE_CONCRETE, Blocks.CALCITE, Blocks.POLISHED_BLACKSTONE, Blocks.CHAIN } };
 
     private SkyParkour() {
     }
@@ -62,7 +67,7 @@ public final class SkyParkour {
     static synchronized List<List<SkyPath.Pad>> routes() {
         if (routes == null) {
             List<List<SkyPath.Pad>> all = new ArrayList<>();
-            for (int r = 0; r < 3; r++) {
+            for (int r = 0; r < SkyPath.ROUTES; r++) {
                 List<SkyPath.Pad> pads = SkyPath.route(r);
                 for (SkyPath.Pad p : pads) for (int[] b : p.blocks()) TOPS.put(BlockPos.asLong(b[0], p.y(), b[1]), new Spot(r, p.segment()));
                 all.add(pads);
@@ -97,7 +102,7 @@ public final class SkyParkour {
 
     /** The pieces of the routes near a player, once their chunks are in. */
     static void place(ServerLevel level, SkySites.Placed placed, int x, int z, int range) {
-        for (int r = 0; r < 3; r++)
+        for (int r = 0; r < SkyPath.ROUTES; r++)
             for (int s = 0; s <= segments(r); s++) {
                 SkyPath.Pad c = checkpoint(r, s);
                 if (Math.abs(c.cx() - x) > range || Math.abs(c.cz() - z) > range) continue;
@@ -168,7 +173,7 @@ public final class SkyParkour {
 
     /** CI: builds the routes and looks whether every pad stands and has room above it. Returns what is wrong, or null. */
     public static String selfTest(ServerLevel sky) {
-        for (int r = 0; r < 3; r++) {
+        for (int r = 0; r < SkyPath.ROUTES; r++) {
             String bad = SkyPath.check(r);
             if (bad != null) return "route " + r + ": " + bad;
             for (int s = 0; s <= segments(r); s++) build(sky, SkySites.placed(sky), r, s, true);
@@ -222,7 +227,7 @@ public final class SkyParkour {
         }
     }
 
-    private static void to(ServerPlayer p, int route, int segment) {
+    static void to(ServerPlayer p, int route, int segment) {
         ServerLevel l = p.serverLevel();
         build(l, SkySites.placed(l), route, segment, true);
         SkyPath.Pad c = checkpoint(route, segment);
@@ -242,7 +247,8 @@ public final class SkyParkour {
         if (s == null || !event.getLevel().getBlockState(event.getPos()).is(Blocks.LODESTONE)) return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
-        if (s.segment == segments(s.route)) to(p, s.route, 0);
+        if (s.route >= 3 && s.segment == 0 && p.isShiftKeyDown()) SkyHarbour.send(p, false);   // back to the High Harbour
+        else if (s.segment == segments(s.route)) to(p, s.route, 0);
         else if (SkyRewards.hasCleared(p.serverLevel(), p.getUUID(), s.route)) to(p, s.route, segments(s.route));
         else p.displayClientMessage(Component.translatable("ctccore.sky.parkour.locked", Component.translatable("ctccore.sky.champion." + ARENAS[s.route])).withStyle(ChatFormatting.RED), true);
     }
@@ -253,8 +259,8 @@ public final class SkyParkour {
     private static boolean inside(BlockPos p) {
         for (SkySites.Site s : SkySites.fixed()) {
             if (s.key().startsWith("target")) continue;
-            int half = s.key().equals("hub") || s.key().startsWith("t5") ? 18 : s.key().startsWith("t1") ? 33 : 23;
-            if (Math.abs(p.getX() - s.x()) <= half && Math.abs(p.getZ() - s.z()) <= half && p.getY() >= s.y() && p.getY() < s.y() + 50) return true;
+            int half = s.key().equals("hub") || s.key().startsWith("t5") ? 18 : s.key().startsWith("t1") ? 33 : s.key().startsWith("t2a") || s.key().startsWith("t3a") ? 41 : s.key().equals("harbour") ? 33 : 23;
+            if (Math.abs(p.getX() - s.x()) <= half && Math.abs(p.getZ() - s.z()) <= half && p.getY() >= s.y() && p.getY() < s.y() + (s.key().startsWith("t2a") || s.key().startsWith("t3a") ? 110 : 60)) return true;
         }
         return false;
     }
@@ -273,7 +279,7 @@ public final class SkyParkour {
 
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void breaking(BlockEvent.BreakEvent event) {
-        if (!(event.getLevel() instanceof ServerLevel l) || free(event.getPlayer()) || !guarded(l, event.getPos()) || SkyArena.node(event.getPos())) return;
+        if (!(event.getLevel() instanceof ServerLevel l) || free(event.getPlayer()) || !guarded(l, event.getPos()) || SkyArena.node(event.getPos()) || SkyBoss.node(event.getPos())) return;
         event.setCanceled(true);
         event.getPlayer().displayClientMessage(Component.translatable("ctccore.sky.guarded").withStyle(ChatFormatting.RED), true);
     }

@@ -319,6 +319,8 @@ public class CtcCore {
         r.playToServer(ChipPanel.Action.TYPE, ChipPanel.Action.CODEC, ChipPanel::handleAction);
         r.playToClient(ChipPanel.Counter.TYPE, ChipPanel.Counter.CODEC, ChipPanel::handleCounter);
         r.playToClient(Fx.Shot.TYPE, Fx.Shot.CODEC, Fx::handleShot);
+        r.playToClient(Omen.Mark.TYPE, Omen.Mark.CODEC, (m, c) -> Omen.handle(m, c));
+        r.playToClient(Omen.Play.TYPE, Omen.Play.CODEC, (m, c) -> Omen.handle(m, c));
         r.playToClient(DrillInfo.TYPE, DrillInfo.CODEC, DrillInfo::handle);
         r.playToClient(Fx.Hud.TYPE, Fx.Hud.CODEC, Fx::handleHud);
         r.playToClient(ChipPanel.OreScan.TYPE, ChipPanel.OreScan.CODEC, ChipPanel::handleOreScan);

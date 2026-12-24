@@ -42,7 +42,29 @@ public final class SkyItems {
     public static final DeferredItem<Item> SAIL_CHARM = CtcCore.ITEMS.register("sail_charm", () -> new Gadget(Gadget.CHARM));
     public static final DeferredItem<Item> BRASS_CHRONOMETER = CtcCore.ITEMS.register("brass_chronometer", () -> new Gadget(Gadget.CHRONO));
 
+    // ---------- 3.3: the upper Sky ----------
+    public static final DeferredItem<Item> SKY_CORE_T2 = CtcCore.ITEMS.register("sky_core_t2", () -> new Lore(new Item.Properties().rarity(Rarity.RARE), "sky_core_t2"));
+    public static final DeferredItem<Item> SKY_CORE_T3 = CtcCore.ITEMS.register("sky_core_t3", () -> new Lore(new Item.Properties().rarity(Rarity.EPIC), "sky_core_t3"));
+    public static final DeferredItem<Item> STORM_LENS = CtcCore.ITEMS.register("storm_lens", () -> new Lore(new Item.Properties().rarity(Rarity.RARE).stacksTo(16), "storm_lens"));
+    public static final DeferredItem<Item> ZENITH_LENS = CtcCore.ITEMS.register("zenith_lens", () -> new Lore(new Item.Properties().rarity(Rarity.EPIC).stacksTo(16), "zenith_lens"));
+    public static final DeferredItem<Item> STAR_ASTROLABE = CtcCore.ITEMS.register("star_astrolabe", () -> new HighGadget("star_astrolabe", 35));
+    public static final DeferredItem<Item> TIDE_CONCH = CtcCore.ITEMS.register("tide_conch", () -> new HighGadget("tide_conch", 50));
+    public static final DeferredItem<Item> ECLIPSE_LOCKET = CtcCore.ITEMS.register("eclipse_locket", () -> new HighGadget("eclipse_locket", 75));
+    public static final DeferredItem<Item> STORM_CAPACITOR = CtcCore.ITEMS.register("storm_capacitor", () -> new HighGadget("storm_capacitor", 45));
+    public static final DeferredItem<Item> CHRONO_KEY = CtcCore.ITEMS.register("chrono_key", () -> new HighGadget("chrono_key", 90));
+
+    static Item gadget(SkyBoss.Trial t) {
+        return switch (t) {
+            case OBSERVATORY -> STAR_ASTROLABE.get();
+            case BASTION -> TIDE_CONCH.get();
+            case ORRERY -> ECLIPSE_LOCKET.get();
+            case SPIRE -> STORM_CAPACITOR.get();
+            case CATHEDRAL -> CHRONO_KEY.get();
+        };
+    }
+
     public static void init() {
+        for (var i : java.util.List.of(SKY_CORE_T2, SKY_CORE_T3, STORM_LENS, ZENITH_LENS, STAR_ASTROLABE, TIDE_CONCH, ECLIPSE_LOCKET, STORM_CAPACITOR, CHRONO_KEY)) Materials.ALL.add(i);
         Materials.ALL.add(SKY_BEACON_ITEM);
         Materials.ALL.add(SKY_CORE_T1);
         Materials.ALL.add(OVERCLOCKED_CACHE_T1);
