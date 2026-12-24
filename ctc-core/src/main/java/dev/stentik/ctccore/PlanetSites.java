@@ -219,7 +219,7 @@ public final class PlanetSites extends SavedData {
         for (int cx = s.x - out >> 4; cx <= s.x + out >> 4; cx++) for (int cz = s.z - out >> 4; cz <= s.z + out >> 4; cz++) {
             var c = l.getChunk(cx, cz);
             if (c.getInhabitedTime() > 24_000) return "somebody lives here";
-            for (BlockPos b : c.getBlockEntitiesPos()) if (dist(s, b.getX() + 0.5, b.getZ() + 0.5) < out) return l.getBlockState(b) + " at " + b.toShortString();
+            for (BlockPos b : c.getBlockEntitiesPos()) if (dist(s, b.getX() + 0.5, b.getZ() + 0.5) < out && !BuiltInRegistries.BLOCK.getKey(l.getBlockState(b).getBlock()).getPath().endsWith("_plume")) return l.getBlockState(b) + " at " + b.toShortString();
             if (tries < 8) for (int i = 0; i < 256; i += 3) {
                 BlockState top = l.getBlockState(new BlockPos(c.getPos().getBlockX(i & 15), c.getHeight(Heightmap.Types.WORLD_SURFACE, i & 15, i >> 4), c.getPos().getBlockZ(i >> 4)));
                 String mod = BuiltInRegistries.BLOCK.getKey(top.getBlock()).getNamespace();
@@ -663,14 +663,14 @@ public final class PlanetSites extends SavedData {
             for (int x = -ARENA; x <= ARENA; x++) for (int z = -ARENA; z <= ARENA; z++) {
                 if (x * x + z * z > 16 * 16) continue;
                 if (l.getBlockState(s.centre().offset(x, 0, z)).isAir()) holes++;
-                if (x * x + z * z < 100 && !l.canSeeSky(s.centre().offset(x, 2, z))) roof++;
+                if (x * x + z * z < 100 && l.getHeight(Heightmap.Types.WORLD_SURFACE, s.x + x, s.z + z) > s.y + 1) roof++;
             }
             for (int i = 0; i < 64; i++) {   // the ground around it must not drop off or stand like a wall
                 int x = s.x + (int) Math.round(Math.cos(i * Math.PI / 32) * (HALF + 1)), z = s.z + (int) Math.round(Math.sin(i * Math.PI / 32) * (HALF + 1));
                 if (Math.abs(l.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1 - s.y) > 9) wall++;
             }
             log.append(String.format(" | %d %d y %d, ground %d to %d, wet %d, %s, taken: %s, %d ms, holes %d, under a roof %d, steep %d", s.x, s.z, s.y, lo, hi, wet, ground, no, ms, holes, roof, wall));
-            if (holes > 0) return planet + ": holes" + log;
+            if (holes > 0 || roof > 40) return planet + ": holes or a roof" + log;
         }
         // a chest where the next one would stand: it has to go somewhere else
         Site s = data.at(3, 3);
