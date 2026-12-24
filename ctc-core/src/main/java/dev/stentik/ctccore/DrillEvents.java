@@ -449,7 +449,7 @@ public final class DrillEvents {
         return ground(l, c.add(Math.cos(a) * d, 0, Math.sin(a) * d));
     }
 
-    private static Vec3 ground(ServerLevel l, Vec3 at) {
+    static Vec3 ground(ServerLevel l, Vec3 at) {
         BlockPos b = BlockPos.containing(at.x, at.y + 3, at.z);
         for (int i = 0; i < 10; i++) if (!l.getBlockState(b.below(i)).getCollisionShape(l, b.below(i)).isEmpty() && l.getBlockState(b.below(i - 1)).getCollisionShape(l, b.below(i - 1)).isEmpty())
             return new Vec3(at.x, b.getY() - i + 1, at.z);

@@ -56,12 +56,21 @@ public class CtcGeoMob extends Monster implements GeoEntity {
         LUNAR_SENTINEL("lunar_sentinel", 380, 12, 0.25, 8, 0.8, 1.0f, 2.8f, true),
         MARTIAN_WARDEN("martian_warden", 420, 13, 0.24, 10, 0.8, 1.2f, 2.8f, true),
         VENUSIAN_ORACLE("venusian_oracle", 360, 10, 0.24, 6, 0.6, 1.0f, 2.6f, true),
-        SOLAR_HERALD("solar_herald", 460, 14, 0.28, 8, 0.6, 1.0f, 2.6f, true);
+        SOLAR_HERALD("solar_herald", 460, 14, 0.28, 8, 0.6, 1.0f, 2.6f, true),
+        // 3.3: the drill's defence gets company, see DrillMobs
+        RIFT_SKITTER("rift_skitter", 14, 3, 0.36, 0, 0.0, 1.2f, 0.9f, false),
+        RIFT_BULWARK("rift_bulwark", 60, 7, 0.21, 8, 0.8, 1.3f, 2.2f, false),
+        RIFT_MENDER("rift_mender", 24, 2, 0.28, 2, 0.2, 0.9f, 1.6f, false),
+        TWIN_BORER("twin_borer", 240, 12, 0.24, 8, 1.0, 2.0f, 2.7f, false),
+        RIFT_CALLER("rift_caller", 190, 9, 0.24, 4, 0.7, 1.2f, 3.0f, false),
+        CORE_COLOSSUS("core_colossus", 280, 13, 0.19, 10, 1.0, 2.0f, 3.2f, false);
 
         public final String id;
         final double hp, damage, speed, armor, knockback;
         public final float width, height;
         final boolean boss;
+        /** A miniboss of the drill's third wave. */
+        public final boolean mini;
 
         Kind(String id, double hp, double damage, double speed, double armor, double knockback, float width, float height, boolean boss) {
             this.id = id;
@@ -73,6 +82,17 @@ public class CtcGeoMob extends Monster implements GeoEntity {
             this.width = width;
             this.height = height;
             this.boss = boss;
+            this.mini = id.equals("twin_borer") || id.equals("rift_caller") || id.equals("core_colossus");
+        }
+
+        /** 3.3: one of the kinds DrillMobs runs. */
+        public boolean deep() {
+            return ordinal() >= RIFT_SKITTER.ordinal();
+        }
+
+        /** Wears the colours of the place (a model for each of the six). */
+        public boolean drill() {
+            return deep() || this == DRILL_BREAKER || this == RIFT_DISRUPTOR || this == SIEGE_WARDEN;
         }
 
         public AttributeSupplier.Builder attributes() {
@@ -81,7 +101,7 @@ public class CtcGeoMob extends Monster implements GeoEntity {
                     .add(Attributes.FOLLOW_RANGE, 40);
         }
 
-        String title() {
+        public String title() {
             String[] w = id.split("_");
             return Character.toUpperCase(w[0].charAt(0)) + w[0].substring(1) + " " + Character.toUpperCase(w[1].charAt(0)) + w[1].substring(1);
         }
@@ -97,15 +117,18 @@ public class CtcGeoMob extends Monster implements GeoEntity {
     private int step, s2Ticks, s3Ticks, ringTicks;
     private final java.util.Set<java.util.UUID> ringHit = new java.util.HashSet<>();
     private final java.util.List<java.util.UUID> totems = new java.util.ArrayList<>();
+    // 3.3, for DrillMobs
+    int drillWait = 60, drillStep, drillDash, drillOpen;
+    Vec3 drillDir = Vec3.ZERO;
     private final java.util.List<Vec3[]> orbs = new java.util.ArrayList<>();   // position, velocity
 
     public CtcGeoMob(EntityType<? extends CtcGeoMob> type, Level level, Kind kind) {
         super(type, level);
         this.kind = kind;
-        this.xpReward = kind.boss ? 60 : 8;
+        this.xpReward = kind.boss ? 60 : kind.mini ? 40 : kind == Kind.RIFT_SKITTER ? 3 : 8;
         this.bar = kind.boss ? new ServerBossEvent(Component.literal(kind.title()).withStyle(ChatFormatting.GOLD), BossEvent.BossBarColor.YELLOW,
                 BossEvent.BossBarOverlay.NOTCHED_10) : null;
-        if (kind == Kind.VENUSIAN_ORACLE) setNoGravity(true);
+        if (kind == Kind.VENUSIAN_ORACLE || kind == Kind.RIFT_MENDER) setNoGravity(true);
     }
 
     // ---------- animation ----------
@@ -145,7 +168,7 @@ public class CtcGeoMob extends Monster implements GeoEntity {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        if (kind == Kind.RIFT_DISRUPTOR || kind == Kind.VENUSIAN_ORACLE) goalSelector.addGoal(2, new KeepDistance(this));
+        if (kind == Kind.RIFT_DISRUPTOR || kind == Kind.VENUSIAN_ORACLE || kind == Kind.RIFT_CALLER || kind == Kind.RIFT_MENDER) goalSelector.addGoal(2, new KeepDistance(this));
         else goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.1, true));
         goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8));
         goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 16));
@@ -211,6 +234,7 @@ public class CtcGeoMob extends Monster implements GeoEntity {
     public boolean hurt(DamageSource source, float amount) {
         Entity src = source.getDirectEntity();
         boolean ranged = src != null && src != source.getEntity();
+        if (kind.deep()) amount = DrillMobs.hurt(this, source, amount);
         // Siege Warden: the tower shield stops shots from the front
         if (kind == Kind.SIEGE_WARDEN && ranged && special < specialCooldown() - 40) {
             Vec3 to = src.position().subtract(position()).normalize();
@@ -256,6 +280,11 @@ public class CtcGeoMob extends Monster implements GeoEntity {
             cloneTick(sl, t);
             return;
         }
+        if (kind.deep()) {
+            if (kind == Kind.RIFT_MENDER) hover();
+            DrillMobs.tick(this, sl, t);
+            return;
+        }
         if (kind.boss) bossTick(sl);
         if (kind == Kind.VENUSIAN_ORACLE) hover();
         if (bucklerTicks > 0) bucklerTicks--;
@@ -288,7 +317,14 @@ public class CtcGeoMob extends Monster implements GeoEntity {
 
     private void startSpecial(ServerLevel sl, LivingEntity t) {
         switch (kind) {
-            case SIEGE_WARDEN -> seismicSlam(sl);
+            case SIEGE_WARDEN -> {   // 3.3: painted first, so you can walk out of it
+                playSound(SoundEvents.RAVAGER_ROAR, 1.5f, 0.6f);
+                addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 24, 5, false, false));
+                Omen.cast(sl, this, this, Omen.Shape.CIRCLE, position(), 6, 0, 0, Omen.DANGER, 22, this, p -> {
+                    p.hurt(damageSources().mobAttack(this), 14);
+                    p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
+                }, () -> seismicSlam(sl));
+            }
             case LUNAR_SENTINEL -> {
                 wellTicks = 50;
                 playSound(SoundEvents.BEACON_ACTIVATE, 2f, 0.6f);
@@ -376,7 +412,7 @@ public class CtcGeoMob extends Monster implements GeoEntity {
         return sl.getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(r), p -> !p.isSpectator() && !p.isCreative() && p.distanceTo(this) <= r);
     }
 
-    /** Siege Warden: three seismic rings; whoever is on the ground within 6 blocks takes damage and Slowness II. */
+    /** Siege Warden: three seismic rings (the damage comes with the mark, see startSpecial). */
     private void seismicSlam(ServerLevel sl) {
         playSound(SoundEvents.GENERIC_EXPLODE.value(), 2f, 0.6f);
         sl.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 3, getZ(), 30, 0.8, 0.5, 0.8, 0.05);
@@ -384,11 +420,6 @@ public class CtcGeoMob extends Monster implements GeoEntity {
             for (int a = 0; a < 24; a++) {
                 double ang = a * Math.PI / 12;
                 sl.sendParticles(ParticleTypes.CLOUD, getX() + Math.cos(ang) * ring, getY() + 0.2, getZ() + Math.sin(ang) * ring, 1, 0, 0.05, 0, 0.02);
-            }
-        for (ServerPlayer p : players(sl, 6))
-            if (p.onGround()) {
-                p.hurt(damageSources().mobAttack(this), 14);
-                p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
             }
     }
 
@@ -466,7 +497,7 @@ public class CtcGeoMob extends Monster implements GeoEntity {
 
     @Override
     public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
-        return kind != Kind.VENUSIAN_ORACLE && super.causeFallDamage(distance, multiplier, source);
+        return kind != Kind.VENUSIAN_ORACLE && !kind.deep() && super.causeFallDamage(distance, multiplier, source);
     }
 
     // ---------- boss bar ----------
@@ -611,6 +642,7 @@ public class CtcGeoMob extends Monster implements GeoEntity {
             case SIEGE_WARDEN -> {   // Uranium Overload: 3 s charge, then a poison blast 7 blocks around
                 s3Ticks = 60;
                 playSound(SoundEvents.BEACON_AMBIENT, 3f, 1.4f);
+                Omen.cast(sl, this, this, Omen.Shape.CIRCLE, position(), 7, 0, 0, 0xFF6CF05A, 60, this, p -> { }, null);
             }
             case LUNAR_SENTINEL -> {   // Zero-G Field: everyone near floats up and falls, again and again
                 s3Ticks = 120;

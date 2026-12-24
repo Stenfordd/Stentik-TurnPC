@@ -93,6 +93,11 @@ public class SupplyCrate extends BaseEntityBlock {
         int tier = 1, age;
         boolean overcharged, jackpot, first;
         public boolean locked;
+        /** 3.3: the kind of anomaly, how well the drill was defended (0 B, 1 A, 2 S), the miniboss and the Core Splitter. */
+        RiftKind kind = RiftKind.RIFT;
+        int rating;
+        boolean mini, splitter;
+        Deposit ore;
 
         public CrateBE(BlockPos pos, BlockState state) {
             super(Seismic.CRATE_BE.get(), pos, state);
@@ -104,6 +109,15 @@ public class SupplyCrate extends BaseEntityBlock {
             this.tier = Math.max(1, tier);
             this.overcharged = overcharged;
             this.first = first;
+            setChanged();
+        }
+
+        void extra(RiftKind kind, Deposit ore, int rating, boolean mini, boolean splitter) {
+            this.kind = kind;
+            this.ore = ore;
+            this.rating = rating;
+            this.mini = mini;
+            this.splitter = splitter;
             setChanged();
         }
 
@@ -142,7 +156,7 @@ public class SupplyCrate extends BaseEntityBlock {
             for (ItemStack s : loot) if (!p.getInventory().add(s)) p.drop(s, false);
             level.playSound(null, worldPosition, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 1f, 1f);
             level.playSound(null, worldPosition, SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6f, 1.4f);
-            p.sendSystemMessage(Component.literal(jackpot ? "Supply Crate (jackpot!): " : "Supply Crate: ").withStyle(ChatFormatting.GOLD)
+            p.sendSystemMessage(Component.literal(jackpot ? "Supply Crate (jackpot!): " : "Supply Crate (rating " + "BAS".charAt(Math.max(0, Math.min(2, rating))) + "): ").withStyle(ChatFormatting.GOLD)
                     .append(Component.literal(text).withStyle(ChatFormatting.YELLOW)));
             setChanged();
         }
@@ -170,7 +184,7 @@ public class SupplyCrate extends BaseEntityBlock {
 
         List<ItemStack> loot(RandomSource r) {
             List<ItemStack> out = new ArrayList<>();
-            double m = (overcharged ? 1.5 : 1) * (jackpot ? 2 : 1);
+            double m = (overcharged ? 1.5 : 1) * (jackpot ? 2 : 1) * (1 + 0.2 * rating) * (splitter ? 1.25 : 1) * (kind == RiftKind.GEODE ? 1.3 : 1);
             // the place's own ore
             switch (place) {
                 case "moon" -> {
@@ -191,22 +205,30 @@ public class SupplyCrate extends BaseEntityBlock {
                     add(out, "northstar:raw_titanium_ore", (int) (roll(r, 4, 8) * m));   // 3.2: a start for the first rocket
                 }
             }
-            // factory materials: two of these
+            // 3.3: a first load of the deposit's own ore
+            if (ore != null) add(out, ore.item, (int) Math.ceil(roll(r, 20, 32) * ore.perMinute("wilds", false) / 16 * m * (kind == RiftKind.RIFT ? 1.6 : 1)));
+            switch (kind) {
+                case GEODE -> add(out, "minecraft:amethyst_shard", roll(r, 12, 24));
+                case NEST -> add(out, "minecraft:experience_bottle", roll(r, 10, 20));
+                default -> { }
+            }
+            if (mini) add(out, "ctccore:seismic_core", rating >= 2 ? 2 : 1);
+            // factory materials: two of these (four from the Old Works)
             String[][] factory = { { "minecraft:iron_ingot", "12", "24" }, { "minecraft:copper_ingot", "12", "24" }, { "create:zinc_ingot", "8", "16" },
                     { "create:brass_ingot", "6", "12" }, { "create:andesite_alloy", "12", "24" }, { "createnuclear:steel_ingot", "4", "8" },
                     { "create:precision_mechanism", "1", "2" } };
-            for (int i = 0; i < 2; i++) {
+            for (int i = 0; i < (kind == RiftKind.WORKS ? 4 : 2); i++) {
                 String[] f = factory[r.nextInt(factory.length)];
                 add(out, f[0], roll(r, Integer.parseInt(f[1]), Integer.parseInt(f[2])));
             }
-            add(out, "ctccore:mastery_shard_cache", tier + (overcharged ? 1 : 0) + (jackpot ? 2 : 0));
-            if (jackpot || r.nextFloat() < (overcharged ? 0.2f : 0.1f)) {
+            add(out, "ctccore:mastery_shard_cache", tier + (overcharged ? 1 : 0) + (jackpot ? 2 : 0) + rating + (kind == RiftKind.STORM ? 2 : 0));
+            if (jackpot || r.nextFloat() < (overcharged ? 0.2f : 0.1f) + 0.05f * rating) {
                 ItemStack trophy = new ItemStack(Seismic.TROPHY.get());
                 trophy.set(RiftTrophy.PLACE.get(), place);
                 out.add(trophy);
             }
             // Relic chips: a stronger copy of a chip of this place (+1 level in the gear), never craftable
-            if (r.nextFloat() < (jackpot ? 0.5f : overcharged ? 0.12f : 0.05f)) out.add(ChipItem.relicOf(relicPool()[r.nextInt(relicPool().length)]));
+            if (r.nextFloat() < (jackpot ? 0.5f : overcharged ? 0.12f : 0.05f) + 0.03f * rating + (kind == RiftKind.NEST ? 0.12f : 0)) out.add(ChipItem.relicOf(relicPool()[r.nextInt(relicPool().length)]));
             String unlock = unlockItem(place);
             if (unlock != null && (first || r.nextFloat() < 0.2f)) add(out, unlock, 1);
             return out;
@@ -238,6 +260,11 @@ public class SupplyCrate extends BaseEntityBlock {
             tag.putBoolean("jackpot", jackpot);
             tag.putBoolean("first", first);
             tag.putBoolean("locked", locked);
+            tag.putString("kind", kind.name());
+            tag.putInt("rating", rating);
+            tag.putBoolean("mini", mini);
+            tag.putBoolean("splitter", splitter);
+            if (ore != null) tag.putString("ore", ore.name());
         }
 
         @Override
@@ -254,6 +281,11 @@ public class SupplyCrate extends BaseEntityBlock {
             jackpot = tag.getBoolean("jackpot");
             first = tag.getBoolean("first");
             locked = tag.getBoolean("locked");
+            kind = RiftKind.byName(tag.getString("kind"));
+            rating = tag.getInt("rating");
+            mini = tag.getBoolean("mini");
+            splitter = tag.getBoolean("splitter");
+            ore = Deposit.byName(tag.getString("ore"));
         }
     }
 }

@@ -1,0 +1,31 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "pattern": [
+    "D D",
+    "DPD",
+    "BCB",
+    "BCB",
+    " B "
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    },
+    "B": {
+      "tag": "c:plates/brass"
+    },
+    "C": {
+      "item": "ctccore:seismic_core"
+    }
+  },
+  "result": {
+    "id": "ctccore:core_splitter",
+    "count": 1
+  },
+  "show_notification": true
+}

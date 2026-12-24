@@ -831,5 +831,22 @@
   "ctccore.sky.arena.won": "%s is defeated!",
   "ctccore.sky.arena.reset": "Nobody left in the arena. It resets.",
   "ctccore.sky.sealed": "Sealed Sky Ruin. Unlocks in a future CtC update.",
-  "ctccore.chip.terra.axe_tool": "Axe: fells the whole tree from one block (Lumber)"
+  "ctccore.chip.terra.axe_tool": "Axe: fells the whole tree from one block (Lumber)",
+  "entity.ctccore.rift_skitter": "Rift Skitter",
+  "item.ctccore.rift_skitter_spawn_egg": "Rift Skitter Spawn Egg",
+  "entity.ctccore.rift_bulwark": "Rift Bulwark",
+  "item.ctccore.rift_bulwark_spawn_egg": "Rift Bulwark Spawn Egg",
+  "entity.ctccore.rift_mender": "Rift Mender",
+  "item.ctccore.rift_mender_spawn_egg": "Rift Mender Spawn Egg",
+  "entity.ctccore.twin_borer": "Twin Borer",
+  "item.ctccore.twin_borer_spawn_egg": "Twin Borer Spawn Egg",
+  "entity.ctccore.rift_caller": "Rift Caller",
+  "item.ctccore.rift_caller_spawn_egg": "Rift Caller Spawn Egg",
+  "entity.ctccore.core_colossus": "Core Colossus",
+  "item.ctccore.core_colossus_spawn_egg": "Core Colossus Spawn Egg",
+  "item.ctccore.seismic_core": "Seismic Core",
+  "item.ctccore.drill_plating": "Drill Plating",
+  "item.ctccore.shock_coil": "Shock Coil",
+  "item.ctccore.repair_arm": "Repair Arm",
+  "item.ctccore.core_splitter": "Core Splitter"
 }

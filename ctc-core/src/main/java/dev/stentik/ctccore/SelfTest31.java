@@ -44,6 +44,11 @@ public final class SelfTest31 {
         String drill = DrillEvents.selfTest(l, CORE.above(3));
         check(drill == null, "drill events: " + drill);
         LOG.info("drill events ok");
+        String mobs = DrillMobs.selfTest(l, CORE.above(3));
+        check(mobs == null, "drill mobs: " + mobs);
+        String kinds = Rifts.selfTest(l, CORE);
+        check(kinds == null, "anomalies: " + kinds);
+        LOG.info("drill mobs and anomalies ok");
         check(Omen.selfTest() == null, "omens: " + Omen.selfTest());
         ServerLevel upper = l.getServer().getLevel(dev.stentik.ctccore.sky.SkyWorld.DIM);
         String high = dev.stentik.ctccore.sky.SkyBoss.selfTest(upper, net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(upper));
@@ -100,6 +105,9 @@ public final class SelfTest31 {
         if (t == 30) {
             check(l.getBlockEntity(drill) instanceof SeismicDrill.DrillBE d && d.stage == 3, "the drill did not grow to stage 3");
             check(l.getCapability(Capabilities.ItemHandler.BLOCK, drill, Direction.UP) == null, "a drill before its third win gives out items");
+            String waves = ((SeismicDrill.DrillBE) l.getBlockEntity(drill)).selfTest();
+            check(waves == null, "drill waves: " + waves);
+            LOG.info("drill waves ok");
             Rifts.used(l, Rifts.at(l, CORE));
         }
         if (t == 80) {

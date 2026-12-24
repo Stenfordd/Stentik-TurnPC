@@ -182,7 +182,7 @@ def sentry():
     def head(m,h): h.cube([-3.6,22.4,-3.6],[7.2,7.4,7.2],'marble','r'); h.cube([-4,28.4,-4],[8,1.8,8],'gold','r'); h.cube([-3.7,24.6,-4],[7.4,2,1],'black','',{'north':faceart(['4444444','3555553'],**{'4':W('sun',2),'5':W('sun',5),'3':W('sun',2)})}); h.cube([-.7,30,-4],[1.4,4,7.6],'sunny','*v')
     def arm(m,a,x,q):
         a.cube([x(4.6,4.2),18,-2.6],[4.2,4.4,5.2],'gold','r'); a.cube([x(5,3.2),11.4,-1.6],[3.2,7,3.2],'marble','l'); a.cube([x(4.7,3.8),9,-1.9],[3.8,3.2,3.8],'gold')
-        if q<0: c=m.bone('crossbow','right_arm',(-6.6,9.8,0)); c.cube([-7.3,8.8,-7],[1.4,2,8],'gold','l'); [c.cube([-7.1,8.2+(9.6 if k>0 else -8),-6.6],[1,8.4,1.6],'gold','b',rot=[k*24,0,0],pivot=[-6.6,9.8+k*4,-6]) for k in(-1,1)]; c.cube([-6.8,9.4,-14],[.8,.8,14],'sun','*')
+        if q<0: c=m.bone('crossbow','right_arm',(-6.6,9.8,0)); c.cube([-7.3,8.8,-7],[1.4,2,8],'gold','l'); [c.cube([-7.1,9.8 if k>0 else 1.4,-6.8],[1,8.4,1.6],'gold','b',rot=[-k*20,0,0],pivot=[-6.6,9.8,-6]) for k in(-1,1)]; c.cube([-6.8,9.4,-14],[.8,.8,14],'sun','*')
     return biped('sky_solar_sentry',12,lambda l,x,q:(l.cube([x(1,3.2),4,-1.6],[3.2,8,3.2],'marble','l'),l.cube([x(.7,3.9),0,-3.4],[3.9,4.6,5.6],'gold','r')),body,arm,head,2.4,6)
 def trooper():
     def body(m,b): b.cube([-5,11,-3],[10,10.6,6],'slate','r'); b.cube([-5.4,20,-3.6],[10.8,2.4,7.2],'copper','r'); b.cube([-2.6,13.6,-3.8],[5.2,5.2,1],'volt','*'); b.cube([-3,13,-3.7],[6,1,1],'copper'); b.cube([-3,18.6,-3.7],[6,1,1],'copper'); [b.cube([mir(q)(1.4,2),20,3],[2,9,2],'slate','l') for q in(-1,1)]; [b.cube([mir(q)(.9,3),22+i*2.2,2.5],[3,1,3],'copper') for q in(-1,1) for i in range(3)]; [b.cube([mir(q)(1.2,2.4),29,2.8],[2.4,2.4,2.4],'volt','*') for q in(-1,1)]
