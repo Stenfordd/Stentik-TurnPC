@@ -137,6 +137,34 @@ public final class ClientSelfTest {
             SHOTS.add(new Shot("rift_" + i + "a", 420, p -> rift(p, n, true)));
             SHOTS.add(new Shot("rift_" + i + "b", 90, p -> rift(p, n, false)));
         }
+        for (int i = 0; i < 4; i++) {
+            int n = i;
+            SHOTS.add(new Shot("pla_" + i + "a", i == 0 ? 500 : 300, p -> {
+                p.setGameMode(GameType.SPECTATOR);
+                p.serverLevel().setDayTime(n == 0 ? 17000 : n == 3 ? 12600 : 6000);
+                BlockPos c = dev.stentik.ctccore.PlanetPictures.site(p, n);
+                dev.stentik.ctccore.PlanetPictures.clear(p.serverLevel(), c);
+                aim(p, c, 25, 21, 36, 0, 8, -6);
+            }));
+            SHOTS.add(new Shot("pla_" + i + "b", 90, p -> { BlockPos c = dev.stentik.ctccore.PlanetPictures.site(p, n); dev.stentik.ctccore.PlanetPictures.group(p, n, c); aim(p, c, 0.5, 2.7, 7.6, 0.5, 2.4, 0); }));
+            int[][] st = { { 1, 3 }, { 1, 2 }, { 0, 1 }, { 2, 4 } };
+            for (int q = 0; q < 2; q++) {
+                int s = q;
+                SHOTS.add(new Shot("pla_" + i + "cd".charAt(q), new int[][] { { 60, 78 }, { 66, 70 }, { 84, 78 }, { 100, 110 } }[i][q], p -> {
+                    BlockPos c = dev.stentik.ctccore.PlanetPictures.site(p, n);
+                    aim(p, c, 5.5, 1 + p.getEyeHeight(), 12.5, 0.5, 2, 0);
+                    dev.stentik.ctccore.PlanetPictures.attack(p, n, c, st[n][s]);
+                }));
+            }
+        }
+        BlockPos Q = new BlockPos(400, -60, 0);
+        SHOTS.add(new Shot("met_1", 300, p -> { p.setGameMode(GameType.SPECTATOR); p.serverLevel().setDayTime(6000); dev.stentik.ctccore.PlanetPictures.piece(p, "metro_station", Q); aim(p, Q, 16.2, 5.2, 2.6, 8, 4.0, 26); }));
+        SHOTS.add(new Shot("met_2", 60, p -> aim(p, Q, 12.5, 4.0, 1.4, 12.5, 4.4, 30)));
+        SHOTS.add(new Shot("met_3", 200, p -> { dev.stentik.ctccore.PlanetPictures.piece(p, "metro_crossing", Q.offset(48, 0, 0)); aim(p, Q.offset(48, 0, 0), 6.5, 6.5, 5.5, 20, 3, 22); }));
+        SHOTS.add(new Shot("met_4", 200, p -> { dev.stentik.ctccore.PlanetPictures.piece(p, "metro_exit", Q.offset(96, 0, 0)); aim(p, Q.offset(96, 0, 0), 42, 20, -2, 13, 14, 20); }));
+        SHOTS.add(new Shot("met_5", 60, p -> aim(p, Q.offset(96, 0, 0), 18, 4.4, 5, 17.6, 9.4, 12)));
+        SHOTS.add(new Shot("met_6", 200, p -> { dev.stentik.ctccore.PlanetPictures.piece(p, "metro_depot", Q.offset(144, 0, 0)); aim(p, Q.offset(144, 0, 0), 27, 6.5, 2.5, 12, 2.5, 30); }));
+        SHOTS.add(new Shot("met_7", 160, p -> { p.setGameMode(GameType.CREATIVE); BlockPos b = Q.offset(-20, 0, 0); aim(p, b, 0.5, 2.6, 3.5, 0.5, 0.5, 0.5); dev.stentik.ctccore.PlanetPictures.screen(p, b); }));
         SHOTS.add(new Shot("small_1", 160, p -> small(p, 0)));
         SHOTS.add(new Shot("small_2", 160, p -> small(p, 1)));
         SHOTS.add(new Shot("new_arena", 700, ClientSelfTest::arena));
@@ -422,7 +450,7 @@ public final class ClientSelfTest {
         have.add(17);
         have.add(64);
         for (String id : new String[] { "cobblestone", "cobbled_deepslate", "tuff", "gravel" }) voids.add(new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.withDefaultNamespace(id))));
-        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new dev.stentik.ctccore.TunnelBore.View(p.blockPosition(), true, true, true, 34, 256, 62, "Missing: 1x Lantern.", "13 x 8, pieces of 17, going south", need, have, voids, java.util.List.of(1, 1, 0, 0), false, -1, T.offset(12, 0, 68), 0, 17));
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new dev.stentik.ctccore.TunnelBore.View(p.blockPosition(), true, true, true, 34, 256, 62, "Missing: 1x Lantern.", "13 x 8, pieces of 17, going south", need, have, voids, java.util.List.of(1, 1, 0, 0), false, -1, T.offset(12, 0, 68), 0, 17, 0, ""));
     }
 
     private static dev.stentik.ctccore.CtcGeoMob geo(ServerLevel l, dev.stentik.ctccore.CtcGeoMob.Kind k, double x, double y, double z, float yaw) {

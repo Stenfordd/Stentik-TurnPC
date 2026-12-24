@@ -2,7 +2,7 @@
 import json,sys,urllib.request,urllib.parse
 out=sys.argv[1]; seen=set()
 PIN={'chipped':'chipped-neoforge-1.21.1-4.0.2.jar','oh-the-biomes-weve-gone':'Oh-The-Biomes-Weve-Gone-NeoForge-2.6.3.jar','create':'create-1.21.1-6.0.10.jar'}
-PINF={'Corgilib-NeoForge-1.21.1-5.0.0.10.jar','Oh-The-Trees-Youll-Grow-neoforge-1.21.1-5.3.6.jar','TerraBlender-neoforge-1.21.1-4.1.0.8.jar','geckolib-neoforge-1.21.1-4.9.3.jar'}|set(PIN.values())
+PINF={'Corgilib-NeoForge-1.21.1-5.0.0.10.jar','Oh-The-Trees-Youll-Grow-neoforge-1.21.1-5.3.6.jar','TerraBlender-neoforge-1.21.1-4.1.0.8.jar','geckolib-neoforge-1.21.1-4.9.3.jar','Northstar-0.6.6+1.21.1.jar'}|set(PIN.values())
 def get(u): return urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'ctc-core-ci'})).read()
 def mod(p):
     if p in seen: return
@@ -16,7 +16,7 @@ def mod(p):
     print(p,f['filename']); open(out+'/'+f['filename'],'wb').write(get(f['url']))
     for d in v['dependencies']:
         if d['dependency_type']=='required' and d.get('project_id'): mod(d['project_id'])
-for p in ('create','chipped','oh-the-biomes-weve-gone'): mod(p)
+for p in ('create','chipped','oh-the-biomes-weve-gone','northstar-redux'): mod(p)
 # 3.3: the pack's third person animations, to see our moves on top of them
 import os
 try:
