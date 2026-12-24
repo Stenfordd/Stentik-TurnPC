@@ -302,10 +302,10 @@ public final class ClientSelfTest {
                     : ((x * 31 + y * 17 + z * 7) % 11 == 0 ? Blocks.TUFF : Blocks.DEEPSLATE).defaultBlockState(), 18);
         }
         for (int k = 1; k <= 3; k++) for (int z = 51; z <= 67; z++) for (int x = 0; x <= 12; x++) for (int y = 0; y <= 7; y++)
-            l.setBlock(T.offset(x, y, z + 17 * k), x <= 1 && y > 0 ? Blocks.AIR.defaultBlockState() : l.getBlockState(T.offset(x, y, z)), 18);
-        for (int z = 72; z <= 118; z += 6) l.setBlock(T.offset(5, 6, z), Blocks.LIGHT.defaultBlockState(), 18);
-        dev.stentik.ctccore.TunnelBore.demo(l, T.offset(-3, 0, 69), T.offset(0, 0, 51), T.offset(12, 7, 67), net.minecraft.core.Direction.SOUTH, T.offset(12, 0, 68), 51);
-        aim(p, T, -27, 9, 94, 5, 3, 95);
+            l.setBlock(T.offset(x, y, z + 17 * k), x <= 4 && y > 0 ? Blocks.AIR.defaultBlockState() : l.getBlockState(T.offset(x, y, z)), 18);
+        for (int z = 72; z <= 118; z += 6) l.setBlock(T.offset(4, 5, z), Blocks.LIGHT.defaultBlockState(), 18);
+        dev.stentik.ctccore.TunnelBore.demo(l, T.offset(1, 1, 71), T.offset(0, 0, 51), T.offset(12, 7, 67), net.minecraft.core.Direction.SOUTH, T.offset(12, 0, 68), 51);
+        aim(p, T, -21, 6.2, 94, 5, 2.6, 94.5);
     }
 
     /** The parts of the bore in item frames, and the steps of its assembly. */
