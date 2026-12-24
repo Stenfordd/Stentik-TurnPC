@@ -92,7 +92,7 @@ jobs:
           printf 'level-type=minecraft\\:flat\nmax-tick-time=-1\n' > run/server.properties
           cp libs/geckolib.jar ../ship-mods/*.jar run/mods/
           timeout 1200 gradle runServer -PshipTest=1 -PneoVersion=21.1.264 --no-daemon > ship.log 2>&1 || true
-          grep -E "shiptest|CTC SHIP" ship.log | head -80
+          grep -E "shiptest|CTC SHIP|site on" ship.log | head -80
           grep -q "CTC SHIP OK" ship.log || (echo "::error::$(grep -E 'shiptest|IllegalState|Crash|Exception' ship.log | cut -c1-300 | tail -12 | tr '\n' '~')"; tail -60 ship.log; exit 1)
       - name: Client test (the real game on a software screen, with pictures)
         working-directory: ctc-core
