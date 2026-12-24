@@ -103,6 +103,11 @@ public final class ClientSelfTest {
         SHOTS.add(new Shot("bore_3", 260, p -> aim(p, T, 6.5, 3.4, 58, 6.5, 4.0, 69)));
         SHOTS.add(new Shot("bore_4", 60, ClientSelfTest::boreScreen));
         SHOTS.add(new Shot("bore_5", 60, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> mc.setScreen(null)); aim(p, T, -2.5, 13.4, 73, -8, 10.6, 70); }));
+        SHOTS.add(new Shot("bore_6", 90, p -> {
+            for (int x = 0; x <= 12; x++) for (int y = 0; y <= 7; y++) for (int z = 72; z <= 92; z++) p.serverLevel().setBlock(T.offset(x, y, z), Blocks.AIR.defaultBlockState(), 18);
+            for (int z = 74; z <= 92; z += 3) for (int x : new int[] { -1, 13 }) p.serverLevel().setBlock(T.offset(x, 4, z), Blocks.SHROOMLIGHT.defaultBlockState(), 18);
+            aim(p, T, 9.5, 4.6, 83, 5.8, 3.8, 70);
+        }));
         for (int i = 0; i < 6; i++) {
             int n = i;
             SHOTS.add(new Shot("deep_" + i + places[i], i == 0 ? 300 : 120, p -> deep(p, places[n], n)));
@@ -375,7 +380,7 @@ public final class ClientSelfTest {
             dev.stentik.ctccore.Rifts.build(l, data, r);
             l.setBlock(r.core().above(), BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("ctccore:seismic_drill")).defaultBlockState(), 3);
             look(p, l, o.above(12), new double[] { 19, 14, 18 }, 2);
-        } else look(p, l, o.above(12), new double[] { 9, 4, 12 }, 3);
+        } else look(p, l, o.above(12), n == 1 ? new double[] { 13, 7, 0.5 } : new double[] { 9, 4, 12 }, n == 1 ? 1 : 3);
     }
 
     private static net.minecraft.server.level.ServerBossEvent hudBar;
