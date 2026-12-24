@@ -1,1 +1,1 @@
-metro_1.*|duo_.*
+metro_1.*|gho_.*
