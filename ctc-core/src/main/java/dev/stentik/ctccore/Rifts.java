@@ -289,7 +289,7 @@ public final class Rifts extends SavedData {
         return b == null ? Blocks.STONE.defaultBlockState() : b.defaultBlockState();
     }
 
-    static void build(ServerLevel level, Rifts data, Rift r) {
+    public static void build(ServerLevel level, Rifts data, Rift r) {
         int min = level.getMinBuildHeight();
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, r.x, r.z) - 1;
         if (y < min + 8) {
