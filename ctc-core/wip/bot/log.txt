@@ -1,124 +1,339 @@
 96 fights
-[21:57:49] [Server thread/ERROR] [minecraft/MinecraftServer]: Encountered an unexpected exception
-net.minecraft.ReportedException: Ticking entity
-	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.tickChildren(MinecraftServer.java:1041) ~[neoforge-21.1.264.jar%23135!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:veil.netwo
-	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.dedicated.DedicatedServer.tickChildren(DedicatedServer.java:317) ~[neoforge-21.1.264.jar%23135!/:?] {re:classloading}
-	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.tickServer(MinecraftServer.java:917) ~[neoforge-21.1.264.jar%23135!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:veil.network.
-	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:707) ~[neoforge-21.1.264.jar%23135!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:veil.network.m
-	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.lambda$spin$2(MinecraftServer.java:267) ~[neoforge-21.1.264.jar%23135!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:veil.netwo
-	at java.base/java.lang.Thread.run(Thread.java:1583) [?:?] {}
-Caused by: java.lang.NullPointerException: Cannot read field "boss" because "x" is null
-	at TRANSFORMER/ctccore@0.0NONE/dev.stentik.ctccore.BotAccess.siteBoss(BotAccess.java:72) ~[%23147!/:?] {re:classloading}
-	at TRANSFORMER/ctccore@0.0NONE/dev.stentik.ctccore.sky.BalanceBot$5.boss(BalanceBot.java:244) ~[%23147!/:?] {re:classloading}
-	at TRANSFORMER/ctccore@0.0NONE/dev.stentik.ctccore.sky.BalanceBot.lambda$start$9(BalanceBot.java:442) ~[%23147!/:?] {re:classloading}
-	at MC-BOOTSTRAP/net.neoforged.bus/net.neoforged.bus.ConsumerEventHandler.invoke(ConsumerEventHandler.java:27) ~[bus-8.0.5.jar%23106!/:?] {}
-	at MC-BOOTSTRAP/net.neoforged.bus/net.neoforged.bus.EventBus.post(EventBus.java:360) ~[bus-8.0.5.jar%23106!/:?] {}
-	at MC-BOOTSTRAP/net.neoforged.bus/net.neoforged.bus.EventBus.post(EventBus.java:328) ~[bus-8.0.5.jar%23106!/:?] {}
-	at TRANSFORMER/neoforge@21.1.264/net.neoforged.neoforge.common.CommonHooks.onLivingDamagePost(CommonHooks.java:333) ~[neoforge-21.1.264.jar%23136!/:?] {re:classloading}
-	at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.entity.player.Player.actuallyHurt(Player.java:1014) ~[neoforge-21.1.264.jar%23135!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:simulated.mixin
-	at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.entity.LivingEntity.hurt(LivingEntity.java:1175) ~[neoforge-21.1.264.jar%23135!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstr
-	at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.entity.player.Player.hurt(Player.java:919) ~[neoforge-21.1.264.jar%23135!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:simulated.mixins.json:pl
-	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.level.ServerPlayer.hurt(ServerPlayer.java:785) ~[neoforge-21.1.264.jar%23135!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstra
-	at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.entity.Mob.doHurtTarget(Mob.java:1468) ~[neoforge-21.1.264.jar%23135!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:create.mixins.json:MobMixin 
-	at TRANSFORMER/ctccore@0.0NONE/dev.stentik.ctccore.CtcGeoMob.doHurtTarget(CtcGeoMob.java:272) ~[%23147!/:?] {re:classloading}
-	at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.entity.ai.goal.MeleeAttackGoal.checkAndPerformAttack(MeleeAttackGoal.java:154) ~[neoforge-21.1.264.jar%23135!/:?] {re:classloading}
-	at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.entity.ai.goal.MeleeAttackGoal.tick(MeleeAttackGoal.java:146) ~[neoforge-21.1.264.jar%23135!/:?] {re:classloading}
-	at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.entity.ai.goal.WrappedGoal.tick(WrappedGoal.java:63) ~[neoforge-21.1.264.jar%23135!/:?] {re:classloading}
-	at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.entity.ai.goal.GoalSelector.tickRunningGoals(GoalSelector.java:113) ~[neoforge-21.1.264.jar%23135!/:?] {re:classloading}
-	at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.entity.Mob.serverAiStep(Mob.java:770) ~[neoforge-21.1.264.jar%23135!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:create.mixins.json:MobMixin f
-	at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.entity.LivingEntity.aiStep(LivingEntity.java:2706) ~[neoforge-21.1.264.jar%23135!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:access
-	at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.entity.Mob.aiStep(Mob.java:559) ~[neoforge-21.1.264.jar%23135!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:create.mixins.json:MobMixin from mo
-	at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.entity.monster.Monster.aiStep(Monster.java:44) ~[neoforge-21.1.264.jar%23135!/:?] {re:mixin,re:classloading}
-	at TRANSFORMER/ctccore@0.0NONE/dev.stentik.ctccore.CtcGeoMob.aiStep(CtcGeoMob.java:338) ~[%23147!/:?] {re:classloading}
-	at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.entity.LivingEntity.tick(LivingEntity.java:2432) ~[neoforge-21.1.264.jar%23135!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstr
-	at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.entity.Mob.tick(Mob.java:351) ~[neoforge-21.1.264.jar%23135!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:create.mixins.json:MobMixin from mod 
-	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.level.ServerLevel.tickNonPassenger(ServerLevel.java:774) ~[neoforge-21.1.264.jar%23135!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl
-	at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.level.Level.guardEntityTick(Level.java:576) ~[neoforge-21.1.264.jar%23135!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransfo
-	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.level.ServerLevel.lambda$tick$2(ServerLevel.java:420) ~[neoforge-21.1.264.jar%23135!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:ac
-	at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.level.entity.EntityTickList.forEach(EntityTickList.java:53) ~[neoforge-21.1.264.jar%23135!/:?] {re:classloading}
-	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.level.ServerLevel.tick(ServerLevel.java:400) ~[neoforge-21.1.264.jar%23135!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstrans
-	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.tickChildren(MinecraftServer.java:1037) ~[neoforge-21.1.264.jar%23135!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:veil.netwo
-	... 5 more
-[21:57:49] [Server thread/FATAL] [ne.ne.ne.co.NeoForgeMod/]: Preparing crash report with UUID 29721155-4ff4-4e3f-a60c-96458a8eeefe
-[21:57:49] [Server thread/ERROR] [minecraft/MinecraftServer]: This crash report has been saved to: /home/runner/work/Stentik-TurnPC/Stentik-TurnPC/ctc-core/run/crash-reports/crash-2026-12-24_21.57.49-server.txt
-[21:57:49] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
-[21:57:49] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
-[21:57:49] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
-[21:57:59] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
-[21:57:59] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:overworld
-[21:57:59] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:mercury
-[21:57:59] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:mercury
-[21:57:59] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:mercury_orbit
-[21:57:59] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:mercury_orbit
-[21:57:59] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:earth_orbit
-[21:57:59] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:earth_orbit
-[21:57:59] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:mars_orbit
-[21:57:59] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:mars_orbit
-[21:57:59] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:moon
-[21:57:59] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:moon
-[21:57:59] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/ctccore:sky
-[21:57:59] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/ctccore:sky
-[21:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:venus
-[21:58:00] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:venus
-[21:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
-[21:58:00] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
-[21:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/ctccore:creative
-[21:58:00] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/ctccore:creative
-[21:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:venus_orbit
-[21:58:00] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:venus_orbit
-[21:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
-[21:58:00] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
-[21:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:mars
-[21:58:00] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:mars
-[21:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
-[21:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury): All chunks are saved
-[21:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury_orbit): All chunks are saved
-[21:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (earth_orbit): All chunks are saved
-[21:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars_orbit): All chunks are saved
-[21:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (moon): All chunks are saved
-[21:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (sky): All chunks are saved
-[21:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus): All chunks are saved
-[21:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[21:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (creative): All chunks are saved
-[21:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus_orbit): All chunks are saved
-[21:57:59] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:mercury_orbit
-[21:57:59] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:mercury_orbit
-[21:57:59] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:earth_orbit
-[21:57:59] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:earth_orbit
-[21:57:59] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:mars_orbit
-[21:57:59] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:mars_orbit
-[21:57:59] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:moon
-[21:57:59] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:moon
-[21:57:59] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/ctccore:sky
-[21:57:59] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/ctccore:sky
-[21:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:venus
-[21:58:00] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:venus
-[21:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
-[21:58:00] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
-[21:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/ctccore:creative
-[21:58:00] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/ctccore:creative
-[21:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:venus_orbit
-[21:58:00] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:venus_orbit
-[21:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
-[21:58:00] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
-[21:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:mars
-[21:58:00] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:mars
-[21:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
-[21:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury): All chunks are saved
-[21:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury_orbit): All chunks are saved
-[21:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (earth_orbit): All chunks are saved
-[21:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars_orbit): All chunks are saved
-[21:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (moon): All chunks are saved
-[21:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (sky): All chunks are saved
-[21:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus): All chunks are saved
-[21:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[21:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (creative): All chunks are saved
-[21:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus_orbit): All chunks are saved
-[21:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[21:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars): All chunks are saved
-[21:58:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798149340262.json
+combo MOONWELL: 0 UNLOADED_TO_CHUNK at (-1005.1053049700145, -60.0, 1004.0576733692346)
+combo MOONWELL: 1 UNLOADED_TO_CHUNK at (-1005.3702417779272, -60.0, 1003.4053600475509)
+combo MOONWELL: 2 UNLOADED_TO_CHUNK at (-1003.7749117601013, -60.0, 1005.5225766982281)
+combo MOONWELL: 3 UNLOADED_TO_CHUNK at (-1000.9286767600736, -60.0, 1006.4852717837857)
+combo MOONWELL: 4 UNLOADED_TO_CHUNK at (-997.918701807885, -60.0, 1005.9257285023431)
+combo MOONWELL: 5 UNLOADED_TO_CHUNK at (-995.8946950299855, -60.0, 1004.0576733692346)
+combo MOONWELL: 290 on five mobs, 27 on the boss, player 10 -> 20 health, moved 0.0, 0 alive
+combo DARK_STAR: 382 on five mobs, 108 on the boss, player 10 -> 14 health, moved 0.0, 6 alive
+combo CONSTELLATION: 539 on five mobs, 145 on the boss, player 10 -> 14 health, moved 0.0, 4 alive
+combo SHOOTING_STAR: 137 on five mobs, 19 on the boss, player 10 -> 20 health, moved 0.0, 6 alive
+combo UNDERTOW: 234 on five mobs, 72 on the boss, player 10 -> 20 health, moved 0.0, 6 alive
+combo THUNDER_SEA: 532 on five mobs, 161 on the boss, player 10 -> 20 health, moved 0.0, 4 alive
+combo EBB_AND_FLOW: 119 on five mobs, 34 on the boss, player 10 -> 20 health, moved 0.0, 6 alive
+combo BLACK_STORM: 389 on five mobs, 121 on the boss, player 10 -> 14 health, moved 0.0, 6 alive
+combo TWIN_SHADOW: 116 on five mobs, 64 on the boss, player 10 -> 20 health, moved 0.0, 6 alive
+combo TIME_STOP: 118 on five mobs, 14 on the boss, player 10 -> 20 health, moved 0.0, 6 alive
+T1 Gale Captain / AVERAGE: WIN       27s (boss   18s) dealt   412 (21.8/s) taken   28 low  5 apples 1 | melee x13=18 omen ? x4=10
+T1 Gear Warden / AVERAGE: WIN       28s (boss   20s) dealt   431 (20.6/s) taken   29 low  4 apples 1 | melee x9=25 omen ? x1=3 minion x4=1
+T1 Steam Foreman / AVERAGE: WIN       43s (boss   32s) dealt   465 (14.5/s) taken   48 low  4 apples 2 | melee x25=30 omen ? x5=15 onFire x3=2 minion x2=1
+T2 Star Cartographer / AVERAGE: WIN       51s (boss   40s) dealt   844 (20.7/s) taken   23 low  9 apples 1 | omen ods2 x1=11 melee x7=7 omen s2 x1=5
+T1 Gale Captain / GOOD: WIN       21s (boss   13s) dealt   437 (32.3/s) taken   17 low 14 apples 0 | melee x10=10 omen ? x2=7
+T1 Gear Warden / GOOD: WIN       26s (boss   19s) dealt   448 (22.7/s) taken   38 low  0 apples 1 | melee x11=31 omen ? x2=7 minion x1=0
+T2 Eclipse Regent / AVERAGE: WIN       60s (boss   43s) dealt   875 (20.3/s) taken   19 low 15 apples 0 | melee x10=12 omen ods4 x1=5 minion x2=1
+T3 Tempest Engine / AVERAGE: WIN       76s (boss   54s) dealt  1000 (18.4/s) taken   32 low 13 apples 0 | minion x21=8 omen ods4 x1=7 omen s2 x1=5 omen ods1 x1=4 melee x8=3 omen ods0 x1=3 omen s1 x1=3
+T2 Tide Marshal / AVERAGE: WIN       76s (boss   60s) dealt   720 (12.0/s) taken   41 low 13 apples 0 | melee x9=11 omen ods4 x2=11 omen ods3 x1=6 omen ods0 x1=4 omen ods1 x1=4 omen s2 x1=3 minion x3=1
+T1 Steam Foreman / GOOD: WIN       35s (boss   25s) dealt   468 (18.2/s) taken   24 low 13 apples 0 | melee x16=17 omen ? x1=4 onFire x3=2
+SITE moon / AVERAGE: WIN       88s (boss   37s) dealt   813 (21.7/s) taken   68 low  5 apples 2 | minion x35=35 melee x9=11 omen s3 x1=7 omen s1 x2=7 omen s0 x1=4 omen s2 x1=4
+T3 Grand Horologist / AVERAGE: WIN       91s (boss   72s) dealt   996 (13.8/s) taken   68 low  8 apples 2 | omen ods4 x3=18 omen ods2 x2=14 omen s3 x2=12 omen ods1 x1=8 minion x16=6 melee x10=6 omen ods5 x1=3
+SITE mars / AVERAGE: WIN       99s (boss   44s) dealt   892 (20.0/s) taken   91 low  7 apples 4 | minion x35=41 omen s0 x3=18 melee x9=17 omen s3 x3=10 omen s1 x1=4 hotFloor x7=1
+MINI Twin Borer @ wilds / AVERAGE: WIN       21s (boss   21s) dealt   520 (24.0/s) taken   22 low  7 apples 1 | melee x10=17 omen s1 x1=5
+T2 Eclipse Regent / AVERAGE: WIN       47s (boss   33s) dealt   865 (25.8/s) taken   19 low 15 apples 0 | melee x7=9 omen ods4 x1=5 omen s1 x1=4 onFire x2=1 minion x1=0
+T2 Star Cartographer / AVERAGE: WIN       59s (boss   42s) dealt   844 (20.1/s) taken   21 low  9 apples 1 | omen ods2 x1=11 melee x7=6 omen s2 x1=5
+tick 2400, 16 of 96 fights, [T2 Eclipse Regent, T2 Tide Marshal, MINI Twin Borer @ wilds, T3 Tempest Engine, SITE venus, T3 Grand Horologist, SITE mars, SITE mercury, T2 Star Cartographer, SITE moon]
+MINI Twin Borer @ wilds / GOOD: WIN       19s (boss   19s) dealt   521 (26.5/s) taken   17 low  9 apples 1 | melee x10=17
+SITE venus / AVERAGE: WIN       78s (boss   30s) dealt  1008 (32.8/s) taken   34 low 11 apples 0 | minion x13=14 omen s1 x2=10 melee x10=10
+T2 Tide Marshal / AVERAGE: WIN       64s (boss   42s) dealt   708 (16.7/s) taken   31 low 14 apples 0 | melee x10=11 omen ods3 x1=6 omen ods4 x1=5 minion x8=4 omen s1 x1=4 onFire x1=0
+SITE moon / AVERAGE: WIN       62s (boss   35s) dealt   816 (22.8/s) taken   47 low  9 apples 1 | minion x14=18 melee x8=15 omen s0 x1=4 omen s3 x1=4 omen s1 x2=3 omen s2 x1=3
+MINI Twin Borer @ moon / AVERAGE: WIN       28s (boss   28s) dealt   635 (22.5/s) taken   20 low 10 apples 1 | melee x7=15 omen s1 x1=5 omen s4 x1=1
+SITE mercury / AVERAGE: WIN      101s (boss   53s) dealt   989 (18.4/s) taken   66 low  8 apples 1 | minion x21=26 omen s1 x3=14 omen s4 x1=12 omen s0 x1=6 melee x5=5 onFire x13=4
+T2 Eclipse Regent / GOOD: WIN       56s (boss   43s) dealt   865 (19.7/s) taken   20 low 15 apples 0 | melee x7=9 omen ods4 x1=5 omen s2 x1=5 minion x1=0 onFire x1=0
+T3 Tempest Engine / AVERAGE: WIN       93s (boss   69s) dealt   996 (14.3/s) taken   52 low 11 apples 0 | omen ods1 x3=11 omen ods2 x1=8 melee x12=7 omen ods4 x1=7 omen ods3 x1=5 omen s2 x1=5 omen ods0 x1=3
+T2 Star Cartographer / GOOD: WIN       57s (boss   44s) dealt   838 (19.0/s) taken   16 low 15 apples 0 | melee x7=8 omen s3 x1=5 omen ods4 x1=4
+MINI Twin Borer @ moon / GOOD: WIN       23s (boss   23s) dealt   654 (27.6/s) taken   25 low  9 apples 1 | melee x14=25
+T3 Grand Horologist / AVERAGE: WIN       93s (boss   73s) dealt   991 (13.4/s) taken   75 low  1 apples 1 | omen ods4 x9=46 melee x18=10 omen ods2 x1=7 omen ods3 x1=6 omen s4 x1=4 minion x5=1
+SITE mars / AVERAGE: WIN       86s (boss   34s) dealt   882 (25.8/s) taken   66 low  9 apples 3 | minion x28=37 omen s0 x4=15 omen s3 x1=5 omen s2 x1=5 melee x4=4 onFire x1=1
+SITE moon / GOOD: WIN       55s (boss   24s) dealt   804 (32.7/s) taken   29 low 16 apples 0 | melee x8=15 minion x13=14
+SITE venus / AVERAGE: WIN       77s (boss   32s) dealt  1007 (30.8/s) taken   29 low 16 apples 0 | minion x17=20 melee x15=8 magic x3=1
+T2 Tide Marshal / GOOD: WIN       69s (boss   51s) dealt   705 (13.6/s) taken   27 low 14 apples 0 | melee x7=8 omen ods3 x1=6 omen s3 x1=6 omen ods0 x1=4 minion x5=2
+MINI Twin Borer @ mars / AVERAGE: WIN       26s (boss   26s) dealt   760 (28.2/s) taken   14 low 16 apples 0 | melee x10=10 omen s3 x1=4
+T2 Eclipse Regent / GOOD: WIN       48s (boss   34s) dealt   853 (24.5/s) taken   18 low 14 apples 0 | omen ods0 x1=6 melee x5=6 omen s2 x1=5 minion x1=0
+T2 Star Cartographer / GOOD: WIN       48s (boss   36s) dealt   835 (22.8/s) taken   12 low 16 apples 0 | melee x7=8 omen ods4 x1=4
+tick 4800, 34 of 96 fights, [MINI Twin Borer @ mars, T2 Eclipse Regent, T2 Tide Marshal, T3 Tempest Engine, SITE venus, T3 Grand Horologist, SITE mars, SITE mercury, T2 Star Cartographer, SITE moon]
+MINI Twin Borer @ mars / GOOD: WIN       22s (boss   22s) dealt   760 (34.4/s) taken   16 low 15 apples 0 | melee x8=8 omen s2 x1=5 omen s3 x1=3
+T3 Tempest Engine / GOOD: WIN       86s (boss   66s) dealt   997 (15.1/s) taken   23 low 15 apples 0 | melee x9=7 omen ods2 x1=5 omen s1 x2=4 minion x7=4 omen ods0 x1=3 omen s0 x1=0
+SITE mars / GOOD: WIN       73s (boss   30s) dealt   873 (28.5/s) taken   31 low 13 apples 0 | minion x17=21 melee x5=10
+T3 Grand Horologist / GOOD: WIN       82s (boss   65s) dealt   999 (15.2/s) taken   14 low 16 apples 0 | melee x13=7 omen s4 x2=6 minion x4=1
+SITE moon / GOOD: WIN       61s (boss   25s) dealt   804 (31.2/s) taken   36 low 13 apples 0 | melee x9=17 minion x9=12 omen s0 x1=4 omen s1 x1=3
+MINI Twin Borer @ venus / AVERAGE: WIN       34s (boss   34s) dealt   880 (25.5/s) taken   20 low 16 apples 0 | melee x12=12 omen s3 x2=7 magic x2=1
+SITE venus / GOOD: WIN       73s (boss   32s) dealt  1007 (31.0/s) taken   21 low 15 apples 0 | minion x15=11 omen s0 x1=5 melee x4=4 magic x1=0
+T2 Eclipse Regent OVERCLOCK / AVERAGE: WIN       67s (boss   45s) dealt   994 (22.0/s) taken   42 low 12 apples 0 | melee x10=14 omen s0 x1=8 omen ods2 x1=6 omen s2 x1=6 omen ods1 x1=5 minion x2=1 onFire x2=1
+T2 Tide Marshal / GOOD: WIN       74s (boss   53s) dealt   713 (13.2/s) taken   35 low 14 apples 0 | melee x12=15 omen ods3 x1=6 omen s3 x1=6 omen ods2 x1=3 omen s2 x1=3 minion x4=2
+T2 Star Cartographer OVERCLOCK / AVERAGE: WIN       68s (boss   51s) dealt   980 (18.9/s) taken   31 low 14 apples 0 | melee x6=8 omen ods2 x1=6 omen ods3 x1=6 omen s2 x1=6 omen s3 x1=6 minion x1=0
+MINI Twin Borer @ venus / GOOD: WIN       23s (boss   23s) dealt   873 (36.6/s) taken   20 low 16 apples 0 | melee x12=12 omen s3 x1=4 omen s1 x1=2 magic x2=1
+MINI Twin Borer @ mercury / AVERAGE: WIN       28s (boss   28s) dealt   875 (31.3/s) taken   17 low 19 apples 0 | melee x17=17
+SITE mars / GOOD: WIN       72s (boss   27s) dealt   892 (32.1/s) taken   44 low 12 apples 0 | minion x21=25 melee x9=19
+T3 Tempest Engine / GOOD: WIN       86s (boss   61s) dealt   993 (16.1/s) taken   29 low 12 apples 0 | omen ods2 x1=8 omen ods1 x2=7 omen s2 x1=4 minion x11=4 melee x8=3 omen ods0 x1=3 omen s0 x1=0
+tick 7200, 48 of 96 fights, [T2 Eclipse Regent, T2 Tide Marshal, T3 Tempest Engine, SITE venus, T3 Grand Horologist, SITE mars, SITE mercury, T2 Star Cartographer, MINI Twin Borer @ mercury, SITE moon]
+SITE venus / GOOD: WIN       65s (boss   29s) dealt  1010 (33.8/s) taken   21 low 17 apples 0 | melee x12=10 minion x12=10 magic x1=0
+T3 Grand Horologist / GOOD: WIN       83s (boss   61s) dealt   998 (16.2/s) taken   12 low 16 apples 0 | minion x14=4 omen ods4 x1=4 melee x10=3
+MINI Twin Borer @ mercury / GOOD: WIN       24s (boss   24s) dealt   878 (35.8/s) taken   10 low 19 apples 0 | melee x10=10
+T2 Star Cartographer OVERCLOCK / GOOD: WIN       64s (boss   52s) dealt   964 (18.3/s) taken   14 low 14 apples 0 | melee x6=8 omen s3 x1=6 minion x1=0
+T2 Eclipse Regent OVERCLOCK / GOOD: WIN       69s (boss   51s) dealt   998 (19.2/s) taken   16 low 12 apples 0 | omen ods0 x1=8 melee x4=5 minion x4=2 onFire x1=0
+T2 Tide Marshal OVERCLOCK / AVERAGE: WIN       83s (boss   63s) dealt   886 (14.0/s) taken   63 low 11 apples 0 | melee x11=16 omen s1 x2=9 minion x14=8 omen ods2 x1=8 omen ods3 x1=7 omen s3 x1=7 omen s0 x1=5
+SITE moon OVERCLOCK / AVERAGE: WIN      101s (boss   42s) dealt   994 (23.6/s) taken  101 low  3 apples 4 | minion x33=49 melee x12=22 omen s0 x3=14 omen s3 x2=7 omen s2 x1=5 omen s1 x2=4
+MINI Rift Caller @ wilds / AVERAGE: WIN       17s (boss   17s) dealt   463 (26.5/s) taken   13 low 14 apples 0 | omen s1 x3=9 minion x9=4
+MINI Rift Caller @ moon / AVERAGE: WIN       24s (boss   24s) dealt   558 (22.6/s) taken    9 low 17 apples 0 | omen s1 x2=5 minion x8=3 omen s3 x1=1
+MINI Twin Borer @ end / AVERAGE: WIN       34s (boss   34s) dealt   972 (28.4/s) taken   21 low 16 apples 0 | melee x17=17 omen s3 x1=4
+MINI Rift Caller @ wilds / GOOD: WIN       16s (boss   16s) dealt   467 (29.2/s) taken    9 low 14 apples 0 | omen s1 x2=7 minion x6=2
+MINI Rift Caller @ mars / AVERAGE: WIN       20s (boss   20s) dealt   671 (32.7/s) taken    6 low 17 apples 0 | omen s1 x1=3 minion x9=2
+MINI Twin Borer @ end / GOOD: WIN       34s (boss   34s) dealt   975 (28.0/s) taken   15 low 19 apples 0 | melee x15=15
+T2 Tide Marshal OVERCLOCK / GOOD: WIN       63s (boss   48s) dealt   883 (18.1/s) taken   35 low 13 apples 0 | omen ods3 x2=12 melee x7=10 omen s3 x1=7 omen ods1 x1=4 minion x1=1
+MINI Rift Caller @ mars / GOOD: WIN       19s (boss   18s) dealt   681 (35.9/s) taken    1 low 20 apples 0 | minion x5=1
+SITE mars OVERCLOCK / AVERAGE: WIN      117s (boss   50s) dealt   997 (19.6/s) taken  124 low  5 apples 6 | minion x35=51 omen s0 x6=32 melee x11=21 omen s3 x2=9 omen s2 x1=6 omen s1 x1=5 onFire x1=1
+SITE venus OVERCLOCK / AVERAGE: WIN      104s (boss   43s) dealt  1024 (23.5/s) taken   44 low 14 apples 0 | minion x21=24 omen s0 x1=6 omen s1 x1=6 melee x4=5 magic x4=2
+SITE moon OVERCLOCK / GOOD: WIN       87s (boss   34s) dealt   996 (29.2/s) taken   65 low  9 apples 2 | minion x35=42 melee x10=24
+MINI Rift Caller @ mercury / AVERAGE: WIN       24s (boss   24s) dealt   765 (31.7/s) taken   10 low 17 apples 0 | omen s3 x2=4 minion x9=2 omen s2 x1=2 onFire x3=1
+tick 9600, 67 of 96 fights, [MINI Core Colossus @ wilds, T3 Tempest Engine, MINI Rift Caller @ end, SITE venus, T3 Grand Horologist, MINI Rift Caller @ moon, MINI Rift Caller @ venus, SITE mars, SITE mercury, MINI Rift Caller @ mercury]
+T3 Tempest Engine OVERCLOCK / AVERAGE: WIN      124s (boss   96s) dealt   996 (10.3/s) taken   56 low 10 apples 0 | omen ods2 x2=15 omen s2 x2=15 minion x28=10 omen ods0 x2=8 omen s1 x1=4 melee x7=4 omen s0 x1=0
+T3 Grand Horologist OVERCLOCK / AVERAGE: WIN      115s (boss   92s) dealt   995 (10.8/s) taken   71 low  7 apples 1 | omen ods1 x2=14 omen ods4 x2=9 omen s2 x2=9 melee x14=9 omen s4 x1=8 omen s5 x1=8 omen ods0 x1=8
+MINI Rift Caller @ end / AVERAGE: WIN       29s (boss   29s) dealt   864 (29.6/s) taken    9 low 16 apples 0 | omen s2 x1=4 omen s1 x1=3 minion x9=2
+MINI Core Colossus @ wilds / AVERAGE: WIN       20s (boss   20s) dealt   603 (29.9/s) taken   16 low 12 apples 0 | melee x4=9 omen s2 x1=4 omen s1 x1=3
+MINI Rift Caller @ mercury / GOOD: WIN       21s (boss   21s) dealt   765 (35.1/s) taken    8 low 18 apples 0 | minion x13=3 omen s2 x1=2 omen s3 x1=2 onFire x2=1
+MINI Core Colossus @ wilds / GOOD: WIN       20s (boss   20s) dealt   588 (28.7/s) taken   17 low  9 apples 1 | melee x7=12 omen s1 x1=5
+MINI Core Colossus @ moon / AVERAGE: WIN       31s (boss   31s) dealt   717 (23.0/s) taken   19 low 13 apples 0 | melee x3=7 omen s3 x1=5 omen s2 x1=4 omen s4 x1=4
+MINI Core Colossus @ mars / AVERAGE: WIN       28s (boss   28s) dealt   843 (30.0/s) taken    9 low 16 apples 0 | omen s2 x1=4 omen s4 x1=4 melee x2=2
+SITE mars OVERCLOCK / GOOD: WIN       90s (boss   35s) dealt   989 (27.8/s) taken   61 low  9 apples 1 | minion x31=40 melee x6=16 omen s1 x1=5
+MINI Core Colossus @ moon / GOOD: WIN       21s (boss   21s) dealt   735 (33.7/s) taken   12 low 18 apples 0 | melee x5=12
+SITE venus OVERCLOCK / GOOD: WIN      100s (boss   39s) dealt   992 (25.4/s) taken   26 low 17 apples 0 | minion x19=18 melee x6=8 magic x1=0
+MINI Core Colossus @ mars / GOOD: WIN       24s (boss   24s) dealt   864 (35.3/s) taken    3 low 19 apples 0 | melee x3=3
+MINI Core Colossus @ venus / AVERAGE: WIN       30s (boss   30s) dealt   988 (32.9/s) taken   12 low 16 apples 0 | melee x5=5 omen s2 x1=4 omen s4 x1=4
+T3 Tempest Engine OVERCLOCK / GOOD: WIN      108s (boss   83s) dealt   996 (11.9/s) taken   41 low 10 apples 0 | omen ods2 x2=19 minion x20=7 omen s2 x1=5 omen ods0 x1=4 omen s0 x2=4 melee x5=2
+T3 Grand Horologist OVERCLOCK / GOOD: WIN      109s (boss   87s) dealt   995 (11.4/s) taken   33 low 12 apples 0 | omen s4 x2=9 omen ods4 x1=8 omen ods1 x1=7 melee x11=6 minion x6=2
+tick 12000, 82 of 96 fights, [MINI Core Colossus @ mercury, MINI Core Colossus @ end, MINI Rift Caller @ end, MINI Rift Caller @ moon, MINI Rift Caller @ venus, SITE mercury, MINI Core Colossus @ venus]
+MINI Core Colossus @ mercury / AVERAGE: WIN       33s (boss   33s) dealt   979 (29.1/s) taken   11 low 16 apples 0 | melee x4=4 omen s2 x1=4 omen s4 x1=4
+MINI Core Colossus @ end / AVERAGE: WIN       36s (boss   36s) dealt   972 (26.5/s) taken   24 low 14 apples 0 | omen s4 x2=11 omen s3 x1=5 melee x4=4 omen s2 x1=4
+MINI Core Colossus @ venus / GOOD: WIN       28s (boss   28s) dealt   982 (34.5/s) taken    5 low 19 apples 0 | melee x5=5
+MINI Core Colossus @ mercury / GOOD: WIN       25s (boss   25s) dealt   994 (39.5/s) taken    5 low 19 apples 0 | melee x5=5
+MINI Core Colossus @ end / GOOD: WIN       33s (boss   33s) dealt   981 (29.4/s) taken    6 low 19 apples 0 | melee x6=6
+SITE mercury / AVERAGE: TIMEOUT  540s (boss    0s) dealt     0 ( 0.0/s) taken   19 low 17 apples 0 | minion x18=19 onFire x1=0
+tick 14400, 88 of 96 fights, [MINI Rift Caller @ end, MINI Rift Caller @ moon, MINI Rift Caller @ venus, SITE mercury]
+SITE mercury / GOOD: WIN       91s (boss   46s) dealt   997 (21.2/s) taken   34 low  8 apples 1 | minion x15=13 omen s4 x1=12 omen s1 x1=5 melee x4=2 onFire x6=1
+tick 16800, 89 of 96 fights, [MINI Rift Caller @ end, MINI Rift Caller @ moon, MINI Rift Caller @ venus, SITE mercury]
+SITE mercury / GOOD: WIN       89s (boss   49s) dealt   990 (20.2/s) taken   30 low  8 apples 1 | omen s4 x1=12 minion x10=10 omen s3 x1=5 melee x2=2 onFire x5=0
+MINI Rift Caller @ moon / GOOD: TIMEOUT  540s (boss  540s) dealt   560 ( 1.0/s) taken   78 low 16 apples 0 boss left 2% | minion x69=28 omen s39 x1=4 omen s45 x1=4 omen s6 x1=4 omen s13 x1=3 omen s19 x1=3 omen s34 x1=3
+tick 19200, 91 of 96 fights, [MINI Rift Caller @ end, MINI Rift Caller @ venus, SITE mercury]
+MINI Rift Caller @ venus / AVERAGE: TIMEOUT  540s (boss  540s) dealt   584 ( 1.1/s) taken  238 low 13 apples 0 boss left 25% | minion x54=13 omen s10 x4=12 omen s46 x4=12 omen s49 x4=12 omen s58 x4=12 omen s61 x4=12 magic x25=10
+MINI Rift Caller @ venus / GOOD: WIN       20s (boss   20s) dealt   778 (38.0/s) taken    1 low 20 apples 0 | minion x5=1
+MINI Rift Caller @ end / GOOD: TIMEOUT  540s (boss  540s) dealt   717 ( 1.3/s) taken  246 low 13 apples 0 boss left 19% | omen s16 x3=10 omen s22 x3=10 omen s31 x3=10 omen s34 x3=10 omen s37 x3=10 omen s52 x3=10 omen s55 x3=10
+SITE mercury OVERCLOCK / AVERAGE: WIN      140s (boss   70s) dealt   990 (14.1/s) taken   96 low  6 apples 3 | minion x19=29 omen s4 x2=28 omen s1 x3=20 omen s0 x2=12 onFire x16=4 omen s3 x1=2 melee x3=1
+tick 21600, 95 of 96 fights, [SITE mercury]
+SITE mercury OVERCLOCK / GOOD: WIN      119s (boss   63s) dealt   981 (15.4/s) taken   69 low  6 apples 2 | omen s4 x2=28 minion x12=17 omen s3 x2=12 omen s1 x1=7 melee x4=3 onFire x9=2
+================ RESULTS
+== MINI Core Colossus @ end / AVERAGE: 1 of 1 won
+     WIN       36s (boss   36s) dealt   972 (26.5/s) taken   24 low 14 apples 0 | omen s4 x2=11 omen s3 x1=5 melee x4=4 omen s2 x1=4
+== MINI Core Colossus @ end / GOOD: 1 of 1 won
+     WIN       33s (boss   33s) dealt   981 (29.4/s) taken    6 low 19 apples 0 | melee x6=6
+== MINI Core Colossus @ mars / AVERAGE: 1 of 1 won
+     WIN       28s (boss   28s) dealt   843 (30.0/s) taken    9 low 16 apples 0 | omen s2 x1=4 omen s4 x1=4 melee x2=2
+== MINI Core Colossus @ mars / GOOD: 1 of 1 won
+     WIN       24s (boss   24s) dealt   864 (35.3/s) taken    3 low 19 apples 0 | melee x3=3
+== MINI Core Colossus @ mercury / AVERAGE: 1 of 1 won
+     WIN       33s (boss   33s) dealt   979 (29.1/s) taken   11 low 16 apples 0 | melee x4=4 omen s2 x1=4 omen s4 x1=4
+== MINI Core Colossus @ mercury / GOOD: 1 of 1 won
+     WIN       25s (boss   25s) dealt   994 (39.5/s) taken    5 low 19 apples 0 | melee x5=5
+== MINI Core Colossus @ moon / AVERAGE: 1 of 1 won
+     WIN       31s (boss   31s) dealt   717 (23.0/s) taken   19 low 13 apples 0 | melee x3=7 omen s3 x1=5 omen s2 x1=4 omen s4 x1=4
+== MINI Core Colossus @ moon / GOOD: 1 of 1 won
+     WIN       21s (boss   21s) dealt   735 (33.7/s) taken   12 low 18 apples 0 | melee x5=12
+== MINI Core Colossus @ venus / AVERAGE: 1 of 1 won
+     WIN       30s (boss   30s) dealt   988 (32.9/s) taken   12 low 16 apples 0 | melee x5=5 omen s2 x1=4 omen s4 x1=4
+== MINI Core Colossus @ venus / GOOD: 1 of 1 won
+     WIN       28s (boss   28s) dealt   982 (34.5/s) taken    5 low 19 apples 0 | melee x5=5
+== MINI Core Colossus @ wilds / AVERAGE: 1 of 1 won
+     WIN       20s (boss   20s) dealt   603 (29.9/s) taken   16 low 12 apples 0 | melee x4=9 omen s2 x1=4 omen s1 x1=3
+== MINI Core Colossus @ wilds / GOOD: 1 of 1 won
+     WIN       20s (boss   20s) dealt   588 (28.7/s) taken   17 low  9 apples 1 | melee x7=12 omen s1 x1=5
+== MINI Rift Caller @ end / AVERAGE: 1 of 1 won
+     WIN       29s (boss   29s) dealt   864 (29.6/s) taken    9 low 16 apples 0 | omen s2 x1=4 omen s1 x1=3 minion x9=2
+== MINI Rift Caller @ end / GOOD: 0 of 1 won
+     TIMEOUT  540s (boss  540s) dealt   717 ( 1.3/s) taken  246 low 13 apples 0 boss left 19% | omen s16 x3=10 omen s22 x3=10 omen s31 x3=10 omen s34 x3=10 omen s37 x3=10 omen s52 x3=10 omen s55 x3=10
+== MINI Rift Caller @ mars / AVERAGE: 1 of 1 won
+     WIN       20s (boss   20s) dealt   671 (32.7/s) taken    6 low 17 apples 0 | omen s1 x1=3 minion x9=2
+== MINI Rift Caller @ mars / GOOD: 1 of 1 won
+     WIN       19s (boss   18s) dealt   681 (35.9/s) taken    1 low 20 apples 0 | minion x5=1
+== MINI Rift Caller @ mercury / AVERAGE: 1 of 1 won
+     WIN       24s (boss   24s) dealt   765 (31.7/s) taken   10 low 17 apples 0 | omen s3 x2=4 minion x9=2 omen s2 x1=2 onFire x3=1
+== MINI Rift Caller @ mercury / GOOD: 1 of 1 won
+     WIN       21s (boss   21s) dealt   765 (35.1/s) taken    8 low 18 apples 0 | minion x13=3 omen s2 x1=2 omen s3 x1=2 onFire x2=1
+== MINI Rift Caller @ moon / AVERAGE: 1 of 1 won
+     WIN       24s (boss   24s) dealt   558 (22.6/s) taken    9 low 17 apples 0 | omen s1 x2=5 minion x8=3 omen s3 x1=1
+== MINI Rift Caller @ moon / GOOD: 0 of 1 won
+     TIMEOUT  540s (boss  540s) dealt   560 ( 1.0/s) taken   78 low 16 apples 0 boss left 2% | minion x69=28 omen s39 x1=4 omen s45 x1=4 omen s6 x1=4 omen s13 x1=3 omen s19 x1=3 omen s34 x1=3
+== MINI Rift Caller @ venus / AVERAGE: 0 of 1 won
+     TIMEOUT  540s (boss  540s) dealt   584 ( 1.1/s) taken  238 low 13 apples 0 boss left 25% | minion x54=13 omen s10 x4=12 omen s46 x4=12 omen s49 x4=12 omen s58 x4=12 omen s61 x4=12 magic x25=10
+== MINI Rift Caller @ venus / GOOD: 1 of 1 won
+     WIN       20s (boss   20s) dealt   778 (38.0/s) taken    1 low 20 apples 0 | minion x5=1
+== MINI Rift Caller @ wilds / AVERAGE: 1 of 1 won
+     WIN       17s (boss   17s) dealt   463 (26.5/s) taken   13 low 14 apples 0 | omen s1 x3=9 minion x9=4
+== MINI Rift Caller @ wilds / GOOD: 1 of 1 won
+     WIN       16s (boss   16s) dealt   467 (29.2/s) taken    9 low 14 apples 0 | omen s1 x2=7 minion x6=2
+== MINI Twin Borer @ end / AVERAGE: 1 of 1 won
+     WIN       34s (boss   34s) dealt   972 (28.4/s) taken   21 low 16 apples 0 | melee x17=17 omen s3 x1=4
+== MINI Twin Borer @ end / GOOD: 1 of 1 won
+     WIN       34s (boss   34s) dealt   975 (28.0/s) taken   15 low 19 apples 0 | melee x15=15
+== MINI Twin Borer @ mars / AVERAGE: 1 of 1 won
+     WIN       26s (boss   26s) dealt   760 (28.2/s) taken   14 low 16 apples 0 | melee x10=10 omen s3 x1=4
+== MINI Twin Borer @ mars / GOOD: 1 of 1 won
+     WIN       22s (boss   22s) dealt   760 (34.4/s) taken   16 low 15 apples 0 | melee x8=8 omen s2 x1=5 omen s3 x1=3
+== MINI Twin Borer @ mercury / AVERAGE: 1 of 1 won
+     WIN       28s (boss   28s) dealt   875 (31.3/s) taken   17 low 19 apples 0 | melee x17=17
+== MINI Twin Borer @ mercury / GOOD: 1 of 1 won
+     WIN       24s (boss   24s) dealt   878 (35.8/s) taken   10 low 19 apples 0 | melee x10=10
+== MINI Twin Borer @ moon / AVERAGE: 1 of 1 won
+     WIN       28s (boss   28s) dealt   635 (22.5/s) taken   20 low 10 apples 1 | melee x7=15 omen s1 x1=5 omen s4 x1=1
+== MINI Twin Borer @ moon / GOOD: 1 of 1 won
+     WIN       23s (boss   23s) dealt   654 (27.6/s) taken   25 low  9 apples 1 | melee x14=25
+== MINI Twin Borer @ venus / AVERAGE: 1 of 1 won
+     WIN       34s (boss   34s) dealt   880 (25.5/s) taken   20 low 16 apples 0 | melee x12=12 omen s3 x2=7 magic x2=1
+== MINI Twin Borer @ venus / GOOD: 1 of 1 won
+     WIN       23s (boss   23s) dealt   873 (36.6/s) taken   20 low 16 apples 0 | melee x12=12 omen s3 x1=4 omen s1 x1=2 magic x2=1
+== MINI Twin Borer @ wilds / AVERAGE: 1 of 1 won
+     WIN       21s (boss   21s) dealt   520 (24.0/s) taken   22 low  7 apples 1 | melee x10=17 omen s1 x1=5
+== MINI Twin Borer @ wilds / GOOD: 1 of 1 won
+     WIN       19s (boss   19s) dealt   521 (26.5/s) taken   17 low  9 apples 1 | melee x10=17
+== SITE mars / AVERAGE: 2 of 2 won
+     WIN       99s (boss   44s) dealt   892 (20.0/s) taken   91 low  7 apples 4 | minion x35=41 omen s0 x3=18 melee x9=17 omen s3 x3=10 omen s1 x1=4 hotFloor x7=1
+     WIN       86s (boss   34s) dealt   882 (25.8/s) taken   66 low  9 apples 3 | minion x28=37 omen s0 x4=15 omen s3 x1=5 omen s2 x1=5 melee x4=4 onFire x1=1
+== SITE mars / GOOD: 2 of 2 won
+     WIN       73s (boss   30s) dealt   873 (28.5/s) taken   31 low 13 apples 0 | minion x17=21 melee x5=10
+     WIN       72s (boss   27s) dealt   892 (32.1/s) taken   44 low 12 apples 0 | minion x21=25 melee x9=19
+== SITE mars OVERCLOCK / AVERAGE: 1 of 1 won
+     WIN      117s (boss   50s) dealt   997 (19.6/s) taken  124 low  5 apples 6 | minion x35=51 omen s0 x6=32 melee x11=21 omen s3 x2=9 omen s2 x1=6 omen s1 x1=5 onFire x1=1
+== SITE mars OVERCLOCK / GOOD: 1 of 1 won
+     WIN       90s (boss   35s) dealt   989 (27.8/s) taken   61 low  9 apples 1 | minion x31=40 melee x6=16 omen s1 x1=5
+== SITE mercury / AVERAGE: 1 of 2 won
+     WIN      101s (boss   53s) dealt   989 (18.4/s) taken   66 low  8 apples 1 | minion x21=26 omen s1 x3=14 omen s4 x1=12 omen s0 x1=6 melee x5=5 onFire x13=4
+     TIMEOUT  540s (boss    0s) dealt     0 ( 0.0/s) taken   19 low 17 apples 0 | minion x18=19 onFire x1=0
+== SITE mercury / GOOD: 2 of 2 won
+     WIN       91s (boss   46s) dealt   997 (21.2/s) taken   34 low  8 apples 1 | minion x15=13 omen s4 x1=12 omen s1 x1=5 melee x4=2 onFire x6=1
+     WIN       89s (boss   49s) dealt   990 (20.2/s) taken   30 low  8 apples 1 | omen s4 x1=12 minion x10=10 omen s3 x1=5 melee x2=2 onFire x5=0
+== SITE mercury OVERCLOCK / AVERAGE: 1 of 1 won
+     WIN      140s (boss   70s) dealt   990 (14.1/s) taken   96 low  6 apples 3 | minion x19=29 omen s4 x2=28 omen s1 x3=20 omen s0 x2=12 onFire x16=4 omen s3 x1=2 melee x3=1
+== SITE mercury OVERCLOCK / GOOD: 1 of 1 won
+     WIN      119s (boss   63s) dealt   981 (15.4/s) taken   69 low  6 apples 2 | omen s4 x2=28 minion x12=17 omen s3 x2=12 omen s1 x1=7 melee x4=3 onFire x9=2
+== SITE moon / AVERAGE: 2 of 2 won
+     WIN       88s (boss   37s) dealt   813 (21.7/s) taken   68 low  5 apples 2 | minion x35=35 melee x9=11 omen s3 x1=7 omen s1 x2=7 omen s0 x1=4 omen s2 x1=4
+     WIN       62s (boss   35s) dealt   816 (22.8/s) taken   47 low  9 apples 1 | minion x14=18 melee x8=15 omen s0 x1=4 omen s3 x1=4 omen s1 x2=3 omen s2 x1=3
+== SITE moon / GOOD: 2 of 2 won
+     WIN       55s (boss   24s) dealt   804 (32.7/s) taken   29 low 16 apples 0 | melee x8=15 minion x13=14
+     WIN       61s (boss   25s) dealt   804 (31.2/s) taken   36 low 13 apples 0 | melee x9=17 minion x9=12 omen s0 x1=4 omen s1 x1=3
+== SITE moon OVERCLOCK / AVERAGE: 1 of 1 won
+     WIN      101s (boss   42s) dealt   994 (23.6/s) taken  101 low  3 apples 4 | minion x33=49 melee x12=22 omen s0 x3=14 omen s3 x2=7 omen s2 x1=5 omen s1 x2=4
+== SITE moon OVERCLOCK / GOOD: 1 of 1 won
+     WIN       87s (boss   34s) dealt   996 (29.2/s) taken   65 low  9 apples 2 | minion x35=42 melee x10=24
+== SITE venus / AVERAGE: 2 of 2 won
+     WIN       78s (boss   30s) dealt  1008 (32.8/s) taken   34 low 11 apples 0 | minion x13=14 omen s1 x2=10 melee x10=10
+     WIN       77s (boss   32s) dealt  1007 (30.8/s) taken   29 low 16 apples 0 | minion x17=20 melee x15=8 magic x3=1
+== SITE venus / GOOD: 2 of 2 won
+     WIN       73s (boss   32s) dealt  1007 (31.0/s) taken   21 low 15 apples 0 | minion x15=11 omen s0 x1=5 melee x4=4 magic x1=0
+     WIN       65s (boss   29s) dealt  1010 (33.8/s) taken   21 low 17 apples 0 | melee x12=10 minion x12=10 magic x1=0
+== SITE venus OVERCLOCK / AVERAGE: 1 of 1 won
+     WIN      104s (boss   43s) dealt  1024 (23.5/s) taken   44 low 14 apples 0 | minion x21=24 omen s0 x1=6 omen s1 x1=6 melee x4=5 magic x4=2
+== SITE venus OVERCLOCK / GOOD: 1 of 1 won
+     WIN      100s (boss   39s) dealt   992 (25.4/s) taken   26 low 17 apples 0 | minion x19=18 melee x6=8 magic x1=0
+== T1 Gale Captain / AVERAGE: 1 of 1 won
+     WIN       27s (boss   18s) dealt   412 (21.8/s) taken   28 low  5 apples 1 | melee x13=18 omen ? x4=10
+== T1 Gale Captain / GOOD: 1 of 1 won
+     WIN       21s (boss   13s) dealt   437 (32.3/s) taken   17 low 14 apples 0 | melee x10=10 omen ? x2=7
+== T1 Gear Warden / AVERAGE: 1 of 1 won
+     WIN       28s (boss   20s) dealt   431 (20.6/s) taken   29 low  4 apples 1 | melee x9=25 omen ? x1=3 minion x4=1
+== T1 Gear Warden / GOOD: 1 of 1 won
+     WIN       26s (boss   19s) dealt   448 (22.7/s) taken   38 low  0 apples 1 | melee x11=31 omen ? x2=7 minion x1=0
+== T1 Steam Foreman / AVERAGE: 1 of 1 won
+     WIN       43s (boss   32s) dealt   465 (14.5/s) taken   48 low  4 apples 2 | melee x25=30 omen ? x5=15 onFire x3=2 minion x2=1
+== T1 Steam Foreman / GOOD: 1 of 1 won
+     WIN       35s (boss   25s) dealt   468 (18.2/s) taken   24 low 13 apples 0 | melee x16=17 omen ? x1=4 onFire x3=2
+== T2 Eclipse Regent / AVERAGE: 2 of 2 won
+     WIN       60s (boss   43s) dealt   875 (20.3/s) taken   19 low 15 apples 0 | melee x10=12 omen ods4 x1=5 minion x2=1
+     WIN       47s (boss   33s) dealt   865 (25.8/s) taken   19 low 15 apples 0 | melee x7=9 omen ods4 x1=5 omen s1 x1=4 onFire x2=1 minion x1=0
+== T2 Eclipse Regent / GOOD: 2 of 2 won
+     WIN       56s (boss   43s) dealt   865 (19.7/s) taken   20 low 15 apples 0 | melee x7=9 omen ods4 x1=5 omen s2 x1=5 minion x1=0 onFire x1=0
+     WIN       48s (boss   34s) dealt   853 (24.5/s) taken   18 low 14 apples 0 | omen ods0 x1=6 melee x5=6 omen s2 x1=5 minion x1=0
+== T2 Eclipse Regent OVERCLOCK / AVERAGE: 1 of 1 won
+     WIN       67s (boss   45s) dealt   994 (22.0/s) taken   42 low 12 apples 0 | melee x10=14 omen s0 x1=8 omen ods2 x1=6 omen s2 x1=6 omen ods1 x1=5 minion x2=1 onFire x2=1
+== T2 Eclipse Regent OVERCLOCK / GOOD: 1 of 1 won
+     WIN       69s (boss   51s) dealt   998 (19.2/s) taken   16 low 12 apples 0 | omen ods0 x1=8 melee x4=5 minion x4=2 onFire x1=0
+== T2 Star Cartographer / AVERAGE: 2 of 2 won
+     WIN       51s (boss   40s) dealt   844 (20.7/s) taken   23 low  9 apples 1 | omen ods2 x1=11 melee x7=7 omen s2 x1=5
+     WIN       59s (boss   42s) dealt   844 (20.1/s) taken   21 low  9 apples 1 | omen ods2 x1=11 melee x7=6 omen s2 x1=5
+== T2 Star Cartographer / GOOD: 2 of 2 won
+     WIN       57s (boss   44s) dealt   838 (19.0/s) taken   16 low 15 apples 0 | melee x7=8 omen s3 x1=5 omen ods4 x1=4
+     WIN       48s (boss   36s) dealt   835 (22.8/s) taken   12 low 16 apples 0 | melee x7=8 omen ods4 x1=4
+== T2 Star Cartographer OVERCLOCK / AVERAGE: 1 of 1 won
+     WIN       68s (boss   51s) dealt   980 (18.9/s) taken   31 low 14 apples 0 | melee x6=8 omen ods2 x1=6 omen ods3 x1=6 omen s2 x1=6 omen s3 x1=6 minion x1=0
+== T2 Star Cartographer OVERCLOCK / GOOD: 1 of 1 won
+     WIN       64s (boss   52s) dealt   964 (18.3/s) taken   14 low 14 apples 0 | melee x6=8 omen s3 x1=6 minion x1=0
+== T2 Tide Marshal / AVERAGE: 2 of 2 won
+     WIN       76s (boss   60s) dealt   720 (12.0/s) taken   41 low 13 apples 0 | melee x9=11 omen ods4 x2=11 omen ods3 x1=6 omen ods0 x1=4 omen ods1 x1=4 omen s2 x1=3 minion x3=1
+     WIN       64s (boss   42s) dealt   708 (16.7/s) taken   31 low 14 apples 0 | melee x10=11 omen ods3 x1=6 omen ods4 x1=5 minion x8=4 omen s1 x1=4 onFire x1=0
+== T2 Tide Marshal / GOOD: 2 of 2 won
+     WIN       69s (boss   51s) dealt   705 (13.6/s) taken   27 low 14 apples 0 | melee x7=8 omen ods3 x1=6 omen s3 x1=6 omen ods0 x1=4 minion x5=2
+     WIN       74s (boss   53s) dealt   713 (13.2/s) taken   35 low 14 apples 0 | melee x12=15 omen ods3 x1=6 omen s3 x1=6 omen ods2 x1=3 omen s2 x1=3 minion x4=2
+== T2 Tide Marshal OVERCLOCK / AVERAGE: 1 of 1 won
+     WIN       83s (boss   63s) dealt   886 (14.0/s) taken   63 low 11 apples 0 | melee x11=16 omen s1 x2=9 minion x14=8 omen ods2 x1=8 omen ods3 x1=7 omen s3 x1=7 omen s0 x1=5
+== T2 Tide Marshal OVERCLOCK / GOOD: 1 of 1 won
+     WIN       63s (boss   48s) dealt   883 (18.1/s) taken   35 low 13 apples 0 | omen ods3 x2=12 melee x7=10 omen s3 x1=7 omen ods1 x1=4 minion x1=1
+== T3 Grand Horologist / AVERAGE: 2 of 2 won
+     WIN       91s (boss   72s) dealt   996 (13.8/s) taken   68 low  8 apples 2 | omen ods4 x3=18 omen ods2 x2=14 omen s3 x2=12 omen ods1 x1=8 minion x16=6 melee x10=6 omen ods5 x1=3
+     WIN       93s (boss   73s) dealt   991 (13.4/s) taken   75 low  1 apples 1 | omen ods4 x9=46 melee x18=10 omen ods2 x1=7 omen ods3 x1=6 omen s4 x1=4 minion x5=1
+== T3 Grand Horologist / GOOD: 2 of 2 won
+     WIN       82s (boss   65s) dealt   999 (15.2/s) taken   14 low 16 apples 0 | melee x13=7 omen s4 x2=6 minion x4=1
+     WIN       83s (boss   61s) dealt   998 (16.2/s) taken   12 low 16 apples 0 | minion x14=4 omen ods4 x1=4 melee x10=3
+== T3 Grand Horologist OVERCLOCK / AVERAGE: 1 of 1 won
+     WIN      115s (boss   92s) dealt   995 (10.8/s) taken   71 low  7 apples 1 | omen ods1 x2=14 omen ods4 x2=9 omen s2 x2=9 melee x14=9 omen s4 x1=8 omen s5 x1=8 omen ods0 x1=8
+== T3 Grand Horologist OVERCLOCK / GOOD: 1 of 1 won
+     WIN      109s (boss   87s) dealt   995 (11.4/s) taken   33 low 12 apples 0 | omen s4 x2=9 omen ods4 x1=8 omen ods1 x1=7 melee x11=6 minion x6=2
+== T3 Tempest Engine / AVERAGE: 2 of 2 won
+     WIN       76s (boss   54s) dealt  1000 (18.4/s) taken   32 low 13 apples 0 | minion x21=8 omen ods4 x1=7 omen s2 x1=5 omen ods1 x1=4 melee x8=3 omen ods0 x1=3 omen s1 x1=3
+     WIN       93s (boss   69s) dealt   996 (14.3/s) taken   52 low 11 apples 0 | omen ods1 x3=11 omen ods2 x1=8 melee x12=7 omen ods4 x1=7 omen ods3 x1=5 omen s2 x1=5 omen ods0 x1=3
+== T3 Tempest Engine / GOOD: 2 of 2 won
+     WIN       86s (boss   66s) dealt   997 (15.1/s) taken   23 low 15 apples 0 | melee x9=7 omen ods2 x1=5 omen s1 x2=4 minion x7=4 omen ods0 x1=3 omen s0 x1=0
+     WIN       86s (boss   61s) dealt   993 (16.1/s) taken   29 low 12 apples 0 | omen ods2 x1=8 omen ods1 x2=7 omen s2 x1=4 minion x11=4 melee x8=3 omen ods0 x1=3 omen s0 x1=0
+== T3 Tempest Engine OVERCLOCK / AVERAGE: 1 of 1 won
+     WIN      124s (boss   96s) dealt   996 (10.3/s) taken   56 low 10 apples 0 | omen ods2 x2=15 omen s2 x2=15 minion x28=10 omen ods0 x2=8 omen s1 x1=4 melee x7=4 omen s0 x1=0
+== T3 Tempest Engine OVERCLOCK / GOOD: 1 of 1 won
+     WIN      108s (boss   83s) dealt   996 (11.9/s) taken   41 low 10 apples 0 | omen ods2 x2=19 minion x20=7 omen s2 x1=5 omen ods0 x1=4 omen s0 x2=4 melee x5=2
+CTC BOT OK
+[22:08:34] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/ctccore:creative
+[22:08:34] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/ctccore:creative
+[22:08:34] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:venus
+[22:08:34] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:venus
+[22:08:34] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[22:08:34] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[22:08:34] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:mercury
+[22:08:34] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:mercury
+[22:08:34] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:mercury_orbit
+[22:08:34] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:mercury_orbit
+[22:08:34] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:moon
+[22:08:34] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:moon
+[22:08:34] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:earth_orbit
+[22:08:34] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:earth_orbit
+[22:08:34] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:venus_orbit
+[22:08:34] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:venus_orbit
+[22:08:34] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/ctccore:sky
+[22:08:34] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/ctccore:sky
+[22:08:34] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:mars
+[22:08:34] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:mars
+[22:08:34] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:mars_orbit
+[22:08:34] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:mars_orbit
+[22:08:34] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[22:08:34] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[22:08:34] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (creative): All chunks are saved
+[22:08:34] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus): All chunks are saved
+[22:08:34] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[22:08:34] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury): All chunks are saved
+[22:08:34] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury_orbit): All chunks are saved
+[22:08:34] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (moon): All chunks are saved
+[22:08:34] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (earth_orbit): All chunks are saved
+[22:08:34] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus_orbit): All chunks are saved
+[22:08:34] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (sky): All chunks are saved
+[22:08:34] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars): All chunks are saved
+[22:08:34] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars_orbit): All chunks are saved
+[22:08:34] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798149784328.json
 
-BUILD SUCCESSFUL in 2m 23s
+BUILD SUCCESSFUL in 5m 34s
 7 actionable tasks: 7 executed
 STACK
