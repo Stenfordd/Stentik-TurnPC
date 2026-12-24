@@ -449,7 +449,7 @@ public final class BalanceBot {
             try {
                 run(e.getServer().overworld());
             } catch (Throwable t) {
-                LOG.error("CTC BOT FAILED", t);
+                LOG.error("CTC BOT FAILED {}", java.util.Arrays.toString(java.util.Arrays.copyOf(t.getStackTrace(), 12)), t);
                 e.getServer().halt(false);
             }
         });
@@ -464,7 +464,7 @@ public final class BalanceBot {
         if (++tick == 40) {
             l.getServer().getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, l.getServer());
             l.getServer().getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_KEEPINVENTORY).set(true, l.getServer());
-            l.getServer().setDifficulty(net.minecraft.world.Difficulty.HARD, true);
+            l.getServer().setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
             l.setDayTime(18000);
             for (int i = 0; i < 10; i++) BOTS.add(new Bot(join(l, "Bot" + i), 77 + i));
             for (Bot b : BOTS) b.idle = true;
@@ -620,6 +620,7 @@ public final class BalanceBot {
                 if (i == 5) big = lost;
                 else small += lost;
                 if (e.isAlive()) alive++;
+                else if (e.getRemovalReason() != null) LOG.info("combo {}: {} {} at {}", d, i, e.getRemovalReason(), e.position());
             }
             LOG.info("combo {}: {} on five mobs, {} on the boss, player 10 -> {} health, moved {}, {} alive", d, (int) small, (int) big, (int) p.getHealth(), String.format(Locale.ROOT, "%.1f", p.position().distanceTo(at)), alive);
             for (LivingEntity e : foes) e.discard();
