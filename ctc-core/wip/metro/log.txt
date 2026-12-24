@@ -9,32 +9,49 @@ geckolib-neoforge-1.21.1-4.9.3.jar
 punchy-moves-1.1-neoforge-1.21.1.jar
 railways.jar
 resourcefullib-neoforge-1.21-3.0.12.jar
-/home/runner/work/Stentik-TurnPC/Stentik-TurnPC/ctc-core/src/main/java/dev/stentik/ctccore/client/ClientSelfTest.java:336: error: cannot find symbol
-        Vec3 mid = Vec3.atBottomCenterOf(o);
-        ^
-  symbol:   class Vec3
---
-/home/runner/work/Stentik-TurnPC/Stentik-TurnPC/ctc-core/src/main/java/dev/stentik/ctccore/client/ClientSelfTest.java:336: error: cannot find symbol
-        Vec3 mid = Vec3.atBottomCenterOf(o);
-                   ^
-  symbol:   variable Vec3
---
-/home/runner/work/Stentik-TurnPC/Stentik-TurnPC/ctc-core/src/main/java/dev/stentik/ctccore/client/ClientSelfTest.java:370: error: cannot find symbol
-        Vec3 from = mid;
-        ^
-  symbol:   class Vec3
-> Task :compileJava FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798126231597.json
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+[15:37:37] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
+java.lang.IllegalStateException: Failed to open OpenAL device
+[15:37:41] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.TitleScreen
+[15:38:14] [Render thread/INFO] [ctccore/clienttest/]: clienttest metro_1_tunnel at BlockPos{x=6, y=-49, z=6} in minecraft:overworld
+[15:38:27] [Render thread/INFO] [ctccore/clienttest/]: clienttest duo_0 at BlockPos{x=200, y=-60, z=520} in minecraft:overworld
+[15:38:29] [Render thread/INFO] [ctccore/clienttest/]: clienttest duo_01 at BlockPos{x=200, y=-60, z=520} in minecraft:overworld
+[15:38:34] [Render thread/INFO] [ctccore/clienttest/]: clienttest duo_02 at BlockPos{x=200, y=-60, z=520} in minecraft:overworld
+[15:38:37] [Render thread/INFO] [ctccore/clienttest/]: clienttest duo_03 at BlockPos{x=200, y=-60, z=520} in minecraft:overworld
+[15:38:38] [Render thread/INFO] [ctccore/clienttest/]: clienttest duo_04 at BlockPos{x=200, y=-60, z=520} in minecraft:overworld
+[15:38:42] [Render thread/INFO] [ctccore/clienttest/]: clienttest duo_05 at BlockPos{x=200, y=-60, z=520} in minecraft:overworld
+[15:38:44] [Render thread/INFO] [ctccore/clienttest/]: clienttest duo_06 at BlockPos{x=200, y=-60, z=520} in minecraft:overworld
+[15:38:49] [Render thread/INFO] [ctccore/clienttest/]: clienttest duo_07 at BlockPos{x=200, y=-60, z=520} in minecraft:overworld
+[15:38:52] [Render thread/INFO] [ctccore/clienttest/]: clienttest duo_08 at BlockPos{x=200, y=-60, z=520} in minecraft:overworld
+[15:38:57] [Render thread/INFO] [ctccore/clienttest/]: clienttest duo_09 at BlockPos{x=200, y=-60, z=520} in minecraft:overworld
+[15:38:58] [Render thread/INFO] [ctccore/clienttest/]: clienttest duo_10 at BlockPos{x=200, y=-60, z=520} in minecraft:overworld
+[15:38:58] [Render thread/INFO] [ctccore/clienttest/]: CTC CLIENT OK (12 pictures)
+[15:39:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/minecraft:overworld
+[15:39:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/ctccore:creative
+[15:39:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/ctccore:sky
+[15:39:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/minecraft:the_end
+[15:39:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/minecraft:the_nether
+[15:39:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (metro): All chunks are saved
+[15:39:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (creative): All chunks are saved
+[15:39:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (sky): All chunks are saved
+[15:39:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[15:39:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[15:39:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798126460828.json
 
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':compileJava'.
-> Compilation failed; see the compiler error output for details.
-
-* Try:
-> Run with --info option to get more log output.
-> Run with --scan to get full insights.
-
-BUILD FAILED in 2m 9s
-2 actionable tasks: 2 executed
+BUILD SUCCESSFUL in 4m 44s
+7 actionable tasks: 7 executed
