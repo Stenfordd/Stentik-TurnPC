@@ -27,25 +27,79 @@ final class BoreSchematic {
     private BoreSchematic() {
     }
 
-    private static TunnelPlan.Copy metro;
-    private static boolean tried;
+    /** What the bore builds without any plan, id = -1 - index: the group's own metro. All of them have the same ends and fit behind each other. */
+    enum Piece {
+        TUNNEL("ctc_metro", "Tunnel"), STATION("metro_station", "Station"), CROSSING("metro_crossing", "Crossing"), EXIT("metro_exit", "Exit"), DEPOT("metro_depot", "Depot");
 
-    /** The piece the bore builds without any plan: the group's own metro tunnel, 13 x 8 and 17 long. Null when it cannot be built here. */
-    static TunnelPlan.Copy metro() {
-        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        if (server == null) return null;
-        if (!tried) {
-            tried = true;
-            ServerLevel l = server.overworld();
-            var t = l.getStructureManager().get(CtcCore.id("ctc_metro")).orElse(null);
-            if (t != null && read(l, t, ItemStack.EMPTY, BlockPos.ZERO, Direction.SOUTH, new BlockPos[2]) instanceof TunnelPlan.Copy c) metro = c;
+        final String file, title;
+        private TunnelPlan.Copy copy;
+        private boolean tried;
+
+        Piece(String file, String title) {
+            this.file = file;
+            this.title = title;
         }
-        return metro;
+
+        int id() {
+            return TunnelPlan.METRO - ordinal();
+        }
+    }
+
+    static Piece piece(int id) {
+        int i = TunnelPlan.METRO - id;
+        return i >= 0 && i < Piece.values().length ? Piece.values()[i] : null;
+    }
+
+    /** The blocks of a built-in piece. Null when it cannot be built here. */
+    static TunnelPlan.Copy built(int id) {
+        Piece p = piece(id);
+        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        if (p == null || server == null) return null;
+        if (!p.tried) {
+            p.tried = true;
+            ServerLevel l = server.overworld();
+            var t = l.getStructureManager().get(CtcCore.id(p.file)).orElse(null);
+            if (t != null && read(l, t, ItemStack.EMPTY, BlockPos.ZERO, Direction.SOUTH, new BlockPos[2]) instanceof TunnelPlan.Copy c) p.copy = hollow(c);
+        }
+        return p.copy;
+    }
+
+    static TunnelPlan.Copy metro() {
+        return built(TunnelPlan.METRO);
+    }
+
+    /** 3.4: the air that is not joined to the inside of the tunnel stays what it is: rock around the arch, not a pocket. */
+    static TunnelPlan.Copy hollow(TunnelPlan.Copy c) {
+        boolean[] in = new boolean[c.at.length];
+        java.util.ArrayDeque<int[]> todo = new java.util.ArrayDeque<>();
+        for (int u = c.h / 2 - 1; u < c.h; u++) if (c.cell(0, c.w / 2, u).state().isAir()) {
+            todo.add(new int[] { 0, c.w / 2, u });
+            in[(u * c.w) + c.w / 2] = true;
+            break;
+        }
+        int[][] ways = { { 1, 0, 0 }, { -1, 0, 0 }, { 0, 1, 0 }, { 0, -1, 0 }, { 0, 0, 1 }, { 0, 0, -1 } };
+        while (!todo.isEmpty()) {
+            int[] p = todo.poll();
+            for (int[] w : ways) {
+                int a = p[0] + w[0], r = p[1] + w[1], u = p[2] + w[2];
+                if (a < 0 || r < 0 || u < 0 || a >= c.len || r >= c.w || u >= c.h) continue;
+                int i = (a * c.h + u) * c.w + r;
+                if (in[i] || !c.cells.get(c.at[i]).state().isAir()) continue;
+                in[i] = true;
+                todo.add(new int[] { a, r, u });
+            }
+        }
+        int keep = c.cells.size();
+        c.cells.add(new TunnelPlan.Cell(TunnelPlan.KEEP, null, java.util.List.of()));
+        for (int i = 0; i < c.at.length; i++) if (!in[i] && c.cells.get(c.at[i]).state().isAir()) c.at[i] = keep;
+        return c;
     }
 
     static void forget(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
-        metro = null;
-        tried = false;
+        for (Piece p : Piece.values()) {
+            p.copy = null;
+            p.tried = false;
+        }
     }
 
     static void click(PlayerInteractEvent.RightClickBlock event) {
@@ -128,6 +182,34 @@ final class BoreSchematic {
         if (!be.data().at().equals(o.offset(-5, 0, 19))) return "moved to " + be.data();
         be.mode();
         if (!be.once || be.limit != 17) return "Schematic Mode: " + be.once + " " + be.limit;
+        // the pieces behind each other: a station, then more tunnel by itself
+        int[][] sizes = { { 13, 8, 17 }, { 25, 12, 35 }, { 31, 13, 31 }, { 21, 32, 41 }, { 31, 11, 45 } };
+        for (Piece k : Piece.values()) {
+            var x = built(k.id());
+            int[] z = sizes[k.ordinal()];
+            if (x == null || x.w != z[0] || x.h != z[1] || x.len != z[2]) return k + ": " + (x == null ? "missing" : x.w + " " + x.h + " " + x.len);
+        }
+        TunnelPlan.Copy ring = new TunnelPlan.Copy();   // the metro's own walls are of mods the test server does not have
+        ring.w = ring.h = 7;
+        ring.len = 2;
+        ring.cells.add(new TunnelPlan.Cell(net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), null, java.util.List.of()));
+        ring.cells.add(new TunnelPlan.Cell(stone, null, java.util.List.of()));
+        ring.at = new int[7 * 7 * 2];
+        for (int i = 0; i < ring.at.length; i++) ring.at[i] = Math.max(Math.abs(i % 7 - 3), Math.abs(i / 7 % 7 - 3)) == 2 ? 1 : 0;
+        ring.at[3] = 1;   // something under the middle, the search starts above it
+        hollow(ring);
+        if (ring.cell(0, 0, 0).state() != TunnelPlan.KEEP || !ring.cell(1, 3, 3).state().isAir()) return "hollow: " + ring.cell(0, 0, 0).state() + " outside, " + ring.cell(1, 3, 3).state() + " inside";
+        be.piece(Piece.STATION.id());
+        if (!be.once || be.limit != 35 || !be.data().at().equals(o.offset(-11, 0, 19))) return "station: " + be.once + " " + be.limit + " " + be.data();
+        be.then(Piece.TUNNEL.id());
+        be.then(Piece.TUNNEL.id());
+        be.then(Piece.EXIT.id());
+        if (!be.route().equals("Tunnel 128, Exit")) return "route: " + be.route();
+        be.running = true;
+        be.done = 34;
+        be.next(l, be.data());
+        if (!be.running || be.once || be.limit != 128 || be.done != 0 || !be.data().at().equals(o.offset(-5, 0, 19 - 35)) || !be.route().equals("Exit")) return "after the station: " + be.limit + " " + be.data() + " " + be.route();
+        be.stop(null);
         l.removeBlock(o.offset(0, 0, 20), false);
         return null;
     }

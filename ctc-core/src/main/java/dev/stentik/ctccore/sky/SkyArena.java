@@ -65,7 +65,7 @@ public final class SkyArena {
     private static final String[] NAMES = {"Steam Foreman", "Gale Captain", "Gear Warden"};
     private static final String[] KEYS = {"steam_foreman", "gale_captain", "gear_warden"};
     private static final String[] MINION = {"Boiler Stoker", "Sail Skirmisher", "Cog Crawler"};
-    private static final double[] HP = {280, 220, 250}, ARMOR = {10, 6, 8}, DMG = {9, 8, 9};
+    private static final double[] HP = {480, 440, 460}, ARMOR = {10, 6, 8}, DMG = {9, 8, 9};
 
     private static final Fight[] FIGHTS = new Fight[3];
 
@@ -258,7 +258,7 @@ public final class SkyArena {
         m.setPersistenceRequired();
         m.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(f.arena == DOCK ? Items.IRON_AXE : Items.IRON_SWORD));
         m.setDropChance(EquipmentSlot.MAINHAND, 0);
-        double hp = HP[f.arena] * (f.overclock ? 1.25 : 1);
+        double hp = Math.min(1000, HP[f.arena] * (f.overclock ? 1.25 : 1) * (1 + 0.4 * Math.max(0, players(level, f).size() - 1)));   // 3.4: more for more players
         set(m, Attributes.MAX_HEALTH, hp);
         set(m, Attributes.ARMOR, ARMOR[f.arena]);
         set(m, Attributes.ATTACK_DAMAGE, DMG[f.arena] * f.scale());
@@ -458,7 +458,7 @@ public final class SkyArena {
         sound(level, b.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), 1f, 0.8f);
         for (ServerPlayer p : ps)
             if (p.distanceToSqr(c) <= r * r) {
-                p.hurt(b.damageSources().mobAttack(b), (float) dmg);
+                dev.stentik.ctccore.Omen.strike(b, p, (float) dmg);
                 Vec3 away = p.position().subtract(c).normalize();
                 p.setDeltaMovement(away.x * 0.9, 0.6, away.z * 0.9);
                 p.hurtMarked = true;
@@ -502,7 +502,7 @@ public final class SkyArena {
             for (ServerPlayer p : ps)
                 if (p.distanceToSqr(b) < 3.2 && !f.hitByLunge.contains(p.getUUID())) {
                     f.hitByLunge.add(p.getUUID());
-                    p.hurt(b.damageSources().mobAttack(b), (float) ((od ? 10 : 8) * f.scale()));
+                    dev.stentik.ctccore.Omen.strike(b, p, (float) ((od ? 10 : 8) * f.scale()));
                 }
             level.sendParticles(ParticleTypes.SWEEP_ATTACK, b.getX(), b.getY() + 1, b.getZ(), 1, 0, 0, 0, 0);
             if (now >= f.lungeUntil) f.lungeUntil = 0;
@@ -544,7 +544,7 @@ public final class SkyArena {
             sound(level, BlockPos.containing(at), SoundEvents.WIND_CHARGE_BURST.value(), 1.2f, 1f);
             for (ServerPlayer p : ps)
                 if (p.distanceToSqr(at) <= 6.25) {
-                    p.hurt(b.damageSources().mobAttack(b), (float) (7 * f.scale()));
+                    dev.stentik.ctccore.Omen.strike(b, p, (float) (7 * f.scale()));
                     Vec3 away = p.position().subtract(at).normalize();
                     p.setDeltaMovement(away.x * 1.1, 0.7, away.z * 1.1);
                     p.hurtMarked = true;
@@ -598,7 +598,7 @@ public final class SkyArena {
                 for (int i = 0; i < (od ? 3 : 2) && next != null; i++) {
                     hit.add(next);
                     line(level, from, next.position().add(0, 1, 0));
-                    next.hurt(b.damageSources().mobAttack(b), (float) (8 * f.scale()));
+                    dev.stentik.ctccore.Omen.strike(b, next, (float) (8 * f.scale()));
                     from = next.position().add(0, 1, 0);
                     ServerPlayer best = null;
                     double bd = 64;

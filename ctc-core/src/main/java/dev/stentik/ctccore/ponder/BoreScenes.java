@@ -129,6 +129,10 @@ public class BoreScenes {
                 .pointAt(util.vector().centerOf(2, 2, 1)).placeNearTarget().attachKeyFrame();
         scene.idle(90);
 
+        scene.overlay().showText(80)
+                .text("Without a plan it builds the CtC metro, right in front of it. For any other tunnel it needs a Tunnel Plan")
+                .pointAt(util.vector().centerOf(bore)).placeNearTarget().attachKeyFrame();
+        scene.idle(90);
         scene.overlay().showControls(util.vector().centerOf(1, 1, Z), Pointing.DOWN, 40).rightClick().withItem(VoidsteelScenes.stack("ctccore:tunnel_plan"));
         scene.idle(45);
         scene.overlay().showControls(util.vector().centerOf(4, 4, Z + W - 1), Pointing.DOWN, 60).rightClick().withItem(VoidsteelScenes.stack("ctccore:tunnel_plan"));
@@ -139,7 +143,7 @@ public class BoreScenes {
         scene.idle(110);
         scene.overlay().showControls(util.vector().topOf(2, 1, 1), Pointing.DOWN, 50).rightClick().withItem(VoidsteelScenes.stack("ctccore:tunnel_plan"));
         scene.overlay().showText(80)
-                .text("Put the plan into the bore, then right-click it with an empty hand and press Start")
+                .text("Put the plan into the bore, then right-click it with an empty hand: set the length, look at the preview, press Start")
                 .pointAt(util.vector().centerOf(bore)).placeNearTarget().attachKeyFrame();
         scene.idle(90);
 
@@ -177,7 +181,7 @@ public class BoreScenes {
         scene.overlay().showControls(util.vector().topOf(2, 1, 1), Pointing.DOWN, 80).rightClick().whileSneaking().withItem(VoidsteelScenes.stack("create:schematic"));
         scene.overlay().showText(110)
                 .colored(PonderPalette.BLUE)
-                .text("It can also build any Create schematic: place it like for the Schematicannon, then sneak + right-click the bore with it")
+                .text("It can also build any Create schematic: place it like for the Schematicannon, then sneak + right-click the bore with it. It is built once, as a whole")
                 .pointAt(util.vector().centerOf(bore)).placeNearTarget().attachKeyFrame();
         scene.idle(120);
         scene.markAsFinished();

@@ -20,7 +20,11 @@ public class BoreScreen extends Screen {
     private int x, y, age;
     private EditBox number;
     private boolean filling;
-    private SteamButton go, shorter, longer, mode, ghost;
+    private SteamButton go, shorter, longer, mode, ghost, before, after, clear;
+    /** 3.4: the built-in pieces, id = -1 - index (BoreSchematic.Piece). */
+    private static final String[] PIECES = { "Tunnel", "Station", "Crossing", "Exit", "Depot" };
+    private static final String[] TIPS = { "Plain tunnel, every click 64 blocks more", "Two platforms, 35 blocks long", "A round hall, ways out on all four sides", "Stairs to the surface, 27 blocks up on the left", "A hall with two side tracks and a workshop" };
+    private final List<SteamButton> then = new ArrayList<>();
     private final List<SteamButton> move = new ArrayList<>();
 
     private BoreScreen(TunnelBore.View v) {
@@ -69,7 +73,7 @@ public class BoreScreen extends Screen {
         go = addRenderableWidget(new SteamButton(x + W - 70, y + 20, 60, 20, Component.empty(), b -> send(TunnelBore.Act.START, ItemStack.EMPTY)));
         shorter = addRenderableWidget(new SteamButton(x + W - 70, y + 44, 18, 16, Component.literal("-"), b -> length(-step())));
         longer = addRenderableWidget(new SteamButton(x + W - 28, y + 44, 18, 16, Component.literal("+"), b -> length(step())));
-        number = addRenderableWidget(new EditBox(font, x + W - 51, y + 45, 22, 14, Component.literal("Length")));
+        number = addRenderableWidget(new EditBox(font, x + W - 49, y + 48, 22, 10, Component.literal("Length")));
         number.setMaxLength(4);
         number.setBordered(false);
         number.setTextColor(0xFFD27A);
@@ -78,8 +82,16 @@ public class BoreScreen extends Screen {
             if (!filling && !t.isEmpty()) send(TunnelBore.Act.LENGTH, ItemStack.EMPTY, Integer.parseInt(t));
         });
         int px = x + W + 4;
-        mode = addRenderableWidget(new SteamButton(px + 6, y + 118, SIDE - 12, 18, Component.empty(), b -> send(TunnelBore.Act.MODE, ItemStack.EMPTY)));
-        ghost = addRenderableWidget(new SteamButton(px + 6, y + 140, SIDE - 12, 18, Component.empty(), b -> {
+        before = addRenderableWidget(new SteamButton(px + 6, y + 3, 16, 14, Component.literal("<"), b -> piece(-1)));
+        after = addRenderableWidget(new SteamButton(px + SIDE - 22, y + 3, 16, 14, Component.literal(">"), b -> piece(1)));
+        then.clear();
+        for (int i = 0; i < PIECES.length; i++) {
+            int id = i + 1;
+            then.add(addRenderableWidget(new SteamButton(px + 6 + i * 18, y + 201, 17, 14, Component.literal(PIECES[i].substring(0, 1)), b -> send(TunnelBore.Act.THEN, ItemStack.EMPTY, id))));
+        }
+        clear = addRenderableWidget(new SteamButton(px + SIDE - 22, y + 201, 16, 14, Component.literal("x"), b -> send(TunnelBore.Act.CLEAR, ItemStack.EMPTY)));
+        mode = addRenderableWidget(new SteamButton(px + 6, y + 112, SIDE - 12, 18, Component.empty(), b -> send(TunnelBore.Act.MODE, ItemStack.EMPTY)));
+        ghost = addRenderableWidget(new SteamButton(px + 6, y + 132, SIDE - 12, 18, Component.empty(), b -> {
             BoreGhost.show(v.pos(), BoreGhost.shown(v.pos()) ? null : spot());
             label();
         }));
@@ -88,13 +100,23 @@ public class BoreScreen extends Screen {
         int[] acts = { TunnelBore.Act.LEFT, TunnelBore.Act.RIGHT, TunnelBore.Act.UP, TunnelBore.Act.DOWN };
         for (int i = 0; i < 4; i++) {
             int act = acts[i];
-            move.add(addRenderableWidget(new SteamButton(px + 6 + i * 27, y + 174, 25, 16, Component.literal(names[i]), b -> send(act, ItemStack.EMPTY))));
+            move.add(addRenderableWidget(new SteamButton(px + 6 + i * 27, y + 164, 25, 14, Component.literal(names[i]), b -> send(act, ItemStack.EMPTY))));
         }
         label();
     }
 
+    /** The piece before or after this one. */
+    private void piece(int by) {
+        if (v.id() < 0) send(TunnelBore.Act.PIECE, ItemStack.EMPTY, Math.floorMod(-v.id() - 1 + by, PIECES.length) + 1);
+    }
+
     private void label() {
         if (go == null) return;
+        boolean ours = v.id() < 0;
+        before.visible = after.visible = clear.visible = ours;
+        before.active = after.active = !v.running();
+        clear.active = !v.route().isEmpty();
+        for (SteamButton b : then) b.visible = ours;
         go.setMessage(Component.literal(v.running() ? "Stop" : "Start"));
         mode.setMessage(Component.literal(v.once() ? "Schematic Mode" : "Tunnel Mode"));
         mode.active = !v.running();
@@ -106,7 +128,7 @@ public class BoreScreen extends Screen {
         }
         ghost.setMessage(Component.literal(BoreGhost.shown(v.pos()) ? "Hide in the world" : "Show in the world"));
         ghost.active = v.id() != 0;
-        for (SteamButton b : move) b.active = !v.running() && v.done() == 0 && v.id() != 0;
+        for (SteamButton b : move) b.active = !v.running() && v.done() == 0 && v.offset() == 0 && v.id() != 0;
     }
 
     @Override
@@ -125,8 +147,8 @@ public class BoreScreen extends Screen {
         super.renderBackground(g, mx, my, partial);
         CtcUi.panel(g, x, y, W, H);
         int px = x + W + 4;
-        CtcUi.panel(g, px, y, SIDE, 212);
-        CtcUi.inset(g, px + 6, y + 16, SIDE - 12, 98);
+        CtcUi.panel(g, px, y, SIDE, H);
+        CtcUi.inset(g, px + 6, y + 19, SIDE - 12, 90);
         CtcUi.inset(g, x + 6, y + 5, W - 12, 12);
         CtcUi.inset(g, x + 8, y + 64, W - 16, 24);
         for (int i = 0; i < 18; i++) CtcUi.inset(g, x + 8 + i % 6 * 19, y + 101 + i / 6 * 19, 18, 18);
@@ -141,11 +163,15 @@ public class BoreScreen extends Screen {
         String speed = v.ticks() == 0 ? "No rotation" : "1 block every " + (v.ticks() >= 100 ? v.ticks() / 20 : Math.round(v.ticks() / 2f) / 10f) + " s";
         g.drawString(font, speed, x + 10, y + 33, v.ticks() == 0 ? 0xFFFF9A6A : 0xFFB8AFA6, false);
         int px = x + W + 4;
-        g.drawCenteredString(font, v.once() ? "Built once" : "Next piece", px + SIDE / 2, y + 5, 0xFFC9A860);
+        g.drawCenteredString(font, v.id() < 0 ? PIECES[Math.min(PIECES.length, -v.id()) - 1] : v.once() ? "Built once" : "Next piece", px + SIDE / 2, y + 6, 0xFFFFD27A);
         if (v.id() == 0) g.drawCenteredString(font, "No plan", px + SIDE / 2, y + 60, 0xFF8C837B);
-        else if (!BoreGhost.draw(g, v.id(), px + 7, y + 17, SIDE - 14, 96, age + partial)) g.drawCenteredString(font, "Loading...", px + SIDE / 2, y + 60, 0xFF8C837B);
-        g.drawString(font, v.done() == 0 ? "Move the start:" : "Start is fixed now", px + 7, y + 163, 0xFF8C837B, false);
-        g.drawString(font, v.once() ? "Builds it whole" : "Repeats the piece", px + 7, y + 196, 0xFF8C837B, false);
+        else if (!BoreGhost.draw(g, v.id(), px + 7, y + 20, SIDE - 14, 88, age + partial)) g.drawCenteredString(font, "Loading...", px + SIDE / 2, y + 60, 0xFF8C837B);
+        g.drawString(font, v.done() == 0 && v.offset() == 0 ? "Move the start:" : v.offset() > 0 ? "Line so far: " + (v.offset() + v.done()) : "Start is fixed now", px + 7, y + 154, 0xFF8C837B, false);
+        if (v.id() < 0) {
+            String next = "Then: " + (v.route().isEmpty() ? "nothing yet" : v.route());
+            var rows = font.split(Component.literal(next), SIDE - 14);
+            for (int i = 0; i < Math.min(2, rows.size()); i++) g.drawString(font, rows.get(i), px + 7, y + 181 + i * 9, v.route().isEmpty() ? 0xFF8C837B : 0xFFF2F0E6, false);
+        } else g.drawString(font, v.once() ? "Builds it whole" : "Repeats the piece", px + 7, y + 186, 0xFF8C837B, false);
         g.drawString(font, (v.once() ? "Built: " : "Tunnel: ") + v.done() + " of", x + 10, y + 48, 0xFFF2F0E6, false);
         if (v.once()) g.drawCenteredString(font, v.limit() + " (all)", x + W - 40, y + 48, 0xFFFFD27A);
         CtcUi.bar(g, x + 84, y + 48, 86, 8, Math.min(1, v.done() / (float) Math.max(1, v.limit())), 0xFFE0A040);
@@ -181,6 +207,12 @@ public class BoreScreen extends Screen {
         if (tip == null && !v.once() && mx >= x + W - 72 && mx < x + W - 8 && my >= y + 44 && my < y + 60)
             tip = List.of(Component.literal("How long the tunnel gets, 1 to 2048 blocks"), Component.literal("Type it, or - and +: 1, with Shift 16, with Ctrl 128").withStyle(ChatFormatting.GRAY),
                     Component.literal("It may end in the middle of a piece").withStyle(ChatFormatting.DARK_GRAY));
+        if (v.id() < 0) {
+            for (int i = 0; i < PIECES.length; i++) if (mx >= px + 6 + i * 18 && mx < px + 23 + i * 18 && my >= y + 201 && my < y + 215)
+                tip = List.of(Component.literal("Then: " + PIECES[i]), Component.literal(TIPS[i]).withStyle(ChatFormatting.GRAY), Component.literal("The bore goes on with it by itself").withStyle(ChatFormatting.DARK_GRAY));
+            if (mx >= px + 22 && mx < px + SIDE - 22 && my >= y + 3 && my < y + 17) tip = List.of(Component.literal(PIECES[-v.id() - 1]), Component.literal(TIPS[-v.id() - 1]).withStyle(ChatFormatting.GRAY));
+            if (!v.route().isEmpty() && mx >= px + 6 && mx < px + SIDE - 6 && my >= y + 180 && my < y + 200) tip = List.of(Component.literal("After this piece:"), Component.literal(v.route()).withStyle(ChatFormatting.GRAY));
+        }
         if (tip != null) g.renderComponentTooltip(font, tip, mx, my);
     }
 

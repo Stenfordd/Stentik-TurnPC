@@ -151,7 +151,7 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
 
     /** The items a block costs, empty for air, null when it cannot be built. */
     static List<ItemStack> cost(BlockState s, BlockEntity be) {
-        if (s.isAir()) return List.of();
+        if (s.isAir() || s == TunnelPlan.KEEP) return List.of();
         ItemRequirement r = ItemRequirement.of(s, be);
         if (r.isInvalid()) return null;
         List<ItemStack> out = new ArrayList<>();
@@ -169,7 +169,7 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
         float part;
         int dug;
         boolean paid;
-        String status = "No plan: it builds the CtC metro. Add storage and rotation, then press Start.";
+        String status = "No plan: it builds the CtC metro, choose a piece. Add storage and rotation, then press Start.";
         boolean bad;
         final Map<Item, Boolean> voids = new java.util.LinkedHashMap<>();   // true = keep one stack
         /** Dug items that did not fit yet. */
@@ -199,20 +199,74 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
         /** Without a plan: how far the start is moved to the right and up. */
         int side, up;
 
+        /** 3.4, without a plan: which built-in piece is next, how much of the line stands already, and what comes after it {piece, length}. */
+        int piece = TunnelPlan.METRO, offset;
+        final List<int[]> then = new ArrayList<>();
+        static final int ROUTE = 12;
+
+        boolean builtIn() {
+            TunnelPlan.Data d = plan.get(TunnelPlan.DATA.get());
+            return d == null || d.plan() == 0;
+        }
+
+        /** What is built becomes a part of the line, the next piece starts right behind it. */
+        private void behind() {
+            offset += done;
+            done = dug = 0;
+            part = 0;
+            paid = false;
+        }
+
+        private void take(int id, int length) {
+            TunnelPlan.Copy c = BoreSchematic.built(id);
+            if (c == null) return;
+            piece = id;
+            once = id != TunnelPlan.METRO;
+            limit = once ? c.len : length;
+            setChanged();
+        }
+
+        /** Another piece on the screen. */
+        void piece(int id) {
+            if (running || !builtIn() || BoreSchematic.piece(id) == null || id == piece && done < limit) return;
+            if (once && done > 0 && done < limit) {
+                say("Finish the " + BoreSchematic.piece(piece).title.toLowerCase(java.util.Locale.ROOT) + " first, half of it stands already.", true);
+                return;
+            }
+            behind();
+            take(id, 256);
+            say("Next: " + BoreSchematic.piece(id).title + ". Press Start.", false);
+        }
+
+        /** One more piece behind everything that is planned; tunnel in steps of 64 blocks. */
+        void then(int id) {
+            if (!builtIn() || BoreSchematic.piece(id) == null) return;
+            int[] last = then.isEmpty() ? null : then.get(then.size() - 1);
+            if (id == TunnelPlan.METRO && last != null && last[0] == id) last[1] = Math.min(MAX_TUNNEL, last[1] + 64);
+            else if (then.size() < ROUTE) then.add(new int[] { id, id == TunnelPlan.METRO ? 64 : 0 });
+            setChanged();
+        }
+
+        String route() {
+            StringBuilder b = new StringBuilder();
+            for (int[] x : then) b.append(b.isEmpty() ? "" : ", ").append(BoreSchematic.piece(x[0]).title).append(x[0] == TunnelPlan.METRO ? " " + x[1] : "");
+            return b.toString();
+        }
+
         /** The plan in the machine, or the built-in metro right in front of it. */
         TunnelPlan.Data data() {
             TunnelPlan.Data d = plan.get(TunnelPlan.DATA.get());
             if (d != null && d.plan() != 0) return d;
-            TunnelPlan.Copy c = level instanceof ServerLevel ? BoreSchematic.metro() : null;
+            TunnelPlan.Copy c = level instanceof ServerLevel ? BoreSchematic.built(piece) : null;
             if (c == null) return null;
             Direction dir = getBlockState().getValue(HORIZONTAL_FACING);
-            return new TunnelPlan.Data(TunnelPlan.METRO, level.dimension().location().toString(), worldPosition.relative(dir).relative(dir.getClockWise(), side - c.w / 2).above(up - 1),
+            return new TunnelPlan.Data(piece, level.dimension().location().toString(), worldPosition.relative(dir, 1 + offset).relative(dir.getClockWise(), side - c.w / 2).above(up - 1),
                     dir.get2DDataValue(), c.w, c.h, c.len);
         }
 
         /** Moves the start before anything is built. */
         void nudge(int right, int higher) {
-            if (running || done > 0 || part > 0) return;
+            if (running || done > 0 || part > 0 || offset > 0 && builtIn()) return;
             TunnelPlan.Data d = plan.get(TunnelPlan.DATA.get());
             if (d == null || d.plan() == 0) {
                 side = Math.max(-32, Math.min(32, side + right));
@@ -230,14 +284,16 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
         }
 
         void setPlan(ItemStack s) {
+            if (builtIn()) behind();
             plan = s;
+            piece = TunnelPlan.METRO;
             done = dug = 0;
             part = 0;
             paid = false;
             boolean was = once;
             once = false;
             if (was) limit = 256;
-            say(s.isEmpty() ? "No plan: it builds the CtC metro. Add storage and rotation, then press Start." : "Ready. Add storage and rotation, then press Start.", false);
+            say(s.isEmpty() ? "No plan: it builds the CtC metro, choose a piece. Add storage and rotation, then press Start." : "Ready. Add storage and rotation, then press Start.", false);
             setChanged();
         }
 
@@ -260,7 +316,15 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
             TunnelPlan.Data d = data();
             if (d == null || d.plan() == 0) return "Put a Tunnel Plan in first.";
             if (!d.dim().equals(level.dimension().location().toString())) return "This plan starts in another dimension.";
-            if (done == 0 && d.at().distSqr(worldPosition) > REACH * REACH) return "Too far away: the bore has to stand within " + REACH + " blocks of the start.";
+            if (builtIn() && done >= limit) {   // the same again, right behind it
+                if (!then.isEmpty()) {
+                    behind();
+                    int[] x = then.remove(0);
+                    take(x[0], x[1]);
+                } else if (once) behind();
+                d = data();
+            }
+            if (done == 0 && offset == 0 && d.at().distSqr(worldPosition) > REACH * REACH) return "Too far away: the bore has to stand within " + REACH + " blocks of the start.";
             if (TunnelPlan.Store.get((ServerLevel) level).plan(d.plan()) == null) return "This plan is lost, please copy the tunnel again.";
             if (once && done >= limit) return "The schematic is finished.";
             if (done >= limit) return "It has reached its length. Set a longer one to go on.";
@@ -333,7 +397,7 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
                 // quickly past what is finished already
                 boolean same = true;
                 for (int u = 0; u < c.h && same; u++) for (int r = 0; r < c.w && same; r++)
-                    same = l.getBlockState(TunnelPlan.cell(d.at(), dir, done, r, u)) == c.cell(done, r, u).state().rotate(turn);
+                    same = c.cell(done, r, u).state() == TunnelPlan.KEEP || l.getBlockState(TunnelPlan.cell(d.at(), dir, done, r, u)) == c.cell(done, r, u).state().rotate(turn);
                 if (same) {
                     next(l, d);
                     return null;
@@ -362,7 +426,7 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
                 BlockState s = l.getBlockState(p);
                 BlockState want = c.cell(done, dug % c.w, c.h - 1 - dug / c.w).state().rotate(turn);
                 dug++;
-                if (s.isAir() || s == want) continue;
+                if (s.isAir() || s == want || want == TunnelPlan.KEEP) continue;
                 chip = s;
                 for (ItemStack x : Block.getDrops(s, l, p, l.getBlockEntity(p), null, new ItemStack(Items.NETHERITE_PICKAXE))) {
                     ItemStack rest = store(x);
@@ -382,7 +446,7 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
                 TunnelPlan.Cell k = c.cell(done, r, u);
                 BlockPos p = TunnelPlan.cell(d.at(), dir, done, r, u);
                 BlockState want = k.state().rotate(turn);
-                if (want.isAir() || l.getBlockState(p) == want || want.isCollisionShapeFullBlock(l, p) == (pass == 1)) continue;
+                if (want.isAir() || want == TunnelPlan.KEEP || l.getBlockState(p) == want || want.isCollisionShapeFullBlock(l, p) == (pass == 1)) continue;
                 BlockHelper.placeSchematicBlock(l, want, p, k.cost().isEmpty() ? ItemStack.EMPTY : k.cost().get(0).copy(), k.nbt() == null ? null : k.nbt().copy());
             }
             l.playSound(null, mid, SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 1f, 0.7f);
@@ -390,17 +454,28 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
             return null;
         }
 
-        private void next(ServerLevel l, TunnelPlan.Data d) {
+        void next(ServerLevel l, TunnelPlan.Data d) {
             done++;
             paid = false;
             part = 0;
             dug = 0;
             setChanged();
+            if (done >= limit && builtIn() && !then.isEmpty()) {   // the next one on the list, without stopping
+                String was = BoreSchematic.piece(piece).title;
+                behind();
+                int[] x = then.remove(0);
+                take(x[0], x[1]);
+                say(was + " finished, now: " + BoreSchematic.piece(piece).title + ".", false);
+                if (head != null) head.discard();   // it has another size
+                head = null;
+                l.playSound(null, worldPosition, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.BLOCKS, 1f, 1.4f);
+                return;
+            }
             if (done >= limit) {
-                stop(once ? "Done: " + done + " of " + d.len() + " blocks of the schematic." : "Done: " + done + " blocks of tunnel.");
+                stop(once && builtIn() ? "The " + BoreSchematic.piece(piece).title.toLowerCase(java.util.Locale.ROOT) + " is finished. Choose what comes next." : once ? "Done: " + done + " of " + d.len() + " blocks of the schematic." : "Done: " + done + " blocks of tunnel.");
                 l.playSound(null, worldPosition, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.BLOCKS, 1f, 1f);
                 for (ServerPlayer p : l.players()) if (p.blockPosition().closerThan(TunnelPlan.cell(d.at(), d.facing(), done, 0, 0), 96) || p.blockPosition().closerThan(worldPosition, 64))
-                    p.sendSystemMessage(Component.literal("Tunnel Bore: " + (once ? "the schematic is built." : done + " blocks of tunnel are finished.")).withStyle(ChatFormatting.GOLD));
+                    p.sendSystemMessage(Component.literal("Tunnel Bore: " + (once ? "the " + (builtIn() ? BoreSchematic.piece(piece).title.toLowerCase(java.util.Locale.ROOT) : "schematic") + " is built." : done + " blocks of tunnel are finished.")).withStyle(ChatFormatting.GOLD));
             }
         }
 
@@ -408,6 +483,7 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
         private String check(ServerLevel l, TunnelPlan.Data d, TunnelPlan.Copy c, Direction dir) {
             for (int u = 0; u < c.h; u++) for (int r = 0; r < c.w; r++) {
                 BlockPos p = TunnelPlan.cell(d.at(), dir, done, r, u);
+                if (c.cell(done, r, u).state() == TunnelPlan.KEEP) continue;
                 if (l.isOutsideBuildHeight(p)) return "The tunnel would leave the world here.";
                 BlockState s = l.getBlockState(p);
                 if (s.getDestroySpeed(l, p) < 0 || p.equals(worldPosition)) return s.getBlock().getName().getString() + " is in the way and cannot be broken (" + p.toShortString() + ").";
@@ -425,7 +501,7 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
         private void fluids(ServerLevel l, TunnelPlan.Data d, TunnelPlan.Copy c, Direction dir) {
             for (int a = 0; a <= 1; a++) for (int u = -1; u <= c.h; u++) for (int r = -1; r <= c.w; r++) {
                 boolean inside = u >= 0 && u < c.h && r >= 0 && r < c.w;
-                if (a == 0 && inside) continue;
+                if (a == 0 && inside && c.cell(done, r, u).state() != TunnelPlan.KEEP) continue;
                 BlockPos p = TunnelPlan.cell(d.at(), dir, done + a, r, u);
                 BlockState s = l.getBlockState(p);
                 if (!s.getFluidState().isEmpty() && s.getCollisionShape(l, p).isEmpty() || u == c.h && s.getBlock() instanceof FallingBlock)
@@ -510,7 +586,7 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
                 l.addFreshEntity(head);
             }
             head.setPos(at);
-            head.line(done);
+            head.line(builtIn() ? offset + done : done);
             head.turning(running && speed() != 0 && retry == 0 ? speed() : 0);
         }
 
@@ -538,8 +614,8 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
                 keep.add(k ? 1 : 0);
             });
             PacketDistributor.sendToPlayer(p, new View(worldPosition, open, running, bad, done, limit, ticks(speed()), status,
-                    d == null || d.plan() == 0 ? "No plan" : (d.plan() == TunnelPlan.METRO ? "Metro, " : "") + d.w() + " x " + d.h() + " x " + d.len() + ", " + d.facing().getName(), need, have, list, keep,
-                    once, d == null ? 0 : d.plan(), d == null ? worldPosition : d.at(), d == null ? 0 : d.dir(), d == null ? 0 : d.len()));
+                    d == null || d.plan() == 0 ? "No plan" : (d.plan() < 0 ? BoreSchematic.piece(d.plan()).title + ", " : "") + d.w() + " x " + d.h() + " x " + d.len() + ", " + d.facing().getName(), need, have, list, keep,
+                    once, d == null ? 0 : d.plan(), d == null ? worldPosition : d.at(), d == null ? 0 : d.dir(), d == null ? 0 : d.len(), offset, route()));
         }
 
         void act(ServerPlayer p, int action, ItemStack s, int value) {
@@ -554,6 +630,9 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
                     }
                 }
                 case Act.MODE -> mode();
+                case Act.PIECE -> piece(-value);
+                case Act.THEN -> then(-value);
+                case Act.CLEAR -> then.clear();
                 case Act.LEFT, Act.RIGHT -> nudge(action == Act.LEFT ? -1 : 1, 0);
                 case Act.UP, Act.DOWN -> nudge(0, action == Act.UP ? 1 : -1);
                 case Act.LENGTH -> {   // Tunnel Mode only, a schematic is always built whole
@@ -585,6 +664,9 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
             tag.putInt("done", done);
             tag.putInt("limit", limit);
             tag.putBoolean("once", once);
+            tag.putInt("piece", piece);
+            tag.putInt("offset", offset);
+            tag.putIntArray("then", then.stream().flatMapToInt(java.util.Arrays::stream).toArray());
             tag.putInt("side", side);
             tag.putInt("up", up);
             tag.putInt("dug", dug);
@@ -613,6 +695,11 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
             done = tag.getInt("done");
             limit = tag.contains("limit") ? tag.getInt("limit") : 256;
             once = tag.getBoolean("once");
+            piece = tag.contains("piece") && BoreSchematic.piece(tag.getInt("piece")) != null ? tag.getInt("piece") : TunnelPlan.METRO;
+            offset = tag.getInt("offset");
+            then.clear();
+            int[] list = tag.getIntArray("then");
+            for (int i = 0; i + 1 < list.length; i += 2) if (BoreSchematic.piece(list[i]) != null) then.add(new int[] { list[i], list[i + 1] });
             side = tag.getInt("side");
             up = tag.getInt("up");
             dug = tag.getInt("dug");
@@ -639,14 +726,14 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
 
     /** What the screen shows. need: one of every item, have: count for one piece, count in the storage, and so on. */
     public record View(BlockPos pos, boolean open, boolean running, boolean bad, int done, int limit, int ticks, String status, String plan, List<ItemStack> need, List<Integer> have,
-            List<ItemStack> voids, List<Integer> keep, boolean once, int id, BlockPos at, int dir, int len) implements CustomPacketPayload {
+            List<ItemStack> voids, List<Integer> keep, boolean once, int id, BlockPos at, int dir, int len, int offset, String route) implements CustomPacketPayload {
         public static final Type<View> TYPE = new Type<>(CtcCore.id("bore_view"));
         public static final StreamCodec<RegistryFriendlyByteBuf, View> CODEC = new StreamCodec<>() {
             @Override
             public View decode(RegistryFriendlyByteBuf b) {
                 return new View(b.readBlockPos(), b.readBoolean(), b.readBoolean(), b.readBoolean(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readUtf(), b.readUtf(),
                         ItemStack.OPTIONAL_LIST_STREAM_CODEC.decode(b), b.readList(x -> x.readVarInt()), ItemStack.OPTIONAL_LIST_STREAM_CODEC.decode(b), b.readList(x -> x.readVarInt()),
-                        b.readBoolean(), b.readVarInt(), b.readBlockPos(), b.readVarInt(), b.readVarInt());
+                        b.readBoolean(), b.readVarInt(), b.readBlockPos(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readUtf());
             }
 
             @Override
@@ -657,7 +744,7 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
                 b.writeCollection(v.have, (x, i) -> x.writeVarInt(i));
                 ItemStack.OPTIONAL_LIST_STREAM_CODEC.encode(b, v.voids);
                 b.writeCollection(v.keep, (x, i) -> x.writeVarInt(i));
-                b.writeBoolean(v.once).writeVarInt(v.id).writeBlockPos(v.at).writeVarInt(v.dir).writeVarInt(v.len);
+                b.writeBoolean(v.once).writeVarInt(v.id).writeBlockPos(v.at).writeVarInt(v.dir).writeVarInt(v.len).writeVarInt(v.offset).writeUtf(v.route);
             }
         };
 
@@ -668,7 +755,7 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
     }
 
     public record Act(BlockPos pos, int action, ItemStack item, int value) implements CustomPacketPayload {
-        public static final int STAY = 0, START = 1, VOID = 4, UNVOID = 5, MODE = 6, LENGTH = 7, LEFT = 9, RIGHT = 10, UP = 11, DOWN = 12;
+        public static final int STAY = 0, START = 1, VOID = 4, UNVOID = 5, MODE = 6, LENGTH = 7, LEFT = 9, RIGHT = 10, UP = 11, DOWN = 12, PIECE = 13, THEN = 14, CLEAR = 15;
         public static final Type<Act> TYPE = new Type<>(CtcCore.id("bore_act"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Act> CODEC = StreamCodec.composite(BlockPos.STREAM_CODEC, Act::pos, net.minecraft.network.codec.ByteBufCodecs.VAR_INT,
                 Act::action, ItemStack.OPTIONAL_STREAM_CODEC, Act::item, net.minecraft.network.codec.ByteBufCodecs.VAR_INT, Act::value, Act::new);
