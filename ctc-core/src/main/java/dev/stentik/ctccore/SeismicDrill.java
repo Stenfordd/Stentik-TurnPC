@@ -1041,7 +1041,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
             }
             if (chips > 0) {
                 ChipType[] pool = Elites.planet(l);
-                if (pool == null) pool = Rifts.place(l).equals("end") ? new ChipType[] { ChipType.VOID, ChipType.EMBER, ChipType.KINETIC }
+                if (pool == null) pool = "end".equals(Rifts.place(l)) ? new ChipType[] { ChipType.VOID, ChipType.EMBER, ChipType.KINETIC }
                         : new ChipType[] { ChipType.COPPER, ChipType.IRON, ChipType.EMBER, ChipType.TERRA, ChipType.KINETIC };
                 List<ChipType> pick = new ArrayList<>();
                 for (int i = 0; i < chips; i++) pick.add(pool[l.random.nextInt(pool.length)]);

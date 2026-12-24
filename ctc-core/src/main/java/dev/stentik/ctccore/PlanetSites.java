@@ -72,6 +72,7 @@ public final class PlanetSites extends SavedData {
     /** The floor inside the structure, its half width, and how far out the fight goes. */
     static final int FLOOR = 10, HALF = 28, ARENA = 17;
     static final String TAG = "ctc_site_mob";
+    private static final org.slf4j.Logger LOG = com.mojang.logging.LogUtils.getLogger();
 
     public static final class Site {
         public int gx, gz, x, z, y;   // y = the floor block
@@ -266,7 +267,7 @@ public final class PlanetSites extends SavedData {
             }
         String no = taken(l, s, data.moved.getOrDefault(key(s.gx, s.gz), 0));
         if (no != null) {   // the next place in the same cell, and the suit says where
-            CtcCore.LOG.info("the site at {} {} on {} moves: {}", s.x, s.z, planet, no);
+            LOG.info("the site at {} {} on {} moves: {}", s.x, s.z, planet, no);
             data.moved.merge(key(s.gx, s.gz), 1, Integer::sum);
             data.setDirty();
             if (!data.hasCleared(p.getUUID())) signal(p, l, planet, data);
@@ -682,7 +683,7 @@ public final class PlanetSites extends SavedData {
         again.seed = data.seed;
         if (other.x == s.x && other.z == s.z || again.at(3, 3).x != other.x) return planet + ": does not move";
         data.moved.clear();
-        CtcCore.LOG.info("site on {}{}", planet, log);
+        LOG.info("site on {}{}", planet, log);
         return null;
     }
 }
