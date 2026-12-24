@@ -1,7 +1,8 @@
 """3.3: three new mobs and three minibosses of the drill's defence, each in the colours of six places, with their animations."""
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from drill import *
-import json
+import json, kit
+kit.TURN=-1
 def tube(b,p,q,r,mat,st='l'):
     """a straight box between two points"""
     x0,y0,z0=p; x1,y1,z1=q; L=math.dist(p,q); m=[(p[i]+q[i])/2 for i in range(3)]
