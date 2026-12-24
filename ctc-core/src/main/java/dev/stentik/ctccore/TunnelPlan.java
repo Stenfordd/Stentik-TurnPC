@@ -43,7 +43,8 @@ import net.minecraft.world.phys.AABB;
  * the world ({@link Store}), the item only knows the number of its plan, its size and the start.
  */
 public class TunnelPlan extends Item {
-    public static final int MAX = 32, MAX_LENGTH = 64;
+    /** METRO = the plan that is built in: the CtC metro. */
+    public static final int MAX = 32, MAX_LENGTH = 64, METRO = -1;
 
     /** On the item: the first corner while it is being copied (plan 0), then the plan, its size and where the bore starts. */
     public record Data(int plan, String dim, BlockPos at, int dir, int w, int h, int len) {
@@ -113,7 +114,7 @@ public class TunnelPlan extends Item {
     }
 
     /** The cell (a slices ahead, r to the right, u up) of a tunnel that starts at this lower left corner. */
-    static BlockPos cell(BlockPos start, Direction dir, int a, int r, int u) {
+    public static BlockPos cell(BlockPos start, Direction dir, int a, int r, int u) {
         return start.relative(dir, a).relative(dir.getClockWise(), r).above(u);
     }
 
@@ -126,7 +127,7 @@ public class TunnelPlan extends Item {
         }
 
         Copy plan(int id) {
-            return plans.get(id);
+            return id == METRO ? BoreSchematic.metro() : plans.get(id);
         }
 
         int put(Copy c) {

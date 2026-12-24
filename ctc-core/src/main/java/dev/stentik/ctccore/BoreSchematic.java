@@ -27,6 +27,27 @@ final class BoreSchematic {
     private BoreSchematic() {
     }
 
+    private static TunnelPlan.Copy metro;
+    private static boolean tried;
+
+    /** The piece the bore builds without any plan: the group's own metro tunnel, 13 x 8 and 17 long. Null when it cannot be built here. */
+    static TunnelPlan.Copy metro() {
+        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        if (server == null) return null;
+        if (!tried) {
+            tried = true;
+            ServerLevel l = server.overworld();
+            var t = l.getStructureManager().get(CtcCore.id("ctc_metro")).orElse(null);
+            if (t != null && read(l, t, ItemStack.EMPTY, BlockPos.ZERO, Direction.SOUTH, new BlockPos[2]) instanceof TunnelPlan.Copy c) metro = c;
+        }
+        return metro;
+    }
+
+    static void forget(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        metro = null;
+        tried = false;
+    }
+
     static void click(PlayerInteractEvent.RightClickBlock event) {
         var p = event.getEntity();
         ItemStack s = event.getItemStack();
@@ -59,6 +80,7 @@ final class BoreSchematic {
         if (plan.isEmpty()) plan = new ItemStack(CreateMachines.PLAN.get());
         plan.set(TunnelPlan.DATA.get(), new TunnelPlan.Data(TunnelPlan.Store.get(l).put(c), l.dimension().location().toString(), start, dir.get2DDataValue(), c.w, c.h, c.len));
         be.setPlan(plan);
+        be.once = true;
         be.limit = c.len;
         be.setChanged();
         TunnelPlan.outline(p, plan);
@@ -96,6 +118,17 @@ final class BoreSchematic {
         if (!(made instanceof TunnelPlan.Copy c)) return "schematic: " + made;
         if (c.w != 5 || c.h != 4 || c.len != 7) return "schematic size " + c.w + " " + c.h + " " + c.len;
         if (!c.cell(3, 2, 1).state().is(net.minecraft.world.level.block.Blocks.CRAFTING_TABLE) || !c.cell(0, 0, 0).state().is(net.minecraft.world.level.block.Blocks.STONE_BRICKS) || !c.cell(2, 2, 1).state().isAir()) return "schematic blocks are wrong";
+        if (metro() == null || metro().w != 13 || metro().h != 8 || metro().len != 17) return "the built-in metro is " + (metro() == null ? "missing" : metro().w + " " + metro().h + " " + metro().len);
+        l.setBlock(o.offset(0, 0, 20), CreateMachines.BORE.get().defaultBlockState(), Block.UPDATE_ALL);   // looks north
+        if (!(l.getBlockEntity(o.offset(0, 0, 20)) instanceof TunnelBore.BE be)) return "no bore";
+        var d = be.data();
+        if (d == null || d.plan() != TunnelPlan.METRO || !d.at().equals(o.offset(-6, -1, 19)) || d.facing() != Direction.NORTH) return "default plan: " + d;
+        be.nudge(1, 0);
+        be.nudge(0, 1);
+        if (!be.data().at().equals(o.offset(-5, 0, 19))) return "moved to " + be.data();
+        be.mode();
+        if (!be.once || be.limit != 17) return "Schematic Mode: " + be.once + " " + be.limit;
+        l.removeBlock(o.offset(0, 0, 20), false);
         return null;
     }
 }

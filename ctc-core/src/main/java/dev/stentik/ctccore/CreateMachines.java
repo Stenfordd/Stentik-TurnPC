@@ -52,6 +52,7 @@ public final class CreateMachines {
 
     static {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(BoreSchematic::click);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(BoreSchematic::forget);
     }
 
     // 3.3: five parts and a frame for the Tunnel Bore, each from the Mechanical Crafter; Deployers put them together
@@ -75,8 +76,8 @@ public final class CreateMachines {
     public static final DeferredItem<BlockItem> BORE_ITEM = CtcCore.ITEMS.register("tunnel_bore", () -> new BlockItem(BORE.get(), new Item.Properties().rarity(Rarity.UNCOMMON)) {
         @Override
         public void appendHoverText(ItemStack s, TooltipContext ctx, List<Component> lines, TooltipFlag f) {
-            lines.add(Component.literal("Digs a straight tunnel and builds it after a Tunnel Plan").withStyle(ChatFormatting.GRAY));
-            lines.add(Component.literal("or any placed schematic: sneak + right-click it with the schematic").withStyle(ChatFormatting.GRAY));
+            lines.add(Component.literal("Digs a straight tunnel where its front looks and builds it: the CtC metro, a Tunnel Plan").withStyle(ChatFormatting.GRAY));
+            lines.add(Component.literal("or any placed schematic (sneak + right-click it with the schematic)").withStyle(ChatFormatting.GRAY));
             lines.add(Component.literal("Rotation from behind, storage with the material on the other sides").withStyle(ChatFormatting.GRAY));
         }
     });
