@@ -190,6 +190,11 @@ public class TunnelPlan extends Item {
 
     /** Copies what stands between two corners. Returns the copy, or a sentence that says what is wrong. */
     static Object copy(ServerLevel l, BlockPos a, BlockPos b, Direction dir) {
+        return copy(l, l, a, b, dir);
+    }
+
+    /** src = where the blocks are: the world itself or a schematic (BoreSchematic). */
+    static Object copy(ServerLevel l, net.minecraft.world.level.BlockGetter src, BlockPos a, BlockPos b, Direction dir) {
         BlockPos lo = new BlockPos(Math.min(a.getX(), b.getX()), Math.min(a.getY(), b.getY()), Math.min(a.getZ(), b.getZ())),
                 hi = new BlockPos(Math.max(a.getX(), b.getX()), Math.max(a.getY(), b.getY()), Math.max(a.getZ(), b.getZ()));
         int dx = hi.getX() - lo.getX() + 1, dz = hi.getZ() - lo.getZ() + 1;
@@ -206,8 +211,8 @@ public class TunnelPlan extends Item {
         Map<String, Integer> known = new LinkedHashMap<>();
         for (int i = 0, s = 0; s < c.len; s++) for (int u = 0; u < c.h; u++) for (int r = 0; r < c.w; r++, i++) {
             BlockPos p = cell(start, dir, s, r, u);
-            BlockState st = l.getBlockState(p);
-            BlockEntity be = l.getBlockEntity(p);
+            BlockState st = src.getBlockState(p);
+            BlockEntity be = src.getBlockEntity(p);
             if (!st.getFluidState().isEmpty() && st.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock) st = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
             CompoundTag nbt = TunnelBore.data(l, st, be);
             String key = st + "|" + nbt;
@@ -224,7 +229,7 @@ public class TunnelPlan extends Item {
     }
 
     /** The lower left corner of the near end, looking along dir. */
-    private static BlockPos corner(BlockPos lo, BlockPos hi, Direction dir) {
+    static BlockPos corner(BlockPos lo, BlockPos hi, Direction dir) {
         Direction right = dir.getClockWise();
         int x = dir.getStepX() + right.getStepX() > 0 ? lo.getX() : hi.getX(), z = dir.getStepZ() + right.getStepZ() > 0 ? lo.getZ() : hi.getZ();
         return new BlockPos(x, lo.getY(), z);
@@ -297,7 +302,7 @@ public class TunnelPlan extends Item {
                 Math.max(a.getZ(), b.getZ()) + 1);
     }
 
-    private static void outline(ServerPlayer p, ItemStack s) {
+    static void outline(ServerPlayer p, ItemStack s) {
         Data d = s.get(DATA.get());
         if (d == null || !d.dim.equals(p.level().dimension().location().toString()) || d.at.distSqr(p.blockPosition()) > 160 * 160) return;
         if (d.plan > 0) Guide.boxes(p, List.of(box(d.at, d.facing(), 0, d.w, d.h, d.len)), 0xFFB040, 60);

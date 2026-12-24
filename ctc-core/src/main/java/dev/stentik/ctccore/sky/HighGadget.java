@@ -290,9 +290,8 @@ public class HighGadget extends Item {
         lines.add(Component.translatable("item.ctccore." + key + ".desc").withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable("ctccore.sky.gadget.cooldown", seconds).withStyle(ChatFormatting.DARK_GRAY));
         lines.add(Component.translatable("ctccore.sky.gadget.duo", Component.keybind("key.ctccore.mastery_ability")).withStyle(ChatFormatting.LIGHT_PURPLE));
-        if (flag.hasShiftDown()) lines.add(Component.translatable("ctccore.sky.gadget.leads").withStyle(ChatFormatting.WHITE));
-        if (flag.hasShiftDown()) for (GadgetDuo d : GadgetDuo.values()) if (d.a.equals(key))
-            lines.add(Component.literal("  + ").append(Component.translatable("item.ctccore." + d.b)).append(": ")
+        if (flag.hasShiftDown()) for (GadgetDuo d : GadgetDuo.values()) if (d.a.equals(key) || d.b.equals(key))
+            lines.add(Component.literal("  + ").append(Component.translatable("item.ctccore." + (d.a.equals(key) ? d.b : d.a))).append(": ")
                     .append(Component.translatable("ctccore.sky.duo." + d.name().toLowerCase(java.util.Locale.ROOT))).withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable("ctccore.sky.gadget.curios", Component.keybind("key.ctccore.mastery_ability")).withStyle(ChatFormatting.DARK_GRAY));
     }

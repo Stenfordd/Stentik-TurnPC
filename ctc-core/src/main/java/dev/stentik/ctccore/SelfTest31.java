@@ -63,6 +63,8 @@ public final class SelfTest31 {
         LOG.info("drill mobs and anomalies ok");
         String bore = TunnelBore.selfTest(l, CORE.offset(200, 0, 200));
         check(bore == null, "tunnel bore: " + bore);
+        String schem = BoreSchematic.selfTest(l, CORE.offset(200, 20, 200));
+        check(schem == null, "tunnel bore: " + schem);
         LOG.info("tunnel bore ok");
         check(Omen.selfTest() == null, "omens: " + Omen.selfTest());
         ServerLevel upper = l.getServer().getLevel(dev.stentik.ctccore.sky.SkyWorld.DIM);
