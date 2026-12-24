@@ -105,6 +105,9 @@ public final class ClientSelfTest {
         SHOTS.add(new Shot("long_2", 60, p -> aim(p, T, 6.5, 3.6, 72, 6.5, 3.6, 119)));
         SHOTS.add(new Shot("long_3", 60, p -> aim(p, T, 8.8, 4.4, 109, 5, 4.4, 119)));
         SHOTS.add(new Shot("long_4", 100, ClientSelfTest::parts));
+        SHOTS.add(new Shot("duo_0", 260, p -> duo(p, null)));
+        int[] peak = { 46, 76, 58, 24, 69, 35, 103, 53, 93, 16 };
+        for (var d : dev.stentik.ctccore.sky.GadgetDuo.values()) SHOTS.add(new Shot("duo_" + (d.ordinal() + 1 < 10 ? "0" : "") + (d.ordinal() + 1), peak[d.ordinal()], p -> duo(p, d)));
         SHOTS.add(new Shot("pond_1", 60, p -> { p.setGameMode(GameType.SPECTATOR); ponder("tunnel_bore", 0); }));
         for (int i = 2; i <= 9; i++) SHOTS.add(new Shot("pond_" + i, i == 2 ? 150 : 115, p -> { }));
         SHOTS.add(new Shot("ponf_1", 100, p -> ponder("cutter_head", 0)));
@@ -324,6 +327,54 @@ public final class ClientSelfTest {
             l.addFreshEntity(f);
         }
         p.connection.teleport(w.getX() + 3.5, w.getY() - 1.1, w.getZ() - 5.2, 0, 0);
+    }
+
+    /** The ten combos, seen from a corner; the player stands in the middle of a crowd. */
+    private static void duo(ServerPlayer p, dev.stentik.ctccore.sky.GadgetDuo d) {
+        ServerLevel l = p.serverLevel();
+        BlockPos o = M.offset(0, 0, 520);
+        Vec3 mid = Vec3.atBottomCenterOf(o);
+        if (d == null) {
+            ground(l, o, "moon");
+            l.setDayTime(13400);
+            p.setGameMode(GameType.CREATIVE);
+            p.getAbilities().flying = false;
+            p.onUpdateAbilities();
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_SWORD));
+            p.teleportTo(l, mid.x, mid.y, mid.z, 0, 0);
+            var cam = new net.minecraft.world.entity.decoration.ArmorStand(l, mid.x - 8, mid.y + 6.2, mid.z - 9);
+            cam.setInvisible(true);
+            cam.setNoGravity(true);
+            cam.setYRot(-41);
+            cam.setYHeadRot(-41);
+            cam.setXRot(24);
+            cam.addTag("cam");
+            l.addFreshEntity(cam);
+            return;
+        }
+        for (var e : l.getEntitiesOfClass(net.minecraft.world.entity.monster.Zombie.class, new net.minecraft.world.phys.AABB(o).inflate(40))) e.discard();
+        dev.stentik.ctccore.Omen.cancel(p);
+        p.removeAllEffects();
+        p.teleportTo(l, mid.x, mid.y, mid.z, 0, 0);
+        for (int i = 0; i < 9; i++) {
+            double a = i * Math.PI * 2 / 9 + 0.3, r = 4.5 + i % 3 * 1.6;
+            var z = net.minecraft.world.entity.EntityType.ZOMBIE.create(l);
+            z.moveTo(mid.x + Math.cos(a) * r, mid.y, mid.z + Math.sin(a) * r, l.random.nextFloat() * 360, 0);
+            z.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(140);
+            z.setHealth(140);
+            z.setBaby(false);
+            z.setPersistenceRequired();
+            z.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_HELMET));
+            l.addFreshEntity(z);
+        }
+        Vec3 from = mid;
+        if (d == dev.stentik.ctccore.sky.GadgetDuo.SHOOTING_STAR) from = mid.add(8, 0, 6);
+        d.show(p, from, mid.add(2.5, 0, 3));
+        Minecraft.getInstance().execute(() -> {
+            var mc = Minecraft.getInstance();
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            for (var e : mc.level.entitiesForRendering()) if (e instanceof net.minecraft.world.entity.decoration.ArmorStand && e.distanceToSqr(mid) < 400) mc.setCameraEntity(e);
+        });
     }
 
     private static void ponder(String id, int scene) {

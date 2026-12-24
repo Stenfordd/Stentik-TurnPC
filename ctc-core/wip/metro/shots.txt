@@ -1,1 +1,1 @@
-metro_1.*|pon[df]_.*
+metro_1.*|duo_.*
