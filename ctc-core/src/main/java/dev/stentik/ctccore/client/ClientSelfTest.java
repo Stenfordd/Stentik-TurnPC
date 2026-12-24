@@ -270,13 +270,13 @@ public final class ClientSelfTest {
         aim(p, o, 1.2, 3.4, 7.2, 0.4, 2.0, 0);
     }
 
-    private static final dev.stentik.ctccore.sky.SkyBoss.Trial[] T = dev.stentik.ctccore.sky.SkyBoss.Trial.values();
+    private static final dev.stentik.ctccore.sky.SkyBoss.Trial[] TRIALS = dev.stentik.ctccore.sky.SkyBoss.Trial.values();
 
     /** From outside, over the way in. */
     private static void high(ServerPlayer p, int n) {
         ServerLevel l = p.server.getLevel(dev.stentik.ctccore.sky.SkyWorld.DIM);
-        dev.stentik.ctccore.sky.SkySites.ensure(l, n == 5 ? "harbour" : T[n].site);
-        BlockPos c = n == 5 ? new BlockPos(0, 186, 0) : T[n].centre();
+        dev.stentik.ctccore.sky.SkySites.ensure(l, n == 5 ? "harbour" : TRIALS[n].site);
+        BlockPos c = n == 5 ? new BlockPos(0, 186, 0) : TRIALS[n].centre();
         double[][] from = { { -62, 24, 30 }, { 32, 28, -62 }, { 62, 22, 34 }, { -84, 30, 38 }, { 78, 26, 34 }, { 30, 20, 40 } };
         double up = n == 3 ? 34 : n == 4 ? 20 : n == 5 ? 6 : 12;
         look(p, l, c, from[n], up);
@@ -293,7 +293,7 @@ public final class ClientSelfTest {
 
     private static void highBoss(ServerPlayer p, int n, int k) {
         ServerLevel l = p.serverLevel();
-        BlockPos c = T[n].centre();
+        BlockPos c = TRIALS[n].centre();
         var mid = net.minecraft.world.phys.Vec3.atBottomCenterOf(c.above());
         double[][] dir = { { -1, 0 }, { 0, -1 }, { 1, 0 }, { -1, 0 }, { 1, 0 } };
         double[] d = dir[n];
@@ -309,12 +309,12 @@ public final class ClientSelfTest {
             m.setInvulnerable(true);
             m.setPersistenceRequired();
             m.setSilent(true);
-            m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE).setBaseValue(T[n].tier == 3 ? 1.45 : 1.2);
-            m.setCustomName(net.minecraft.network.chat.Component.literal(T[n].boss));
+            m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE).setBaseValue(TRIALS[n].tier == 3 ? 1.45 : 1.2);
+            m.setCustomName(net.minecraft.network.chat.Component.literal(TRIALS[n].boss));
             m.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
             l.addFreshEntity(m);
-            double s = T[n].tier == 3 ? 5.4 : 4.4;
-            look(p, l, c, new double[] { d[0] * s + d[1] * 1.6, 2.7, d[1] * s - d[0] * 1.6 }, T[n].tier == 3 ? 2.6 : 2.2);
+            double s = TRIALS[n].tier == 3 ? 5.4 : 4.4;
+            look(p, l, c, new double[] { d[0] * s + d[1] * 1.6, 2.7, d[1] * s - d[0] * 1.6 }, TRIALS[n].tier == 3 ? 2.6 : 2.2);
             return;
         }
         look(p, l, c, new double[] { d[0] * 17 + d[1] * 5, 11, d[1] * 17 - d[0] * 5 }, 1);
