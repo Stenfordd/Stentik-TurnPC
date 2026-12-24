@@ -64,13 +64,13 @@ def observatory():
     v.ball((C, F + 19, C), 25, panel, 1.0, slit)
     for q in (-5, 5): v.ball((C, F + 19, C), 26, 'waxed_cut_copper', 2.0, lambda x, y, z, q=q: x == q and z < 4 and y >= 0)
     # telescope: stands at the back, looks out of the slit
-    A, B = (C, F + 8, C - 13), (C, F + 45, C - 30); d = [(B[i] - A[i]) for i in range(3)]; L = math.sqrt(sum(q * q for q in d)); u = [q / L for q in d]
+    A, B = (C, F + 12, C - 18), (C, F + 47, C - 34); d = [(B[i] - A[i]) for i in range(3)]; L = math.sqrt(sum(q * q for q in d)); u = [q / L for q in d]
     pt = lambda t: tuple(A[i] + u[i] * t for i in range(3))
     v.line(pt(0), pt(L * .52), 'waxed_exposed_cut_copper', 2.4); v.line(pt(L * .5), pt(L), 'waxed_cut_copper', 3.3)
     for t in (0, .25, .5, .74, .97): v.line(pt(L * t), pt(L * t + 1.2), 'gold_block', 3.0 if t < .5 else 4.2)
     v.line(pt(L + 1.6), pt(L + 2.2), 'light_blue_stained_glass', 3); v.line(pt(L + .8), pt(L + .9), 'sea_lantern', 2.2); v.line(pt(-4), pt(-1), 'create:brass_casing', 1.5); v.line(pt(-5), pt(-5), 'sea_lantern', .8)
     for q in (-1, 1):
-        v.line((C + q * 5, F + 1, C - 16), (C + q * 4, F + 22, C - 19), 'create:industrial_iron_block', .7); v.line((C + q * 9, F + 1, C - 19), (C + q * 5, F + 18, C - 18), 'create:industrial_iron_block')
+        v.line((C + q * 6, F + 1, C - 20), (C + q * 4, F + 22, C - 19), 'create:industrial_iron_block', .7); v.line((C + q * 9, F + 1, C - 19), (C + q * 5, F + 18, C - 18), 'create:industrial_iron_block')
         v.ball((C + q * 4, F + 22, C - 19), 2, 'waxed_cut_copper')
     v.line((C - 5, F + 22, C - 19), (C + 5, F + 22, C - 19), 'gold_block')
     # planets on chains
