@@ -10,3 +10,4 @@ for f,F in((t2.observatory,18),(t2.bastion,18),(t2.orrery,18),(t3.spire,20),(t3.
                 b=v.get(40+x,F+y,40+z)
                 if b and x*x+z*z<361: bad.setdefault((b,y),(x,z))
     print(f.__name__,bad)
+
