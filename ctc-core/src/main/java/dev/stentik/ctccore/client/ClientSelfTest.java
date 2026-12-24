@@ -106,6 +106,10 @@ public final class ClientSelfTest {
         SHOTS.add(new Shot("long_2", 60, p -> aim(p, T, 6.5, 3.6, 72, 6.5, 3.6, 119)));
         SHOTS.add(new Shot("long_3", 60, p -> aim(p, T, 8.8, 4.4, 109, 5, 4.4, 119)));
         SHOTS.add(new Shot("long_4", 100, ClientSelfTest::parts));
+        SHOTS.add(new Shot("gho_1", 200, p -> ghost(p, true)));
+        SHOTS.add(new Shot("gho_2", 80, p -> ghost(p, false)));
+        SHOTS.add(new Shot("gho_3", 60, p -> aim(p, G, -9, 6, -6, 7, 2.5, 8)));
+        SHOTS.add(new Shot("gho_4", 100, p -> { aim(p, G, 0.5, 2.6, 1.5, 0.5, 1, -2); if (p.serverLevel().getBlockEntity(G.above()) instanceof dev.stentik.ctccore.TunnelBore.BE be) be.picture(p); }));
         SHOTS.add(new Shot("duo_0", 260, p -> duo(p, null)));
         int[] peak = { 46, 76, 58, 24, 69, 35, 103, 53, 93, 16 };
         for (var d : dev.stentik.ctccore.sky.GadgetDuo.values()) SHOTS.add(new Shot("duo_" + (d.ordinal() + 1 < 10 ? "0" : "") + (d.ordinal() + 1), peak[d.ordinal()], p -> duo(p, d)));
@@ -330,6 +334,28 @@ public final class ClientSelfTest {
         p.connection.teleport(w.getX() + 3.5, w.getY() - 1.1, w.getZ() - 5.2, 0, 0);
     }
 
+    private static final BlockPos G = M.offset(0, 0, 640);
+
+    /** A bore on open ground that shows what it would build. */
+    private static void ghost(ServerPlayer p, boolean first) {
+        ServerLevel l = p.serverLevel();
+        if (first) {
+            p.setGameMode(GameType.SPECTATOR);
+            l.setDayTime(5000);
+            Minecraft.getInstance().execute(() -> {
+                Minecraft.getInstance().setCameraEntity(Minecraft.getInstance().player);
+                Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            });
+            for (int x = -30; x <= 30; x++) for (int z = -30; z <= 40; z++) l.setBlock(G.offset(x, 0, z), Blocks.GRASS_BLOCK.defaultBlockState(), 18);
+            l.setBlock(G.above(), dev.stentik.ctccore.CreateMachines.BORE.get().defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, net.minecraft.core.Direction.SOUTH), 3);
+            l.setBlock(G.above(2), Blocks.BARREL.defaultBlockState(), 3);
+            aim(p, G, -16, 9, -6, 2, 3, 9);
+            return;
+        }
+        BoreGhost.show(G.above(), new BoreGhost.Spot(-1, G.above().offset(6, 0, 1), net.minecraft.core.Direction.SOUTH));
+        aim(p, G, -16, 9, -6, 2, 3, 9);
+    }
+
     /** The ten combos, seen from a corner; the player stands in the middle of a crowd. */
     private static void duo(ServerPlayer p, dev.stentik.ctccore.sky.GadgetDuo d) {
         ServerLevel l = p.serverLevel();
@@ -397,7 +423,7 @@ public final class ClientSelfTest {
         have.add(17);
         have.add(64);
         for (String id : new String[] { "cobblestone", "cobbled_deepslate", "tuff", "gravel" }) voids.add(new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.withDefaultNamespace(id))));
-        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new dev.stentik.ctccore.TunnelBore.View(p.blockPosition(), true, true, true, 34, 256, 62, "Missing: 1x Lantern.", "13 x 8, pieces of 17, going south", need, have, voids, java.util.List.of(1, 1, 0, 0)));
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new dev.stentik.ctccore.TunnelBore.View(p.blockPosition(), true, true, true, 34, 256, 62, "Missing: 1x Lantern.", "13 x 8, pieces of 17, going south", need, have, voids, java.util.List.of(1, 1, 0, 0), false, -1, T.offset(12, 0, 68), 0, 17));
     }
 
     private static dev.stentik.ctccore.CtcGeoMob geo(ServerLevel l, dev.stentik.ctccore.CtcGeoMob.Kind k, double x, double y, double z, float yaw) {
