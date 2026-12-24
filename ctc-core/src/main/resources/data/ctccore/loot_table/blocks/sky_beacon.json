@@ -1,4 +1,72 @@
 {
   "type": "minecraft:block",
-  "pools": [ { "rolls": 1, "entries": [ { "type": "minecraft:item", "name": "ctccore:sky_beacon" } ], "conditions": [ { "condition": "minecraft:survives_explosion" } ] } ]
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "ctccore:sky_beacon"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "ctccore:storm_lens"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:any_of",
+          "terms": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "ctccore:sky_beacon",
+              "properties": {
+                "tier": "2"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "ctccore:sky_beacon",
+              "properties": {
+                "tier": "3"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "ctccore:zenith_lens"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:any_of",
+          "terms": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "ctccore:sky_beacon",
+              "properties": {
+                "tier": "3"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }

@@ -17,8 +17,20 @@ public final class SkyPath {
     private static final double[][][] WAY = {
             { { 0, -16 }, { 14, -130 }, { -14, -260 }, { 0, -384 } },
             { { 11, 4 }, { 120, 100 }, { 240, 160 }, { 335, 258 }, { 365, 245 } },
-            { { -14, 5 }, { -120, 100 }, { -240, 160 }, { -335, 258 }, { -364, 247 } } };
-    public static final int START_Y = 122, HIGH_Y = 141, END_Y = 142;
+            { { -14, 5 }, { -120, 100 }, { -240, 160 }, { -335, 258 }, { -364, 247 } },
+            // 3.3: Tier 2 (a landing in front of every arena), then Tier 3; harder: longer jumps, more single blocks
+            { { 612, -392 }, { 660, -458 }, { 735, -450 } }, { { 46, 738 }, { -14, 800 }, { 0, 856 } }, { { -612, -392 }, { -660, -458 }, { -735, -450 } },
+            { { 1222, 52 }, { 1282, -16 }, { 1356, 0 } }, { { -1222, -52 }, { -1282, 16 }, { -1356, 0 } } };
+    public static final int ROUTES = WAY.length;
+
+    static int endY(int route) {
+        return route < 3 ? 142 : route < 6 ? 168 : 192;
+    }
+
+    static int startY(int route) {
+        return route < 3 ? 122 : endY(route) - 9;
+    }
+
     private static final double FLAT = 2.9, UP = 2.1;
 
     private SkyPath() {
@@ -30,6 +42,7 @@ public final class SkyPath {
 
     public static List<Pad> route(int route) {
         double[][] way = WAY[route];
+        int START_Y = startY(route), END_Y = endY(route), HIGH_Y = END_Y - 1, singles = route < 3 ? 60 : route < 6 ? 72 : 80, pads = route < 3 ? 52 : route < 6 ? 42 : 34;
         Random r = new Random(0x5C1A20L + route);
         List<Pad> out = new ArrayList<>();
         out.add(disc(way[0][0], way[0][1], START_Y, 0));
@@ -56,11 +69,11 @@ public final class SkyPath {
             else dy = r.nextInt(3) - 1;
             if (!near && y + dy > HIGH_Y + 1) dy = 0;
             if (last.kind == 3) dy = 0;
-            boolean rest = since > 46 && left > 24;
+            boolean rest = since > (route < 3 ? 46 : 38) && left > 24;
             // the way winds: the turn changes slowly
             turn = near || rest ? 0 : Math.max(-0.75, Math.min(0.75, turn * 0.6 + (r.nextDouble() - 0.5) * 0.9));
             double h = heading + turn, air = dy > 0 ? 1.6 + r.nextDouble() * 0.4 : 1.8 + r.nextDouble() * 0.9;
-            int kind = rest ? 3 : r.nextInt(100) < 52 ? 0 : r.nextInt(100) < 60 ? 1 : 2;
+            int kind = rest ? 3 : r.nextInt(100) < pads ? 0 : r.nextInt(100) < singles ? 1 : 2;
             if (near && kind == 2) kind = 0;
             if (rest) segment++;
             int length = 5 + r.nextInt(3);

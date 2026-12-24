@@ -37,8 +37,12 @@ public final class SkySites {
         FIXED.add(new Site("hub", "sky/sky_arrival_hub", 0, 112, 0));
         String[] t1 = {"sky_t1/sky_t1_brass_foundry_active", "sky_t1/sky_t1_windmill_bastion_active", "sky_t1/sky_t1_clockwork_dock_active"};
         for (int i = 0; i < 3; i++) ring("t1_" + i, t1[i], 420, i * 120, 130);
-        for (int i = 0; i < 3; i++) ring("t2_" + i, "sky/sky_t2_ruin_locked", 900, 60 + i * 120, 145);
-        for (int i = 0; i < 2; i++) ring("t3_" + i, "sky/sky_t3_ruin_locked", 1400, 90 + i * 180, 160);
+        // 3.3: the upper Sky, in the places of the old sealed Tier 2 and 3 ruins
+        FIXED.add(new Site("harbour", "sky_t2/sky_high_harbour", 0, SkyHarbour.Y, 0));
+        String[] t2 = {"sky_t2/sky_t2_astral_observatory", "sky_t2/sky_t2_tidal_bastion", "sky_t2/sky_t2_eclipse_orrery"};
+        for (int i = 0; i < 3; i++) ring("t2a_" + i, t2[i], 900, 60 + i * 120, 150);
+        ring("t3a_0", "sky_t3/sky_t3_storm_spire", 1400, 90, 172);
+        ring("t3a_1", "sky_t3/sky_t3_chrono_cathedral", 1400, 270, 172);
         for (int i = 0; i < 2; i++) ring("t4_" + i, "sky/sky_t4_ruin_locked", 1900, 30 + i * 180, 175);
         // T5: four 36x36 pieces around a point 2500 north
         for (int px = 0; px < 2; px++)
@@ -99,7 +103,7 @@ public final class SkySites {
         Placed placed = placed(level);
         SkyParkour.place(level, placed, p.getBlockX(), p.getBlockZ(), 112);
         for (Site s : near(p.getBlockX(), p.getBlockZ(), 112)) {
-            if (s.key.matches("t[2-5]_.*") && p.distanceToSqr(s.x, s.y + 10, s.z) < 45 * 45)
+            if (s.key.matches("t[45]_.*") && p.distanceToSqr(s.x, s.y + 10, s.z) < 45 * 45)
                 p.displayClientMessage(net.minecraft.network.chat.Component.translatable("ctccore.sky.sealed")
                         .withStyle(net.minecraft.ChatFormatting.GOLD), true);
             if (placed.keys.contains(s.key)) continue;
@@ -112,6 +116,7 @@ public final class SkySites {
             var size = t.get().getSize();
             BlockPos at = new BlockPos(s.x - size.getX() / 2, s.y, s.z - size.getZ() / 2);
             if (!loaded(level, at, size.getX(), size.getZ())) continue;   // try again when the area is in
+            clear(level, s, at, size);
             t.get().placeInWorld(level, at, at, new StructurePlaceSettings(), level.random, 2);
             placed.keys.add(s.key);
             placed.setDirty();
@@ -131,10 +136,18 @@ public final class SkySites {
             for (int x = at.getX() >> 4; x <= (at.getX() + size.getX()) >> 4; x++)
                 for (int z = at.getZ() >> 4; z <= (at.getZ() + size.getZ()) >> 4; z++)
                     level.getChunk(x, z);
+            clear(level, s, at, size);
             t.get().placeInWorld(level, at, at, new StructurePlaceSettings(), level.random, 2);
             placed.keys.add(key);
             placed.setDirty();
         }
+    }
+
+    /** 3.3: the big arenas take the place of whatever stood there before (an old sealed ruin, a cloud, a tree). */
+    private static void clear(ServerLevel level, Site s, BlockPos at, net.minecraft.core.Vec3i size) {
+        if (!s.key.startsWith("t2a") && !s.key.startsWith("t3a") && !s.key.equals("harbour")) return;
+        for (BlockPos p : BlockPos.betweenClosed(at, at.offset(size.getX() - 1, size.getY() - 1, size.getZ() - 1)))
+            if (!level.getBlockState(p).isAir()) level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
     }
 
     private static boolean loaded(ServerLevel level, BlockPos at, int sx, int sz) {

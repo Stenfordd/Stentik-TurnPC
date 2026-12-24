@@ -1,0 +1,37 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "pattern": [
+    " GCG ",
+    "GRSRG",
+    "CSPSC",
+    "GUSUG",
+    " GCG "
+  ],
+  "key": {
+    "G": {
+      "item": "create:golden_sheet"
+    },
+    "C": {
+      "item": "ctccore:sky_core_t2"
+    },
+    "R": {
+      "item": "ctccore:rubrium_ingot"
+    },
+    "U": {
+      "item": "ctccore:sulfurite"
+    },
+    "S": {
+      "item": "create:precision_mechanism"
+    },
+    "P": {
+      "item": "ctccore:sky_beacon_part"
+    }
+  },
+  "result": {
+    "id": "ctccore:zenith_lens",
+    "count": 1
+  },
+  "show_notification": true
+}

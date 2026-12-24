@@ -44,8 +44,35 @@ import net.neoforged.fml.ModList;
 public class SkyBeaconBlock extends Block implements EntityBlock {
     public static final int MIN_Y = 250;
 
+    /** 3.3: 1 = as crafted, 2 = with a Storm Lens (High Harbour), 3 = with a Zenith Lens too (its Tier 3 gates). */
+    public static final net.minecraft.world.level.block.state.properties.IntegerProperty TIER = net.minecraft.world.level.block.state.properties.IntegerProperty.create("tier", 1, 3);
+
     public SkyBeaconBlock(Properties p) {
         super(p);
+        registerDefaultState(stateDefinition.any().setValue(TIER, 1));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block, BlockState> b) {
+        b.add(TIER);
+    }
+
+    @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+            net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+        int lens = stack.is(SkyItems.STORM_LENS.get()) ? 2 : stack.is(SkyItems.ZENITH_LENS.get()) ? 3 : 0;
+        if (lens == 0) return super.useItemOn(stack, state, level, pos, player, hand, hit);
+        if (level.isClientSide) return net.minecraft.world.ItemInteractionResult.SUCCESS;
+        if (state.getValue(TIER) != lens - 1) {
+            player.displayClientMessage(Component.translatable(state.getValue(TIER) >= lens ? "ctccore.sky_beacon.has_lens" : "ctccore.sky_beacon.storm_first"), true);
+            return net.minecraft.world.ItemInteractionResult.CONSUME;
+        }
+        level.setBlock(pos, state.setValue(TIER, lens), 3);
+        stack.consume(1, player);
+        play(level, pos, "ascend_charge");
+        level.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1f, 1.5f);
+        player.displayClientMessage(Component.translatable("ctccore.sky_beacon.lens" + lens).withStyle(net.minecraft.ChatFormatting.GOLD), true);
+        return net.minecraft.world.ItemInteractionResult.CONSUME;
     }
 
     @Override
@@ -62,10 +89,15 @@ public class SkyBeaconBlock extends Block implements EntityBlock {
             player.displayClientMessage(Component.translatable("ctccore.sky_beacon.higher", MIN_Y, (int) here.y), true);
             return InteractionResult.CONSUME;
         }
+        boolean up = player.isShiftKeyDown() && state.getValue(TIER) >= 2;
         play(level, pos, "ascend_charge");
         ((ServerLevel) level).playSound(null, pos, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 1.5f, 1.3f);
         for (ServerPlayer p : List.copyOf(((ServerLevel) level).players()))
-            if (world(level, p.position()).distanceToSqr(here) < 13 * 13) SkyWorld.send(p);
+            if (world(level, p.position()).distanceToSqr(here) < 13 * 13) {
+                // 3.3: sneaking with a lens in the beacon goes to the High Harbour
+                if (up) SkyHarbour.send(p, state.getValue(TIER) >= 3);
+                else SkyWorld.send(p);
+            }
         return InteractionResult.CONSUME;
     }
 
