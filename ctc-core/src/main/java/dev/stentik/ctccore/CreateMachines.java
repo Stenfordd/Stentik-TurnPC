@@ -94,6 +94,7 @@ public final class CreateMachines {
         Materials.ALL.add(DRILL_ITEM);
         Materials.ALL.add(BORE_ITEM);
         Materials.ALL.add(PLAN);
+        Materials.ALL.addAll(BORE_PARTS);
         TunnelPlan.init();
     }
 

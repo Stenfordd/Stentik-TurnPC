@@ -34,17 +34,17 @@ public class BoreHead extends Entity {
         noCulling = true;
     }
 
-    void setup(BlockPos bore, int w, int h, Direction dir) {
+    public void setup(BlockPos bore, int w, int h, Direction dir) {
         this.bore = bore;
         entityData.set(SIZE, w | h << 8);
         setYRot(dir.toYRot());
     }
 
-    void turning(float rpm) {
+    public void turning(float rpm) {
         if (Math.abs(entityData.get(SPEED) - rpm) > 0.5f) entityData.set(SPEED, rpm);
     }
 
-    void line(int blocks) {
+    public void line(int blocks) {
         if (entityData.get(LINE) != blocks) entityData.set(LINE, blocks);
     }
 
