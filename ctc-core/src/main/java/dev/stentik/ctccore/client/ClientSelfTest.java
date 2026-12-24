@@ -84,6 +84,16 @@ public final class ClientSelfTest {
         SHOTS.add(new Shot("end_00", 200, p -> endPortal(p, false)));
         SHOTS.add(new Shot("end_01", 40, p -> endPortal(p, true)));
         for (int i = 2; i < 14; i++) SHOTS.add(new Shot("end_" + (i < 10 ? "0" : "") + i, 9, p -> { }));
+        for (int i = 0; i < 6; i++) {
+            int n = i;
+            SHOTS.add(new Shot("high_" + i + "a", i == 0 ? 600 : 420, p -> high(p, n)));
+            if (i < 5) {
+                SHOTS.add(new Shot("high_" + i + "b", 70, p -> highBoss(p, n, 0)));
+                SHOTS.add(new Shot("high_" + i + "c", 60, p -> highBoss(p, n, 1)));
+            }
+        }
+        SHOTS.add(new Shot("small_1", 160, p -> small(p, 0)));
+        SHOTS.add(new Shot("small_2", 160, p -> small(p, 1)));
         SHOTS.add(new Shot("new_arena", 700, ClientSelfTest::arena));
         SHOTS.add(new Shot("sky_00_hub", 700, p -> { dev.stentik.ctccore.sky.SkyWorld.send(p); site(p, "hub", 40, 30); }));
         double[][] at = { { 22, 150, 14, 0, 120, -40 }, { 1.5, 128, -10, 4, 122, -60 }, { 14, 150, -96, 6, 130, -140 }, { 0, 152, -352, 0, 142, -400 },
@@ -258,6 +268,111 @@ public final class ClientSelfTest {
             for (int k = -1; k <= 1; k++) l.setBlock(o.offset(i, 0, k), Blocks.END_PORTAL.defaultBlockState(), 2);
         }
         aim(p, o, 1.2, 3.4, 7.2, 0.4, 2.0, 0);
+    }
+
+    private static final dev.stentik.ctccore.sky.SkyBoss.Trial[] T = dev.stentik.ctccore.sky.SkyBoss.Trial.values();
+
+    /** From outside, over the way in. */
+    private static void high(ServerPlayer p, int n) {
+        ServerLevel l = p.server.getLevel(dev.stentik.ctccore.sky.SkyWorld.DIM);
+        dev.stentik.ctccore.sky.SkySites.ensure(l, n == 5 ? "harbour" : T[n].site);
+        BlockPos c = n == 5 ? new BlockPos(0, 186, 0) : T[n].centre();
+        double[][] from = { { -62, 24, 30 }, { 32, 28, -62 }, { 62, 22, 34 }, { -84, 30, 38 }, { 78, 26, 34 }, { 30, 20, 40 } };
+        double up = n == 3 ? 34 : n == 4 ? 20 : n == 5 ? 6 : 12;
+        look(p, l, c, from[n], up);
+    }
+
+    private static void look(ServerPlayer p, ServerLevel l, BlockPos c, double[] f, double up) {
+        double dx = -f[0], dy = up - f[1], dz = -f[2];
+        p.getAbilities().flying = true;
+        p.onUpdateAbilities();
+        p.teleportTo(l, c.getX() + f[0], c.getY() + f[1] - p.getEyeHeight(), c.getZ() + f[2], (float) Math.toDegrees(Math.atan2(dz, dx)) - 90, (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
+    }
+
+    private static net.minecraft.world.entity.Mob actor;
+
+    private static void highBoss(ServerPlayer p, int n, int k) {
+        ServerLevel l = p.serverLevel();
+        BlockPos c = T[n].centre();
+        var mid = net.minecraft.world.phys.Vec3.atBottomCenterOf(c.above());
+        double[][] dir = { { -1, 0 }, { 0, -1 }, { 1, 0 }, { -1, 0 }, { 1, 0 } };
+        double[] d = dir[n];
+        float face = (float) Math.toDegrees(Math.atan2(-d[0], d[1]));
+        if (k == 0) {
+            if (actor != null) actor.discard();
+            var m = net.minecraft.world.entity.EntityType.VINDICATOR.create(l);
+            actor = m;
+            m.moveTo(mid.x, mid.y, mid.z, face, 0);
+            m.setYHeadRot(face);
+            m.setYBodyRot(face);
+            m.setNoAi(true);
+            m.setInvulnerable(true);
+            m.setPersistenceRequired();
+            m.setSilent(true);
+            m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE).setBaseValue(T[n].tier == 3 ? 1.45 : 1.2);
+            m.setCustomName(net.minecraft.network.chat.Component.literal(T[n].boss));
+            m.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+            l.addFreshEntity(m);
+            double s = T[n].tier == 3 ? 5.4 : 4.4;
+            look(p, l, c, new double[] { d[0] * s + d[1] * 1.6, 2.7, d[1] * s - d[0] * 1.6 }, T[n].tier == 3 ? 2.6 : 2.2);
+            return;
+        }
+        look(p, l, c, new double[] { d[0] * 17 + d[1] * 5, 11, d[1] * 17 - d[0] * 5 }, 1);
+        var DANGER = dev.stentik.ctccore.Omen.DANGER;
+        var C = dev.stentik.ctccore.Omen.Shape.CIRCLE;
+        var L = dev.stentik.ctccore.Omen.Shape.LINE;
+        java.util.function.BiConsumer<Object[], Integer> cast = (o, w) -> dev.stentik.ctccore.Omen.cast(l, p, null, (dev.stentik.ctccore.Omen.Shape) o[0], mid.add((double) o[1], 0, (double) o[2]), (double) o[3], (double) o[4], (double) o[5], (int) o[6], w, null, q -> { }, null);
+        dev.stentik.ctccore.Omen.play(actor, new dev.stentik.ctccore.Omen.Move[] { dev.stentik.ctccore.Omen.Move.CAST, dev.stentik.ctccore.Omen.Move.SLAM, dev.stentik.ctccore.Omen.Move.POINT, dev.stentik.ctccore.Omen.Move.SPIN, dev.stentik.ctccore.Omen.Move.SWEEP }[n], 75);
+        switch (n) {
+            case 0 -> {
+                double[][] st = { { -12, -9 }, { -4, 10 }, { 6, -11 }, { 12, 7 }, { -15, 5 } };
+                for (int i = 0; i < 4; i++) {
+                    double ax = st[i][0], az = st[i][1], bx = st[i + 1][0], bz = st[i + 1][1];
+                    cast.accept(new Object[] { L, ax, az, Math.hypot(bx - ax, bz - az), 2.2, Math.toDegrees(Math.atan2(-(bx - ax), bz - az)), DANGER }, 80);
+                }
+                for (double[] q : st) cast.accept(new Object[] { C, q[0], q[1], 2.8, 0.0, 0.0, DANGER }, 90);
+            }
+            case 1 -> {
+                cast.accept(new Object[] { dev.stentik.ctccore.Omen.Shape.WAVE, 0.0, 0.0, 26.0, 46.0, 0.0, 0xFF6FE8FF }, 40);
+                for (double[] q : new double[][] { { -13, -6 }, { 10, -12 }, { 14, 6 }, { -9, 12 } }) cast.accept(new Object[] { C, q[0], q[1], 2.4, 0.0, 0.0, DANGER }, 80);
+            }
+            case 2 -> cast.accept(new Object[] { dev.stentik.ctccore.Omen.Shape.CONE, 0.0, 0.0, 23.5, 90.0, 180.0, DANGER }, 85);
+            case 3 -> {
+                for (int a = 0; a < 4; a++) cast.accept(new Object[] { L, 0.0, 0.0, 22.0, 1.8, a * 90 + 30.0, DANGER }, 80);
+                cast.accept(new Object[] { C, -13.0, 9.0, 4.5, 0.0, 0.0, 0xFF6FD8FF }, 85);
+            }
+            default -> {
+                for (int a : new int[] { 0, 2, 5, 6, 9 }) cast.accept(new Object[] { dev.stentik.ctccore.Omen.Shape.CONE, 0.0, 0.0, 22.5, 15.0, a * 30.0, DANGER }, 70 + a * 6);
+            }
+        }
+    }
+
+    private static void small(ServerPlayer p, int row) {
+        ServerLevel l = p.server.overworld();
+        BlockPos o = M.offset(row * 40, 0, 220);
+        for (int x = -12; x <= 12; x++) for (int z = -10; z <= 10; z++) {
+            l.setBlock(o.offset(x, -1, z), (row == 0 ? Blocks.POLISHED_DEEPSLATE : Blocks.SMOOTH_QUARTZ).defaultBlockState(), 2);
+            if (z == -10) for (int y = 0; y < 12; y++) l.setBlock(o.offset(x, y, z), Blocks.GRAY_CONCRETE.defaultBlockState(), 2);
+        }
+        String[][] names = { { "Star Gazer", "Orbit Drone", "Pressure Diver", "Harpooner", "Umbral Acolyte" }, { "Solar Sentry", "Volt Hound", "Coil Trooper", "Hour Hand", "Broken Minute" } };
+        String[][] ids = { { "skeleton", "vex", "husk", "skeleton", "husk" }, { "skeleton", "spider", "husk", "husk", "vex" } };
+        for (int i = 0; i < 5; i++) {
+            var m = (net.minecraft.world.entity.Mob) BuiltInRegistries.ENTITY_TYPE.get(net.minecraft.resources.ResourceLocation.withDefaultNamespace(ids[row][i])).create(l);
+            float yaw = (i - 2) * -9f;
+            m.moveTo(o.getX() + 0.5 + (i - 2) * 1.9, o.getY() + (ids[row][i].equals("vex") ? 1 : 0), o.getZ() + 0.5 + Math.abs(i - 2) * 0.4, yaw, 0);
+            m.setYHeadRot(yaw);
+            m.setYBodyRot(yaw);
+            m.setNoAi(true);
+            m.setNoGravity(true);
+            m.setInvulnerable(true);
+            m.setPersistenceRequired();
+            m.setSilent(true);
+            m.setCustomName(net.minecraft.network.chat.Component.literal(names[row][i]));
+            if (ids[row][i].equals("skeleton")) m.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.LEATHER_HELMET));
+            l.addFreshEntity(m);
+        }
+        p.teleportTo(l, o.getX(), o.getY() + 2, o.getZ() + 6, 180, 0);
+        aim(p, o, 0.5, 2.0, 6.6, 0.5, 1.1, 0);
     }
 
     private static void team(ServerPlayer p, String site, String minion, String boss) {

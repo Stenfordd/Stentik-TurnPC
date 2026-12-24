@@ -1,1 +1,1 @@
-metro_1.*|end_.*
+metro_1.*|high_.*|small_.*
