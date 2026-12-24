@@ -69,7 +69,7 @@ public class BoreScreen extends Screen {
         go = addRenderableWidget(new SteamButton(x + W - 70, y + 20, 60, 20, Component.empty(), b -> send(TunnelBore.Act.START, ItemStack.EMPTY)));
         shorter = addRenderableWidget(new SteamButton(x + W - 70, y + 44, 18, 16, Component.literal("-"), b -> length(-step())));
         longer = addRenderableWidget(new SteamButton(x + W - 28, y + 44, 18, 16, Component.literal("+"), b -> length(step())));
-        number = addRenderableWidget(new EditBox(font, x + W - 51, y + 45, 22, 14, Component.literal("Length")));
+        number = addRenderableWidget(new EditBox(font, x + W - 49, y + 48, 22, 10, Component.literal("Length")));
         number.setMaxLength(4);
         number.setBordered(false);
         number.setTextColor(0xFFD27A);
