@@ -160,7 +160,7 @@ public final class ClientSelfTest {
             }
             return;
         }
-        if (mc.screen != null) mc.setScreen(null);
+        if (mc.screen != null && !(mc.screen instanceof BoreScreen)) mc.setScreen(null);
         mc.options.hideGui = !DrillHud.hold;
         var server = mc.getSingleplayerServer();
         if (server == null) return;
