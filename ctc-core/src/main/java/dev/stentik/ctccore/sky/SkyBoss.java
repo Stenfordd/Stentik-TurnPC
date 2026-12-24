@@ -65,9 +65,9 @@ public final class SkyBoss {
     static final int RADIUS = 22, SEALS = 12;
 
     public enum Trial {
-        OBSERVATORY(2, "t2a_0", 18, "Star Cartographer", 850, 8, 9, 0xFF7FB2FF, "Star Gazer", "Orbit Drone"),
+        OBSERVATORY(2, "t2a_0", 18, "Star Cartographer", 850, 8, 11, 0xFF7FB2FF, "Star Gazer", "Orbit Drone"),
         BASTION(2, "t2a_1", 18, "Tide Marshal", 720, 12, 10, 0xFF3FD8C8, "Pressure Diver", "Harpooner"),
-        ORRERY(2, "t2a_2", 18, "Eclipse Regent", 880, 10, 10, 0xFFFFC44A, "Umbral Acolyte", "Solar Sentry"),
+        ORRERY(2, "t2a_2", 18, "Eclipse Regent", 880, 10, 12, 0xFFFFC44A, "Umbral Acolyte", "Solar Sentry"),
         SPIRE(3, "t3a_0", 20, "Tempest Engine", 1500, 14, 13, 0xFF8FE8FF, "Volt Hound", "Coil Trooper"),
         CATHEDRAL(3, "t3a_1", 20, "Grand Horologist", 1600, 12, 13, 0xFFC58CFF, "Hour Hand", "Broken Minute");
 
