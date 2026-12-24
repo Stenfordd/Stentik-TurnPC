@@ -101,6 +101,10 @@ public final class ClientSelfTest {
         SHOTS.add(new Shot("bore_1", 420, ClientSelfTest::bore));
         SHOTS.add(new Shot("bore_2", 260, p -> aim(p, T, 9.5, 3.6, 60, 5.5, 4.0, 69)));
         SHOTS.add(new Shot("bore_3", 260, p -> aim(p, T, 6.5, 3.4, 58, 6.5, 4.0, 69)));
+        SHOTS.add(new Shot("long_1", 200, ClientSelfTest::boreLong));
+        SHOTS.add(new Shot("long_2", 60, p -> aim(p, T, 6.5, 3.6, 72, 6.5, 3.6, 119)));
+        SHOTS.add(new Shot("long_3", 60, p -> aim(p, T, 8.8, 4.4, 109, 5, 4.4, 119)));
+        SHOTS.add(new Shot("long_4", 100, ClientSelfTest::parts));
         SHOTS.add(new Shot("bore_4", 60, ClientSelfTest::boreScreen));
         SHOTS.add(new Shot("bore_5", 60, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> mc.setScreen(null)); aim(p, T, -2.5, 13.4, 73, -8, 10.6, 70); }));
         SHOTS.add(new Shot("bore_6", 90, p -> {
@@ -285,6 +289,37 @@ public final class ClientSelfTest {
             l.setBlock(T.offset(x, y, z), ((x * 31 + y * 17 + z * 7) % 11 == 0 ? Blocks.TUFF : Blocks.DEEPSLATE).defaultBlockState(), 18);
         dev.stentik.ctccore.TunnelBore.demo(l, T.offset(-8, 10, 70), T.offset(0, 0, 51), T.offset(12, 7, 67), net.minecraft.core.Direction.SOUTH, T.offset(12, 0, 68), 0);
         aim(p, T, 6.5, 3.4, 54, 6.5, 4.0, 69);
+    }
+
+    /** 3.3: the bore "stretched": three pieces of tunnel already built, one long side cut open. */
+    private static void boreLong(ServerPlayer p) {
+        p.setGameMode(GameType.SPECTATOR);
+        Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+        ServerLevel l = p.serverLevel();
+        for (int x = -34; x <= 20; x++) for (int y = -3; y <= 11; y++) for (int z = 66; z <= 136; z++) {
+            boolean rock = y < 0 || z >= 68 && x >= 0 && y <= 9 || z > 122 && x >= -6 && y <= 9;
+            l.setBlock(T.offset(x, y, z), !rock ? Blocks.AIR.defaultBlockState() : y == -1 && x < 0 ? Blocks.GRASS_BLOCK.defaultBlockState()
+                    : ((x * 31 + y * 17 + z * 7) % 11 == 0 ? Blocks.TUFF : Blocks.DEEPSLATE).defaultBlockState(), 18);
+        }
+        for (int k = 1; k <= 3; k++) for (int z = 51; z <= 67; z++) for (int x = 0; x <= 12; x++) for (int y = 0; y <= 7; y++)
+            l.setBlock(T.offset(x, y, z + 17 * k), x <= 1 && y > 0 ? Blocks.AIR.defaultBlockState() : l.getBlockState(T.offset(x, y, z)), 18);
+        for (int z = 72; z <= 118; z += 6) l.setBlock(T.offset(5, 6, z), Blocks.LIGHT.defaultBlockState(), 18);
+        dev.stentik.ctccore.TunnelBore.demo(l, T.offset(-3, 0, 69), T.offset(0, 0, 51), T.offset(12, 7, 67), net.minecraft.core.Direction.SOUTH, T.offset(12, 0, 68), 51);
+        aim(p, T, -27, 9, 94, 5, 3, 95);
+    }
+
+    /** The parts of the bore in item frames, and the steps of its assembly. */
+    private static void parts(ServerPlayer p) {
+        ServerLevel l = p.serverLevel();
+        BlockPos w = T.offset(-20, 40, 60);
+        String[] ids = { "cutter_head", "void_chamber", "placer_array", "plan_reader", "drive_unit", "bore_frame", "tunnel_bore" };
+        for (int x = -1; x <= 7; x++) for (int y = -1; y <= 1; y++) l.setBlock(w.offset(x, y, 0), Blocks.POLISHED_ANDESITE.defaultBlockState(), 18);
+        for (int i = 0; i < 7; i++) {
+            var f = new net.minecraft.world.entity.decoration.GlowItemFrame(l, w.offset(i, 0, -1), net.minecraft.core.Direction.NORTH);
+            f.setItem(new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.get(dev.stentik.ctccore.CtcCore.id(ids[i]))), false);
+            l.addFreshEntity(f);
+        }
+        p.connection.teleport(w.getX() + 3.5, w.getY() - 1.1, w.getZ() - 5.2, 0, 0);
     }
 
     private static void boreScreen(ServerPlayer p) {
