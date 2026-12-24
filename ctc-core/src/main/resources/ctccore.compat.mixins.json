@@ -12,6 +12,7 @@
   },
   "client": [
     "BackpackHideMixin",
-    "GogglesHideMixin"
+    "GogglesHideMixin",
+    "PlayerPoseMixin"
   ]
 }

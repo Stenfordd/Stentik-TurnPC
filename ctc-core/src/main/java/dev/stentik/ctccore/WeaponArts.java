@@ -124,7 +124,7 @@ public final class WeaponArts {
                 Fx.at(l, Fx.Shape.SHIELD, p.position().add(p.getLookAngle().scale(0.6)).add(0, 1.2, 0), 0.8f, 0x90F0D27A, 8);
                 cooldown(p, 50);
                 sound(p, SoundEvents.SHIELD_BLOCK, 0.6f, 1.6f);
-                p.swing(InteractionHand.MAIN_HAND, true);
+                PlayerMoves.play(p, PlayerMoves.Move.GUARD);
             }
             case BLADE -> {
                 ItemStack s = p.getMainHandItem();

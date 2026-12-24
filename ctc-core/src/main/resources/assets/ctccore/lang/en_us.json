@@ -851,5 +851,8 @@
   "item.ctccore.core_splitter": "Core Splitter",
   "block.ctccore.tunnel_bore": "Tunnel Bore",
   "item.ctccore.tunnel_plan": "Tunnel Plan",
-  "entity.ctccore.bore_head": "Tunnel Bore"
+  "entity.ctccore.bore_head": "Tunnel Bore",
+  "ctccore.panel.anims_on": "Combat moves: on",
+  "ctccore.panel.anims_off": "Combat moves: off",
+  "ctccore.panel.anims_tip": "Sword combos and moves for chips and weapon arts"
 }
