@@ -240,7 +240,7 @@ public final class PlanetSites extends SavedData {
         List<Integer> h = new ArrayList<>();
         for (int dx = -24; dx <= 24; dx += 4) for (int dz = -24; dz <= 24; dz += 4) if (dx * dx + dz * dz < 26 * 26) h.add(l.getHeight(Heightmap.Types.WORLD_SURFACE, s.x + dx, s.z + dz) - 1);
         h.sort(null);
-        s.y = Math.max(l.getMinBuildHeight() + 16, Math.min(l.getMaxBuildHeight() - 50, h.get(h.size() * 3 / 5)));
+        s.y = Math.max(l.getMinBuildHeight() + 3, Math.min(l.getMaxBuildHeight() - 50, h.get(h.size() * 3 / 5)));
         BlockState soil = soil(planet), air = Blocks.AIR.defaultBlockState();
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;

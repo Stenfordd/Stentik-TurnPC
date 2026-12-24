@@ -142,11 +142,13 @@ public final class ClientSelfTest {
             SHOTS.add(new Shot("pla_" + i + "a", i == 0 ? 500 : 300, p -> {
                 p.setGameMode(GameType.SPECTATOR);
                 p.serverLevel().setDayTime(n == 0 ? 17000 : n == 3 ? 12600 : 6000);
+                if (n == 0) p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 100000, 0, false, false));
+                else p.removeAllEffects();
                 BlockPos c = dev.stentik.ctccore.PlanetPictures.site(p, n);
                 dev.stentik.ctccore.PlanetPictures.clear(p.serverLevel(), c);
-                aim(p, c, 25, 21, 36, 0, 8, -6);
+                aim(p, c, 22, 19, 31, 0, 6, -7);
             }));
-            SHOTS.add(new Shot("pla_" + i + "b", 90, p -> { BlockPos c = dev.stentik.ctccore.PlanetPictures.site(p, n); dev.stentik.ctccore.PlanetPictures.group(p, n, c); aim(p, c, 0.5, 2.7, 7.6, 0.5, 2.4, 0); }));
+            SHOTS.add(new Shot("pla_" + i + "b", 90, p -> { BlockPos c = dev.stentik.ctccore.PlanetPictures.site(p, n); dev.stentik.ctccore.PlanetPictures.group(p, n, c); aim(p, c, 2.5, 3.2, 7.4, 0.5, 2.5, 0); }));
             int[][] st = { { 1, 3 }, { 1, 2 }, { 0, 1 }, { 2, 4 } };
             for (int q = 0; q < 2; q++) {
                 int s = q;
@@ -162,7 +164,7 @@ public final class ClientSelfTest {
         SHOTS.add(new Shot("met_2", 60, p -> aim(p, Q, 12.5, 4.0, 1.4, 12.5, 4.4, 30)));
         SHOTS.add(new Shot("met_3", 200, p -> { dev.stentik.ctccore.PlanetPictures.piece(p, "metro_crossing", Q.offset(48, 0, 0)); aim(p, Q.offset(48, 0, 0), 6.5, 6.5, 5.5, 20, 3, 22); }));
         SHOTS.add(new Shot("met_4", 200, p -> { dev.stentik.ctccore.PlanetPictures.piece(p, "metro_exit", Q.offset(96, 0, 0)); aim(p, Q.offset(96, 0, 0), 42, 20, -2, 13, 14, 20); }));
-        SHOTS.add(new Shot("met_5", 60, p -> aim(p, Q.offset(96, 0, 0), 18, 4.4, 5, 17.6, 9.4, 12)));
+        SHOTS.add(new Shot("met_5", 60, p -> aim(p, Q.offset(96, 0, 0), 17.6, 3.0, 5, 17.6, 8.4, 12)));
         SHOTS.add(new Shot("met_6", 200, p -> { dev.stentik.ctccore.PlanetPictures.piece(p, "metro_depot", Q.offset(144, 0, 0)); aim(p, Q.offset(144, 0, 0), 27, 6.5, 2.5, 12, 2.5, 30); }));
         SHOTS.add(new Shot("met_7", 160, p -> { p.setGameMode(GameType.CREATIVE); BlockPos b = Q.offset(-20, 0, 0); aim(p, b, 0.5, 2.6, 3.5, 0.5, 0.5, 0.5); dev.stentik.ctccore.PlanetPictures.screen(p, b); }));
         SHOTS.add(new Shot("small_1", 160, p -> small(p, 0)));
