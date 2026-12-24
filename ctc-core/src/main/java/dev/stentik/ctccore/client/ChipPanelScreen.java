@@ -143,6 +143,10 @@ public class ChipPanelScreen extends Screen {
                 steam ? 0xFF3FB950 : 0xFFD0402F, () -> ClientPrefs.set("steam_ui", !ClientPrefs.steamUi()),
                 Component.translatable("ctccore.panel.steam_tip"),
                 Component.translatable(SteamScreens.wearing() ? "ctccore.panel.steam_ok" : "ctccore.panel.steam_need").withStyle(ChatFormatting.GRAY));
+        boolean moves = PlayerPoses.on();   // 3.3
+        Component label = Component.translatable(moves ? "ctccore.panel.anims_on" : "ctccore.panel.anims_off");
+        button(g, left + W - 12 - font.width(label), top + h - 30, label, moves ? 0xFF3FB950 : 0xFFD0402F, () -> ClientPrefs.set("combat_anims", !PlayerPoses.on()),
+                Component.translatable("ctccore.panel.anims_tip"));
         g.drawCenteredString(font, Component.translatable("ctccore.panel.hint"), width / 2, top + h - 11, 0xFF707080);
         if (rows.isEmpty()) g.drawCenteredString(font, Component.translatable("ctccore.panel.empty"), width / 2, top + 30, 0xFFA0A0A0);
         int y = top + 24;

@@ -8,6 +8,7 @@ import java.util.UUID;
 
 import org.joml.Vector3f;
 
+import dev.stentik.ctccore.Omen;
 import dev.stentik.ctccore.CtcCore;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -391,6 +392,8 @@ public final class SkyArena {
         if (f.telegraphA == 0 && now >= f.nextA) {
             f.telegraphA = now + 24;
             f.nextA = now + f.cadence(od ? 130 : 160);
+            mark(level, f, b, 4, 24);
+            Omen.play(b, Omen.Move.SLAM, 24);
             sound(level, b.blockPosition(), SoundEvents.PISTON_EXTEND, 1.5f, 0.5f);
         }
         if (f.telegraphA > 0) {
@@ -398,7 +401,11 @@ public final class SkyArena {
             if (now >= f.telegraphA) {
                 f.telegraphA = 0;
                 stomp(level, f, b, ps, 4, (od ? 11 : 9) * f.scale());
-                if (od) f.telegraphB = now + 20;   // Overdrive: a second stomp
+                if (od) {   // Overdrive: a second stomp
+                    f.telegraphB = now + 20;
+                    mark(level, f, b, 4, 20);
+                    Omen.play(b, Omen.Move.SLAM, 20);
+                }
             }
         }
         if (f.telegraphB > 0 && now >= f.telegraphB) {
@@ -409,6 +416,7 @@ public final class SkyArena {
         if (f.sweepUntil == 0 && now >= f.nextB) {
             f.sweepUntil = now + 60;
             f.nextB = now + f.cadence(240);
+            Omen.play(b, Omen.Move.SWEEP, 60);
             sound(level, b.blockPosition(), SoundEvents.BLAZE_SHOOT, 1.5f, 0.6f);
         }
         if (f.sweepUntil > 0) {
@@ -436,6 +444,11 @@ public final class SkyArena {
             level.sendParticles(ParticleTypes.SMOKE, c.x, c.y + 1.2, c.z, 4, 0.4, 0.5, 0.4, 0.01);
         else if (now % 10 == 0)
             level.sendParticles(ParticleTypes.WHITE_ASH, c.x, c.y + 1.2, c.z, 6, 0.6, 0.8, 0.6, 0.01);
+    }
+
+    /** 3.3: the circle of an attack, painted on the ground around him (only the picture, the damage comes with the attack). */
+    private static void mark(ServerLevel level, Fight f, LivingEntity b, double r, int ticks) {
+        Omen.cast(level, f, b, Omen.Shape.CIRCLE, b.position(), r, 0, 0, Omen.DANGER, ticks, b, p -> { }, null);
     }
 
     private static void stomp(ServerLevel level, Fight f, LivingEntity b, List<ServerPlayer> ps, double r, double dmg) {
@@ -466,6 +479,10 @@ public final class SkyArena {
         if (target != null && f.telegraphA == 0 && f.lungeUntil == 0 && now >= f.nextA) {
             f.telegraphA = now + 16;
             f.nextA = now + f.cadence(120);
+            Vec3 aim = target.position().subtract(c).multiply(1, 0, 1);
+            f.lungeDir = aim.normalize();   // 3.3: where the painted line goes, step aside and he misses
+            Omen.cast(level, f, b, Omen.Shape.LINE, c, 8, 2.4, Math.toDegrees(Math.atan2(-aim.x, aim.z)), Omen.DANGER, 16, null, p -> { }, null);
+            Omen.play(b, Omen.Move.POINT, 16);
             sound(level, b.blockPosition(), SoundEvents.TRIDENT_RETURN, 1.5f, 0.7f);
         }
         if (f.telegraphA > 0) {
@@ -473,7 +490,6 @@ public final class SkyArena {
             if (now >= f.telegraphA) {
                 f.telegraphA = 0;
                 if (target != null) {
-                    f.lungeDir = target.position().subtract(c).multiply(1, 0, 1).normalize();
                     f.lungeUntil = now + 8;
                     f.hitByLunge.clear();
                     sound(level, b.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, 1.5f, 0.8f);
@@ -494,6 +510,7 @@ public final class SkyArena {
         // Cyclone Vortex: radius 7, pulls in and grinds
         if (f.vortexUntil == 0 && now >= f.nextB) {
             f.vortexUntil = now + 70;
+            Omen.play(b, Omen.Move.SPIN, 70);
             f.nextB = now + f.cadence(280);
             sound(level, b.blockPosition(), SoundEvents.BREEZE_SHOOT, 1.5f, 0.6f);
         }
@@ -515,6 +532,7 @@ public final class SkyArena {
             for (int i = 0; i < 3; i++) {
                 f.volleys.add(now + 10 + i * 8);
                 f.volleyAt.add(target.position().add(level.random.nextGaussian(), 0, level.random.nextGaussian()));
+                Omen.cast(level, f, b, Omen.Shape.CIRCLE, f.volleyAt.get(f.volleyAt.size() - 1), 2.5, 0, 0, Omen.DANGER, 10 + i * 8, null, p -> { }, null);
             }
             sound(level, b.blockPosition(), SoundEvents.BREEZE_SHOOT, 1.5f, 0.8f);
         }
@@ -547,6 +565,8 @@ public final class SkyArena {
         // Cogwheel Guard (front blocked for 2.5 s), then Wrench Slam
         if (f.guardUntil == 0 && now >= f.nextA) {
             f.guardUntil = now + 50;
+            mark(level, f, b, 3, 50);
+            Omen.play(b, Omen.Move.SLAM, 50);
             f.nextA = now + f.cadence(200);
             sound(level, b.blockPosition(), SoundEvents.SHIELD_BLOCK, 1.5f, 0.6f);
         }
@@ -564,6 +584,7 @@ public final class SkyArena {
         ServerPlayer target = nearest(ps, c);
         if (target != null && f.telegraphB == 0 && now >= f.nextB) {
             f.telegraphB = now + 40;
+            Omen.play(b, Omen.Move.CAST, 40);
             f.nextB = now + f.cadence(180);
             sound(level, b.blockPosition(), SoundEvents.CHAIN_PLACE, 1.5f, 0.6f);
         }

@@ -84,6 +84,9 @@ public final class Fx {
     }
 
     public static void burst(net.minecraft.world.entity.player.Player p, ChipType chip, String label, int color, int shake) {
-        if (p instanceof ServerPlayer sp) PacketDistributor.sendToPlayer(sp, new Hud(chip == null ? "" : chip.id, label, -1, 0, color, shake));
+        if (!(p instanceof ServerPlayer sp)) return;
+        PacketDistributor.sendToPlayer(sp, new Hud(chip == null ? "" : chip.id, label, -1, 0, color, shake));
+        PlayerMoves.Move move = PlayerMoves.of(label);
+        if (move != null) PlayerMoves.play(sp, move);   // 3.3
     }
 }
