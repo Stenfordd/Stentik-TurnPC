@@ -1,51 +1,94 @@
-[20:56:41] [main/WARN] [mixin/]: Reference map 'createpropulsion.refmap.json' for createpropulsion.mixins.json could not be read. If this is a development environment you can ignore this message
-[20:56:42] [main/WARN] [mixin/]: Error loading class: dev/ftb/mods/ftbquests/quest/task/Task (java.lang.ClassNotFoundException: dev.ftb.mods.ftbquests.quest.task.Task)
-[20:56:42] [main/WARN] [mixin/]: Error loading class: dev/ftb/mods/ftbquests/quest/task/ItemTask (java.lang.ClassNotFoundException: dev.ftb.mods.ftbquests.quest.task.ItemTask)
-[20:56:42] [main/WARN] [mixin/]: Error loading class: dev/ftb/mods/ftbquests/quest/task/AbstractBooleanTask (java.lang.ClassNotFoundException: dev.ftb.mods.ftbquests.quest.task.AbstractBooleanTask)
-[20:56:42] [main/WARN] [mixin/]: Error loading class: dev/ftb/mods/ftbquests/quest/task/CustomTask (java.lang.ClassNotFoundException: dev.ftb.mods.ftbquests.quest.task.CustomTask)
-[20:56:42] [main/WARN] [mixin/]: Error loading class: dev/ftb/mods/ftbquests/quest/task/StatTask (java.lang.ClassNotFoundException: dev.ftb.mods.ftbquests.quest.task.StatTask)
-[20:56:42] [main/WARN] [mixin/]: Error loading class: dev/ftb/mods/ftbquests/quest/task/XPTask (java.lang.ClassNotFoundException: dev.ftb.mods.ftbquests.quest.task.XPTask)
-[20:56:42] [main/WARN] [mixin/]: Error loading class: dev/ftb/mods/ftbquests/quest/task/KillTask (java.lang.ClassNotFoundException: dev.ftb.mods.ftbquests.quest.task.KillTask)
-[20:56:42] [main/WARN] [mixin/]: Error loading class: dev/ftb/mods/ftbquests/util/FTBQuestsInventoryListener (java.lang.ClassNotFoundException: dev.ftb.mods.ftbquests.util.FTBQuestsInventoryListener)
-[20:56:42] [main/WARN] [mixin/]: Error loading class: dev/ftb/mods/ftbquests/quest/TeamData (java.lang.ClassNotFoundException: dev.ftb.mods.ftbquests.quest.TeamData)
-[20:56:42] [main/WARN] [mixin/]: Error loading class: com/tom/createores/kubejs/KubeJSExcavation (java.lang.ClassNotFoundException: com.tom.createores.kubejs.KubeJSExcavation)
-[20:56:42] [main/WARN] [mixin/]: Error loading class: com/mrh0/createaddition/blocks/liquid_blaze_burner/LiquidBlazeBurnerBlock (java.lang.ClassNotFoundException: com.mrh0.createaddition.blocks.liquid_blaze_burner.LiquidBlazeBurnerBlock)
-[20:56:42] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
-[20:56:42] [main/WARN] [mixin/]: Error loading class: com/mrh0/createaddition/blocks/liquid_blaze_burner/LiquidBlazeBurnerBlock (java.lang.ClassNotFoundException: com.mrh0.createaddition.blocks.liquid_blaze_burner.LiquidBlazeBurnerBlock)
-[20:56:42] [main/WARN] [mixin/]: Error loading class: com/mrh0/createaddition/blocks/liquid_blaze_burner/LiquidBlazeBurnerBlock (java.lang.ClassNotFoundException: com.mrh0.createaddition.blocks.liquid_blaze_burner.LiquidBlazeBurnerBlock)
-[20:56:43] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
-[20:56:52] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
-[20:56:52] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
-[20:56:52] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
-[20:56:52] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
-[20:56:52] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
-[20:56:52] [modloading-worker-0/INFO] [Veil/]: Veil is initializing.
-[20:56:52] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method rotate in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.sliding_door.CopycatSlidingDoorBlock
-[20:56:52] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method mirror in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.sliding_door.CopycatSlidingDoorBlock
-[20:56:52] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useItemOn in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.sliding_door.CopycatSlidingDoorBlock
-[20:56:52] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useWithoutItem in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.sliding_door.CopycatSlidingDoorBlock
-[20:56:52] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method rotate in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.door.CopycatDoorBlock
-[20:56:52] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method mirror in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.door.CopycatDoorBlock
-[20:56:52] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useItemOn in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.door.CopycatDoorBlock
---
-[20:56:52] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method onLoad in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockEntityMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.sliding_door.CopycatSlidingDoorBlockEntity
-[20:56:52] [modloading-worker-0/WARN] [mixin/]: Error loading class: com/mrh0/createaddition/blocks/liquid_blaze_burner/LiquidBlazeBurnerBlock (java.lang.ClassNotFoundException: com.mrh0.createaddition.blocks.liquid_blaze_burner.LiquidBlazeBurnerBlock)
-[20:56:53] [modloading-worker-0/INFO] [co.si.cr.Create/]: Create 6.0.10 initializing! Commit hash: ac0c444d9828da3453ae8cc65338e8de063286fb
-[20:56:53] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.264, for MC 1.21.1
-[20:56:53] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useItemOn in copycats-common.mixins.json:copycat.step.CopycatStepBlockMixin from mod copycats because it already exists in com.simibubi.create.content.decoration.copycat.CopycatStepBlock
-[20:56:53] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method onLoad in copycats-common.mixins.json:foundation.copycat.CopycatBlockEntityMixin from mod copycats because it already exists in com.simibubi.create.content.decoration.copycat.CopycatBlockEntity
-[20:56:53] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useItemOn in copycats-common.mixins.json:copycat.panel.CopycatPanelBlockMixin from mod copycats because it already exists in com.simibubi.create.content.decoration.copycat.CopycatPanelBlock
-[20:56:53] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method mirror in copycats-common.mixins.json:copycat.panel.CopycatPanelBlockMixin from mod copycats because it already exists in com.simibubi.create.content.decoration.copycat.CopycatPanelBlock
-[20:56:53] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method rotate in copycats-common.mixins.json:copycat.panel.CopycatPanelBlockMixin from mod copycats because it already exists in com.simibubi.create.content.decoration.copycat.CopycatPanelBlock
-[20:56:54] [modloading-worker-0/INFO] [de.ry.sa.Sable/]: Sable loaded!
-[20:56:58] [modloading-sync-worker/INFO] [ctccore/]: Schematicannon keeps the wood of 0 Sophisticated Storage block types
-[20:56:58] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [copycats] Starting version check at https://raw.githubusercontent.com/copycats-plus/copycats/multiloader/update.json
-[20:56:58] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
-[20:56:58] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Stentik-TurnPC/Stentik-TurnPC/ctc-core/build/moddev/artifacts/neoforge-21.1.264.jar%23135!/assets/.mcassetsroot' uses unexpected schema
-[20:56:58] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Stentik-TurnPC/Stentik-TurnPC/ctc-core/build/moddev/artifacts/neoforge-21.1.264.jar%23135!/data/.mcassetsroot' uses unexpected schema
-[20:56:58] [main/INFO] [co.si.cr.Create/]: Created 172 recipes which will be injected into the game
---
-[20:57:00] [main/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:irradiation_chamber
+96 fights
+T1 Gear Warden / AVERAGE: DEAD      14s (boss    6s) dealt   150 (22.7/s) taken   25 low  0 apples 0 boss left 67% | melee x4=25
+combo MOONWELL: 78 on five mobs, 15 on the boss, player 10 -> 20 health, moved 0.0, 0 alive
+combo DARK_STAR: 218 on five mobs, 41 on the boss, player 10 -> 14 health, moved 0.0, 6 alive
+combo CONSTELLATION: 352 on five mobs, 59 on the boss, player 10 -> 14 health, moved 0.0, 6 alive
+combo SHOOTING_STAR: 82 on five mobs, 11 on the boss, player 10 -> 20 health, moved 0.0, 6 alive
+combo UNDERTOW: 127 on five mobs, 25 on the boss, player 10 -> 20 health, moved 0.0, 6 alive
+combo THUNDER_SEA: 296 on five mobs, 69 on the boss, player 10 -> 20 health, moved 0.0, 6 alive
+combo EBB_AND_FLOW: 63 on five mobs, 12 on the boss, player 10 -> 20 health, moved 0.0, 6 alive
+combo BLACK_STORM: 201 on five mobs, 61 on the boss, player 10 -> 14 health, moved 0.0, 6 alive
+combo TWIN_SHADOW: 64 on five mobs, 21 on the boss, player 10 -> 20 health, moved 0.0, 6 alive
+combo TIME_STOP: 68 on five mobs, 7 on the boss, player 10 -> 20 health, moved 0.0, 6 alive
+T1 Gale Captain / AVERAGE: WIN       26s (boss   17s) dealt   437 (24.7/s) taken   35 low  6 apples 1 | melee x11=31 omen ? x2=4
+T1 Steam Foreman / AVERAGE: DEAD      27s (boss   16s) dealt   211 (12.6/s) taken   43 low  0 apples 1 boss left 55% | melee x14=36 omen ? x1=4 onFire x2=1 minion x2=1
+T1 Gear Warden / GOOD: DEAD      17s (boss   10s) dealt   223 (20.8/s) taken   31 low  0 apples 0 boss left 50% | melee x4=25 omen ? x1=5 minion x3=1
+T2 Eclipse Regent / AVERAGE: WIN       53s (boss   38s) dealt   862 (22.3/s) taken   32 low 12 apples 0 | melee x8=15 omen ods0 x1=8 omen s1 x1=5 minion x5=3 onFire x4=2
+T1 Gale Captain / GOOD: WIN       24s (boss   15s) dealt   418 (26.3/s) taken   30 low  2 apples 1 | melee x12=30
+T2 Star Cartographer / AVERAGE: WIN       55s (boss   43s) dealt   846 (19.6/s) taken   23 low 15 apples 0 | melee x7=11 omen s2 x1=5 omen ods4 x1=4 minion x2=1
+T2 Tide Marshal / AVERAGE: WIN       68s (boss   53s) dealt   712 (13.4/s) taken   68 low  7 apples 1 | melee x12=22 omen ods2 x2=15 omen ods0 x2=10 omen ods3 x1=7 omen s0 x1=5 omen s2 x1=4 minion x6=3
+T1 Steam Foreman / GOOD: WIN       37s (boss   27s) dealt   466 (16.7/s) taken   49 low  2 apples 2 | melee x20=42 omen ? x1=5 onFire x4=3
+SITE moon / AVERAGE: WIN       75s (boss   35s) dealt   816 (22.7/s) taken   70 low  7 apples 2 | minion x21=34 melee x8=23 omen s1 x3=12 omen s3 x1=0
+T3 Grand Horologist / AVERAGE: WIN       89s (boss   72s) dealt   995 (13.7/s) taken   67 low 10 apples 1 | melee x16=19 omen s2 x2=13 omen ods1 x1=9 omen ods4 x1=8 omen ods5 x1=8 omen s1 x1=6 minion x5=4
+T3 Tempest Engine / AVERAGE: WIN       89s (boss   69s) dealt   993 (14.3/s) taken   58 low 11 apples 0 | melee x10=11 omen ods2 x1=9 omen s1 x2=9 omen s4 x1=8 minion x9=7 omen s2 x1=6 omen ods1 x1=4
+SITE mars / AVERAGE: WIN       97s (boss   39s) dealt   882 (22.2/s) taken   96 low  4 apples 4 | minion x25=47 omen s0 x4=26 melee x6=15 omen s2 x1=6 omen s1 x1=1 onFire x1=1
+MINI Twin Borer @ wilds / AVERAGE: WIN       33s (boss   33s) dealt   519 (15.3/s) taken   66 low  2 apples 4 | melee x18=51 omen s3 x2=9 omen s1 x1=6
+T2 Eclipse Regent / AVERAGE: WIN       55s (boss   36s) dealt   873 (24.0/s) taken   24 low 14 apples 0 | melee x9=17 omen ods4 x1=6 minion x3=2
+T2 Star Cartographer / AVERAGE: WIN       54s (boss   37s) dealt   847 (22.5/s) taken   38 low  7 apples 1 | omen ods2 x1=13 melee x8=12 omen s2 x1=5 omen s0 x1=4 omen ods3 x1=3
+tick 2400, 16 of 96 fights, [T2 Eclipse Regent, T2 Tide Marshal, MINI Twin Borer @ wilds, T3 Tempest Engine, SITE venus, T3 Grand Horologist, SITE mars, SITE mercury, T2 Star Cartographer, SITE moon]
+MINI Twin Borer @ wilds / GOOD: DEAD      11s (boss   11s) dealt   393 (33.7/s) taken   26 low  0 apples 0 boss left 27% | melee x7=26
+T2 Tide Marshal / AVERAGE: WIN       67s (boss   54s) dealt   717 (13.2/s) taken   48 low 12 apples 0 | melee x12=22 omen ods4 x1=8 omen ods3 x1=7 omen s3 x1=7 omen ods1 x1=4 minion x1=0
+MINI Twin Borer @ moon / AVERAGE: WIN       28s (boss   28s) dealt   634 (22.5/s) taken   44 low  3 apples 2 | melee x14=44
+T3 Grand Horologist / AVERAGE: DEAD      59s (boss   36s) dealt   515 (14.1/s) taken   46 low  0 apples 0 boss left 49% | omen ods3 x4=28 melee x11=7 omen s1 x1=5 omen s2 x1=5 minion x3=0
+SITE mercury / AVERAGE: WIN       97s (boss   51s) dealt   984 (19.0/s) taken   86 low  2 apples 2 | omen s1 x4=27 minion x11=24 omen s4 x1=13 omen s0 x2=11 onFire x19=6 omen s2 x1=5 melee x2=0
+T2 Eclipse Regent / GOOD: WIN       49s (boss   38s) dealt   857 (22.4/s) taken   21 low 14 apples 0 | melee x8=15 omen s2 x1=6
+SITE moon / AVERAGE: WIN       87s (boss   42s) dealt   794 (18.9/s) taken   94 low  5 apples 4 | minion x23=38 melee x11=28 omen s3 x2=17 omen s0 x2=7 omen s1 x1=4
+T2 Star Cartographer / GOOD: WIN       61s (boss   49s) dealt   839 (17.1/s) taken   19 low 15 apples 0 | melee x8=14 omen s2 x1=5 minion x1=0
+SITE mars / AVERAGE: WIN       79s (boss   37s) dealt   892 (23.9/s) taken   82 low  4 apples 4 | minion x19=33 melee x7=18 omen s0 x3=18 omen s3 x2=12
+MINI Twin Borer @ moon / GOOD: WIN       26s (boss   26s) dealt   654 (25.0/s) taken   26 low  6 apples 2 | melee x9=26
+T3 Tempest Engine / AVERAGE: WIN       90s (boss   68s) dealt  1000 (14.7/s) taken   59 low 11 apples 0 | melee x10=13 omen s1 x3=11 omen ods2 x1=9 omen ods4 x1=8 omen ods3 x1=6 omen s2 x1=6 omen ods0 x1=4
+T2 Tide Marshal / GOOD: WIN       64s (boss   41s) dealt   702 (16.9/s) taken   37 low 12 apples 0 | melee x9=17 omen ods3 x1=8 omen s3 x1=7 omen ods4 x1=6
+MINI Twin Borer @ mars / AVERAGE: WIN       27s (boss   27s) dealt   761 (27.6/s) taken   31 low 14 apples 0 | melee x13=19 omen s1 x1=6 omen s3 x1=5
+T2 Eclipse Regent / GOOD: WIN       49s (boss   35s) dealt   873 (24.6/s) taken   28 low 14 apples 0 | melee x8=15 omen ods4 x1=6 omen s2 x1=6 minion x3=2
+SITE moon / GOOD: WIN       59s (boss   24s) dealt   794 (32.9/s) taken   47 low 10 apples 1 | minion x21=31 melee x5=16
+T2 Star Cartographer / GOOD: WIN       50s (boss   38s) dealt   834 (21.5/s) taken   23 low 15 apples 0 | melee x7=12 omen s3 x1=5 omen s1 x1=5 minion x1=0
+T3 Grand Horologist / GOOD: WIN       77s (boss   58s) dealt   993 (16.9/s) taken   36 low 12 apples 0 | melee x10=9 omen ods5 x1=8 omen ods0 x1=8 minion x12=7 omen s1 x1=5
+tick 4800, 33 of 96 fights, [MINI Twin Borer @ mars, T2 Eclipse Regent, T2 Tide Marshal, T3 Tempest Engine, SITE venus, SITE mars, T3 Grand Horologist, SITE mercury, T2 Star Cartographer, SITE moon]
+MINI Twin Borer @ mars / GOOD: WIN       20s (boss   20s) dealt   763 (36.5/s) taken   15 low 19 apples 0 | melee x10=15
+SITE mercury / AVERAGE: WIN       83s (boss   45s) dealt   986 (21.5/s) taken   68 low  6 apples 1 | minion x14=19 omen s0 x3=18 omen s4 x1=14 omen s1 x2=14 onFire x12=3
+SITE mars / GOOD: WIN       68s (boss   28s) dealt   892 (31.0/s) taken   38 low 12 apples 0 | minion x13=26 melee x3=11 onFire x2=1
+MINI Twin Borer @ venus / AVERAGE: WIN       28s (boss   28s) dealt   892 (31.0/s) taken   38 low 14 apples 0 | melee x16=24 omen s3 x2=8 omen s2 x1=6 magic x1=0
+T3 Tempest Engine / GOOD: WIN       88s (boss   66s) dealt   986 (14.8/s) taken   54 low 11 apples 0 | omen ods1 x3=13 omen ods2 x1=9 omen ods4 x1=8 melee x7=7 minion x11=6 omen s2 x1=6 omen ods0 x1=4
+T2 Tide Marshal / GOOD: WIN       69s (boss   53s) dealt   712 (13.3/s) taken   61 low  8 apples 1 | melee x11=19 omen ods3 x2=12 omen s3 x1=7 omen ods4 x1=6 omen ods0 x1=5 omen ods1 x1=5 omen s1 x1=4
+T2 Eclipse Regent OVERCLOCK / AVERAGE: WIN       68s (boss   54s) dealt   983 (18.1/s) taken   58 low 11 apples 0 | melee x6=12 omen ods0 x1=9 omen s0 x1=9 omen s4 x1=7 omen ods1 x1=6 omen s1 x1=6 minion x6=5
+SITE moon / GOOD: WIN       63s (boss   28s) dealt   804 (28.5/s) taken   51 low  7 apples 2 | minion x21=32 melee x6=19 omen s1 x1=0
+MINI Twin Borer @ venus / GOOD: WIN       25s (boss   25s) dealt   875 (34.0/s) taken   22 low 14 apples 0 | melee x11=16 omen s4 x1=6
+T2 Star Cartographer OVERCLOCK / AVERAGE: WIN       78s (boss   57s) dealt   984 (17.0/s) taken   36 low 10 apples 0 | melee x6=11 omen s0 x2=11 omen s2 x1=7 omen s3 x1=7 minion x1=1
+T3 Grand Horologist / GOOD: WIN       85s (boss   63s) dealt   999 (15.8/s) taken   33 low 11 apples 0 | melee x11=12 omen s1 x1=9 omen ods4 x1=8 minion x7=3 omen s0 x1=0
+SITE mars / GOOD: WIN       72s (boss   29s) dealt   882 (29.5/s) taken   53 low  8 apples 1 | minion x17=29 omen s3 x2=13 melee x3=11 hotFloor x1=0
+MINI Twin Borer @ mercury / AVERAGE: WIN       28s (boss   28s) dealt   877 (30.7/s) taken   31 low 14 apples 0 | melee x13=19 omen s1 x1=6 omen s2 x1=6
+SITE mercury / GOOD: WIN       89s (boss   48s) dealt  1000 (20.5/s) taken   48 low  6 apples 1 | minion x13=16 omen s4 x1=14 omen s1 x2=11 melee x2=3 onFire x9=2
+T3 Tempest Engine / GOOD: WIN       72s (boss   52s) dealt   989 (18.7/s) taken   22 low 14 apples 0 | minion x14=11 omen s2 x1=6 melee x6=5 omen s0 x1=0
+tick 7200, 48 of 96 fights, [T2 Eclipse Regent, T2 Tide Marshal, T3 Tempest Engine, SITE venus, T3 Grand Horologist, SITE mars, SITE mercury, T2 Star Cartographer, MINI Twin Borer @ mercury, SITE moon]
+T2 Eclipse Regent OVERCLOCK / GOOD: WIN       66s (boss   52s) dealt   984 (18.6/s) taken   24 low 13 apples 0 | melee x7=15 omen s2 x1=7 onFire x3=1 minion x1=1
+MINI Twin Borer @ mercury / GOOD: WIN       26s (boss   26s) dealt   879 (33.6/s) taken   18 low 18 apples 0 | melee x12=18
+T2 Tide Marshal OVERCLOCK / AVERAGE: WIN       75s (boss   60s) dealt   888 (14.7/s) taken   66 low 10 apples 1 | melee x12=24 omen ods0 x2=15 omen ods3 x1=9 omen s3 x1=9 omen ods4 x1=7 omen ods2 x1=3
+SITE mars OVERCLOCK / AVERAGE: DEAD      41s (boss    0s) dealt     0 ( 0.0/s) taken   72 low  0 apples 3 | minion x32=71 hotFloor x6=1
+T2 Star Cartographer OVERCLOCK / GOOD: WIN       58s (boss   39s) dealt  1000 (25.2/s) taken   11 low 18 apples 0 | melee x5=10 minion x2=1
+MINI Twin Borer @ end / AVERAGE: WIN       33s (boss   33s) dealt   970 (29.3/s) taken   33 low 14 apples 0 | melee x14=21 omen s1 x1=6 omen s4 x1=6
+SITE moon OVERCLOCK / AVERAGE: WIN      120s (boss   62s) dealt   994 (16.0/s) taken  173 low  1 apples 10 | minion x38=71 melee x10=31 omen s3 x3=30 omen s0 x4=27 omen s2 x3=13 omen s1 x2=1
+T2 Tide Marshal OVERCLOCK / GOOD: WIN       62s (boss   49s) dealt   896 (18.1/s) taken   35 low 11 apples 0 | melee x8=16 omen ods3 x1=9 omen s3 x1=9 minion x2=2
+MINI Twin Borer @ end / GOOD: WIN       30s (boss   30s) dealt   973 (32.1/s) taken   25 low 14 apples 0 | melee x13=19 omen s4 x1=6
+T3 Grand Horologist OVERCLOCK / AVERAGE: WIN      103s (boss   78s) dealt   994 (12.6/s) taken   98 low  6 apples 4 | omen ods1 x2=23 melee x20=19 omen ods4 x2=18 omen s4 x2=16 omen s3 x2=11 omen s5 x1=6 minion x11=4
+SITE mercury / GOOD: WIN       90s (boss   51s) dealt   980 (19.2/s) taken   51 low  6 apples 0 | minion x16=19 omen s4 x1=14 omen s1 x1=7 omen s3 x1=6 onFire x7=3 melee x1=2
+tick 9600, 59 of 96 fights, [MINI Rift Caller @ wilds, T3 Tempest Engine, MINI Rift Caller @ mars, SITE venus, SITE mars, MINI Rift Caller @ moon, MINI Rift Caller @ venus, T3 Grand Horologist, SITE mercury, SITE moon]
+T3 Tempest Engine OVERCLOCK / AVERAGE: WIN      125s (boss   98s) dealt   986 (10.0/s) taken   89 low  8 apples 3 | minion x32=25 omen ods2 x2=23 omen s2 x2=18 omen ods1 x2=6 omen s0 x2=5 omen ods3 x1=5 omen s3 x1=5
+SITE mars OVERCLOCK / GOOD: WIN      117s (boss   49s) dealt   997 (20.0/s) taken  161 low  1 apples 9 | minion x36=75 melee x12=51 omen s0 x2=17 omen s1 x2=8 omen s2 x1=7 omen s3 x1=4 fell off x1=0
+SITE moon OVERCLOCK / GOOD: WIN       93s (boss   34s) dealt   984 (29.0/s) taken  110 low  3 apples 5 | minion x38=72 melee x9=37 omen s3 x1=1
+T3 Grand Horologist OVERCLOCK / GOOD: WIN      105s (boss   80s) dealt   995 (12.4/s) taken   46 low 10 apples 2 | omen s4 x2=16 omen ods5 x1=10 melee x12=8 minion x12=7 omen s3 x1=6
+SITE mercury OVERCLOCK / AVERAGE: WIN      129s (boss   70s) dealt   995 (14.0/s) taken  148 low  2 apples 4 | minion x21=48 omen s4 x2=34 omen s0 x4=30 omen s3 x2=13 omen s1 x1=8 onFire x26=8 omen s2 x1=5
+MINI Core Colossus @ wilds / AVERAGE: WIN       22s (boss   22s) dealt   571 (25.5/s) taken   25 low  9 apples 1 | melee x5=17 omen s2 x1=4 omen s1 x1=4
+SITE venus / AVERAGE: TIMEOUT  540s (boss    0s) dealt     0 ( 0.0/s) taken  149 low 17 apples 0 | minion x209=119 magic x73=30
+MINI Core Colossus @ wilds / GOOD: WIN       16s (boss   16s) dealt   603 (37.7/s) taken   21 low  5 apples 0 | melee x5=21
+T3 Tempest Engine OVERCLOCK / GOOD: WIN      106s (boss   82s) dealt   998 (12.2/s) taken   61 low  8 apples 2 | omen ods2 x2=23 minion x22=10 melee x8=10 omen s2 x1=7 omen s1 x1=5 omen s0 x2=5 omen ods0 x1=1
+tick 12000, 68 of 96 fights, [MINI Core Colossus @ moon, MINI Rift Caller @ wilds, MINI Rift Caller @ mars, MINI Rift Caller @ end, SITE venus, MINI Core Colossus @ mars, MINI Rift Caller @ moon, MINI Rift Caller @ venus, SITE mercury, MINI Rift Caller @ mercury]
+MINI Core Colossus @ mars / AVERAGE: WIN       25s (boss   25s) dealt   866 (34.2/s) taken   13 low 16 apples 0 | melee x3=5 omen s2 x1=4 omen s3 x1=4
+MINI Core Colossus @ moon / AVERAGE: WIN       33s (boss   33s) dealt   717 (21.5/s) taken   35 low  8 apples 2 | melee x6=25 omen s3 x1=6 omen s4 x1=4 omen s2 x1=0
+MINI Core Colossus @ mars / GOOD: WIN       22s (boss   22s) dealt   846 (37.6/s) taken    8 low 18 apples 0 | melee x5=8
+MINI Core Colossus @ moon / GOOD: WIN       21s (boss   21s) dealt   720 (32.9/s) taken   13 low 14 apples 0 | melee x3=13
+MINI Core Colossus @ venus / AVERAGE: WIN       26s (boss   26s) dealt   985 (37.0/s) taken   16 low 16 apples 0 | melee x5=8 omen s2 x1=4 omen s1 x1=3 magic x2=1
+MINI Core Colossus @ mercury / AVERAGE: WIN       27s (boss   27s) dealt   991 (36.0/s) taken   22 low 13 apples 0 | melee x7=11 omen s4 x1=7 omen s2 x1=4
+SITE venus / AVERAGE: WIN      102s (boss   33s) dealt  1004 (29.6/s) taken   58 low 14 apples 0 | minion x24=32 melee x8=13 omen s1 x2=13 magic x1=0
 com.google.gson.JsonParseException: Map entry 'L' : Failed to parse either. First: Not a json array: {"item":"createnuclear:lead_ingot"}; Second: No key tag in MapLike[{"item":"createnuclear:lead_ingot"}]; Unknown registry key in ResourceKey[minecraft:root / minecraft:item]: createnuclear:lead_ingot
 	at MC-BOOTSTRAP/datafixerupper@8.0.16/com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287) ~[datafixerupper-8.0.16.jar%2379!/:?] {}
 	at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.item.crafting.RecipeManager.apply(RecipeManager.java:60) ~[neoforge-21.1.264.jar%23135!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:createpropulsion.mixins.json:RecipeManagerMixin from mod createpropulsion,pl:mixin:A}
@@ -62,7 +105,6 @@ com.google.gson.JsonParseException: Map entry 'L' : Failed to parse either. Firs
 	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23102!/:4.0] {}
 	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.serverService(CommonLaunchHandler.java:128) ~[loader-4.0.45.jar%23102!/:4.0] {}
 --
-[20:57:00] [main/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:steel_leggings
 com.google.gson.JsonParseException: Map entry 'X' : Failed to parse either. First: Not a json array: {"item":"createnuclear:steel_ingot"}; Second: No key tag in MapLike[{"item":"createnuclear:steel_ingot"}]; Unknown registry key in ResourceKey[minecraft:root / minecraft:item]: createnuclear:steel_ingot
 	at MC-BOOTSTRAP/datafixerupper@8.0.16/com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287) ~[datafixerupper-8.0.16.jar%2379!/:?] {}
 	at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.item.crafting.RecipeManager.apply(RecipeManager.java:60) ~[neoforge-21.1.264.jar%23135!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:createpropulsion.mixins.json:RecipeManagerMixin from mod createpropulsion,pl:mixin:A}
@@ -79,7 +121,6 @@ com.google.gson.JsonParseException: Map entry 'X' : Failed to parse either. Firs
 	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23102!/:4.0] {}
 	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.serverService(CommonLaunchHandler.java:128) ~[loader-4.0.45.jar%23102!/:4.0] {}
 --
-[20:57:00] [main/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:void_chip
 com.google.gson.JsonParseException: Map entry 'M' : Failed to parse either. First: Not a json array: {"item":"ctc:voidsteel_ingot"}; Second: No key tag in MapLike[{"item":"ctc:voidsteel_ingot"}]; Unknown registry key in ResourceKey[minecraft:root / minecraft:item]: ctc:voidsteel_ingot
 	at MC-BOOTSTRAP/datafixerupper@8.0.16/com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287) ~[datafixerupper-8.0.16.jar%2379!/:?] {}
 	at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.item.crafting.RecipeManager.apply(RecipeManager.java:60) ~[neoforge-21.1.264.jar%23135!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:createpropulsion.mixins.json:RecipeManagerMixin from mod createpropulsion,pl:mixin:A}
@@ -96,7 +137,6 @@ com.google.gson.JsonParseException: Map entry 'M' : Failed to parse either. Firs
 	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23102!/:4.0] {}
 	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.serverService(CommonLaunchHandler.java:128) ~[loader-4.0.45.jar%23102!/:4.0] {}
 --
-[20:57:00] [main/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:cracked_voidsteel_leggings
 com.google.gson.JsonParseException: Map entry 'X' : Failed to parse either. First: Not a json array: {"item":"ctc:voidsteel_ingot"}; Second: No key tag in MapLike[{"item":"ctc:voidsteel_ingot"}]; Unknown registry key in ResourceKey[minecraft:root / minecraft:item]: ctc:voidsteel_ingot
 	at MC-BOOTSTRAP/datafixerupper@8.0.16/com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287) ~[datafixerupper-8.0.16.jar%2379!/:?] {}
 	at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.item.crafting.RecipeManager.apply(RecipeManager.java:60) ~[neoforge-21.1.264.jar%23135!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:createpropulsion.mixins.json:RecipeManagerMixin from mod createpropulsion,pl:mixin:A}
@@ -113,13 +153,70 @@ com.google.gson.JsonParseException: Map entry 'X' : Failed to parse either. Firs
 	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23102!/:4.0] {}
 	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.serverService(CommonLaunchHandler.java:128) ~[loader-4.0.45.jar%23102!/:4.0] {}
 --
-[20:57:00] [main/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:steel_hoe
 com.google.gson.JsonParseException: Map entry 'X' : Failed to parse either. First: Not a json array: {"item":"createnuclear:steel_ingot"}; Second: No key tag in MapLike[{"item":"createnuclear:steel_ingot"}]; Unknown registry key in ResourceKey[minecraft:root / minecraft:item]: createnuclear:steel_ingot
 	at MC-BOOTSTRAP/datafixerupper@8.0.16/com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287) ~[datafixerupper-8.0.16.jar%2379!/:?] {}
 	at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.item.crafting.RecipeManager.apply(RecipeManager.java:60) ~[neoforge-21.1.264.jar%23135!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:createpropulsion.mixins.json:RecipeManagerMixin from mod createpropulsion,pl:mixin:A}
 	at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.item.crafting.RecipeManager.apply(RecipeManager.java:36) ~[neoforge-21.1.264.jar%23135!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:createpropulsion.mixins.json:RecipeManagerMixin from mod createpropulsion,pl:mixin:A}
-[21:42:04] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/ctccore:creative
-[21:42:04] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:earth_orbit
-[21:42:04] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:mars_orbit
-[21:42:04] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:moon
-[21:42:04] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.packs.resources.SimplePreparableReloadListener.lambda$reload$1(SimplePreparableReloadListener.java:19) ~[neoforge-21.1.264.jar%23135!/:?] {re:classloading,re:mixin}
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:718) ~[?:?] {}
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:482) ~[?:?] {}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.packs.resources.SimpleReloadInstance.lambda$new$3(SimpleReloadInstance.java:86) ~[neoforge-21.1.264.jar%23135!/:?] {re:mixin,re:classloading,pl:mixin:APP:veil.debug.mixins.json:SimpleReloadInstanceMixin from mod veil,pl:mixin:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.Util.blockUntilDone(Util.java:872) ~[neoforge-21.1.264.jar%23135!/:?] {re:classloading,re:mixin}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.Util.blockUntilDone(Util.java:861) ~[neoforge-21.1.264.jar%23135!/:?] {re:classloading,re:mixin}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.Main.main(Main.java:204) ~[neoforge-21.1.264.jar%23135!/:?] {re:classloading}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23102!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.serverService(CommonLaunchHandler.java:128) ~[loader-4.0.45.jar%23102!/:4.0] {}
+--
+com.google.gson.JsonParseException: Map entry 'S' : Failed to parse either. First: Not a json array: {"item":"createnuclear:steel_ingot"}; Second: No key tag in MapLike[{"item":"createnuclear:steel_ingot"}]; Unknown registry key in ResourceKey[minecraft:root / minecraft:item]: createnuclear:steel_ingot
+	at MC-BOOTSTRAP/datafixerupper@8.0.16/com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287) ~[datafixerupper-8.0.16.jar%2379!/:?] {}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.item.crafting.RecipeManager.apply(RecipeManager.java:60) ~[neoforge-21.1.264.jar%23135!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:createpropulsion.mixins.json:RecipeManagerMixin from mod createpropulsion,pl:mixin:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.world.item.crafting.RecipeManager.apply(RecipeManager.java:36) ~[neoforge-21.1.264.jar%23135!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:createpropulsion.mixins.json:RecipeManagerMixin from mod createpropulsion,pl:mixin:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.packs.resources.SimplePreparableReloadListener.lambda$reload$1(SimplePreparableReloadListener.java:19) ~[neoforge-21.1.264.jar%23135!/:?] {re:classloading,re:mixin}
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:718) ~[?:?] {}
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:482) ~[?:?] {}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.packs.resources.SimpleReloadInstance.lambda$new$3(SimpleReloadInstance.java:86) ~[neoforge-21.1.264.jar%23135!/:?] {re:mixin,re:classloading,pl:mixin:APP:veil.debug.mixins.json:SimpleReloadInstanceMixin from mod veil,pl:mixin:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.Util.blockUntilDone(Util.java:872) ~[neoforge-21.1.264.jar%23135!/:?] {re:classloading,re:mixin}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.Util.blockUntilDone(Util.java:861) ~[neoforge-21.1.264.jar%23135!/:?] {re:classloading,re:mixin}
+[21:51:42] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[21:51:42] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[21:51:42] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:mars_orbit
+[21:51:42] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:mars_orbit
+[21:51:42] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:moon
+[21:51:42] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:moon
+[21:51:42] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[21:51:42] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[21:51:42] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:earth_orbit
+[21:51:42] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:earth_orbit
+[21:51:42] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:mars
+[21:51:42] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:mars
+[21:51:42] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/ctccore:creative
+[21:51:42] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/ctccore:creative
+[21:51:42] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/ctccore:sky
+[21:51:42] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/ctccore:sky
+[21:51:42] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:mercury_orbit
+[21:51:42] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:mercury_orbit
+[21:51:42] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:venus_orbit
+[21:51:42] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:venus_orbit
+[21:51:42] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:venus
+[21:51:42] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:venus
+[21:51:42] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[21:51:42] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury): All chunks are saved
+[21:51:42] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[21:51:42] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars_orbit): All chunks are saved
+[21:51:42] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (moon): All chunks are saved
+[21:51:42] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[21:51:42] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (earth_orbit): All chunks are saved
+[21:51:42] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars): All chunks are saved
+[21:51:42] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (creative): All chunks are saved
+[21:51:42] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (sky): All chunks are saved
+[21:51:42] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury_orbit): All chunks are saved
+[21:51:42] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus_orbit): All chunks are saved
+[21:51:42] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus): All chunks are saved
+[21:51:42] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798148737561.json
+
+BUILD SUCCESSFUL in 6m 9s
+7 actionable tasks: 7 executed
+STACK
