@@ -538,7 +538,7 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
                 keep.add(k ? 1 : 0);
             });
             PacketDistributor.sendToPlayer(p, new View(worldPosition, open, running, bad, done, limit, ticks(speed()), status,
-                    d == null || d.plan() == 0 ? "No plan" : (d.plan() == TunnelPlan.METRO ? "CtC Metro, " : "") + d.w() + " x " + d.h() + " x " + d.len() + ", going " + d.facing().getName(), need, have, list, keep,
+                    d == null || d.plan() == 0 ? "No plan" : (d.plan() == TunnelPlan.METRO ? "Metro, " : "") + d.w() + " x " + d.h() + " x " + d.len() + ", " + d.facing().getName(), need, have, list, keep,
                     once, d == null ? 0 : d.plan(), d == null ? worldPosition : d.at(), d == null ? 0 : d.dir(), d == null ? 0 : d.len()));
         }
 
