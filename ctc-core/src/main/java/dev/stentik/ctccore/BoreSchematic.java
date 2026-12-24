@@ -72,7 +72,7 @@ final class BoreSchematic {
     static TunnelPlan.Copy hollow(TunnelPlan.Copy c) {
         boolean[] in = new boolean[c.at.length];
         java.util.ArrayDeque<int[]> todo = new java.util.ArrayDeque<>();
-        for (int u = 1; u < c.h; u++) if (c.cell(0, c.w / 2, u).state().isAir()) {
+        for (int u = c.h / 2 - 1; u < c.h; u++) if (c.cell(0, c.w / 2, u).state().isAir()) {
             todo.add(new int[] { 0, c.w / 2, u });
             in[(u * c.w) + c.w / 2] = true;
             break;
@@ -189,7 +189,16 @@ final class BoreSchematic {
             int[] z = sizes[k.ordinal()];
             if (x == null || x.w != z[0] || x.h != z[1] || x.len != z[2]) return k + ": " + (x == null ? "missing" : x.w + " " + x.h + " " + x.len);
         }
-        if (!metro().cell(0, 0, 0).state().is(net.minecraft.world.level.block.Blocks.STRUCTURE_VOID)) return "the bore still digs around the arch: " + metro().cell(0, 0, 0).state();
+        TunnelPlan.Copy ring = new TunnelPlan.Copy();   // the metro's own walls are of mods the test server does not have
+        ring.w = ring.h = 7;
+        ring.len = 2;
+        ring.cells.add(new TunnelPlan.Cell(net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), null, java.util.List.of()));
+        ring.cells.add(new TunnelPlan.Cell(stone, null, java.util.List.of()));
+        ring.at = new int[7 * 7 * 2];
+        for (int i = 0; i < ring.at.length; i++) ring.at[i] = Math.max(Math.abs(i % 7 - 3), Math.abs(i / 7 % 7 - 3)) == 2 ? 1 : 0;
+        ring.at[3] = 1;   // something under the middle, the search starts above it
+        hollow(ring);
+        if (ring.cell(0, 0, 0).state() != TunnelPlan.KEEP || !ring.cell(1, 3, 3).state().isAir()) return "hollow: " + ring.cell(0, 0, 0).state() + " outside, " + ring.cell(1, 3, 3).state() + " inside";
         be.piece(Piece.STATION.id());
         if (!be.once || be.limit != 35 || !be.data().at().equals(o.offset(-11, 0, 19))) return "station: " + be.once + " " + be.limit + " " + be.data();
         be.then(Piece.TUNNEL.id());
