@@ -65,11 +65,11 @@ public final class SkyBoss {
     static final int RADIUS = 22, SEALS = 12;
 
     public enum Trial {
-        OBSERVATORY(2, "t2a_0", 18, "Star Cartographer", 420, 8, 9, 0xFF7FB2FF, "Star Gazer", "Orbit Drone"),
-        BASTION(2, "t2a_1", 18, "Tide Marshal", 480, 12, 10, 0xFF3FD8C8, "Pressure Diver", "Harpooner"),
-        ORRERY(2, "t2a_2", 18, "Eclipse Regent", 520, 10, 10, 0xFFFFC44A, "Umbral Acolyte", "Solar Sentry"),
-        SPIRE(3, "t3a_0", 20, "Tempest Engine", 820, 14, 13, 0xFF8FE8FF, "Volt Hound", "Coil Trooper"),
-        CATHEDRAL(3, "t3a_1", 20, "Grand Horologist", 900, 12, 13, 0xFFC58CFF, "Hour Hand", "Broken Minute");
+        OBSERVATORY(2, "t2a_0", 18, "Star Cartographer", 850, 8, 9, 0xFF7FB2FF, "Star Gazer", "Orbit Drone"),
+        BASTION(2, "t2a_1", 18, "Tide Marshal", 720, 12, 10, 0xFF3FD8C8, "Pressure Diver", "Harpooner"),
+        ORRERY(2, "t2a_2", 18, "Eclipse Regent", 880, 10, 10, 0xFFFFC44A, "Umbral Acolyte", "Solar Sentry"),
+        SPIRE(3, "t3a_0", 20, "Tempest Engine", 1500, 14, 13, 0xFF8FE8FF, "Volt Hound", "Coil Trooper"),
+        CATHEDRAL(3, "t3a_1", 20, "Grand Horologist", 1600, 12, 13, 0xFFC58CFF, "Hour Hand", "Broken Minute");
 
         public final int tier, floor, color;
         public final String site, boss, melee, second;
@@ -108,6 +108,7 @@ public final class SkyBoss {
         long seen, next, stunned, summon, weak, shellOff, landing;
         int step;
         boolean overdrive, busy;
+        float soak = 1;
         final List<BlockPos> seals = new ArrayList<>();
         final long[] ready = new long[4];
         final List<UUID> minions = new ArrayList<>();
@@ -278,7 +279,10 @@ public final class SkyBoss {
         m.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
         m.setDropChance(EquipmentSlot.MAINHAND, 0);
         double hp = t.hp * (f.overclock ? 1.25 : 1) * (1 + 0.4 * Math.max(0, players(l, f).size() - 1));
+        f.soak = (float) Math.max(1, hp / 1000);   // 3.4: the attribute ends at 1024, the rest makes every hit smaller
+        hp = Math.min(1000, hp);
         set(m, Attributes.MAX_HEALTH, hp);
+        m.getPersistentData().putInt("ctcTier", t.tier);
         set(m, Attributes.ARMOR, t.armor);
         set(m, Attributes.ATTACK_DAMAGE, f.hit(t.dmg));
         set(m, Attributes.KNOCKBACK_RESISTANCE, 0.8);
@@ -724,7 +728,7 @@ public final class SkyBoss {
                 p.displayClientMessage(Component.literal((sun ? "Sun" : "Moon") + "  " + left + (good ? "  You are safe here" : "  Wrong side!")).withStyle(good ? ChatFormatting.GREEN : ChatFormatting.RED), true);
                 l.sendParticles(dust(sun ? 0xFFFFD060 : 0xFFB080FF, 1.6f), p.getX(), p.getY() + 2.4, p.getZ(), 8, 0.2, 0.1, 0.2, 0);
             } else if (!good) {
-                p.hurt(b.damageSources().mobAttack(b), f.hit(14));
+                Omen.strike(b, p, f.hit(14));
                 Fx.at(l, Fx.Shape.PILLAR, p.position(), 1.2f, sun ? 0xFFB080FF : 0xFFFFD060, 14);
             } else l.sendParticles(ParticleTypes.HAPPY_VILLAGER, p.getX(), p.getY() + 1, p.getZ(), 10, 0.4, 0.6, 0.4, 0);
         }
@@ -826,7 +830,7 @@ public final class SkyBoss {
                 }
                 return 135;
             }
-            case 1 -> {   // Rewind: in four seconds you are back where you stand now
+            case 1 -> {   // Rewind: in four seconds you are back where you stand now; run out of what falls there first (3.4: it used to fall after the jump back)
                 act(l, f, b, Move.SPIN, 30, 40);
                 f.rewind.clear();
                 tell(l, f, "REWIND: REMEMBER THIS SPOT", 0xD8B0FF);
@@ -836,7 +840,7 @@ public final class SkyBoss {
                     Omen.cast(l, f, null, Shape.CIRCLE, new Vec3(at.x, f.mid.y, at.z), 1.2, 0, 0, 0xFFC58CFF, 80, null, q -> { }, null);
                 }
                 Vec3 danger = t.position();
-                later(l, f, 30, () -> circle(l, f, b, danger, 7, 62, 15, ParticleTypes.REVERSE_PORTAL, SoundEvents.RESPAWN_ANCHOR_DEPLETE.value()));
+                later(l, f, 30, () -> circle(l, f, b, danger, 7, 42, 15, ParticleTypes.REVERSE_PORTAL, SoundEvents.RESPAWN_ANCHOR_DEPLETE.value()));
                 later(l, f, 80, () -> {
                     for (ServerPlayer p : players(l, f)) {
                         Vec3 at = f.rewind.remove(p.getUUID());
@@ -967,7 +971,7 @@ public final class SkyBoss {
                     for (ServerPlayer p : players(l, f)) {
                         boolean safe = false;
                         for (BlockPos s : f.seals) if (p.position().distanceToSqr(Vec3.atBottomCenterOf(s)) < 4.6 * 4.6) safe = true;
-                        if (!safe) p.hurt(b.damageSources().mobAttack(b), f.hit(30));
+                        if (!safe) Omen.strike(b, p, f.hit(30));
                     }
                     for (int i = 0; i < 4; i++) {
                         f.ready[i] = l.getGameTime() + 300;
@@ -1030,7 +1034,7 @@ public final class SkyBoss {
         float k = now < f.weak ? 1.35f : 1;
         if (f.trial == Trial.BASTION && now >= f.shellOff) k *= 0.6f;
         if (f.busy && f.next - now > 120) k *= 0.5f;   // gathering itself for the great attack
-        event.setAmount(event.getAmount() * k);
+        event.setAmount(event.getAmount() * k / f.soak);
     }
 
     @SubscribeEvent

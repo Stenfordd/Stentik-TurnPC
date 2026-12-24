@@ -71,10 +71,20 @@ public final class SelfTest31 {
         String high = dev.stentik.ctccore.sky.SkyBoss.selfTest(upper, net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(upper));
         check(high == null, "upper sky: " + high);
         LOG.info("upper sky ok");
+        var fake = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(l);
+        String planets = PlanetMobs.selfTest(l, CORE.above(3), fake);
+        check(planets == null, "planet mobs: " + planets);
+        String sites = PlanetSites.selfTest(l);
+        check(sites == null, "planet sites: " + sites);
+        String relics = PlanetRelics.selfTest();
+        check(relics == null, relics);
+        check(l.getServer().getRecipeManager().byKey(CtcCore.id("orrery_of_worlds")).isPresent(), "no recipe for the Orrery of Worlds");
+        LOG.info("planets ok");
         if (net.neoforged.fml.ModList.get().isLoaded("curios")) {
             var worn = CreativeWorld.curios(net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(l));
             LOG.info("curios slots: {}", worn == null ? null : worn.keySet());
             check(worn != null && worn.containsKey("gadget/getStacks") && worn.get("gadget/getStacks").getSlots() == 2, "no gadget slots in Curios: " + worn);
+            check(worn.containsKey("relic/getStacks") && worn.get("relic/getStacks").isItemValid(0, new net.minecraft.world.item.ItemStack(PlanetRelics.ORRERY.get())), "no relic slot in Curios: " + worn.keySet());
             var h = worn.get("gadget/getStacks");
             check(h.isItemValid(0, new net.minecraft.world.item.ItemStack(dev.stentik.ctccore.sky.SkyItems.CHRONO_KEY.get())), "a gadget does not fit into its slot");
         }

@@ -270,7 +270,7 @@ public class CtcCore {
         WildsScar.FEATURES.register(modBus);
         dev.stentik.ctccore.sky.SkyWorld.init(modBus);   // 3.0 Sky dimension
         dev.stentik.ctccore.sky.SkyItems.init();
-        if (System.getenv("CTC_CI_BOT") != null) dev.stentik.ctccore.sky.BalanceBot.start();
+        PlanetRelics.init();   // 3.4
         if (System.getenv("CTC_CI_SHIP") != null) dev.stentik.ctccore.sky.ShipSelfTest.start();
         modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e) -> e.enqueueWork(() -> { if (Seismic.CREATE) { CreateMachines.stress(); GateWinch.stress(); TunnelBore.stress(); SchematicNbt.register(); } }));
         modBus.addListener(CtcCore::registerPayloads);

@@ -1,0 +1,43 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "pattern": [
+    " BMB ",
+    "BPSPB",
+    "VSCSR",
+    "BPSPB",
+    " BHB "
+  ],
+  "key": {
+    "B": {
+      "tag": "c:plates/brass"
+    },
+    "M": {
+      "item": "ctccore:lunar_anklet"
+    },
+    "R": {
+      "item": "ctccore:dune_clasp"
+    },
+    "V": {
+      "item": "ctccore:caustic_heart"
+    },
+    "H": {
+      "item": "ctccore:solar_cell"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    },
+    "S": {
+      "item": "create:sturdy_sheet"
+    },
+    "C": {
+      "item": "ctccore:seismic_core"
+    }
+  },
+  "result": {
+    "id": "ctccore:orrery_of_worlds",
+    "count": 1
+  },
+  "show_notification": true
+}

@@ -1009,11 +1009,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
             Fx.at(l, Fx.Shape.RING, m.position(), 10, 0xFFC060FF, 24);
             l.sendParticles(ParticleTypes.EXPLOSION_EMITTER, m.getX(), m.getY() + 0.5, m.getZ(), 1, 0, 0, 0, 0);
             m.playSpecial();
-            var hp = m.getAttribute(Attributes.MAX_HEALTH);
-            if (hp != null && players > 1) {
-                hp.addPermanentModifier(new AttributeModifier(CtcCore.id("rift_party"), 0.45 * (players - 1), AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
-                m.setHealth(m.getMaxHealth());
-            }
+            m.health(kind.hp * (1 + 0.25 * (tier - 1) + (overcharged ? 0.25 : 0) + 0.125 * (Math.min(3, stage) - 1)) * (1 + 0.45 * Math.max(0, players - 1)));
             m.setCustomName(Component.literal(kind.title()).withStyle(ChatFormatting.LIGHT_PURPLE));
             m.setCustomNameVisible(true);
             Fx.at(l, Fx.Shape.PILLAR, m.position(), 2f, 0xFFD070FF, 16);
