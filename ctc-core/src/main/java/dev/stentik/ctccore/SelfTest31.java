@@ -49,6 +49,9 @@ public final class SelfTest31 {
         String kinds = Rifts.selfTest(l, CORE);
         check(kinds == null, "anomalies: " + kinds);
         LOG.info("drill mobs and anomalies ok");
+        String bore = TunnelBore.selfTest(l, CORE.offset(200, 0, 200));
+        check(bore == null, "tunnel bore: " + bore);
+        LOG.info("tunnel bore ok");
         check(Omen.selfTest() == null, "omens: " + Omen.selfTest());
         ServerLevel upper = l.getServer().getLevel(dev.stentik.ctccore.sky.SkyWorld.DIM);
         String high = dev.stentik.ctccore.sky.SkyBoss.selfTest(upper, net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(upper));

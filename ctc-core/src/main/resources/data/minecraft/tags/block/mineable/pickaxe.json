@@ -14,6 +14,10 @@
       "required": false
     },
     "ctccore:irradiation_chamber",
-    "ctccore:sky_beacon"
+    "ctccore:sky_beacon",
+    {
+      "id": "ctccore:tunnel_bore",
+      "required": false
+    }
   ]
 }

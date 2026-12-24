@@ -848,5 +848,8 @@
   "item.ctccore.drill_plating": "Drill Plating",
   "item.ctccore.shock_coil": "Shock Coil",
   "item.ctccore.repair_arm": "Repair Arm",
-  "item.ctccore.core_splitter": "Core Splitter"
+  "item.ctccore.core_splitter": "Core Splitter",
+  "block.ctccore.tunnel_bore": "Tunnel Bore",
+  "item.ctccore.tunnel_plan": "Tunnel Plan",
+  "entity.ctccore.bore_head": "Tunnel Bore"
 }

@@ -1,0 +1,50 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "ctccore:block/tunnel_bore_side",
+  "side": "ctccore:block/tunnel_bore_side",
+  "front": "ctccore:block/tunnel_bore_front",
+  "top": "ctccore:block/tunnel_bore_top",
+  "back": "ctccore:block/tunnel_bore_back"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#front",
+     "cullface": "north"
+    },
+    "south": {
+     "texture": "#back",
+     "cullface": "south"
+    },
+    "east": {
+     "texture": "#side",
+     "cullface": "east"
+    },
+    "west": {
+     "texture": "#side",
+     "cullface": "west"
+    },
+    "up": {
+     "texture": "#top",
+     "cullface": "up"
+    },
+    "down": {
+     "texture": "#side",
+     "cullface": "down"
+    }
+   }
+  }
+ ]
+}

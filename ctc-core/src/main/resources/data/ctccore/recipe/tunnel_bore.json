@@ -1,0 +1,37 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "pattern": [
+    "DDDDD",
+    "SPCPS",
+    "SCECS",
+    "SPCPS",
+    "SSHSS"
+  ],
+  "key": {
+    "D": {
+      "item": "create:mechanical_drill"
+    },
+    "S": {
+      "item": "createnuclear:steel_ingot"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    },
+    "C": {
+      "item": "create:brass_casing"
+    },
+    "E": {
+      "item": "create:railway_casing"
+    },
+    "H": {
+      "item": "create:shaft"
+    }
+  },
+  "show_notification": true,
+  "result": {
+    "id": "ctccore:tunnel_bore",
+    "count": 1
+  }
+}
