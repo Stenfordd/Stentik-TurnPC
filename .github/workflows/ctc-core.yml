@@ -68,8 +68,9 @@ jobs:
           printf 'level-type=minecraft\\:flat\nmax-tick-time=-1\nonline-mode=false\nview-distance=6\nsimulation-distance=6\nmax-players=60\n' > run/server.properties
           cp libs/geckolib.jar ../ship-mods/*.jar run/mods/
           export CTC_BOT_ONLY="$(sed -n 1p wip/bot/only.txt)" CTC_BOT_RUNS="$(sed -n 2p wip/bot/only.txt)"
-          timeout 3000 gradle runServer -PbotTest=1 -PneoVersion=21.1.264 --no-daemon > bot.log 2>&1 || true
-          (grep -A3 "error:" bot.log | head -60; grep -E "balancebot|CTC BOT" bot.log | sed -E 's/^.*balancebot[^:]*: ?//' ; grep -B1 -A14 -E "Exception|Crash" bot.log | head -120; tail -5 bot.log) > wip/bot/log.txt || true
+          (sleep 420; for p in $(pgrep -f 'java' ); do jstack $p 2>/dev/null | grep -A45 '"Server thread"' ; done > stack.txt) &
+          timeout ${CTC_LIMIT:-2400} gradle runServer -PbotTest=1 -PneoVersion=21.1.264 --no-daemon > bot.log 2>&1 || true
+          (grep -A3 "error:" bot.log | head -60; grep -E "balancebot|CTC BOT" bot.log | sed -E 's/^.*balancebot[^:]*: ?//' ; grep -v 'Error loading class' bot.log | grep -A14 -E "Exception|Crash" | head -90; tail -40 bot.log | cut -c1-300; echo STACK; head -120 stack.txt) > wip/bot/log.txt || true
       - name: Commit log
         run: |
           git config user.name "github-actions[bot]"
