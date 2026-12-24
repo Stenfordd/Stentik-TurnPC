@@ -2,3 +2,4 @@ build/
 .gradle/
 libs/
 tools/worn/*_preview.png
+__pycache__/
