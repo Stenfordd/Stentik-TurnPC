@@ -377,6 +377,7 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
                 BlockState s = l.getBlockState(p);
                 if (s.getDestroySpeed(l, p) < 0 || p.equals(worldPosition)) return s.getBlock().getName().getString() + " is in the way and cannot be broken (" + p.toShortString() + ").";
                 if (l.getBlockEntity(p) != null) {
+                    if (BuiltInRegistries.BLOCK.getKey(s.getBlock()).getNamespace().equals("gravestone")) return "Somebody's grave is in the way (" + p.toShortString() + ").";
                     IItemHandler h = l.getCapability(Capabilities.ItemHandler.BLOCK, p, null);
                     if (h != null) for (int i = 0; i < h.getSlots(); i++) if (!h.getStackInSlot(i).isEmpty())
                         return s.getBlock().getName().getString() + " with items in it is in the way (" + p.toShortString() + ").";

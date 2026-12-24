@@ -57,6 +57,13 @@ public final class SelfTest31 {
         String high = dev.stentik.ctccore.sky.SkyBoss.selfTest(upper, net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(upper));
         check(high == null, "upper sky: " + high);
         LOG.info("upper sky ok");
+        if (net.neoforged.fml.ModList.get().isLoaded("curios")) {
+            var worn = CreativeWorld.curios(net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(l));
+            LOG.info("curios slots: {}", worn == null ? null : worn.keySet());
+            check(worn != null && worn.containsKey("gadget/getStacks") && worn.get("gadget/getStacks").getSlots() == 2, "no gadget slots in Curios: " + worn);
+            var h = worn.get("gadget/getStacks");
+            check(h.isItemValid(0, new net.minecraft.world.item.ItemStack(dev.stentik.ctccore.sky.SkyItems.CHRONO_KEY.get())), "a gadget does not fit into its slot");
+        }
         for (String id : new String[] { "storm_lens" }) check(l.getServer().getRecipeManager().byKey(CtcCore.id(id)).isPresent(), "no recipe " + id);
         String end = EndRitual.selfTest(l, CORE.above(6));
         check(end == null, "end ritual: " + end);

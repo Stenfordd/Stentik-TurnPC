@@ -122,14 +122,18 @@ public final class PlayerPoses {
         ModelPart mainLeg = right ? m.rightLeg : m.leftLeg, offLeg = right ? m.leftLeg : m.rightLeg;
         int s = right ? 1 : -1;
         if (t >= 0) {
+            float lean = m.body.xRot;
             move(m, NOW.get(p.getId()).move, t, main, off, mainLeg, offLeg, s);
+            hips(m, m.body.xRot - lean);
             return true;
         }
         if (!PUNCHY) {
             float a = p.getAttackAnim(partial);
             Swing w = SWINGS.get(p.getId());
             if (a > 0 && w != null && w.combo >= 0 && weapon(p.getMainHandItem()) && p.swingingArm == InteractionHand.MAIN_HAND && !p.isUsingItem()) {
+                float lean = m.body.xRot;
                 swing(m, w.combo, a, main, off, mainLeg, offLeg, s);
+                hips(m, m.body.xRot - lean);
                 return true;
             }
         }
@@ -165,6 +169,15 @@ public final class PlayerPoses {
             }
         }
         twist(m, s * twist * w);
+    }
+
+    /** The chest leans around the neck: the legs follow the hips. */
+    private static void hips(HumanoidModel<?> m, float lean) {
+        float z = Mth.sin(lean) * 11, y = (Mth.cos(lean) - 1) * 11;
+        m.rightLeg.z += z;
+        m.leftLeg.z += z;
+        m.rightLeg.y += y;
+        m.leftLeg.y += y;
     }
 
     /** Turns the chest and takes the arms with it. */
