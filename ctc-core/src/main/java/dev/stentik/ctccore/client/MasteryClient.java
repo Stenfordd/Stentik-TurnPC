@@ -56,11 +56,24 @@ public final class MasteryClient {
     public static final class Game {
         @SubscribeEvent
         public static void tick(ClientTickEvent.Post event) {
-            while (KEY.consumeClick()) {
-                var mc = Minecraft.getInstance();
-                if (mc.player != null && mc.screen == null) PacketDistributor.sendToServer(Mastery.Ability.INSTANCE);
+            // 3.3: a tap = one ability, held for 0.4 s = both gadgets and their combo
+            var mc = Minecraft.getInstance();
+            boolean pressed = false;
+            while (KEY.consumeClick()) pressed = true;
+            if (mc.player == null || mc.screen != null) {
+                held = -1;
+                return;
             }
+            if (pressed && held < 0) held = 0;
+            if (held < 0) return;
+            if (!KEY.isDown()) {
+                if (held < HOLD) PacketDistributor.sendToServer(new Mastery.Ability(false));
+                held = -1;
+            } else if (held < HOLD && ++held == HOLD) PacketDistributor.sendToServer(new Mastery.Ability(true));
         }
+
+        private static final int HOLD = 8;
+        private static int held = -1;
 
         /** Level-coloured name and the Mastery line under it. */
         @SubscribeEvent(priority = EventPriority.HIGH)

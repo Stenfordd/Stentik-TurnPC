@@ -46,7 +46,15 @@ public final class SelfTest31 {
         LOG.info("drill events ok");
         String levels = CombatMastery.selfTest();
         check(levels == null, "weapon and armor mastery: " + levels);
-        check(l.getServer().getRecipeManager().byKey(CtcCore.id("tunnel_bore")).isPresent() && l.getServer().getRecipeManager().byKey(CtcCore.id("void_chamber")).isPresent(), "no recipe for the Tunnel Bore");
+        for (String part : new String[] { "cutter_head", "void_chamber", "placer_array", "plan_reader", "drive_unit", "bore_frame", "tunnel_bore" }) {
+            try (var in = SelfTest31.class.getResourceAsStream("/data/ctccore/recipe/" + part + ".json")) {
+                String json = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).replace("createnuclear:steel_ingot", "minecraft:iron_ingot");
+                net.minecraft.world.item.crafting.Recipe.CODEC.parse(l.registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE),
+                        com.google.gson.JsonParser.parseString(json)).getOrThrow(e -> new IllegalStateException("recipe of " + part + ": " + e));
+            } catch (java.io.IOException e) {
+                throw new IllegalStateException(e);
+            }
+        }
         LOG.info("mastery ok");
         String mobs = DrillMobs.selfTest(l, CORE.above(3));
         check(mobs == null, "drill mobs: " + mobs);

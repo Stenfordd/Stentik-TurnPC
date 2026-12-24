@@ -1128,6 +1128,8 @@ public final class SkyBoss {
 
     /** CI: places every arena, looks at its floor and lets each boss go through all of its attacks. */
     public static String selfTest(ServerLevel l, ServerPlayer dummy) {
+        String duo = GadgetDuo.selfTest(l, dummy);
+        if (duo != null) return "gadgets: " + duo;
         for (Trial t : Trial.values()) {
             SkySites.ensure(l, t.site);
             BlockPos c = t.centre();
