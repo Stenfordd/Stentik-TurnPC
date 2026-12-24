@@ -21,18 +21,31 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.Vec3;
 
-/** 3.3: G held with two gadgets in Curios: both at once, and what the pair does together on top. */
+/**
+ * 3.3: G held with two gadgets in Curios: both at once, and what the pair does together on top. The one in the first slot
+ * leads, so the order matters: five gadgets, twenty combos.
+ */
 public enum GadgetDuo {
     FALLING_TIDE("star_astrolabe", "tide_conch", 0xFF5FC8FF),
     NIGHT_SKY("star_astrolabe", "eclipse_locket", 0xFF8A7BFF),
     METEOR_STORM("star_astrolabe", "storm_capacitor", 0xFF8FE8FF),
     SECOND_DAWN("star_astrolabe", "chrono_key", 0xFFFFD890),
+    STAR_FOUNTAIN("tide_conch", "star_astrolabe", 0xFF7FD8FF),
     MOONLIT_TIDE("tide_conch", "eclipse_locket", 0xFF7FB0E8),
     THUNDER_SEA("tide_conch", "storm_capacitor", 0xFF50E0D8),
     EBB("tide_conch", "chrono_key", 0xFF8FE0B0),
+    DARK_STAR("eclipse_locket", "star_astrolabe", 0xFF7050E0),
+    UNDERTOW("eclipse_locket", "tide_conch", 0xFF4070C0),
     BLACK_STORM("eclipse_locket", "storm_capacitor", 0xFF9060FF),
     AFTERIMAGE("eclipse_locket", "chrono_key", 0xFFD080FF),
-    TIME_STOP("storm_capacitor", "chrono_key", 0xFFE8F4FF);
+    STAR_CHAIN("storm_capacitor", "star_astrolabe", 0xFFB0E0FF),
+    GEYSERS("storm_capacitor", "tide_conch", 0xFF60F0E0),
+    BLACKOUT("storm_capacitor", "eclipse_locket", 0xFFA080FF),
+    TIME_STOP("storm_capacitor", "chrono_key", 0xFFE8F4FF),
+    COMET("chrono_key", "star_astrolabe", 0xFFFFC8A0),
+    HIGH_TIDE("chrono_key", "tide_conch", 0xFF90E0D0),
+    DECOY("chrono_key", "eclipse_locket", 0xFFC090FF),
+    REWIND("chrono_key", "storm_capacitor", 0xFFD8C8FF);
 
     public final String a, b;
     final int color;
@@ -44,7 +57,7 @@ public enum GadgetDuo {
     }
 
     static GadgetDuo of(String x, String y) {
-        for (GadgetDuo d : values()) if (d.a.equals(x) && d.b.equals(y) || d.a.equals(y) && d.b.equals(x)) return d;
+        for (GadgetDuo d : values()) if (d.a.equals(x) && d.b.equals(y)) return d;
         return null;
     }
 
@@ -67,12 +80,14 @@ public enum GadgetDuo {
             say(p, "both_ready");
             return;
         }
+        if (HighGadget.busy(p)) return;
         ServerLevel l = p.serverLevel();
         Vec3 from = p.position(), eye = p.getEyePosition();   // the Chrono Key moves you, the combo starts where you stood
         Vec3 aim = l.clip(new ClipContext(eye, eye.add(p.getLookAngle().scale(32)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getLocation();
         boolean chronoFirst = x.key.equals("chrono_key");   // whatever goes with it has to happen before the jump back
-        boolean one = (chronoFirst ? y : x).activate(p), two = (chronoFirst ? x : y).activate(p);
+        boolean one = (chronoFirst ? y : x).fire(p), two = (chronoFirst ? x : y).fire(p);
         if (!one && !two) return;   // nothing to aim at: nothing used
+        HighGadget.lock(p, duo.a, 100);
         duo.link(l, p, from);
         duo.run(l, p, from, aim);
         dev.stentik.ctccore.Momentum.burst(p, null, Component.translatable("ctccore.sky.duo." + duo.name().toLowerCase(java.util.Locale.ROOT) + ".name").getString() + "!", duo.color & 0xFFFFFF, 6);
@@ -175,6 +190,99 @@ public enum GadgetDuo {
                 l.playSound(null, from.x, from.y, from.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.2f, 1.5f);
                 for (LivingEntity e : HighGadget.foes(l, from, 6)) hurt(p, e, 20);
             });
+            case STAR_FOUNTAIN -> {   // a ring of stars around you, right behind the water
+                for (int i = 0; i < 8; i++) {
+                    double t = i * Math.PI / 4;
+                    Vec3 s = from.add(Math.cos(t) * 6, 0, Math.sin(t) * 6);
+                    Omen.later(l, p, 16 + i * 3, () -> star(l, p, s, 3.5, 10));
+                }
+            }
+            case DARK_STAR -> {   // hangs in the air, gathers them, bursts
+                for (int i = 0; i < 6; i++) Omen.later(l, p, 8 + i * 9, () -> {
+                    Fx.at(l, Fx.Shape.IMPLODE, aim.add(0, 1, 0), 9, color, 9);
+                    l.sendParticles(ParticleTypes.REVERSE_PORTAL, aim.x, aim.y + 2, aim.z, 40, 0.3, 0.3, 0.3, 0.3);
+                    pull(l, aim, 10, 0.45);
+                });
+                Omen.later(l, p, 64, () -> star(l, p, aim, 6, 18));
+            }
+            case UNDERTOW -> {
+                l.playSound(null, from.x, from.y, from.z, SoundEvents.CONDUIT_DEACTIVATE, SoundSource.PLAYERS, 1.5f, 0.6f);
+                for (int i = 0; i < 4; i++) Omen.later(l, p, 10 + i * 6, () -> {
+                    Fx.at(l, Fx.Shape.IMPLODE, from.add(0, 0.2, 0), 12, color, 10);
+                    pull(l, from, 13, 0.5);
+                });
+                Omen.later(l, p, 34, () -> {
+                    for (LivingEntity e : HighGadget.foes(l, from, 9)) {
+                        hurt(p, e, 8);
+                        e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 6, false, false));
+                    }
+                });
+            }
+            case STAR_CHAIN -> {
+                List<LivingEntity> f = HighGadget.foes(l, from, 16);
+                f.sort(java.util.Comparator.comparingDouble(e -> e.position().distanceToSqr(from)));
+                Vec3 last = from.add(0, 1, 0);
+                for (int i = 0; i < Math.min(8, f.size()); i++) {
+                    LivingEntity e = f.get(i);
+                    Vec3 a = last, b = e.position().add(0, e.getBbHeight() * 0.6, 0);
+                    last = b;
+                    Omen.later(l, p, 10 + i * 4, () -> {
+                        Fx.shot(l, Fx.Shape.BOLT, a, b, 0.5f, color, 14);
+                        if (e.isAlive()) star(l, p, e.position(), 1.8, 11);
+                    });
+                }
+            }
+            case GEYSERS -> {
+                List<LivingEntity> f = HighGadget.foes(l, from, 14);
+                for (int i = 0; i < Math.min(8, f.size()); i++) {
+                    LivingEntity e = f.get(i);
+                    Omen.later(l, p, 12 + i * 2, () -> {
+                        if (!e.isAlive()) return;
+                        Fx.at(l, Fx.Shape.PILLAR, e.position(), 1.4f, color, 14);
+                        l.sendParticles(ParticleTypes.SPLASH, e.getX(), e.getY() + 0.5, e.getZ(), 60, 0.3, 1.4, 0.3, 0.3);
+                        l.playSound(null, e.blockPosition(), SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 1f, 0.7f);
+                        hurt(p, e, 11);
+                        if (e.getMaxHealth() < 150) e.push(0, 1.0, 0);
+                    });
+                }
+            }
+            case BLACKOUT -> {
+                Fx.at(l, Fx.Shape.SPHERE, from.add(0, 1, 0), 16, color, 20);
+                l.playSound(null, from.x, from.y, from.z, SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 1.5f, 0.6f);
+                for (LivingEntity e : HighGadget.foes(l, from, 20)) {
+                    e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 200, 0, false, false));
+                    e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 160, 1, false, false));
+                    e.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 100, 0, false, false));
+                }
+            }
+            case COMET -> Omen.later(l, p, 8, () -> HighGadget.starsAt(l, p, from));
+            case HIGH_TIDE -> {
+                wave(l, p, from);
+                Omen.later(l, p, 8, () -> wave(l, p, p.position()));
+            }
+            case DECOY -> {   // whoever looked for you runs to where you were
+                for (int i = 0; i < 9; i++) Omen.later(l, p, i * 10, () -> {
+                    l.sendParticles(ParticleTypes.PORTAL, from.x, from.y + 1, from.z, 30, 0.3, 0.7, 0.3, 0.1);
+                    l.sendParticles(ParticleTypes.SQUID_INK, from.x, from.y + 1, from.z, 8, 0.2, 0.6, 0.2, 0.01);
+                    for (LivingEntity e : HighGadget.foes(l, from, 20)) if (e instanceof Mob m && e.getMaxHealth() < 150) {
+                        m.setTarget(null);
+                        m.getNavigation().moveTo(from.x, from.y, from.z, 1.2);
+                    }
+                });
+                Omen.later(l, p, 92, () -> star(l, p, from, 4, 14));
+            }
+            case REWIND -> Omen.later(l, p, 6, () -> {
+                Vec3 to = p.position(), d = to.subtract(from);
+                Fx.shot(l, Fx.Shape.BOLT, from.add(0, 1, 0), to.add(0, 1, 0), 1f, color, 16);
+                l.playSound(null, to.x, to.y, to.z, SoundEvents.TRIDENT_THUNDER.value(), SoundSource.PLAYERS, 1.2f, 1.4f);
+                double len = Math.max(0.01, d.length());
+                for (LivingEntity e : HighGadget.foes(l, from.add(d.scale(0.5)), len / 2 + 4)) {
+                    double k = Math.max(0, Math.min(1, e.position().subtract(from).dot(d) / (len * len)));
+                    if (e.position().distanceTo(from.add(d.scale(k))) > 3.5) continue;
+                    hurt(p, e, 18);
+                    e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 4, false, false));
+                }
+            });
             case TIME_STOP -> {
                 l.playSound(null, from.x, from.y, from.z, SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 2f, 0.6f);
                 Fx.at(l, Fx.Shape.SPHERE, from.add(0, 1, 0), 14, color, 24);
@@ -190,6 +298,36 @@ public enum GadgetDuo {
         }
     }
 
+    private void star(ServerLevel l, ServerPlayer p, Vec3 s, double r, float dmg) {
+        Fx.shot(l, Fx.Shape.BEAM, s.add(1.5, 18, 1), s, 0.8f, color, 10);
+        Fx.at(l, Fx.Shape.RING, s, (float) r, color, 12);
+        l.sendParticles(ParticleTypes.END_ROD, s.x, s.y + 0.5, s.z, 24, r * 0.2, 0.4, r * 0.2, 0.12);
+        l.playSound(null, s.x, s.y, s.z, SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.PLAYERS, 1f, 0.9f);
+        for (LivingEntity e : HighGadget.foes(l, s, r)) hurt(p, e, dmg);
+    }
+
+    private static void pull(ServerLevel l, Vec3 to, double r, double force) {
+        for (LivingEntity e : HighGadget.foes(l, to, r)) {
+            Vec3 d = to.subtract(e.position()).multiply(1, 0, 1);
+            if (d.lengthSqr() < 1.5 || e.getMaxHealth() >= 150) continue;
+            d = d.normalize().scale(force);
+            e.push(d.x, 0.08, d.z);
+            e.hurtMarked = true;
+        }
+    }
+
+    private void wave(ServerLevel l, ServerPlayer p, Vec3 at) {
+        Fx.at(l, Fx.Shape.RING, at, 8, color, 18);
+        l.sendParticles(ParticleTypes.SPLASH, at.x, at.y + 0.4, at.z, 140, 3, 0.4, 3, 0.2);
+        l.playSound(null, at.x, at.y, at.z, SoundEvents.TRIDENT_RIPTIDE_2.value(), SoundSource.PLAYERS, 1.2f, 0.9f);
+        for (ServerPlayer q : friends(l, at, 8)) q.heal(4);
+        for (LivingEntity e : HighGadget.foes(l, at, 8)) {
+            hurt(p, e, 9);
+            Vec3 d = e.position().subtract(at).multiply(1, 0, 1).normalize();
+            e.push(d.x * 0.9, 0.5, d.z * 0.9);
+        }
+    }
+
     /** All that is wrong with a player goes out with the tide. */
     private static void ebb(ServerLevel l, ServerPlayer q) {
         for (MobEffectInstance i : new ArrayList<>(q.getActiveEffects())) if (i.getEffect().value().getCategory() == MobEffectCategory.HARMFUL) q.removeEffect(i.getEffect());
@@ -198,11 +336,11 @@ public enum GadgetDuo {
         l.sendParticles(ParticleTypes.HEART, q.getX(), q.getY() + 1.6, q.getZ(), 6, 0.4, 0.3, 0.4, 0.05);
     }
 
-    /** CI: every pair of gadgets has one combo, and all of them run. */
+    /** CI: every pair of gadgets has a combo in either order, and all of them run. */
     static String selfTest(ServerLevel l, ServerPlayer p) {
         String[] g = { "star_astrolabe", "tide_conch", "eclipse_locket", "storm_capacitor", "chrono_key" };
         java.util.Set<GadgetDuo> seen = new java.util.HashSet<>();
-        for (int i = 0; i < 5; i++) for (int k = i + 1; k < 5; k++) if (of(g[k], g[i]) == null || !seen.add(of(g[i], g[k]))) return "no combo for " + g[i] + " and " + g[k];
+        for (int i = 0; i < 5; i++) for (int k = 0; k < 5; k++) if (i != k && (of(g[i], g[k]) == null || !seen.add(of(g[i], g[k])))) return "no combo for " + g[i] + " and " + g[k];
         for (GadgetDuo d : values()) {
             d.link(l, p, p.position());
             d.run(l, p, p.position(), p.position());

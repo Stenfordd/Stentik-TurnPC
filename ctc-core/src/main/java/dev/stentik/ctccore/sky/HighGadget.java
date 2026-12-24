@@ -66,6 +66,38 @@ public class HighGadget extends Item {
                     Math.max(1, Math.round(sp.getCooldowns().getCooldownPercent(this, 0) * seconds))).withStyle(ChatFormatting.GRAY), true);
             return false;
         }
+        return !busy(sp) && fire(sp);
+    }
+
+    /** One after the other: while a gadget works, no other one starts. */
+    static boolean busy(ServerPlayer p) {
+        var d = p.getPersistentData();
+        long left = d.getLong("ctcGadgetUntil") - p.level().getGameTime();
+        if (left <= 0 || left > 200) return false;
+        p.displayClientMessage(Component.translatable("ctccore.sky.gadget.busy", Component.translatable("item.ctccore." + d.getString("ctcGadgetOn")),
+                Math.max(1, Math.round(left / 20f))).withStyle(ChatFormatting.GRAY), true);
+        return true;
+    }
+
+    static void lock(ServerPlayer p, String key, int ticks) {
+        p.getPersistentData().putString("ctcGadgetOn", key);
+        p.getPersistentData().putLong("ctcGadgetUntil", p.level().getGameTime() + ticks);
+    }
+
+    /** How long a gadget works, in ticks. */
+    private static int works(String key) {
+        return switch (key) {
+            case "star_astrolabe" -> 40;
+            case "tide_conch" -> 100;
+            case "eclipse_locket" -> 120;
+            case "storm_capacitor" -> 60;
+            default -> 20;
+        };
+    }
+
+    /** What it does, without asking whether it may. */
+    boolean fire(ServerPlayer sp) {
+        ServerLevel l = sp.serverLevel();
         boolean done = switch (key) {
             case "star_astrolabe" -> stars(l, sp);
             case "tide_conch" -> tide(l, sp);
@@ -74,6 +106,7 @@ public class HighGadget extends Item {
             default -> back(l, sp);
         };
         if (!done) return false;
+        lock(sp, key, works(key));
         sp.getCooldowns().addCooldown(this, seconds * 20);
         dev.stentik.ctccore.PlayerMoves.play(sp, switch (key) {
             case "storm_capacitor" -> dev.stentik.ctccore.PlayerMoves.Move.POINT;
@@ -257,8 +290,9 @@ public class HighGadget extends Item {
         lines.add(Component.translatable("item.ctccore." + key + ".desc").withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable("ctccore.sky.gadget.cooldown", seconds).withStyle(ChatFormatting.DARK_GRAY));
         lines.add(Component.translatable("ctccore.sky.gadget.duo", Component.keybind("key.ctccore.mastery_ability")).withStyle(ChatFormatting.LIGHT_PURPLE));
-        if (flag.hasShiftDown()) for (GadgetDuo d : GadgetDuo.values()) if (d.a.equals(key) || d.b.equals(key))
-            lines.add(Component.literal("  + ").append(Component.translatable("item.ctccore." + (d.a.equals(key) ? d.b : d.a))).append(": ")
+        if (flag.hasShiftDown()) lines.add(Component.translatable("ctccore.sky.gadget.leads").withStyle(ChatFormatting.WHITE));
+        if (flag.hasShiftDown()) for (GadgetDuo d : GadgetDuo.values()) if (d.a.equals(key))
+            lines.add(Component.literal("  + ").append(Component.translatable("item.ctccore." + d.b)).append(": ")
                     .append(Component.translatable("ctccore.sky.duo." + d.name().toLowerCase(java.util.Locale.ROOT))).withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable("ctccore.sky.gadget.curios", Component.keybind("key.ctccore.mastery_ability")).withStyle(ChatFormatting.DARK_GRAY));
     }
