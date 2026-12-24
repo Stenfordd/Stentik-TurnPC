@@ -385,16 +385,19 @@ public class CtcGeoMob extends Monster implements GeoEntity {
             }
             case LUNAR_SENTINEL -> {
                 wellTicks = 50;
+                Omen.cast(sl, this, this, Omen.Shape.CIRCLE, position(), 10, 0, 0, Omen.DANGER, 50, this, p -> { }, null);   // 3.4: painted, the pull itself is in tickSpecials
                 playSound(SoundEvents.BEACON_ACTIVATE, 2f, 0.6f);
             }
             case MARTIAN_WARDEN -> {
                 chargeTicks = 30;
+                Omen.cast(sl, this, this, Omen.Shape.CIRCLE, position(), 5, 0, 0, Omen.DANGER, 30, this, p -> { }, null);
                 playSound(SoundEvents.FIRECHARGE_USE, 2f, 0.6f);
             }
             case VENUSIAN_ORACLE -> {
                 List<ServerPlayer> ps = sl.getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(16), p -> !p.isSpectator() && !p.isCreative());
                 marks = ps.stream().limit(4).map(Entity::position).toArray(Vec3[]::new);
                 markTicks = 30;
+                for (Vec3 m : marks) Omen.cast(sl, this, this, Omen.Shape.CIRCLE, m, 1.8, 0, 0, Omen.DANGER, 30, null, p -> { }, null);
             }
             case SOLAR_HERALD -> {
                 beamTicks = 70;   // 30 ticks of warning, then 40 of beam
@@ -429,7 +432,7 @@ public class CtcGeoMob extends Monster implements GeoEntity {
                 for (ServerPlayer p : players(sl, 5)) {
                     p.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 60, 1));
                     p.igniteForSeconds(4);
-                    p.hurt(damageSources().mobAttack(this), 6);
+                    Omen.strike(this, p, 9);
                 }
             }
         }

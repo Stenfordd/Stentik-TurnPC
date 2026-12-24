@@ -107,6 +107,10 @@ def crossing():
         for da in (-.12, .12):
             x, z = C + math.cos(a + da) * 14.4, C + math.sin(a + da) * 14.4
             for y in (3, 4): v.set(x, y, z, LMP)
+    for i in range(16):     # light in the ceiling, two rings
+        a = math.radians(i * 22.5 + 11); r = 6 if i % 2 else 10
+        x, z = C + math.cos(a) * r, C + math.sin(a) * r; y = next((q for q in range(5, H) if v.get(int(round(x)), q, int(round(z)))), None)
+        if y: v.set(x, y, z, LMP)
     for i in range(3): v.set(C, 11 - i, C, CHN)
     v.set(C, 11, C, CHN); 
     for dx, dz in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)): v.set(C + dx, 8, C + dz, DOP if (dx, dz) == (0, 0) else sl(DOS, 'top')); v.set(C + dx, 7, C + dz, HANG) if (dx, dz) != (0, 0) else v.set(C, 7, C, LMP)
@@ -135,7 +139,8 @@ def exit_():
                 elif y == f - 1: v.set(x, y, z, DB if steps else DT)
             if not wall and steps: v.set(x, f, z, st(DBS, 'south'))
             if not wall and f + 4 < H: v.set(x, f + 4, z, sl(DOS, 'top') if z % 6 else DOP) if v.get(x, f + 5, z) and z > 2 else None
-        if z % 6 == 3 and z > 3: v.set(X0, f + 3, z, LMP); v.set(X1, f + 3, z, LMP)
+        if z % 3 == 1 and z > 6: v.set(X0, f + 2, z, LMP); v.set(X1, f + 2, z, LMP)
+        if z == 4: v.set(X1, f + 2, z, LMP); v.set(X1 - 2, f + 4, z, LMP)
     for y in (1, 2, 3):             # the door from the tunnel
         for z in (3, 4, 5): v.set(C + 4, y, z, None); v.set(X0, y, z, None)
     for z in (2, 6):
