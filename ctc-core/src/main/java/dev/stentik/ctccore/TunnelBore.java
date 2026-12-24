@@ -475,6 +475,7 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
                 l.addFreshEntity(head);
             }
             head.setPos(at);
+            head.line(done);
             head.turning(running && speed() != 0 && retry == 0 ? speed() : 0);
         }
 

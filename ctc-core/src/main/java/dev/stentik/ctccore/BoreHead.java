@@ -20,6 +20,8 @@ import net.minecraft.world.phys.AABB;
 public class BoreHead extends Entity {
     private static final EntityDataAccessor<Integer> SIZE = SynchedEntityData.defineId(BoreHead.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> SPEED = SynchedEntityData.defineId(BoreHead.class, EntityDataSerializers.FLOAT);
+    /** How many blocks the head has left its machine behind: that long are the two supply lines. */
+    private static final EntityDataAccessor<Integer> LINE = SynchedEntityData.defineId(BoreHead.class, EntityDataSerializers.INT);
     private BlockPos bore = BlockPos.ZERO;
     /** Client: how far the wheels have turned. */
     public float angle, lastAngle;
@@ -42,6 +44,14 @@ public class BoreHead extends Entity {
         if (Math.abs(entityData.get(SPEED) - rpm) > 0.5f) entityData.set(SPEED, rpm);
     }
 
+    void line(int blocks) {
+        if (entityData.get(LINE) != blocks) entityData.set(LINE, blocks);
+    }
+
+    public int line() {
+        return entityData.get(LINE);
+    }
+
     public int wide() {
         return Math.max(1, entityData.get(SIZE) & 255);
     }
@@ -54,6 +64,7 @@ public class BoreHead extends Entity {
     protected void defineSynchedData(SynchedEntityData.Builder b) {
         b.define(SIZE, 5 | 5 << 8);
         b.define(SPEED, 0f);
+        b.define(LINE, 0);
     }
 
     @Override
