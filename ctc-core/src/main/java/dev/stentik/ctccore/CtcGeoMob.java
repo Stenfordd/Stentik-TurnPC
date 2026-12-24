@@ -67,11 +67,11 @@ public class CtcGeoMob extends Monster implements GeoEntity {
         // 3.4: the champions of the four sealed sites and what lives around them, see PlanetMobs
         NULL_STRIDER("null_strider", 820, 11, 0.25, 8, 1.0, 1.9f, 3.4f, false),
         DUNE_DEVOURER("dune_devourer", 900, 12, 0.23, 10, 1.0, 1.7f, 3.0f, false),
-        CAUSTIC_BREWER("caustic_brewer", 1050, 13, 0.22, 12, 1.0, 1.8f, 3.1f, false),
+        CAUSTIC_BREWER("caustic_brewer", 1050, 15, 0.22, 12, 1.0, 1.8f, 3.1f, false),
         HELIOS_ENGINE("helios_engine", 1300, 14, 0.22, 10, 1.0, 2.2f, 3.2f, false),
         MOON_HOPPER("moon_hopper", 26, 6, 0.3, 2, 0.0, 0.9f, 1.0f, false),
         DUST_BURROWER("dust_burrower", 34, 7, 0.27, 8, 0.3, 1.0f, 0.8f, false),
-        ACID_SPITTER("acid_spitter", 30, 7, 0.25, 4, 0.2, 0.9f, 1.4f, false),
+        ACID_SPITTER("acid_spitter", 30, 8, 0.25, 4, 0.2, 0.9f, 1.4f, false),
         GLARE_DRONE("glare_drone", 28, 8, 0.27, 4, 0.0, 0.9f, 1.4f, false);
 
         public final String id;

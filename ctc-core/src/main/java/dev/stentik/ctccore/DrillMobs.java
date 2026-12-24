@@ -85,6 +85,10 @@ final class DrillMobs {
             m.drillWait = Math.max(m.drillWait, 45);
             ofPlace(m, l, t, Rifts.place(l));
         }
+        if (m.kind.mini && age % 40 == 7 && m.drillDash <= 0) {   // 3.4: it belongs to the drill, nobody has to look for it in the woods
+            SeismicHook h = drill(m, l);
+            if (h != null && m.position().distanceTo(Vec3.atBottomCenterOf(h.where())) > 24) m.getNavigation().moveTo(h.where().getX(), h.where().getY(), h.where().getZ(), 1.3);
+        }
         switch (m.kind) {
             case RIFT_SKITTER -> {
                 double d = near ? m.distanceTo(t) : 99;
