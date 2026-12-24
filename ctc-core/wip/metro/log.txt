@@ -19,29 +19,45 @@ ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
 ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
 ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+[15:25:40] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
+java.lang.IllegalStateException: Failed to open OpenAL device
+--
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
 ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
 ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
 ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
-[15:15:36] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
-java.lang.IllegalStateException: Failed to open OpenAL device
-[15:15:39] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.TitleScreen
-[15:16:10] [Render thread/INFO] [ctccore/clienttest/]: clienttest metro_1_tunnel at BlockPos{x=6, y=-49, z=6} in minecraft:overworld
-[15:16:20] [Render thread/INFO] [ctccore/clienttest/]: clienttest long_1 at BlockPos{x=-21, y=-46, z=94} in minecraft:overworld
-[15:16:21] [Render thread/INFO] [ctccore/clienttest/]: CTC CLIENT OK (2 pictures)
-[15:16:21] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/minecraft:overworld
-[15:16:22] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/ctccore:creative
-[15:16:22] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/minecraft:the_nether
-[15:16:22] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/ctccore:sky
-[15:16:22] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/minecraft:the_end
-[15:16:22] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (metro): All chunks are saved
-[15:16:22] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (creative): All chunks are saved
-[15:16:22] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[15:16:22] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (sky): All chunks are saved
-[15:16:22] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[15:16:22] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798125161855.json
+	at TRANSFORMER/minecraft@1.21.1/com.mojang.blaze3d.audio.Library.init(Library.java:74) ~[neoforge-21.1.264.jar%23188!/:?] {re:classloading,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.sounds.SoundEngine.loadLibrary(SoundEngine.java:107) ~[neoforge-21.1.264.jar%23188!/:?] {re:classloading,pl:accesstransformer:B,pl:runtimedistcleaner:A}
+[15:25:44] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.TitleScreen
+[15:26:13] [Render thread/INFO] [ctccore/clienttest/]: clienttest metro_1_tunnel at BlockPos{x=6, y=-49, z=6} in minecraft:overworld
+[15:26:16] [Render thread/INFO] [ctccore/clienttest/]: clienttest pond_1 at BlockPos{x=6, y=-49, z=6} in minecraft:overworld
+[15:26:24] [Render thread/INFO] [ctccore/clienttest/]: clienttest pond_2 at BlockPos{x=6, y=-49, z=6} in minecraft:overworld
+[15:26:30] [Render thread/INFO] [ctccore/clienttest/]: clienttest pond_3 at BlockPos{x=6, y=-49, z=6} in minecraft:overworld
+[15:26:36] [Render thread/INFO] [ctccore/clienttest/]: clienttest pond_4 at BlockPos{x=6, y=-49, z=6} in minecraft:overworld
+[15:26:42] [Render thread/INFO] [ctccore/clienttest/]: clienttest pond_5 at BlockPos{x=6, y=-49, z=6} in minecraft:overworld
+[15:26:48] [Render thread/INFO] [ctccore/clienttest/]: clienttest pond_6 at BlockPos{x=6, y=-49, z=6} in minecraft:overworld
+[15:26:54] [Render thread/INFO] [ctccore/clienttest/]: clienttest pond_7 at BlockPos{x=6, y=-49, z=6} in minecraft:overworld
+[15:27:00] [Render thread/INFO] [ctccore/clienttest/]: clienttest pond_8 at BlockPos{x=6, y=-49, z=6} in minecraft:overworld
+[15:27:06] [Render thread/INFO] [ctccore/clienttest/]: clienttest pond_9 at BlockPos{x=6, y=-49, z=6} in minecraft:overworld
+[15:27:11] [Render thread/INFO] [ctccore/clienttest/]: clienttest ponf_1 at BlockPos{x=6, y=-49, z=6} in minecraft:overworld
+[15:27:17] [Render thread/INFO] [ctccore/clienttest/]: clienttest ponf_2 at BlockPos{x=6, y=-49, z=6} in minecraft:overworld
+[15:27:23] [Render thread/INFO] [ctccore/clienttest/]: clienttest ponf_3 at BlockPos{x=6, y=-49, z=6} in minecraft:overworld
+[15:27:29] [Render thread/INFO] [ctccore/clienttest/]: clienttest ponf_4 at BlockPos{x=6, y=-49, z=6} in minecraft:overworld
+[15:27:35] [Render thread/INFO] [ctccore/clienttest/]: clienttest ponf_5 at BlockPos{x=6, y=-49, z=6} in minecraft:overworld
+[15:27:35] [Render thread/INFO] [ctccore/clienttest/]: CTC CLIENT OK (15 pictures)
+[15:27:36] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/minecraft:overworld
+[15:27:36] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/minecraft:the_end
+[15:27:36] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/minecraft:the_nether
+[15:27:36] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/ctccore:creative
+[15:27:36] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/ctccore:sky
+[15:27:36] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (metro): All chunks are saved
+[15:27:36] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[15:27:36] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[15:27:36] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (creative): All chunks are saved
+[15:27:36] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (sky): All chunks are saved
+[15:27:36] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798125803503.json
 
-BUILD SUCCESSFUL in 3m 45s
+BUILD SUCCESSFUL in 4m 17s
 7 actionable tasks: 7 executed
