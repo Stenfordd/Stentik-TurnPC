@@ -8,49 +8,60 @@ create-1.21.1-6.0.10.jar
 geckolib-neoforge-1.21.1-4.9.3.jar
 railways.jar
 resourcefullib-neoforge-1.21-3.0.12.jar
-/home/runner/work/Stentik-TurnPC/Stentik-TurnPC/ctc-core/src/main/java/dev/stentik/ctccore/client/ClientSelfTest.java:273: error: variable T is already defined in class ClientSelfTest
-    private static final dev.stentik.ctccore.sky.SkyBoss.Trial[] T = dev.stentik.ctccore.sky.SkyBoss.Trial.values();
-                                                                 ^
-/home/runner/work/Stentik-TurnPC/Stentik-TurnPC/ctc-core/src/main/java/dev/stentik/ctccore/PoweredFurnace.java:35: warning: [removal] bus() in EventBusSubscriber has been deprecated and marked for removal
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+[12:27:21] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
+java.lang.IllegalStateException: Failed to open OpenAL device
+	at TRANSFORMER/minecraft@1.21.1/com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:207) ~[neoforge-21.1.264.jar%23187!/:?] {re:classloading,pl:runtimedistcleaner:A}
 --
-/home/runner/work/Stentik-TurnPC/Stentik-TurnPC/ctc-core/src/main/java/dev/stentik/ctccore/client/ClientSelfTest.java:48: error: illegal forward reference
-        SHOTS.add(new Shot("metro_1_tunnel", 460, p -> { metro(p); aim(p, T, 6.5, 3.2, 6, 6.5, 3.0, 40); }));
-                                                                          ^
-/home/runner/work/Stentik-TurnPC/Stentik-TurnPC/ctc-core/src/main/java/dev/stentik/ctccore/client/ClientSelfTest.java:49: error: illegal forward reference
-        SHOTS.add(new Shot("metro_2_wall", 120, p -> aim(p, T, 9.2, 3.4, 26, 1.5, 3.2, 26)));
-                                                            ^
-/home/runner/work/Stentik-TurnPC/Stentik-TurnPC/ctc-core/src/main/java/dev/stentik/ctccore/client/ClientSelfTest.java:50: error: illegal forward reference
-        SHOTS.add(new Shot("metro_3_ceiling", 120, p -> aim(p, T, 8.6, 2.6, 19, 3, 5.0, 27)));
-                                                               ^
-/home/runner/work/Stentik-TurnPC/Stentik-TurnPC/ctc-core/src/main/java/dev/stentik/ctccore/client/ClientSelfTest.java:51: error: illegal forward reference
-        SHOTS.add(new Shot("metro_4_front", 120, p -> aim(p, T, 6.5, 4.0, -8, 6.5, 3.8, 10)));
-                                                             ^
-/home/runner/work/Stentik-TurnPC/Stentik-TurnPC/ctc-core/src/main/java/dev/stentik/ctccore/client/ClientSelfTest.java:466: error: cannot find symbol
-            for (int i = 0; i < 4; i++) s.placeInWorld(l, T.offset(0, 0, 17 * i), T, set, l.random, 18);
-                                                           ^
-  symbol:   method offset(int,int,int)
---
-/home/runner/work/Stentik-TurnPC/Stentik-TurnPC/ctc-core/src/main/java/dev/stentik/ctccore/client/ClientSelfTest.java:469: error: cannot find symbol
-                    BlockPos b = T.offset(side == 0 ? x : 12 - x, y, z);
-                                  ^
-  symbol:   method offset(int,int,int)
---
-/home/runner/work/Stentik-TurnPC/Stentik-TurnPC/ctc-core/src/main/java/dev/stentik/ctccore/client/ClientSelfTest.java:475: error: incompatible types: Trial[] cannot be converted to BlockPos
-            for (var e : l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(T).inflate(100))) e.discard();
-                                                                                                                                  ^
-Note: Some input files use or override a deprecated API.
-> Task :compileJava FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798114715458.json
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+[12:27:21] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 4096x4096x4 minecraft:textures/atlas/blocks.png-atlas
+[12:27:22] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x4 minecraft:textures/atlas/signs.png-atlas
+[12:27:24] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.TitleScreen
+[12:27:54] [Render thread/INFO] [ctccore/clienttest/]: clienttest metro_1_tunnel at BlockPos{x=6, y=-49, z=6} in minecraft:overworld
+[12:28:25] [Render thread/INFO] [ctccore/clienttest/]: clienttest high_0a at BlockPos{x=717, y=190, z=-420} in ctccore:sky
+[12:28:28] [Render thread/INFO] [ctccore/clienttest/]: clienttest high_0b at BlockPos{x=774, y=169, z=-449} in ctccore:sky
+[12:28:32] [Render thread/INFO] [ctccore/clienttest/]: clienttest high_0c at BlockPos{x=762, y=177, z=-445} in ctccore:sky
+[12:28:53] [Render thread/INFO] [ctccore/clienttest/]: clienttest high_1a at BlockPos{x=32, y=194, z=838} in ctccore:sky
+[12:28:57] [Render thread/INFO] [ctccore/clienttest/]: clienttest high_1b at BlockPos{x=-2, y=169, z=895} in ctccore:sky
+[12:29:00] [Render thread/INFO] [ctccore/clienttest/]: clienttest high_1c at BlockPos{x=-5, y=177, z=883} in ctccore:sky
+[12:29:21] [Render thread/INFO] [ctccore/clienttest/]: clienttest high_2a at BlockPos{x=-717, y=188, z=-416} in ctccore:sky
+[12:29:25] [Render thread/INFO] [ctccore/clienttest/]: clienttest high_2b at BlockPos{x=-775, y=169, z=-452} in ctccore:sky
+[12:29:28] [Render thread/INFO] [ctccore/clienttest/]: clienttest high_2c at BlockPos{x=-762, y=177, z=-455} in ctccore:sky
+[12:29:49] [Render thread/INFO] [ctccore/clienttest/]: clienttest high_3a at BlockPos{x=1316, y=220, z=38} in ctccore:sky
+[12:29:53] [Render thread/INFO] [ctccore/clienttest/]: clienttest high_3b at BlockPos{x=1394, y=193, z=1} in ctccore:sky
+[12:29:56] [Render thread/INFO] [ctccore/clienttest/]: clienttest high_3c at BlockPos{x=1383, y=201, z=5} in ctccore:sky
+[12:30:18] [Render thread/INFO] [ctccore/clienttest/]: clienttest high_4a at BlockPos{x=-1322, y=216, z=34} in ctccore:sky
+[12:30:22] [Render thread/INFO] [ctccore/clienttest/]: clienttest high_4b at BlockPos{x=-1395, y=193, z=-2} in ctccore:sky
+[12:30:25] [Render thread/INFO] [ctccore/clienttest/]: clienttest high_4c at BlockPos{x=-1383, y=201, z=-5} in ctccore:sky
+[12:30:46] [Render thread/INFO] [ctccore/clienttest/]: clienttest high_5a at BlockPos{x=30, y=204, z=40} in ctccore:sky
+[12:30:54] [Render thread/INFO] [ctccore/clienttest/]: clienttest small_1 at BlockPos{x=200, y=-60, z=226} in minecraft:overworld
+[12:31:03] [Render thread/INFO] [ctccore/clienttest/]: clienttest small_2 at BlockPos{x=240, y=-60, z=226} in minecraft:overworld
+[12:31:03] [Render thread/INFO] [ctccore/clienttest/]: CTC CLIENT OK (19 pictures)
+[12:31:04] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/minecraft:overworld
+[12:31:04] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/ctccore:creative
+[12:31:04] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/ctccore:sky
+[12:31:04] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/minecraft:the_end
+[12:31:04] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[metro]'/minecraft:the_nether
+[12:31:04] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (metro): All chunks are saved
+[12:31:04] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (creative): All chunks are saved
+[12:31:04] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (sky): All chunks are saved
+[12:31:04] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[12:31:04] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[12:31:04] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798115080023.json
 
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':compileJava'.
-> Compilation failed; see the compiler error output for details.
-
-* Try:
-> Run with --info option to get more log output.
-> Run with --scan to get full insights.
-
-BUILD FAILED in 2m 44s
-2 actionable tasks: 2 executed
+BUILD SUCCESSFUL in 6m 31s
+7 actionable tasks: 7 executed
