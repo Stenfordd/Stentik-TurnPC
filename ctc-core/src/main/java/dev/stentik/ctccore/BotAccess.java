@@ -15,9 +15,7 @@ public final class BotAccess {
         m.moveTo(at.x, at.y, at.z, 0, 0);
         m.finalizeSpawn(l, l.getCurrentDifficultyAt(m.blockPosition()), MobSpawnType.EVENT, null);
         m.addTag(Seismic.RIFT_MOB);
-        var hp = m.getAttribute(Attributes.MAX_HEALTH);
-        hp.setBaseValue(hp.getBaseValue() * (1 + 0.25 * (tier - 1) + 0.125));
-        m.setHealth(m.getMaxHealth());
+        m.health(k.hp * (1 + 0.25 * (tier - 1) + 0.125));
         m.placeWait = 1_000_000;
         l.addFreshEntity(m);
         m.setTarget(p);
@@ -42,6 +40,57 @@ public final class BotAccess {
 
     public static void cleave(ServerPlayer p) {
         CombatMastery.cleave(p);
+    }
+
+    // ---------- the sealed sites, on the flat test world ----------
+    private static final java.util.Map<String, PlanetSites.Site> SITES = new java.util.HashMap<>();
+
+    static PlanetSites.Site site(ServerLevel l, String planet) {
+        return SITES.computeIfAbsent(planet, k -> {
+            PlanetSites.Site s = new PlanetSites.Site();
+            s.x = 8000 + java.util.List.of("moon", "mars", "venus", "mercury").indexOf(k) * 128;
+            s.z = 0;
+            for (int cx = s.x - 48 >> 4; cx <= s.x + 48 >> 4; cx++) for (int cz = s.z - 48 >> 4; cz <= s.z + 48 >> 4; cz++) {
+                l.getChunk(cx, cz);
+                l.setChunkForced(cx, cz, true);
+            }
+            PlanetSites.build(l, s, k);
+            return s;
+        });
+    }
+
+    public static Vec3 siteMid(ServerLevel l, String planet) {
+        return site(l, planet).mid();
+    }
+
+    public static Object siteStart(ServerLevel l, String planet, boolean oc) {
+        return PlanetSites.start(l, site(l, planet), planet, oc);
+    }
+
+    public static CtcGeoMob siteBoss(Object f) {
+        PlanetSites.Fight x = (PlanetSites.Fight) f;
+        return x.boss != null && x.level.getEntity(x.boss) instanceof CtcGeoMob m && m.isAlive() ? m : null;
+    }
+
+    public static boolean siteOver(Object f) {
+        return !PlanetSites.FIGHTS.contains(f);
+    }
+
+    public static void siteEnd(Object f) {
+        PlanetSites.end((PlanetSites.Fight) f, false);
+    }
+
+    public static int siteStep(Object f) {
+        CtcGeoMob m = siteBoss(f);
+        return m == null ? -1 : m.mind.step;
+    }
+
+    public static boolean away(net.minecraft.world.entity.LivingEntity e) {
+        return e instanceof CtcGeoMob m && m.kind.planet() && m.mind.away > 0;
+    }
+
+    public static CtcGeoMob flaring(net.minecraft.world.entity.LivingEntity e) {
+        return e instanceof CtcGeoMob m && m.mind.flare > 0 && m.mind.flare < 88 ? m : null;
     }
 
     private BotAccess() {}

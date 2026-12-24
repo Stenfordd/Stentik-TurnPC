@@ -232,6 +232,23 @@ public final class BalanceBot {
         };
     }
 
+    static Job planet(String planet, boolean oc, ServerLevel l) {
+        return new Job() {
+            Object f;
+            public String name() { return "SITE " + planet + (oc ? " OVERCLOCK" : ""); }
+            public int kit() { return planet.equals("moon") || planet.equals("mars") ? 0 : 1; }
+            public ServerLevel level() { return l; }
+            public Vec3 mid() { return BotAccess.siteMid(l, planet); }
+            public double radius() { return 16; }
+            public void begin(ServerPlayer p) { f = BotAccess.siteStart(l, planet, oc); }
+            public LivingEntity boss() { return BotAccess.siteBoss(f); }
+            public List<BlockPos> seals() { return List.of(); }
+            public boolean over() { return BotAccess.siteOver(f); }
+            public String step() { return "s" + (BotAccess.siteStep(f) + (planet.equals("mercury") ? 4 : 3)) % (planet.equals("mercury") ? 5 : 4); }
+            public void clean() { if (!over()) BotAccess.siteEnd(f); }
+        };
+    }
+
     // ---------------------------------------------------------------- the brain
 
     static void think(Bot b) {
@@ -250,6 +267,7 @@ public final class BalanceBot {
         // what is painted on the floor, as far as he has noticed it
         List<Omen.Seen> danger = new ArrayList<>();
         Omen.Seen safe = null;
+        List<Omen.Seen> pools = new ArrayList<>();
         boolean jump = false;
         for (Omen.Seen m : Omen.seen(l)) {
             if (m.mark().color() == Omen.SAFE) {
@@ -265,12 +283,13 @@ public final class BalanceBot {
                 if (m.age() >= m.mark().warn() && d - front < v * 4.5 + 0.8 && d - front > -0.5) jump = true;
                 continue;
             }
+            if (m.mark().color() == 0xFF9CE030) { pools.add(m); continue; }
             danger.add(m);
         }
         // whom
         LivingEntity target = boss;
         double best = boss == null ? 1e9 : Math.max(0, p.distanceTo(boss) - 1.5);
-        if (boss != null && (boss.isInvulnerable() || boss.position().y > mid.y + 3)) best = 1e9;
+        if (boss != null && (BotAccess.away(boss) || boss.isInvulnerable() || boss.position().y > mid.y + 3)) best = 1e9;
         for (LivingEntity e : l.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(26), e -> e instanceof Enemy && e.isAlive())) {
             double d = p.distanceTo(e) + (boss != null ? 5 : 0);
             if (e != boss && d < best && Math.abs(e.getY() - mid.y) < 5) {
@@ -308,6 +327,7 @@ public final class BalanceBot {
         else { want = mid; keep = 3; }
         if (b.eat > 0 && target != null) keep = 9;
         if (safe != null && j.safeRing()) { want = new Vec3(safe.x(), at.y, safe.z()); keep = safe.mark().a() * 0.55; }
+        CtcGeoMob sun = boss == null ? null : BotAccess.flaring(boss);
         double speed = p.getAttributeValue(Attributes.MOVEMENT_SPEED) * 2.15 * (b.eat > 0 ? 0.35 : 1);
         Vec3 go = null;
         double cost = 1e9;
@@ -319,6 +339,8 @@ public final class BalanceBot {
             if (out > j.radius()) c += (out - j.radius()) * 20 + 10;
             double dw = Math.hypot(q.x - want.x, q.z - want.z);
             c += Math.abs(dw - keep) * (dw < keep ? 0.15 : 0.5);
+            if (sun != null && !PlanetMobs.shade(l, sun, q)) c += 40;
+            for (Omen.Seen m : pools) if (Omen.inside(m.mark(), m.x(), m.z(), q.x, q.z, 0)) c += 9;
             if (j.side() != null && b.rnd != null && (q.z - mid.z) * j.side() < 1) c += 40;
             for (Omen.Seen m : danger) {
                 double left = m.mark().warn() - m.age(), need = r / Math.max(0.05, speed);
@@ -399,6 +421,8 @@ public final class BalanceBot {
         BUSY.remove(j.name().replace(" OVERCLOCK", ""));
         b.job = null;
         b.idle = true;
+        b.p.teleportTo(b.p.server.overworld(), -5000 - 40 * BOTS.indexOf(b), -60, -5000, 0, 0);   // out of the way of the others
+        b.p.hasChangedDimension();
     }
 
     public static void start() {
@@ -453,6 +477,10 @@ public final class BalanceBot {
                 int x = a;
                 add(() -> first(x, sky), Math.max(1, n / 2));
             }
+            for (String pl : new String[] { "moon", "mars", "venus", "mercury" }) {
+                add(() -> planet(pl, false, l), n);
+                add(() -> planet(pl, true, l), Math.max(1, n / 2));
+            }
             String[] places = { "wilds", "moon", "mars", "venus", "mercury", "end" };
             int slot = 0;
             for (CtcGeoMob.Kind k : CtcGeoMob.Kind.values()) if (k.mini) for (int i = 0; i < places.length; i++) {
@@ -490,6 +518,7 @@ public final class BalanceBot {
                 Vec3 m = b.job.mid();
                 b.t = -60;
                 b.p.teleportTo(b.job.level(), m.x + 4, m.y, m.z, 0, 0);
+                b.p.hasChangedDimension();
             }
             if (b.job == null) continue;
             if (b.t < 0) {
@@ -499,6 +528,7 @@ public final class BalanceBot {
                     Vec3 m = b.job.mid();
                     kit(b.p, KITS[b.job.kit()]);
                     b.p.teleportTo(b.job.level(), m.x + 4, m.y, m.z, 0, 0);
+                    b.p.hasChangedDimension();
                     b.dead = false;
                     b.low = 99;
                     b.dealt = b.taken = 0;
@@ -572,7 +602,7 @@ public final class BalanceBot {
                 m.moveTo(at.x - Math.cos(a) * 5, at.y, at.z + 2 + Math.abs(Math.sin(a)) * 4, 0, 0);
                 m.getAttribute(Attributes.MAX_HEALTH).setBaseValue(i == 5 ? 600 : 120);
                 m.setHealth(m.getMaxHealth());
-                m.setNoAi(false);
+                m.setPersistenceRequired();
                 foes.add(m);
                 l.addFreshEntity(m);
                 m.setTarget(p);
