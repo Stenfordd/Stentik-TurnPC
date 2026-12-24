@@ -105,7 +105,7 @@ public enum GadgetDuo {
 
     private static void hurt(ServerPlayer p, LivingEntity e, float dmg) {
         e.invulnerableTime = 0;
-        e.hurt(p.damageSources().playerAttack(p), dmg);
+        e.hurt(p.damageSources().playerAttack(p), dmg * (boss(e) ? 3f : 1.8f));   // 3.4: next to a good sword the combos did almost nothing
     }
 
     private static List<ServerPlayer> friends(ServerLevel l, Vec3 at, double r) {

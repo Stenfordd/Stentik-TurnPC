@@ -65,7 +65,7 @@ public final class SkyArena {
     private static final String[] NAMES = {"Steam Foreman", "Gale Captain", "Gear Warden"};
     private static final String[] KEYS = {"steam_foreman", "gale_captain", "gear_warden"};
     private static final String[] MINION = {"Boiler Stoker", "Sail Skirmisher", "Cog Crawler"};
-    private static final double[] HP = {480, 440, 460}, ARMOR = {10, 6, 8}, DMG = {9, 8, 9};
+    private static final double[] HP = {480, 440, 460}, ARMOR = {10, 6, 8}, DMG = {8, 7, 7};
 
     private static final Fight[] FIGHTS = new Fight[3];
 

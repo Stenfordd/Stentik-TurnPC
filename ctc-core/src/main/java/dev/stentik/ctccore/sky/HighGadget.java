@@ -166,7 +166,7 @@ public class HighGadget extends Item {
                 l.playSound(null, s.x, s.y, s.z, SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.PLAYERS, 1f, 0.8f);
                 for (LivingEntity e : foes(l, s, 3)) {
                     e.invulnerableTime = 0;
-                    e.hurt(l.damageSources().playerAttack(p), 12);
+                    e.hurt(l.damageSources().playerAttack(p), 20);
                 }
             });
         }
@@ -185,7 +185,7 @@ public class HighGadget extends Item {
         }
         for (LivingEntity e : foes(l, at, 9)) {
             Vec3 d = e.position().subtract(at).multiply(1, 0, 1).normalize();
-            e.hurt(l.damageSources().playerAttack(p), 4);
+            e.hurt(l.damageSources().playerAttack(p), 8);
             e.push(d.x * 1.3, 0.5, d.z * 1.3);
         }
         return true;
@@ -215,7 +215,7 @@ public class HighGadget extends Item {
             Vec3 to = best.position().add(0, best.getBbHeight() * 0.6, 0);
             Fx.shot(l, Fx.Shape.BOLT, from, to, 0.5f, 0xFF8FE8FF, 12);
             best.invulnerableTime = 0;
-            best.hurt(l.damageSources().playerAttack(p), 18 - i * 2);
+            best.hurt(l.damageSources().playerAttack(p), 30 - i * 3);
             best.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
             from = to;
         }

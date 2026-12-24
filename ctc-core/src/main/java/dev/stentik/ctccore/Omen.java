@@ -134,11 +134,11 @@ public final class Omen {
 
     private static float piercing(Entity owner) {
         if (owner == null) return 0;
-        for (String tag : owner.getTags()) if (tag.equals("ctc_sky_boss")) return 0.3f;
-        else if (tag.equals("ctc_high_boss")) return owner.getPersistentData().getInt("ctcTier") >= 3 ? 0.42f : 0.36f;
-        if (owner instanceof CtcGeoMob m) return m.kind.champion() ? m.kind == CtcGeoMob.Kind.CAUSTIC_BREWER || m.kind == CtcGeoMob.Kind.HELIOS_ENGINE ? 0.36f : 0.32f
-                : m.kind.mini ? 0.24f + 0.03f * Rifts.tier(m.level()) : m.kind.planet() || m.kind.boss ? 0.28f : 0.2f;
-        return 0.2f;
+        for (String tag : owner.getTags()) if (tag.equals("ctc_sky_boss")) return 0.38f;
+        else if (tag.equals("ctc_high_boss")) return owner.getPersistentData().getInt("ctcTier") >= 3 ? 0.52f : 0.46f;
+        if (owner instanceof CtcGeoMob m) return m.kind.champion() ? m.kind == CtcGeoMob.Kind.CAUSTIC_BREWER || m.kind == CtcGeoMob.Kind.HELIOS_ENGINE ? 0.44f : 0.4f
+                : m.kind.mini ? 0.3f + 0.04f * Rifts.tier(m.level()) : m.kind.planet() || m.kind.boss ? 0.34f : 0.25f;
+        return 0.25f;
     }
 
     /** A hit by a champion outside of a painted shape (a flare, the wrong half of the floor ...) that goes through armor like one. */
