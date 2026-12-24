@@ -7,6 +7,7 @@ import dev.stentik.ctccore.TunnelBore;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -17,6 +18,8 @@ public class BoreScreen extends Screen {
     private static final int W = 250, H = 222, SIDE = 118;   // SIDE = the panel on the right with the preview
     private TunnelBore.View v;
     private int x, y, age;
+    private EditBox number;
+    private boolean filling;
     private SteamButton go, shorter, longer, mode, ghost;
     private final List<SteamButton> move = new ArrayList<>();
 
@@ -43,8 +46,20 @@ public class BoreScreen extends Screen {
         return new BoreGhost.Spot(v.id(), v.at().relative(dir, v.once() || v.len() == 0 ? 0 : v.done() / v.len() * v.len()), dir);
     }
 
+    private static int step() {
+        return hasControlDown() ? 128 : hasShiftDown() ? 16 : 1;
+    }
+
+    private void length(int by) {
+        send(TunnelBore.Act.LENGTH, ItemStack.EMPTY, Math.max(1, Math.min(TunnelBore.MAX_TUNNEL, v.limit() + by)));
+    }
+
     private void send(int action, ItemStack s) {
-        PacketDistributor.sendToServer(new TunnelBore.Act(v.pos(), action, s));
+        send(action, s, 0);
+    }
+
+    private void send(int action, ItemStack s, int value) {
+        PacketDistributor.sendToServer(new TunnelBore.Act(v.pos(), action, s, value));
     }
 
     @Override
@@ -52,8 +67,16 @@ public class BoreScreen extends Screen {
         x = (width - W - SIDE - 4) / 2;
         y = (height - H) / 2;
         go = addRenderableWidget(new SteamButton(x + W - 70, y + 20, 60, 20, Component.empty(), b -> send(TunnelBore.Act.START, ItemStack.EMPTY)));
-        shorter = addRenderableWidget(new SteamButton(x + W - 70, y + 44, 18, 16, Component.literal("-"), b -> send(hasShiftDown() ? TunnelBore.Act.SHORTER_8 : TunnelBore.Act.SHORTER, ItemStack.EMPTY)));
-        longer = addRenderableWidget(new SteamButton(x + W - 28, y + 44, 18, 16, Component.literal("+"), b -> send(hasShiftDown() ? TunnelBore.Act.LONGER_8 : TunnelBore.Act.LONGER, ItemStack.EMPTY)));
+        shorter = addRenderableWidget(new SteamButton(x + W - 70, y + 44, 18, 16, Component.literal("-"), b -> length(-step())));
+        longer = addRenderableWidget(new SteamButton(x + W - 28, y + 44, 18, 16, Component.literal("+"), b -> length(step())));
+        number = addRenderableWidget(new EditBox(font, x + W - 51, y + 45, 22, 14, Component.literal("Length")));
+        number.setMaxLength(4);
+        number.setBordered(false);
+        number.setTextColor(0xFFD27A);
+        number.setFilter(t -> t.matches("[0-9]*"));
+        number.setResponder(t -> {
+            if (!filling && !t.isEmpty()) send(TunnelBore.Act.LENGTH, ItemStack.EMPTY, Integer.parseInt(t));
+        });
         int px = x + W + 4;
         mode = addRenderableWidget(new SteamButton(px + 6, y + 118, SIDE - 12, 18, Component.empty(), b -> send(TunnelBore.Act.MODE, ItemStack.EMPTY)));
         ghost = addRenderableWidget(new SteamButton(px + 6, y + 140, SIDE - 12, 18, Component.empty(), b -> {
@@ -75,6 +98,12 @@ public class BoreScreen extends Screen {
         go.setMessage(Component.literal(v.running() ? "Stop" : "Start"));
         mode.setMessage(Component.literal(v.once() ? "Schematic Mode" : "Tunnel Mode"));
         mode.active = !v.running();
+        shorter.visible = longer.visible = number.visible = !v.once();   // a schematic is always built whole
+        if (!number.isFocused() || number.getValue().isEmpty()) {
+            filling = true;
+            number.setValue(String.valueOf(v.limit()));
+            filling = false;
+        }
         ghost.setMessage(Component.literal(BoreGhost.shown(v.pos()) ? "Hide in the world" : "Show in the world"));
         ghost.active = v.id() != 0;
         for (SteamButton b : move) b.active = !v.running() && v.done() == 0 && v.id() != 0;
@@ -116,9 +145,9 @@ public class BoreScreen extends Screen {
         if (v.id() == 0) g.drawCenteredString(font, "No plan", px + SIDE / 2, y + 60, 0xFF8C837B);
         else if (!BoreGhost.draw(g, v.id(), px + 7, y + 17, SIDE - 14, 96, age + partial)) g.drawCenteredString(font, "Loading...", px + SIDE / 2, y + 60, 0xFF8C837B);
         g.drawString(font, v.done() == 0 ? "Move the start:" : "Start is fixed now", px + 7, y + 163, 0xFF8C837B, false);
-        g.drawString(font, v.once() ? "Hold Shift: 8 blocks" : "Repeats the piece", px + 7, y + 196, 0xFF8C837B, false);
+        g.drawString(font, v.once() ? "Builds it whole" : "Repeats the piece", px + 7, y + 196, 0xFF8C837B, false);
         g.drawString(font, (v.once() ? "Built: " : "Tunnel: ") + v.done() + " of", x + 10, y + 48, 0xFFF2F0E6, false);
-        g.drawCenteredString(font, String.valueOf(v.limit()), x + W - 40, y + 48, 0xFFFFD27A);
+        if (v.once()) g.drawCenteredString(font, v.limit() + " (all)", x + W - 40, y + 48, 0xFFFFD27A);
         CtcUi.bar(g, x + 84, y + 48, 86, 8, Math.min(1, v.done() / (float) Math.max(1, v.limit())), 0xFFE0A040);
         var lines = font.split(Component.literal(v.status()), W - 24);
         for (int i = 0; i < Math.min(2, lines.size()); i++) g.drawString(font, lines.get(i), x + 12, y + (lines.size() == 1 ? 72 : 67) + i * 10, v.bad() ? 0xFFFF8A6A : 0xFF9BE07A, false);
@@ -149,6 +178,9 @@ public class BoreScreen extends Screen {
             g.renderItem(mine.get(i), sx, sy);
             if (in(mx, my, sx, sy)) tip = List.of(mine.get(i).getHoverName(), Component.literal("Click: put it on the void list").withStyle(ChatFormatting.GRAY));
         }
+        if (tip == null && !v.once() && mx >= x + W - 72 && mx < x + W - 8 && my >= y + 44 && my < y + 60)
+            tip = List.of(Component.literal("How long the tunnel gets, 1 to 2048 blocks"), Component.literal("Type it, or - and +: 1, with Shift 16, with Ctrl 128").withStyle(ChatFormatting.GRAY),
+                    Component.literal("It may end in the middle of a piece").withStyle(ChatFormatting.DARK_GRAY));
         if (tip != null) g.renderComponentTooltip(font, tip, mx, my);
     }
 
@@ -174,6 +206,16 @@ public class BoreScreen extends Screen {
 
     private static boolean in(double mx, double my, int sx, int sy) {
         return mx >= sx - 1 && mx < sx + 17 && my >= sy - 1 && my < sy + 17;
+    }
+
+    @Override
+    public boolean keyPressed(int key, int scan, int mods) {
+        if (number.isFocused() && (key == 257 || key == 335)) {
+            setFocused(null);
+            label();
+            return true;
+        }
+        return super.keyPressed(key, scan, mods);
     }
 
     @Override
