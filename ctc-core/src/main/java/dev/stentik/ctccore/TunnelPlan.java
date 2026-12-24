@@ -45,6 +45,8 @@ import net.minecraft.world.phys.AABB;
 public class TunnelPlan extends Item {
     /** METRO = the plan that is built in: the CtC metro. */
     public static final int MAX = 32, MAX_LENGTH = 64, METRO = -1;
+    /** In a built-in piece: whatever stands there stays. */
+    static final BlockState KEEP = net.minecraft.world.level.block.Blocks.STRUCTURE_VOID.defaultBlockState();
 
     /** On the item: the first corner while it is being copied (plan 0), then the plan, its size and where the bore starts. */
     public record Data(int plan, String dim, BlockPos at, int dir, int w, int h, int len) {
@@ -127,7 +129,7 @@ public class TunnelPlan extends Item {
         }
 
         Copy plan(int id) {
-            return id == METRO ? BoreSchematic.metro() : plans.get(id);
+            return id < 0 ? BoreSchematic.built(id) : plans.get(id);
         }
 
         int put(Copy c) {

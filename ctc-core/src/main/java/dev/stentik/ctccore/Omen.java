@@ -137,7 +137,7 @@ public final class Omen {
         for (String tag : owner.getTags()) if (tag.equals("ctc_sky_boss")) return 0.3f;
         else if (tag.equals("ctc_high_boss")) return owner.getPersistentData().getInt("ctcTier") >= 3 ? 0.42f : 0.36f;
         if (owner instanceof CtcGeoMob m) return m.kind.champion() ? m.kind == CtcGeoMob.Kind.CAUSTIC_BREWER || m.kind == CtcGeoMob.Kind.HELIOS_ENGINE ? 0.36f : 0.32f
-                : m.kind.mini ? 0.24f + 0.03f * Rifts.tier(m.level()) : m.kind.planet() ? 0.28f : 0.2f;
+                : m.kind.mini ? 0.24f + 0.03f * Rifts.tier(m.level()) : m.kind.planet() || m.kind.boss ? 0.28f : 0.2f;
         return 0.2f;
     }
 
@@ -187,6 +187,13 @@ public final class Omen {
     public static void cancel(Object group) {
         LIVE.removeIf(x -> x.group == group);
         LATER.removeIf(x -> x[2] == group);
+    }
+
+    /** Painted marks and everything still to come. */
+    public static int planned(Object group) {
+        int n = running(group);
+        for (Object[] x : LATER) if (x[2] == group) n++;
+        return n;
     }
 
     public static int running(Object group) {

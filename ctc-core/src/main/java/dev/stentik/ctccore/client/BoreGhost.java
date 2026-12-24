@@ -80,7 +80,7 @@ public final class BoreGhost {
             int i = 0;
             for (int a = 0; a < m.len(); a++) for (int u = 0; u < m.h(); u++) for (int r = 0; r < m.w(); r++) {
                 var s = Block.stateById(m.states()[m.at()[i++]]);
-                if (!s.isAir()) l.setBlock(TunnelPlan.cell(BlockPos.ZERO, dir, a, r, u), s.rotate(turn), 0);
+                if (!s.isAir() && !s.is(net.minecraft.world.level.block.Blocks.STRUCTURE_VOID)) l.setBlock(TunnelPlan.cell(BlockPos.ZERO, dir, a, r, u), s.rotate(turn), 0);
             }
             return new SchematicRenderer(l);
         });
