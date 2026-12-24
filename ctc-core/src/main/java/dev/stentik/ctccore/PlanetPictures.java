@@ -89,6 +89,51 @@ public final class PlanetPictures {
         be.picture(p);
     }
 
+    /** A real bore builds station, tunnel, crossing and exit into rock, with exactly the material each slice needs. Returns what went wrong. */
+    public static String line(ServerPlayer p, BlockPos at) {
+        ServerLevel l = p.serverLevel();
+        for (int cx = at.getX() - 24 >> 4; cx <= at.getX() + 24 >> 4; cx++) for (int cz = at.getZ() - 16 >> 4; cz <= at.getZ() + 180 >> 4; cz++) l.getChunk(cx, cz);
+        for (BlockPos b : BlockPos.betweenClosed(at.offset(-20, -2, 1), at.offset(20, 27, 160))) l.setBlock(b, Blocks.STONE.defaultBlockState(), 18);
+        l.setBlock(at, CreateMachines.BORE.get().defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, net.minecraft.core.Direction.SOUTH), 3);
+        l.setBlock(at.above(), Blocks.BARREL.defaultBlockState(), 3);
+        if (!(l.getBlockEntity(at) instanceof TunnelBore.BE be) || !(l.getBlockEntity(at.above()) instanceof net.minecraft.world.level.block.entity.BarrelBlockEntity box)) return "no bore";
+        be.voids.put(net.minecraft.world.item.Items.COBBLESTONE, false);
+        be.piece(-2);
+        be.then(-1);
+        be.then(-3);
+        be.then(-4);
+        String no = be.start();
+        if (no != null) return no;
+        for (int i = 0; i < 2000 && be.running; i++) {
+            var c = BoreSchematic.built(be.piece);
+            box.clearContent();
+            java.util.List<net.minecraft.world.item.ItemStack> need = new java.util.ArrayList<>();
+            for (int u = 0; u < c.h; u++) for (int r = 0; r < c.w; r++) for (var x : c.cell(be.done, r, u).cost()) TunnelPlan.add(need, x, x.getCount());
+            int slot = 0;
+            for (var x : need) for (int n = x.getCount(); n > 0 && slot < 27; n -= x.getMaxStackSize()) box.setItem(slot++, x.copyWithCount(Math.min(n, x.getMaxStackSize())));
+            String s = be.step(l, be.data(), c, 1);
+            if (s != null) return be.piece + " at " + be.done + ": " + s;
+        }
+        // is all of it there?
+        int wrong = 0, all = 0;
+        String first = "";
+        int[][] route = { { -2, 0 }, { -1, 35 }, { -3, 35 + 64 }, { -4, 35 + 64 + 31 } };
+        for (int[] q : route) {
+            var c = BoreSchematic.built(q[0]);
+            for (int a = 0; a < (q[0] == -1 ? 64 : c.len); a++) for (int u = 0; u < c.h; u++) for (int r = 0; r < c.w; r++) {
+                var want = c.cell(a, r, u).state();
+                if (want == TunnelPlan.KEEP) continue;
+                BlockPos b = TunnelPlan.cell(at.offset(c.w / 2, -1, 1 + q[1]), net.minecraft.core.Direction.SOUTH, a, r, u);
+                all++;
+                if (!l.getBlockState(b).is(want.getBlock())) {
+                    wrong++;
+                    if (first.isEmpty()) first = q[0] + " " + a + " " + r + " " + u + ": " + l.getBlockState(b) + " instead of " + want;
+                }
+            }
+        }
+        return "running " + be.running + ", " + be.status + " wrong " + wrong + " of " + all + " " + first;
+    }
+
     private PlanetPictures() {
     }
 }

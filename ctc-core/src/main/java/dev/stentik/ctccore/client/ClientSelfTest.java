@@ -167,6 +167,9 @@ public final class ClientSelfTest {
         SHOTS.add(new Shot("met_5", 60, p -> aim(p, Q.offset(96, 0, 0), 17.6, 3.0, 5, 17.6, 8.4, 12)));
         SHOTS.add(new Shot("met_6", 200, p -> { dev.stentik.ctccore.PlanetPictures.piece(p, "metro_depot", Q.offset(144, 0, 0)); aim(p, Q.offset(144, 0, 0), 27, 6.5, 2.5, 12, 2.5, 30); }));
         SHOTS.add(new Shot("met_7", 160, p -> { p.setGameMode(GameType.CREATIVE); BlockPos b = Q.offset(-20, 0, 0); aim(p, b, 0.5, 2.6, 3.5, 0.5, 0.5, 0.5); dev.stentik.ctccore.PlanetPictures.screen(p, b); }));
+        BlockPos R = new BlockPos(800, -40, 0);
+        SHOTS.add(new Shot("met_8", 700, p -> { p.setGameMode(GameType.SPECTATOR); LOG.info("clienttest LINE {}", dev.stentik.ctccore.PlanetPictures.line(p, R)); aim(p, R, 4.5, 4, 32, 0.5, 2.6, 60); }));
+        SHOTS.add(new Shot("met_9", 100, p -> aim(p, R, 5.5, 3.6, 135, 9, 8, 146)));
         SHOTS.add(new Shot("small_1", 160, p -> small(p, 0)));
         SHOTS.add(new Shot("small_2", 160, p -> small(p, 1)));
         SHOTS.add(new Shot("new_arena", 700, ClientSelfTest::arena));
