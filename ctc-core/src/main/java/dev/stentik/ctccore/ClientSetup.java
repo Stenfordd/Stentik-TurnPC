@@ -99,6 +99,7 @@ public class ClientSetup {
         /** Phase 3: the drill's GeckoLib model (kept apart: the drill is a Create block). */
         private static void drillRenderer(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
             event.registerBlockEntityRenderer(CreateMachines.DRILL_BE.get(), dev.stentik.ctccore.client.DrillRenderer::new);
+            event.registerEntityRenderer(CreateMachines.BORE_HEAD.get(), dev.stentik.ctccore.client.BoreHeadRenderer::new);
         }
 
         private static final java.util.Map<String, net.minecraft.client.model.HumanoidModel<?>> ARMOR_MODELS = new java.util.HashMap<>();

@@ -50,11 +50,31 @@ public final class CreateMachines {
     public static final Supplier<net.minecraft.world.level.block.entity.BlockEntityType<GateWinch.WinchBE>> WINCH_BE = CtcCore.BLOCK_ENTITIES.register("gate_winch",
             () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder.of((pos, state) -> new GateWinch.WinchBE(CreateMachines.WINCH_BE.get(), pos, state), WINCH.get()).build(null));
 
+    // 3.3: the Tunnel Bore, its plan and its cutting head
+    public static final DeferredBlock<TunnelBore> BORE = CtcCore.BLOCKS.register("tunnel_bore",
+            () -> new TunnelBore(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0f, 1200.0f).requiresCorrectToolForDrops().sound(SoundType.NETHERITE_BLOCK)));
+    public static final DeferredItem<BlockItem> BORE_ITEM = CtcCore.ITEMS.register("tunnel_bore", () -> new BlockItem(BORE.get(), new Item.Properties().rarity(Rarity.UNCOMMON)) {
+        @Override
+        public void appendHoverText(ItemStack s, TooltipContext ctx, List<Component> lines, TooltipFlag f) {
+            lines.add(Component.literal("Digs a straight tunnel and builds it after a Tunnel Plan").withStyle(ChatFormatting.GRAY));
+            lines.add(Component.literal("Rotation from behind, storage with the material on the other sides").withStyle(ChatFormatting.GRAY));
+        }
+    });
+    public static final DeferredItem<TunnelPlan> PLAN = CtcCore.ITEMS.register("tunnel_plan", () -> new TunnelPlan(new Item.Properties().stacksTo(1)));
+    public static final Supplier<BlockEntityType<TunnelBore.BE>> BORE_BE = CtcCore.BLOCK_ENTITIES.register("tunnel_bore",
+            () -> BlockEntityType.Builder.of((pos, state) -> new TunnelBore.BE(CreateMachines.BORE_BE.get(), pos, state), BORE.get()).build(null));
+    public static final Supplier<net.minecraft.world.entity.EntityType<BoreHead>> BORE_HEAD = CtcCore.ENTITY_TYPES.register("bore_head",
+            () -> net.minecraft.world.entity.EntityType.Builder.<BoreHead>of(BoreHead::new, net.minecraft.world.entity.MobCategory.MISC).sized(1, 1).clientTrackingRange(12).updateInterval(2)
+                    .fireImmune().noSave().noSummon().build("bore_head"));
+
     private CreateMachines() {
     }
 
     static void init() {
         Materials.ALL.add(DRILL_ITEM);
+        Materials.ALL.add(BORE_ITEM);
+        Materials.ALL.add(PLAN);
+        TunnelPlan.init();
     }
 
     /** Create: the drill gives 64 SU per RPM at 32 RPM while running. Called from common setup. */

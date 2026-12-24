@@ -405,6 +405,7 @@ public final class Rifts extends SavedData {
             r.runs = RUNS;
             r.kind = k;
             for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) l.getChunk((r.x >> 4) + x, (r.z >> 4) + z);
+            for (BlockPos p : BlockPos.betweenClosed(r.x - 24, -44, r.z - 24, r.x + 24, -40, r.z + 24)) l.setBlock(p, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);   // the test world is empty
             data.list.add(r);
             build(l, data, r);
             if (!r.built) return k + " was not built";

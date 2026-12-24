@@ -1,0 +1,156 @@
+package dev.stentik.ctccore.client;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import dev.stentik.ctccore.TunnelBore;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/** 3.3: the Tunnel Bore's screen: start / stop, how long the tunnel gets, what one piece needs, and the list of voided items. */
+public class BoreScreen extends Screen {
+    private static final int W = 248, H = 222;
+    private TunnelBore.View v;
+    private int x, y, age;
+    private SteamButton go, shorter, longer;
+
+    private BoreScreen(TunnelBore.View v) {
+        super(Component.literal("Tunnel Bore"));
+        this.v = v;
+    }
+
+    public static void show(TunnelBore.View v) {
+        var mc = Minecraft.getInstance();
+        if (mc.screen instanceof BoreScreen s && s.v.pos().equals(v.pos())) s.set(v);
+        else if (v.open()) mc.setScreen(new BoreScreen(v));
+    }
+
+    private void set(TunnelBore.View v) {
+        this.v = v;
+        label();
+    }
+
+    private void send(int action, ItemStack s) {
+        PacketDistributor.sendToServer(new TunnelBore.Act(v.pos(), action, s));
+    }
+
+    @Override
+    protected void init() {
+        x = (width - W) / 2;
+        y = (height - H) / 2;
+        go = addRenderableWidget(new SteamButton(x + W - 70, y + 20, 60, 20, Component.empty(), b -> send(TunnelBore.Act.START, ItemStack.EMPTY)));
+        shorter = addRenderableWidget(new SteamButton(x + W - 70, y + 44, 18, 16, Component.literal("-"), b -> send(TunnelBore.Act.SHORTER, ItemStack.EMPTY)));
+        longer = addRenderableWidget(new SteamButton(x + W - 28, y + 44, 18, 16, Component.literal("+"), b -> send(TunnelBore.Act.LONGER, ItemStack.EMPTY)));
+        label();
+    }
+
+    private void label() {
+        if (go != null) go.setMessage(Component.literal(v.running() ? "Stop" : "Start"));
+    }
+
+    @Override
+    public void tick() {
+        if (++age % 20 == 0) send(TunnelBore.Act.STAY, ItemStack.EMPTY);
+        if (minecraft.player == null || minecraft.player.distanceToSqr(v.pos().getCenter()) > 64) onClose();
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics g, int mx, int my, float partial) {
+        super.renderBackground(g, mx, my, partial);
+        CtcUi.panel(g, x, y, W, H);
+        CtcUi.inset(g, x + 6, y + 5, W - 12, 12);
+        CtcUi.inset(g, x + 8, y + 64, W - 16, 24);
+        for (int i = 0; i < 24; i++) CtcUi.inset(g, x + 8 + i % 6 * 19, y + 101 + i / 6 * 19 - (i / 6 > 1 ? 0 : 0), 18, 18);
+        for (int i = 0; i < TunnelBore.VOIDS; i++) CtcUi.inset(g, x + 130 + i % 6 * 19, y + 101 + i / 6 * 19, 18, 18);
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mx, int my, float partial) {
+        super.render(g, mx, my, partial);
+        g.drawCenteredString(font, title, x + W / 2, y + 7, 0xFFE8C860);
+        g.drawString(font, v.plan(), x + 10, y + 22, 0xFFF2F0E6, false);
+        String speed = v.ticks() == 0 ? "No rotation" : "1 block every " + (v.ticks() >= 100 ? v.ticks() / 20 : Math.round(v.ticks() / 2f) / 10f) + " s";
+        g.drawString(font, speed, x + 10, y + 33, v.ticks() == 0 ? 0xFFFF9A6A : 0xFFB8AFA6, false);
+        g.drawString(font, "Tunnel: " + v.done() + " of", x + 10, y + 48, 0xFFF2F0E6, false);
+        g.drawCenteredString(font, String.valueOf(v.limit()), x + W - 40, y + 48, 0xFFFFD27A);
+        CtcUi.bar(g, x + 84, y + 48, 86, 8, Math.min(1, v.done() / (float) Math.max(1, v.limit())), 0xFFE0A040);
+        var lines = font.split(Component.literal(v.status()), W - 24);
+        for (int i = 0; i < Math.min(2, lines.size()); i++) g.drawString(font, lines.get(i), x + 12, y + (lines.size() == 1 ? 72 : 67) + i * 10, v.bad() ? 0xFFFF8A6A : 0xFF9BE07A, false);
+        g.drawString(font, "One piece needs", x + 9, y + 91, 0xFFC9A860, false);
+        g.drawString(font, "Void these", x + 131, y + 91, 0xFFC9A860, false);
+        List<Component> tip = null;
+        for (int i = 0; i < v.need().size() && i < 24; i++) {
+            int sx = x + 9 + i % 6 * 19, sy = y + 102 + i / 6 * 19, need = v.have().get(i * 2), have = v.have().get(i * 2 + 1);
+            ItemStack s = v.need().get(i);
+            g.renderItem(s, sx, sy);
+            count(g, need > 999 ? need / 1000 + "k" : String.valueOf(need), sx, sy, have >= need ? 0xFF9BE07A : 0xFFFF8A6A);
+            if (in(mx, my, sx, sy)) tip = List.of(s.getHoverName(), Component.literal("Needs " + need + ", in the storage " + have).withStyle(have >= need ? ChatFormatting.GREEN : ChatFormatting.RED));
+        }
+        for (int i = 0; i < v.voids().size() && i < TunnelBore.VOIDS; i++) {
+            int sx = x + 131 + i % 6 * 19, sy = y + 102 + i / 6 * 19;
+            boolean keep = v.keep().get(i) == 1;
+            ItemStack s = v.voids().get(i);
+            g.renderItem(s, sx, sy);
+            count(g, keep ? "64" : "0", sx, sy, keep ? 0xFFFFD27A : 0xFFC77DFF);
+            if (in(mx, my, sx, sy)) tip = List.of(s.getHoverName(), Component.literal(keep ? "Keeps one stack, the rest is voided" : "All of it is voided").withStyle(ChatFormatting.GRAY),
+                    Component.literal("Click to change, right-click to remove").withStyle(ChatFormatting.DARK_GRAY));
+        }
+        g.drawString(font, "Click an item to void it:", x + 131, y + 162, 0xFF8C837B, false);
+        List<ItemStack> mine = mine();
+        for (int i = 0; i < mine.size(); i++) {
+            int sx = x + 9 + i % 12 * 19 + (i % 12 > 5 ? 8 : 0), sy = y + 180 + i / 12 * 18;
+            if (in(mx, my, sx, sy)) g.fill(sx - 1, sy - 1, sx + 17, sy + 17, 0x60FFFFFF);
+            g.renderItem(mine.get(i), sx, sy);
+            if (in(mx, my, sx, sy)) tip = List.of(mine.get(i).getHoverName(), Component.literal("Click: put it on the void list").withStyle(ChatFormatting.GRAY));
+        }
+        if (tip != null) g.renderComponentTooltip(font, tip, mx, my);
+    }
+
+    /** The different blocks in the player's inventory, stackable ones only, the usual digging rubbish first. */
+    private List<ItemStack> mine() {
+        List<ItemStack> out = new ArrayList<>();
+        for (String id : new String[] { "cobblestone", "cobbled_deepslate", "dirt", "gravel", "tuff", "andesite", "diorite", "granite" }) {
+            ItemStack s = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.withDefaultNamespace(id)));
+            if (v.voids().stream().noneMatch(q -> q.is(s.getItem()))) out.add(s);
+        }
+        if (minecraft != null && minecraft.player != null) for (ItemStack s : minecraft.player.getInventory().items)
+            if (!s.isEmpty() && s.getMaxStackSize() > 1 && out.stream().noneMatch(o -> o.is(s.getItem())) && v.voids().stream().noneMatch(o -> o.is(s.getItem()))) out.add(s.copyWithCount(1));
+        return out.size() > 24 ? out.subList(0, 24) : out;
+    }
+
+    private void count(GuiGraphics g, String t, int sx, int sy, int color) {
+        g.pose().pushPose();
+        g.pose().translate(sx + 17 - font.width(t) * 0.75f, sy + 11, 200);
+        g.pose().scale(0.75f, 0.75f, 1);
+        g.drawString(font, t, 0, 0, color, true);
+        g.pose().popPose();
+    }
+
+    private static boolean in(double mx, double my, int sx, int sy) {
+        return mx >= sx - 1 && mx < sx + 17 && my >= sy - 1 && my < sy + 17;
+    }
+
+    @Override
+    public boolean mouseClicked(double mx, double my, int button) {
+        for (int i = 0; i < v.voids().size(); i++) if (in(mx, my, x + 131 + i % 6 * 19, y + 102 + i / 6 * 19)) {
+            send(button == 1 ? TunnelBore.Act.UNVOID : TunnelBore.Act.VOID, v.voids().get(i));
+            return true;
+        }
+        List<ItemStack> mine = mine();
+        for (int i = 0; i < mine.size(); i++) if (in(mx, my, x + 9 + i % 12 * 19 + (i % 12 > 5 ? 8 : 0), y + 180 + i / 12 * 18)) {
+            send(TunnelBore.Act.VOID, mine.get(i));
+            return true;
+        }
+        return super.mouseClicked(mx, my, button);
+    }
+}

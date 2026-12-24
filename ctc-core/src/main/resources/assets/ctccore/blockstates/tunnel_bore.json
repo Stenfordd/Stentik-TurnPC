@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "ctccore:block/tunnel_bore"
+  },
+  "facing=east": {
+   "model": "ctccore:block/tunnel_bore",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "ctccore:block/tunnel_bore",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "ctccore:block/tunnel_bore",
+   "y": 270
+  }
+ }
+}

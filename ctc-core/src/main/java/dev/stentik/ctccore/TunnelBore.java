@@ -1,0 +1,723 @@
+package dev.stentik.ctccore;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import com.simibubi.create.content.kinetics.base.HorizontalKineticBlock;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.content.schematics.requirement.ItemRequirement;
+import com.simibubi.create.foundation.block.IBE;
+import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.simibubi.create.foundation.utility.BlockHelper;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+
+/**
+ * 3.3 Tunnel Bore: digs a straight tunnel and builds it at the same time, slice by slice, after a {@link TunnelPlan}. The
+ * machine itself stands still anywhere within 128 blocks of the start: rotation from behind (faster rotation, faster
+ * tunnel), chests, vaults or any other storage on its other sides. The cutting head ({@link BoreHead}) drives through the
+ * rock. Material comes out of the storage, what it digs goes in, and a list says which items are voided (all of them, or
+ * everything above one stack). It stops with a sentence when something is missing and goes on by itself when it is there.
+ * It never digs through blocks that cannot be broken (the Wall, bedrock) or that hold items.
+ */
+public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore.BE> {
+    public static final double STRESS = 32;
+    public static final int REACH = 128, VOIDS = 18;
+    static final int[] LENGTHS = { 32, 64, 128, 256, 512, 1024, 2048 };
+
+    public TunnelBore(Properties p) {
+        super(p);
+    }
+
+    @Override
+    public Direction.Axis getRotationAxis(BlockState state) {
+        return state.getValue(HORIZONTAL_FACING).getAxis();
+    }
+
+    @Override
+    public boolean hasShaftTowards(LevelReader level, BlockPos pos, BlockState state, Direction face) {
+        return face == state.getValue(HORIZONTAL_FACING).getOpposite();
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        return defaultBlockState().setValue(HORIZONTAL_FACING, ctx.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    public Class<BE> getBlockEntityClass() {
+        return BE.class;
+    }
+
+    @Override
+    public BlockEntityType<? extends BE> getBlockEntityType() {
+        return CreateMachines.BORE_BE.get();
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (!(stack.getItem() instanceof TunnelPlan)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (level.isClientSide) return ItemInteractionResult.SUCCESS;
+        if (!(level.getBlockEntity(pos) instanceof BE be)) return ItemInteractionResult.FAIL;
+        TunnelPlan.Data d = stack.get(TunnelPlan.DATA.get());
+        if (d == null || d.plan() == 0) player.displayClientMessage(Component.literal("This plan is empty: copy a finished tunnel piece with it first.").withStyle(ChatFormatting.RED), true);
+        else if (be.running) player.displayClientMessage(Component.literal("Stop the bore first.").withStyle(ChatFormatting.RED), true);
+        else {
+            ItemStack old = be.plan;
+            be.setPlan(stack.split(1));
+            if (!old.isEmpty() && !player.getInventory().add(old)) player.drop(old, false);
+            level.playSound(null, pos, SoundEvents.BOOK_PUT, SoundSource.BLOCKS, 1f, 1f);
+        }
+        return ItemInteractionResult.SUCCESS;
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (level.isClientSide) return InteractionResult.SUCCESS;
+        if (!(level.getBlockEntity(pos) instanceof BE be) || !(player instanceof ServerPlayer p)) return InteractionResult.SUCCESS;
+        if (p.isShiftKeyDown() && !be.running && !be.plan.isEmpty()) {
+            if (!p.getInventory().add(be.plan)) p.drop(be.plan, false);
+            be.setPlan(ItemStack.EMPTY);
+        } else be.view(p, true);
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState now, boolean moved) {
+        if (!level.isClientSide && !now.is(state.getBlock()) && level.getBlockEntity(pos) instanceof BE be) {
+            be.stop(null);
+            if (!be.plan.isEmpty()) Block.popResource(level, pos, be.plan);
+            for (ItemStack s : be.hold) Block.popResource(level, pos, s);
+            be.hold.clear();
+        }
+        super.onRemove(state, level, pos, now, moved);
+    }
+
+    static void stress() {
+        com.simibubi.create.api.stress.BlockStressValues.IMPACTS.register(CreateMachines.BORE.get(), () -> STRESS);
+    }
+
+    // ================= what Create knows about blocks (the same rules as for its schematics) =================
+
+    static CompoundTag data(ServerLevel l, BlockState s, BlockEntity be) {
+        CompoundTag t = be == null ? null : BlockHelper.prepareBlockEntityData(l, s, be);
+        if (t != null) for (String k : new String[] { "x", "y", "z" }) t.remove(k);
+        return t == null || t.isEmpty() ? null : t;
+    }
+
+    /** The items a block costs, empty for air, null when it cannot be built. */
+    static List<ItemStack> cost(BlockState s, BlockEntity be) {
+        if (s.isAir()) return List.of();
+        ItemRequirement r = ItemRequirement.of(s, be);
+        if (r.isInvalid()) return null;
+        List<ItemStack> out = new ArrayList<>();
+        for (var x : r.getRequiredItems()) if (x.usage == ItemRequirement.ItemUseType.CONSUME && !x.stack.isEmpty()) TunnelPlan.add(out, x.stack, x.stack.getCount());
+        return out;
+    }
+
+    // ================= the machine =================
+
+    public static class BE extends KineticBlockEntity {
+        ItemStack plan = ItemStack.EMPTY;
+        boolean running;
+        int done, limit = 256;
+        /** 0..1: how far the head is through the next slice; dug = cells of it that are gone already. */
+        float part;
+        int dug;
+        boolean paid;
+        String status = "Put a Tunnel Plan in.";
+        boolean bad;
+        final Map<Item, Boolean> voids = new java.util.LinkedHashMap<>();   // true = keep one stack
+        /** Dug items that did not fit yet. */
+        final List<ItemStack> hold = new ArrayList<>();
+        private BoreHead head;
+        private final Map<UUID, Long> viewers = new HashMap<>();
+        private int retry;
+
+        public BE(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+            super(type, pos, state);
+        }
+
+        @Override
+        public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+            super.addBehaviours(behaviours);
+        }
+
+        /** Only for pictures: turns without a shaft. */
+        float show;
+
+        private float speed() {
+            return show != 0 ? show : getSpeed();
+        }
+
+        TunnelPlan.Data data() {
+            return plan.get(TunnelPlan.DATA.get());
+        }
+
+        void setPlan(ItemStack s) {
+            plan = s;
+            done = dug = 0;
+            part = 0;
+            paid = false;
+            say(s.isEmpty() ? "Put a Tunnel Plan in." : "Ready. Add storage and rotation, then press Start.", false);
+            setChanged();
+        }
+
+        private void say(String text, boolean bad) {
+            if (status.equals(text) && this.bad == bad) return;
+            status = text;
+            this.bad = bad;
+            setChanged();
+        }
+
+        void stop(String why) {
+            running = false;
+            if (why != null) say(why, false);
+            if (head != null) head.discard();
+            head = null;
+            setChanged();
+        }
+
+        String start() {
+            TunnelPlan.Data d = data();
+            if (d == null || d.plan() == 0) return "Put a Tunnel Plan in first.";
+            if (!d.dim().equals(level.dimension().location().toString())) return "This plan starts in another dimension.";
+            if (done == 0 && d.at().distSqr(worldPosition) > REACH * REACH) return "Too far away: the bore has to stand within " + REACH + " blocks of the start.";
+            if (TunnelPlan.Store.get((ServerLevel) level).plan(d.plan()) == null) return "This plan is lost, please copy the tunnel again.";
+            if (done >= limit) return "It has reached its length. Set a longer one to go on.";
+            running = true;
+            retry = 0;
+            say("Starting...", false);
+            return null;
+        }
+
+        /** Ticks for one slice at this speed: 64 RPM about 6 seconds, 256 RPM 1.5 seconds. */
+        static int ticks(float speed) {
+            return speed == 0 ? 0 : Math.max(20, Math.round(8000 / Math.abs(speed)));
+        }
+
+        @Override
+        public void tick() {
+            super.tick();
+            if (!(level instanceof ServerLevel l)) return;
+            if (!viewers.isEmpty() && l.getGameTime() % 10 == 0) {
+                viewers.values().removeIf(t -> l.getGameTime() - t > 50);
+                for (UUID u : viewers.keySet()) if (l.getPlayerByUUID(u) instanceof ServerPlayer p) view(p, false);
+            }
+            if (!running) return;
+            if (l.getServer().getPlayerCount() == 0) return;
+            TunnelPlan.Data d = data();
+            TunnelPlan.Copy c = d == null ? null : TunnelPlan.Store.get(l).plan(d.plan());
+            if (c == null) {
+                stop("This plan is lost, please copy the tunnel again.");
+                return;
+            }
+            // the machine and the head keep each other loaded
+            if (l.getGameTime() % 40 == 0) {
+                ticket(l, worldPosition);
+                ticket(l, TunnelPlan.cell(d.at(), d.facing(), done, c.w / 2, 0));
+            }
+            if (!l.isLoaded(TunnelPlan.cell(d.at(), d.facing(), done + 1, 0, 0)) || !l.isLoaded(TunnelPlan.cell(d.at(), d.facing(), done + 1, c.w - 1, 0))) {
+                ticket(l, TunnelPlan.cell(d.at(), d.facing(), done, c.w / 2, 0));
+                return;
+            }
+            head(l, d, c);
+            if (speed() == 0) {
+                say(isOverStressed() ? "Overstressed: it needs more power." : "Waiting for rotation (shaft at the back).", true);
+                return;
+            }
+            if (l.hasNeighborSignal(worldPosition)) {
+                say("Paused by redstone.", false);
+                return;
+            }
+            if (retry > 0) {
+                retry--;
+                return;
+            }
+            String stop = step(l, d, c, 1f / ticks(speed()));
+            if (stop != null) {
+                say(stop, true);
+                retry = 40;
+            }
+        }
+
+        /** One step of the work; part of a slice (1 = a whole one). Returns why it cannot go on, or null. */
+        String step(ServerLevel l, TunnelPlan.Data d, TunnelPlan.Copy c, float add) {
+            Direction dir = d.facing();
+            var turn = c.turn(dir);
+            if (!hold.isEmpty()) {
+                hold.replaceAll(this::store);
+                hold.removeIf(ItemStack::isEmpty);
+                if (!hold.isEmpty()) return "The storage is full: add more, or void " + hold.get(0).getHoverName().getString() + ".";
+            }
+            if (!paid) {
+                // quickly past what is finished already
+                boolean same = true;
+                for (int u = 0; u < c.h && same; u++) for (int r = 0; r < c.w && same; r++)
+                    same = l.getBlockState(TunnelPlan.cell(d.at(), dir, done, r, u)) == c.cell(done, r, u).state().rotate(turn);
+                if (same) {
+                    next(l, d);
+                    return null;
+                }
+                String stop = check(l, d, c, dir);
+                if (stop != null) return stop;
+                List<ItemStack> need = new ArrayList<>();
+                for (int u = 0; u < c.h; u++) for (int r = 0; r < c.w; r++) {
+                    TunnelPlan.Cell k = c.cell(done, r, u);
+                    if (l.getBlockState(TunnelPlan.cell(d.at(), dir, done, r, u)) != k.state().rotate(turn)) for (ItemStack s : k.cost()) TunnelPlan.add(need, s, s.getCount());
+                }
+                String missing = missing(need);
+                if (missing != null) return missing;
+                for (ItemStack s : need) take(s, s.getCount(), false);
+                paid = true;
+                dug = 0;
+                part = 0;
+                fluids(l, d, c, dir);
+                setChanged();
+            }
+            part += add;
+            int all = c.w * c.h, until = Math.min(all, (int) Math.ceil(all * Math.min(1, part * 1.15f)));
+            BlockState chip = null;
+            while (dug < until) {   // from the top, row by row
+                BlockPos p = TunnelPlan.cell(d.at(), dir, done, dug % c.w, c.h - 1 - dug / c.w);
+                BlockState s = l.getBlockState(p);
+                BlockState want = c.cell(done, dug % c.w, c.h - 1 - dug / c.w).state().rotate(turn);
+                dug++;
+                if (s.isAir() || s == want) continue;
+                chip = s;
+                for (ItemStack x : Block.getDrops(s, l, p, l.getBlockEntity(p), null, new ItemStack(Items.NETHERITE_PICKAXE))) {
+                    ItemStack rest = store(x);
+                    if (!rest.isEmpty()) TunnelPlan.add(hold, rest, rest.getCount());
+                }
+                l.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+            BlockPos mid = TunnelPlan.cell(d.at(), dir, done, c.w / 2, c.h / 2);
+            if (l.getGameTime() % 4 == 0) {
+                if (chip != null) l.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, chip), mid.getX() + 0.5, mid.getY(), mid.getZ() + 0.5, 24, c.w * 0.25, c.h * 0.25, c.w * 0.25, 0.1);
+                l.playSound(null, mid, chip == null ? SoundEvents.GRINDSTONE_USE : chip.getSoundType().getBreakSound(), SoundSource.BLOCKS, 0.7f, 0.6f);
+            }
+            say("Digging: " + (done + 1) + " of " + limit + " blocks.", false);
+            if (part < 1) return null;
+            // build it: full blocks first, then what hangs on them
+            for (int pass = 0; pass < 2; pass++) for (int u = 0; u < c.h; u++) for (int r = 0; r < c.w; r++) {
+                TunnelPlan.Cell k = c.cell(done, r, u);
+                BlockPos p = TunnelPlan.cell(d.at(), dir, done, r, u);
+                BlockState want = k.state().rotate(turn);
+                if (want.isAir() || l.getBlockState(p) == want || want.isCollisionShapeFullBlock(l, p) == (pass == 1)) continue;
+                BlockHelper.placeSchematicBlock(l, want, p, k.cost().isEmpty() ? ItemStack.EMPTY : k.cost().get(0).copy(), k.nbt() == null ? null : k.nbt().copy());
+            }
+            l.playSound(null, mid, SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 1f, 0.7f);
+            next(l, d);
+            return null;
+        }
+
+        private void next(ServerLevel l, TunnelPlan.Data d) {
+            done++;
+            paid = false;
+            part = 0;
+            dug = 0;
+            setChanged();
+            if (done >= limit) {
+                stop("Done: " + done + " blocks of tunnel.");
+                l.playSound(null, worldPosition, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.BLOCKS, 1f, 1f);
+                for (ServerPlayer p : l.players()) if (p.blockPosition().closerThan(TunnelPlan.cell(d.at(), d.facing(), done, 0, 0), 96) || p.blockPosition().closerThan(worldPosition, 64))
+                    p.sendSystemMessage(Component.literal("Tunnel Bore: " + done + " blocks of tunnel are finished.").withStyle(ChatFormatting.GOLD));
+            }
+        }
+
+        /** Blocks the bore must not touch. */
+        private String check(ServerLevel l, TunnelPlan.Data d, TunnelPlan.Copy c, Direction dir) {
+            for (int u = 0; u < c.h; u++) for (int r = 0; r < c.w; r++) {
+                BlockPos p = TunnelPlan.cell(d.at(), dir, done, r, u);
+                if (l.isOutsideBuildHeight(p)) return "The tunnel would leave the world here.";
+                BlockState s = l.getBlockState(p);
+                if (s.getDestroySpeed(l, p) < 0 || p.equals(worldPosition)) return s.getBlock().getName().getString() + " is in the way and cannot be broken (" + p.toShortString() + ").";
+                if (l.getBlockEntity(p) != null) {
+                    IItemHandler h = l.getCapability(Capabilities.ItemHandler.BLOCK, p, null);
+                    if (h != null) for (int i = 0; i < h.getSlots(); i++) if (!h.getStackInSlot(i).isEmpty())
+                        return s.getBlock().getName().getString() + " with items in it is in the way (" + p.toShortString() + ").";
+                }
+            }
+            return null;
+        }
+
+        /** Water and lava around the next two slices become rock before they can run in; loose sand above is held up. */
+        private void fluids(ServerLevel l, TunnelPlan.Data d, TunnelPlan.Copy c, Direction dir) {
+            for (int a = 0; a <= 1; a++) for (int u = -1; u <= c.h; u++) for (int r = -1; r <= c.w; r++) {
+                boolean inside = u >= 0 && u < c.h && r >= 0 && r < c.w;
+                if (a == 0 && inside) continue;
+                BlockPos p = TunnelPlan.cell(d.at(), dir, done + a, r, u);
+                BlockState s = l.getBlockState(p);
+                if (!s.getFluidState().isEmpty() && s.getCollisionShape(l, p).isEmpty() || u == c.h && s.getBlock() instanceof FallingBlock)
+                    l.setBlock(p, Blocks.COBBLESTONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+        }
+
+        // ---------- storage ----------
+
+        private List<IItemHandler> storage() {
+            List<IItemHandler> out = new ArrayList<>();
+            Direction back = getBlockState().getValue(HORIZONTAL_FACING).getOpposite();
+            for (Direction s : Direction.values()) {
+                if (s == back) continue;
+                IItemHandler h = level.getCapability(Capabilities.ItemHandler.BLOCK, worldPosition.relative(s), s.getOpposite());
+                if (h != null && !out.contains(h)) out.add(h);
+            }
+            return out;
+        }
+
+        int count(ItemStack s) {
+            int n = 0;
+            for (IItemHandler h : storage()) for (int i = 0; i < h.getSlots(); i++) if (ItemStack.isSameItem(h.getStackInSlot(i), s)) n += h.getStackInSlot(i).getCount();
+            return n;
+        }
+
+        /** Takes up to that many out of the storage. */
+        private int take(ItemStack s, int n, boolean simulate) {
+            int got = 0;
+            for (IItemHandler h : storage()) for (int i = 0; i < h.getSlots() && got < n; i++) while (got < n && ItemStack.isSameItem(h.getStackInSlot(i), s)) {
+                int x = h.extractItem(i, n - got, simulate).getCount();
+                got += x;
+                if (x == 0 || simulate) break;
+            }
+            return got;
+        }
+
+        private String missing(List<ItemStack> need) {
+            StringBuilder b = new StringBuilder();
+            int kinds = 0;
+            for (ItemStack s : need) {
+                int have = take(s, s.getCount(), true);
+                if (have >= s.getCount()) continue;
+                if (++kinds <= 3) b.append(b.isEmpty() ? "" : ", ").append(s.getCount() - have).append("x ").append(s.getHoverName().getString());
+            }
+            return kinds == 0 ? null : (storage().isEmpty() ? "No storage next to the bore. Missing: " : "Missing: ") + b + (kinds > 3 ? " and " + (kinds - 3) + " more" : "") + ".";
+        }
+
+        /** Puts dug items away: voided, into the storage, and the rest comes back. */
+        private ItemStack store(ItemStack s) {
+            Boolean keep = voids.get(s.getItem());
+            if (keep != null) {
+                int room = keep ? Math.max(0, s.getMaxStackSize() - count(s)) : 0;
+                if (room <= 0) return ItemStack.EMPTY;
+                if (s.getCount() > room) s = s.copyWithCount(room);
+            }
+            for (IItemHandler h : storage()) {
+                s = ItemHandlerHelper.insertItemStacked(h, s, false);
+                if (s.isEmpty()) return s;
+            }
+            return s;
+        }
+
+        // ---------- the head ----------
+
+        private static final net.minecraft.server.level.TicketType<ChunkPos> TICKET = net.minecraft.server.level.TicketType.create("ctccore_tunnel_bore",
+                java.util.Comparator.comparingLong(ChunkPos::toLong), 100);
+
+        private static void ticket(ServerLevel l, BlockPos p) {
+            ChunkPos c = new ChunkPos(p);
+            l.getChunkSource().addRegionTicket(TICKET, c, 2, c);
+        }
+
+        private void head(ServerLevel l, TunnelPlan.Data d, TunnelPlan.Copy c) {
+            Direction dir = d.facing();
+            Vec3 at = TunnelPlan.box(d.at(), dir, done, c.w, c.h, 1).getCenter();
+            at = new Vec3(at.x, d.at().getY(), at.z).add(dir.getStepX() * (part - 0.5), 0, dir.getStepZ() * (part - 0.5));
+            if (head == null || head.isRemoved()) {
+                head = new BoreHead(CreateMachines.BORE_HEAD.get(), l);
+                head.moveTo(at.x, at.y, at.z, dir.toYRot(), 0);
+                head.setup(worldPosition, c.w, c.h, dir);
+                l.addFreshEntity(head);
+            }
+            head.setPos(at);
+            head.turning(running && speed() != 0 && retry == 0 ? speed() : 0);
+        }
+
+        // ---------- the screen ----------
+
+        void view(ServerPlayer p, boolean open) {
+            viewers.put(p.getUUID(), viewers.containsKey(p.getUUID()) && !open ? viewers.get(p.getUUID()) : level.getGameTime());
+            TunnelPlan.Data d = data();
+            TunnelPlan.Copy c = d == null ? null : TunnelPlan.Store.get((ServerLevel) level).plan(d.plan());
+            List<ItemStack> need = new ArrayList<>(), list = new ArrayList<>();
+            List<Integer> have = new ArrayList<>(), keep = new ArrayList<>();
+            if (c != null) for (ItemStack s : c.cost()) {
+                if (need.size() >= 24) break;
+                need.add(s.copyWithCount(1));
+                have.add(s.getCount());
+                have.add(count(s));
+            }
+            voids.forEach((i, k) -> {
+                list.add(new ItemStack(i));
+                keep.add(k ? 1 : 0);
+            });
+            PacketDistributor.sendToPlayer(p, new View(worldPosition, open, running, bad, done, limit, ticks(speed()), status,
+                    d == null || d.plan() == 0 ? "No plan" : d.w() + " x " + d.h() + ", pieces of " + d.len() + ", going " + d.facing().getName(), need, have, list, keep));
+        }
+
+        void act(ServerPlayer p, int action, ItemStack s) {
+            if (p.distanceToSqr(Vec3.atCenterOf(worldPosition)) > 64 || !p.mayBuild()) return;
+            viewers.put(p.getUUID(), level.getGameTime());
+            switch (action) {
+                case Act.START -> {
+                    if (running) stop("Stopped. Press Start to go on.");
+                    else {
+                        String no = start();
+                        if (no != null) say(no, true);
+                    }
+                }
+                case Act.LONGER, Act.SHORTER -> {
+                    int i = 0;
+                    while (i < LENGTHS.length - 1 && LENGTHS[i] < limit) i++;
+                    limit = LENGTHS[Math.floorMod(i + (action == Act.LONGER ? 1 : -1), LENGTHS.length)];
+                }
+                case Act.VOID -> {   // not in the list -> void all -> keep one stack -> not in the list
+                    if (s.isEmpty()) return;
+                    Boolean now = voids.get(s.getItem());
+                    if (now == null) {
+                        if (voids.size() < VOIDS) voids.put(s.getItem(), false);
+                    } else if (!now) voids.put(s.getItem(), true);
+                    else voids.remove(s.getItem());
+                }
+                case Act.UNVOID -> voids.remove(s.getItem());
+                default -> { }
+            }
+            setChanged();
+            if (action != Act.STAY) view(p, false);
+        }
+
+        // ---------- saving ----------
+
+        @Override
+        protected void write(CompoundTag tag, HolderLookup.Provider lookup, boolean clientPacket) {
+            super.write(tag, lookup, clientPacket);
+            tag.putBoolean("running", running);
+            if (clientPacket) return;
+            if (!plan.isEmpty()) tag.put("plan", plan.save(lookup));
+            tag.putInt("done", done);
+            tag.putInt("limit", limit);
+            tag.putInt("dug", dug);
+            tag.putFloat("part", part);
+            tag.putBoolean("paid", paid);
+            tag.putString("status", status);
+            ListTag v = new ListTag();
+            voids.forEach((i, k) -> {
+                CompoundTag t = new CompoundTag();
+                t.putString("item", BuiltInRegistries.ITEM.getKey(i).toString());
+                t.putBoolean("keep", k);
+                v.add(t);
+            });
+            tag.put("voids", v);
+            ListTag o = new ListTag();
+            for (ItemStack s : hold) if (!s.isEmpty()) for (int n = s.getCount(); n > 0; n -= 64) o.add(s.copyWithCount(Math.min(64, n)).save(lookup));
+            tag.put("hold", o);
+        }
+
+        @Override
+        protected void read(CompoundTag tag, HolderLookup.Provider lookup, boolean clientPacket) {
+            super.read(tag, lookup, clientPacket);
+            running = tag.getBoolean("running");
+            if (clientPacket) return;
+            plan = tag.contains("plan") ? ItemStack.parse(lookup, tag.get("plan")).orElse(ItemStack.EMPTY) : ItemStack.EMPTY;
+            done = tag.getInt("done");
+            limit = tag.contains("limit") ? tag.getInt("limit") : 256;
+            dug = tag.getInt("dug");
+            part = tag.getFloat("part");
+            paid = tag.getBoolean("paid");
+            if (tag.contains("status")) status = tag.getString("status");
+            voids.clear();
+            for (Tag t : tag.getList("voids", Tag.TAG_COMPOUND)) {
+                Item i = BuiltInRegistries.ITEM.get(ResourceLocation.parse(((CompoundTag) t).getString("item")));
+                if (i != Items.AIR) voids.put(i, ((CompoundTag) t).getBoolean("keep"));
+            }
+            hold.clear();
+            for (Tag t : tag.getList("hold", Tag.TAG_COMPOUND)) ItemStack.parse(lookup, t).ifPresent(s -> TunnelPlan.add(hold, s, s.getCount()));
+        }
+
+        @Override
+        public void remove() {
+            if (head != null) head.discard();
+            super.remove();
+        }
+    }
+
+    // ================= network =================
+
+    /** What the screen shows. need: one of every item, have: count for one piece, count in the storage, and so on. */
+    public record View(BlockPos pos, boolean open, boolean running, boolean bad, int done, int limit, int ticks, String status, String plan, List<ItemStack> need, List<Integer> have,
+            List<ItemStack> voids, List<Integer> keep) implements CustomPacketPayload {
+        public static final Type<View> TYPE = new Type<>(CtcCore.id("bore_view"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, View> CODEC = new StreamCodec<>() {
+            @Override
+            public View decode(RegistryFriendlyByteBuf b) {
+                return new View(b.readBlockPos(), b.readBoolean(), b.readBoolean(), b.readBoolean(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readUtf(), b.readUtf(),
+                        ItemStack.OPTIONAL_LIST_STREAM_CODEC.decode(b), b.readList(x -> x.readVarInt()), ItemStack.OPTIONAL_LIST_STREAM_CODEC.decode(b), b.readList(x -> x.readVarInt()));
+            }
+
+            @Override
+            public void encode(RegistryFriendlyByteBuf b, View v) {
+                b.writeBlockPos(v.pos).writeBoolean(v.open).writeBoolean(v.running).writeBoolean(v.bad);
+                b.writeVarInt(v.done).writeVarInt(v.limit).writeVarInt(v.ticks).writeUtf(v.status).writeUtf(v.plan);
+                ItemStack.OPTIONAL_LIST_STREAM_CODEC.encode(b, v.need);
+                b.writeCollection(v.have, (x, i) -> x.writeVarInt(i));
+                ItemStack.OPTIONAL_LIST_STREAM_CODEC.encode(b, v.voids);
+                b.writeCollection(v.keep, (x, i) -> x.writeVarInt(i));
+            }
+        };
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public record Act(BlockPos pos, int action, ItemStack item) implements CustomPacketPayload {
+        public static final int STAY = 0, START = 1, LONGER = 2, SHORTER = 3, VOID = 4, UNVOID = 5;
+        public static final Type<Act> TYPE = new Type<>(CtcCore.id("bore_act"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Act> CODEC = StreamCodec.composite(BlockPos.STREAM_CODEC, Act::pos, net.minecraft.network.codec.ByteBufCodecs.VAR_INT,
+                Act::action, ItemStack.OPTIONAL_STREAM_CODEC, Act::item, Act::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    static void payloads(net.neoforged.neoforge.network.registration.PayloadRegistrar r) {
+        r.playToClient(View.TYPE, View.CODEC, (v, c) -> c.enqueueWork(() -> dev.stentik.ctccore.client.BoreScreen.show(v)));
+        r.playToServer(Act.TYPE, Act.CODEC, TunnelBore::handle);
+    }
+
+    private static void handle(Act a, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer p && p.level().isLoaded(a.pos) && p.level().getBlockEntity(a.pos) instanceof BE be) be.act(p, a.action, a.item);
+        });
+    }
+
+    // ================= CI =================
+
+    /** For pictures: a bore at work after the piece between two corners, with everything it needs next to it. */
+    public static void demo(ServerLevel l, BlockPos at, BlockPos a, BlockPos b, Direction dir, BlockPos start, int ahead) {
+        if (!(TunnelPlan.copy(l, a, b, dir) instanceof TunnelPlan.Copy c)) return;
+        l.setBlock(at, CreateMachines.BORE.get().defaultBlockState(), Block.UPDATE_ALL);
+        l.setBlock(at.above(), Blocks.BARREL.defaultBlockState(), Block.UPDATE_ALL);
+        l.setBlock(at.east(), Blocks.BARREL.defaultBlockState(), Block.UPDATE_ALL);
+        if (!(l.getBlockEntity(at) instanceof BE be)) return;
+        int i = 0;
+        for (ItemStack s : c.cost()) for (int n = s.getCount(); n > 0; n -= 64) if (i < 54 && l.getBlockEntity(i < 27 ? at.above() : at.east()) instanceof net.minecraft.world.Container x) x.setItem(i++ % 27, s.copyWithCount(Math.min(64, n)));
+        ItemStack plan = new ItemStack(CreateMachines.PLAN.get());
+        plan.set(TunnelPlan.DATA.get(), new TunnelPlan.Data(TunnelPlan.Store.get(l).put(c), l.dimension().location().toString(), start, dir.get2DDataValue(), c.w, c.h, c.len));
+        be.setPlan(plan);
+        for (Item x : new Item[] { Items.COBBLESTONE, Items.DIRT, Items.GRANITE }) be.voids.put(x, x == Items.COBBLESTONE);
+        be.done = ahead;
+        be.show = 40;
+        be.start();
+    }
+
+    /** Copies a small piece with track, stairs and a lantern, lets the bore build two more of them out of a chest, east and then turned to the south. */
+    static String selfTest(ServerLevel l, BlockPos o) {
+        for (int x = -2; x <= 4; x++) for (int z = -2; z <= 4; z++) l.getChunk((o.getX() >> 4) + x, (o.getZ() >> 4) + z);
+        for (BlockPos p : BlockPos.betweenClosed(o.offset(-6, -3, -6), o.offset(40, 9, 40))) l.setBlock(p, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        BlockState track = BuiltInRegistries.BLOCK.get(ResourceLocation.parse("create:track")).defaultBlockState();
+        for (int a = 0; a < 3; a++) for (int r = 0; r < 5; r++) for (int u = 0; u < 5; u++) {
+            boolean wall = r == 0 || r == 4 || u == 0 || u == 4;
+            BlockState s = wall ? (a == 1 ? Blocks.STONE_BRICKS : Blocks.DEEPSLATE_TILES).defaultBlockState() : Blocks.AIR.defaultBlockState();
+            if (r == 1 && u == 1) s = Blocks.STONE_BRICK_STAIRS.defaultBlockState().setValue(net.minecraft.world.level.block.StairBlock.FACING, Direction.NORTH);
+            if (r == 2 && u == 1) s = track.setValue(com.simibubi.create.content.trains.track.TrackBlock.SHAPE, com.simibubi.create.content.trains.track.TrackShape.XO);
+            if (r == 2 && u == 3 && a == 1) s = Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true);
+            l.setBlock(TunnelPlan.cell(o, Direction.EAST, a, r, u), s, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        }
+        Object made = TunnelPlan.copy(l, o, o.offset(2, 4, 4), Direction.EAST);
+        if (!(made instanceof TunnelPlan.Copy c)) return "copy: " + made;
+        if (c.w != 5 || c.h != 5 || c.len != 3) return "size " + c.w + " " + c.h + " " + c.len;
+        int id = TunnelPlan.Store.get(l).put(c);
+        CompoundTag saved = TunnelPlan.Store.get(l).save(new CompoundTag(), l.registryAccess());
+        TunnelPlan.Copy again = TunnelPlan.Store.load(saved, l.registryAccess()).plan(id);
+        if (again == null || again.cells.size() != c.cells.size() || again.cost().size() != c.cost().size()) return "the plan does not survive saving";
+        BlockPos at = o.offset(-3, 1, 2), chest = at.above();
+        l.setBlock(at, CreateMachines.BORE.get().defaultBlockState(), Block.UPDATE_ALL);
+        l.setBlock(chest, Blocks.CHEST.defaultBlockState(), Block.UPDATE_ALL);
+        if (!(l.getBlockEntity(at) instanceof BE be) || !(l.getBlockEntity(chest) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity box)) return "no bore";
+        for (Direction dir : new Direction[] { Direction.EAST, Direction.SOUTH }) {
+            BlockPos start = dir == Direction.EAST ? o.offset(3, 0, 0) : o.offset(20, 0, 8);
+            ItemStack plan = new ItemStack(CreateMachines.PLAN.get());
+            plan.set(TunnelPlan.DATA.get(), new TunnelPlan.Data(id, l.dimension().location().toString(), start, dir.get2DDataValue(), 5, 5, 3));
+            be.setPlan(plan);
+            be.limit = 6;
+            String no = be.start();
+            if (no != null) return no;
+            box.clearContent();
+            be.voids.clear();
+            be.voids.put(Items.COBBLESTONE, true);
+            if (be.step(l, be.data(), c, 1) == null) return "it built without material";
+            int slot = 0;
+            for (ItemStack s : c.cost()) box.setItem(slot++, s.copyWithCount(s.getCount() * 2));
+            l.setBlock(TunnelPlan.cell(start, dir, 4, 5, 2), Blocks.WATER.defaultBlockState(), Block.UPDATE_CLIENTS);
+            for (int i = 0; i < 40 && be.running; i++) {
+                String s = be.step(l, be.data(), c, 0.5f);
+                if (s != null) return dir + ": " + s;
+            }
+            if (be.running) return "not finished: " + be.done;
+            for (int a = 0; a < 6; a++) for (int r = 0; r < 5; r++) for (int u = 0; u < 5; u++) {
+                BlockState is = l.getBlockState(TunnelPlan.cell(start, dir, a, r, u)), want = c.cell(a, r, u).state().rotate(c.turn(dir));
+                if (is.getBlock() != want.getBlock() || is.is(Blocks.STONE_BRICK_STAIRS) && is != want) return dir + " " + a + " " + r + " " + u + ": " + is + " instead of " + want;
+            }
+            if (!l.getBlockState(TunnelPlan.cell(start, dir, 4, 5, 2)).is(Blocks.COBBLESTONE)) return "water was not walled off";
+            int cobble = box.countItem(Items.COBBLESTONE);
+            if (cobble != 64) return "cobblestone: " + cobble + " (one stack should stay)";
+            for (ItemStack s : c.cost()) if (box.countItem(s.getItem()) != 0) return "left over: " + s;
+        }
+        l.setBlock(TunnelPlan.cell(o.offset(20, 0, 8), Direction.SOUTH, 6, 2, 2), Blocks.BEDROCK.defaultBlockState(), Block.UPDATE_CLIENTS);
+        be.limit = 12;
+        be.start();
+        String rock = be.step(l, be.data(), c, 1);
+        if (rock == null || !rock.contains("cannot be broken")) return "bedrock: " + rock;
+        l.removeBlock(at, false);
+        l.removeBlock(chest, false);
+        return null;
+    }
+}

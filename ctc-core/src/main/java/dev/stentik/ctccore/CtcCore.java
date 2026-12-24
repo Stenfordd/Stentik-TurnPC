@@ -268,7 +268,7 @@ public class CtcCore {
         dev.stentik.ctccore.sky.SkyWorld.init(modBus);   // 3.0 Sky dimension
         dev.stentik.ctccore.sky.SkyItems.init();
         if (System.getenv("CTC_CI_SHIP") != null) dev.stentik.ctccore.sky.ShipSelfTest.start();
-        modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e) -> e.enqueueWork(() -> { if (Seismic.CREATE) { CreateMachines.stress(); GateWinch.stress(); SchematicNbt.register(); } }));
+        modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e) -> e.enqueueWork(() -> { if (Seismic.CREATE) { CreateMachines.stress(); GateWinch.stress(); TunnelBore.stress(); SchematicNbt.register(); } }));
         modBus.addListener(CtcCore::registerPayloads);
         modBus.addListener(CtcCore::registerCapabilities);
         if (net.neoforged.fml.ModList.get().isLoaded("bluemap") && net.neoforged.fml.loading.FMLEnvironment.dist.isDedicatedServer())
@@ -308,6 +308,7 @@ public class CtcCore {
 
     private static void registerPayloads(net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent event) {
         var r = event.registrar("1");
+        if (Seismic.CREATE) TunnelBore.payloads(r);
         r.playToServer(DashPayload.TYPE, DashPayload.CODEC, DashPayload::handle);
         r.playToServer(Jetpack.Thrust.TYPE, Jetpack.Thrust.CODEC, Jetpack::handle);
         r.playToServer(ThrownAxe.Recall.TYPE, ThrownAxe.Recall.CODEC, ThrownAxe::handle);
