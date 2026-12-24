@@ -1,0 +1,9 @@
+/home/runner/work/Stentik-TurnPC/Stentik-TurnPC/ctc-core/src/main/java/dev/stentik/ctccore/sky/BalanceBot.java:443: error: cannot find symbol
+            l.getServer().setDifficulty(Difficulty.HARD, true);
+                                        ^
+  symbol:   variable Difficulty
+> Run with --info option to get more log output.
+> Run with --scan to get full insights.
+
+BUILD FAILED in 2m 12s
+2 actionable tasks: 2 executed
