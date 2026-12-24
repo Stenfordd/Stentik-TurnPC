@@ -135,7 +135,7 @@ public class TunnelPlan extends Item {
             return next++;
         }
 
-        private static Store load(CompoundTag tag, HolderLookup.Provider reg) {
+        static Store load(CompoundTag tag, HolderLookup.Provider reg) {
             Store s = new Store();
             var blocks = reg.lookupOrThrow(Registries.BLOCK);
             for (Tag x : tag.getList("plans", Tag.TAG_COMPOUND)) {

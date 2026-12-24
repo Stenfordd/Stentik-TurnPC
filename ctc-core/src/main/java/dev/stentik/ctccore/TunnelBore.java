@@ -187,6 +187,13 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
             super.addBehaviours(behaviours);
         }
 
+        /** Only for pictures: turns without a shaft. */
+        float show;
+
+        private float speed() {
+            return show != 0 ? show : getSpeed();
+        }
+
         TunnelPlan.Data data() {
             return plan.get(TunnelPlan.DATA.get());
         }
@@ -259,7 +266,7 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
                 return;
             }
             head(l, d, c);
-            if (getSpeed() == 0) {
+            if (speed() == 0) {
                 say(isOverStressed() ? "Overstressed: it needs more power." : "Waiting for rotation (shaft at the back).", true);
                 return;
             }
@@ -271,7 +278,7 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
                 retry--;
                 return;
             }
-            String stop = step(l, d, c, 1f / ticks(getSpeed()));
+            String stop = step(l, d, c, 1f / ticks(speed()));
             if (stop != null) {
                 say(stop, true);
                 retry = 40;
@@ -467,7 +474,7 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
                 l.addFreshEntity(head);
             }
             head.setPos(at);
-            head.turning(running && getSpeed() != 0 && retry == 0 ? getSpeed() : 0);
+            head.turning(running && speed() != 0 && retry == 0 ? speed() : 0);
         }
 
         // ---------- the screen ----------
@@ -488,7 +495,7 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
                 list.add(new ItemStack(i));
                 keep.add(k ? 1 : 0);
             });
-            PacketDistributor.sendToPlayer(p, new View(worldPosition, open, running, bad, done, limit, ticks(getSpeed()), status,
+            PacketDistributor.sendToPlayer(p, new View(worldPosition, open, running, bad, done, limit, ticks(speed()), status,
                     d == null || d.plan() == 0 ? "No plan" : d.w() + " x " + d.h() + ", pieces of " + d.len() + ", going " + d.facing().getName(), need, have, list, keep));
         }
 
@@ -632,6 +639,24 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
     }
 
     // ================= CI =================
+
+    /** For pictures: a bore at work after the piece between two corners, with everything it needs next to it. */
+    public static void demo(ServerLevel l, BlockPos at, BlockPos a, BlockPos b, Direction dir, BlockPos start, int ahead) {
+        if (!(TunnelPlan.copy(l, a, b, dir) instanceof TunnelPlan.Copy c)) return;
+        l.setBlock(at, CreateMachines.BORE.get().defaultBlockState(), Block.UPDATE_ALL);
+        l.setBlock(at.above(), Blocks.BARREL.defaultBlockState(), Block.UPDATE_ALL);
+        l.setBlock(at.east(), Blocks.BARREL.defaultBlockState(), Block.UPDATE_ALL);
+        if (!(l.getBlockEntity(at) instanceof BE be)) return;
+        int i = 0;
+        for (ItemStack s : c.cost()) for (int n = s.getCount(); n > 0; n -= 64) if (i < 54 && l.getBlockEntity(i < 27 ? at.above() : at.east()) instanceof net.minecraft.world.Container x) x.setItem(i++ % 27, s.copyWithCount(Math.min(64, n)));
+        ItemStack plan = new ItemStack(CreateMachines.PLAN.get());
+        plan.set(TunnelPlan.DATA.get(), new TunnelPlan.Data(TunnelPlan.Store.get(l).put(c), l.dimension().location().toString(), start, dir.get2DDataValue(), c.w, c.h, c.len));
+        be.setPlan(plan);
+        for (Item x : new Item[] { Items.COBBLESTONE, Items.DIRT, Items.GRANITE }) be.voids.put(x, x == Items.COBBLESTONE);
+        be.done = ahead;
+        be.show = 40;
+        be.start();
+    }
 
     /** Copies a small piece with track, stairs and a lantern, lets the bore build two more of them out of a chest, east and then turned to the south. */
     static String selfTest(ServerLevel l, BlockPos o) {

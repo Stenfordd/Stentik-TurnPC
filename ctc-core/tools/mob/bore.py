@@ -18,7 +18,7 @@ def rotor(m,name,parent,x,y,z,R,n,lamp='fire'):
     for k in(0,45): b.cube([x-6,y-6,z-13-.1*k/45],[12,12,5],'brass','r',rot=[0,0,k],pivot=piv)
     b.cube([x-3,y-3,z-14.4],[6,6,2],lamp,'*')
 def head():
-    m=Model('bore_head',512); m.bone('root'); f=m.bone('frame','root',(0,0,0))
+    m=Model('bore_head',1024); m.bone('root'); f=m.bone('frame','root',(0,0,0))
     for y,h in((1,8),(119,8),(60,8)): f.cube([-103,y,6],[206,h,8],'iron','r')
     for x in(-103,-4,95): f.cube([x,2,7],[8,124,8],'soot','l')
     for q in(-1,1):
