@@ -55,6 +55,7 @@ public final class SkyRewards {
     }
 
     public static void reward(ServerLevel level, ServerPlayer p, int arena, boolean overclock) {
+        dev.stentik.ctccore.CombatMastery.skyXp(p, 1, overclock);
         Cleared c = cleared(level);
         UUID id = p.getUUID();
         boolean first = c.first.computeIfAbsent(arena, k -> new HashSet<>()).add(id);
@@ -89,6 +90,7 @@ public final class SkyRewards {
 
     /** 3.3: Tier 2 and 3. */
     static void rewardHigh(ServerLevel level, ServerPlayer p, SkyBoss.Trial t, boolean overclock) {
+        dev.stentik.ctccore.CombatMastery.skyXp(p, t.tier, overclock);
         Cleared c = cleared(level);
         boolean first = c.first.computeIfAbsent(t.index(), k -> new HashSet<>()).add(p.getUUID());
         boolean firstOc = overclock && c.overclock.computeIfAbsent(t.index(), k -> new HashSet<>()).add(p.getUUID());

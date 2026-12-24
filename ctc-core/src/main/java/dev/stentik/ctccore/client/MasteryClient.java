@@ -35,8 +35,6 @@ import org.lwjgl.glfw.GLFW;
 /** 2.7 Tool Mastery on the client: the ability key (G), the clone's renderer and the Mastery lines in tool tooltips. */
 public final class MasteryClient {
     public static final KeyMapping KEY = new KeyMapping("key.ctccore.mastery_ability", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.ctccore");
-    /** 3.3: the gadgets worn in Curios. */
-    public static final KeyMapping GADGET = new KeyMapping("key.ctccore.gadget", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_U, "key.categories.ctccore");
 
     private MasteryClient() {
     }
@@ -46,7 +44,6 @@ public final class MasteryClient {
         @SubscribeEvent
         public static void keys(RegisterKeyMappingsEvent event) {
             event.register(KEY);
-            event.register(GADGET);
         }
 
         @SubscribeEvent
@@ -59,10 +56,6 @@ public final class MasteryClient {
     public static final class Game {
         @SubscribeEvent
         public static void tick(ClientTickEvent.Post event) {
-            while (GADGET.consumeClick()) {
-                var mc = Minecraft.getInstance();
-                if (mc.player != null && mc.screen == null) PacketDistributor.sendToServer(new dev.stentik.ctccore.sky.HighGadget.Use(mc.player.isShiftKeyDown() ? 1 : 0));
-            }
             while (KEY.consumeClick()) {
                 var mc = Minecraft.getInstance();
                 if (mc.player != null && mc.screen == null) PacketDistributor.sendToServer(Mastery.Ability.INSTANCE);

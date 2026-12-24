@@ -96,6 +96,11 @@ public final class CtcTest {
                 .then(Commands.literal("masteryxp").then(Commands.argument("amount", IntegerArgumentType.integer(1, 100000))
                         .executes(c -> masteryXp(c, true))
                         .then(Commands.literal("far").executes(c -> masteryXp(c, false)))))
+                // 3.3: as after a won Sky arena of that tier
+                .then(Commands.literal("masterysky").then(Commands.argument("tier", IntegerArgumentType.integer(1, 3)).executes(c -> {
+                    CombatMastery.skyXp(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "tier"), false);
+                    return ok(c, "Mastery XP of one won Sky arena given.");
+                })))
                 .then(Commands.literal("rift").executes(CtcTest::rift))
                 // 3.1: all runs of the nearest anomaly won (its drill grows into the Deep Drill)
                 .then(Commands.literal("opendeposit").executes(c -> {

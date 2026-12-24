@@ -44,6 +44,10 @@ public final class SelfTest31 {
         String drill = DrillEvents.selfTest(l, CORE.above(3));
         check(drill == null, "drill events: " + drill);
         LOG.info("drill events ok");
+        String levels = CombatMastery.selfTest();
+        check(levels == null, "weapon and armor mastery: " + levels);
+        check(l.getServer().getRecipeManager().byKey(CtcCore.id("tunnel_bore")).isPresent() && l.getServer().getRecipeManager().byKey(CtcCore.id("void_chamber")).isPresent(), "no recipe for the Tunnel Bore");
+        LOG.info("mastery ok");
         String mobs = DrillMobs.selfTest(l, CORE.above(3));
         check(mobs == null, "drill mobs: " + mobs);
         String kinds = Rifts.selfTest(l, CORE);

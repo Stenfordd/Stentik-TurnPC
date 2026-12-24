@@ -118,7 +118,7 @@ public class CtcGeoMob extends Monster implements GeoEntity {
     private final java.util.Set<java.util.UUID> ringHit = new java.util.HashSet<>();
     private final java.util.List<java.util.UUID> totems = new java.util.ArrayList<>();
     // 3.3, for DrillMobs
-    int drillWait = 60, drillStep, drillDash, drillOpen;
+    int drillWait = 60, drillStep, drillDash, drillOpen, placeWait = 180;
     Vec3 drillDir = Vec3.ZERO;
     private final java.util.List<Vec3[]> orbs = new java.util.ArrayList<>();   // position, velocity
 

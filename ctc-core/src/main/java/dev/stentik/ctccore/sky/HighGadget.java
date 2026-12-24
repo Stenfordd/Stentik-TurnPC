@@ -84,32 +84,23 @@ public class HighGadget extends Item {
         return true;
     }
 
-    // ---------- worn in the two Gadget slots of Curios, used with a key each ----------
+    // ---------- worn in the two Gadget slots of Curios, used with G (Mastery.ability) ----------
 
-    public record Use(int slot) implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
-        public static final Type<Use> TYPE = new Type<>(CtcCore.id("gadget_use"));
-        public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, Use> CODEC = net.minecraft.network.codec.StreamCodec.composite(
-                net.minecraft.network.codec.ByteBufCodecs.VAR_INT, Use::slot, Use::new);
-
-        @Override
-        public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
-            return TYPE;
-        }
-    }
-
-    public static void handle(Use u, net.neoforged.neoforge.network.handling.IPayloadContext ctx) {
-        ctx.enqueueWork(() -> {
-            if (!(ctx.player() instanceof ServerPlayer p) || !p.isAlive() || p.isSpectator()) return;
-            ItemStack s = worn(p, u.slot);
-            if (s.getItem() instanceof HighGadget g) g.activate(p);
-            else p.displayClientMessage(Component.translatable("ctccore.sky.gadget.empty", u.slot + 1).withStyle(ChatFormatting.GRAY), true);
-        });
-    }
-
-    private static ItemStack worn(ServerPlayer p, int slot) {
+    /** Uses the first worn gadget that is ready; when all of them charge, says how long the first one takes. False = none worn. */
+    public static boolean useWorn(ServerPlayer p) {
+        if (!p.isAlive() || p.isSpectator()) return false;
         var all = dev.stentik.ctccore.CreativeWorld.curios(p);
         var h = all == null ? null : all.get("gadget/getStacks");
-        return h == null || slot < 0 || slot >= h.getSlots() ? ItemStack.EMPTY : h.getStackInSlot(slot);
+        HighGadget first = null;
+        for (int i = 0; h != null && i < h.getSlots(); i++) {
+            if (!(h.getStackInSlot(i).getItem() instanceof HighGadget g)) continue;
+            if (!p.getCooldowns().isOnCooldown(g)) {
+                g.activate(p);
+                return true;
+            }
+            if (first == null) first = g;
+        }
+        return first != null && (first.activate(p) || true);
     }
 
     private static List<LivingEntity> foes(ServerLevel l, Vec3 at, double r) {
@@ -256,6 +247,6 @@ public class HighGadget extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> lines, TooltipFlag flag) {
         lines.add(Component.translatable("item.ctccore." + key + ".desc").withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable("ctccore.sky.gadget.cooldown", seconds).withStyle(ChatFormatting.DARK_GRAY));
-        lines.add(Component.translatable("ctccore.sky.gadget.curios", Component.keybind("key.ctccore.gadget")).withStyle(ChatFormatting.DARK_GRAY));
+        lines.add(Component.translatable("ctccore.sky.gadget.curios", Component.keybind("key.ctccore.mastery_ability")).withStyle(ChatFormatting.DARK_GRAY));
     }
 }

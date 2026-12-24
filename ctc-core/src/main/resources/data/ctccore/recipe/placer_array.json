@@ -1,0 +1,39 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "pattern": [
+    "H H H",
+    "D D D",
+    "ABABA",
+    "SPVPS"
+  ],
+  "key": {
+    "H": {
+      "item": "create:brass_hand"
+    },
+    "D": {
+      "item": "create:deployer"
+    },
+    "A": {
+      "item": "create:mechanical_arm"
+    },
+    "B": {
+      "item": "create:brass_casing"
+    },
+    "S": {
+      "item": "createnuclear:steel_ingot"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    },
+    "V": {
+      "item": "create:item_vault"
+    }
+  },
+  "result": {
+    "id": "ctccore:placer_array",
+    "count": 1
+  },
+  "show_notification": true
+}

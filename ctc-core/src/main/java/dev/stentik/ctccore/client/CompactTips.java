@@ -159,7 +159,7 @@ public final class CompactTips {
             int lvl = CombatMastery.level(s), next = CombatMastery.next(s), xp = CombatMastery.xp(s);
             int from = CombatMastery.XP[Math.max(0, Math.min(lvl, CombatMastery.XP.length) - 1)];
             if (lvl <= 0) from = 0;
-            String text = next == 0 ? "MAX for now" : (xp - from) + "/" + (next - from);
+            String text = next == 0 ? "MAX" : (xp - from) + "/" + (next - from);
             return new Bar((CombatMastery.weapon(s) ? "Weapon Lv" : "Armor Lv") + lvl, next == 0 ? 1f : (xp - from) / (float) Math.max(1, next - from),
                     text, Mastery.COLORS[Math.max(1, lvl)]);
         }

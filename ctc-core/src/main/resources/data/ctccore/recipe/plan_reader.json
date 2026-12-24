@@ -1,0 +1,42 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "pattern": [
+    " SNS ",
+    "SECES",
+    "STPTS",
+    "BDBDB"
+  ],
+  "key": {
+    "S": {
+      "item": "createnuclear:steel_ingot"
+    },
+    "N": {
+      "item": "create:schematicannon"
+    },
+    "E": {
+      "item": "create:electron_tube"
+    },
+    "C": {
+      "item": "create:schematic_table"
+    },
+    "T": {
+      "item": "create:nixie_tube"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    },
+    "B": {
+      "item": "create:brass_casing"
+    },
+    "D": {
+      "item": "create:display_link"
+    }
+  },
+  "result": {
+    "id": "ctccore:plan_reader",
+    "count": 1
+  },
+  "show_notification": true
+}

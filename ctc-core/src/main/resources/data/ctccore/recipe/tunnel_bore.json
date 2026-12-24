@@ -1,37 +1,97 @@
 {
-  "type": "create:mechanical_crafting",
-  "accept_mirrored": true,
-  "category": "misc",
-  "pattern": [
-    "DDDDD",
-    "SPCPS",
-    "SCECS",
-    "SPCPS",
-    "SSHSS"
-  ],
-  "key": {
-    "D": {
-      "item": "create:mechanical_drill"
-    },
-    "S": {
-      "item": "createnuclear:steel_ingot"
-    },
-    "P": {
-      "item": "create:precision_mechanism"
-    },
-    "C": {
-      "item": "create:brass_casing"
-    },
-    "E": {
-      "item": "create:railway_casing"
-    },
-    "H": {
-      "item": "create:shaft"
-    }
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "ctccore:bore_frame"
   },
-  "show_notification": true,
-  "result": {
-    "id": "ctccore:tunnel_bore",
-    "count": 1
+  "loops": 1,
+  "results": [
+    {
+      "id": "ctccore:tunnel_bore"
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "ctccore:incomplete_tunnel_bore"
+        },
+        {
+          "item": "ctccore:cutter_head"
+        }
+      ],
+      "results": [
+        {
+          "id": "ctccore:incomplete_tunnel_bore"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "ctccore:incomplete_tunnel_bore"
+        },
+        {
+          "item": "ctccore:void_chamber"
+        }
+      ],
+      "results": [
+        {
+          "id": "ctccore:incomplete_tunnel_bore"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "ctccore:incomplete_tunnel_bore"
+        },
+        {
+          "item": "ctccore:placer_array"
+        }
+      ],
+      "results": [
+        {
+          "id": "ctccore:incomplete_tunnel_bore"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "ctccore:incomplete_tunnel_bore"
+        },
+        {
+          "item": "ctccore:plan_reader"
+        }
+      ],
+      "results": [
+        {
+          "id": "ctccore:incomplete_tunnel_bore"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "ctccore:incomplete_tunnel_bore"
+        },
+        {
+          "item": "ctccore:drive_unit"
+        }
+      ],
+      "results": [
+        {
+          "id": "ctccore:incomplete_tunnel_bore"
+        }
+      ]
+    }
+  ],
+  "transitional_item": {
+    "id": "ctccore:incomplete_tunnel_bore"
   }
 }
