@@ -61,9 +61,18 @@ public class CtcGeoMob extends Monster implements GeoEntity {
         RIFT_SKITTER("rift_skitter", 14, 3, 0.36, 0, 0.0, 1.2f, 0.9f, false),
         RIFT_BULWARK("rift_bulwark", 60, 7, 0.21, 8, 0.8, 1.3f, 2.2f, false),
         RIFT_MENDER("rift_mender", 24, 2, 0.28, 2, 0.2, 0.9f, 1.6f, false),
-        TWIN_BORER("twin_borer", 240, 12, 0.24, 8, 1.0, 2.0f, 2.7f, false),
-        RIFT_CALLER("rift_caller", 190, 9, 0.24, 4, 0.7, 1.2f, 3.0f, false),
-        CORE_COLOSSUS("core_colossus", 280, 13, 0.19, 10, 1.0, 2.0f, 3.2f, false);
+        TWIN_BORER("twin_borer", 480, 12, 0.24, 8, 1.0, 2.0f, 2.7f, false),
+        RIFT_CALLER("rift_caller", 420, 9, 0.24, 4, 0.7, 1.2f, 3.0f, false),
+        CORE_COLOSSUS("core_colossus", 540, 13, 0.19, 10, 1.0, 2.0f, 3.2f, false),
+        // 3.4: the champions of the four sealed sites and what lives around them, see PlanetMobs
+        NULL_STRIDER("null_strider", 820, 11, 0.25, 8, 1.0, 1.9f, 3.4f, false),
+        DUNE_DEVOURER("dune_devourer", 900, 12, 0.23, 10, 1.0, 1.7f, 3.0f, false),
+        CAUSTIC_BREWER("caustic_brewer", 1050, 13, 0.22, 12, 1.0, 1.8f, 3.1f, false),
+        HELIOS_ENGINE("helios_engine", 1300, 14, 0.22, 10, 1.0, 2.2f, 3.2f, false),
+        MOON_HOPPER("moon_hopper", 26, 6, 0.3, 2, 0.0, 0.9f, 1.0f, false),
+        DUST_BURROWER("dust_burrower", 34, 7, 0.27, 8, 0.3, 1.0f, 0.8f, false),
+        ACID_SPITTER("acid_spitter", 30, 7, 0.25, 4, 0.2, 0.9f, 1.4f, false),
+        GLARE_DRONE("glare_drone", 28, 8, 0.27, 4, 0.0, 0.9f, 1.4f, false);
 
         public final String id;
         final double hp, damage, speed, armor, knockback;
@@ -87,7 +96,22 @@ public class CtcGeoMob extends Monster implements GeoEntity {
 
         /** 3.3: one of the kinds DrillMobs runs. */
         public boolean deep() {
-            return ordinal() >= RIFT_SKITTER.ordinal();
+            return ordinal() >= RIFT_SKITTER.ordinal() && ordinal() <= CORE_COLOSSUS.ordinal();
+        }
+
+        /** 3.4: one of the kinds PlanetMobs runs. */
+        public boolean planet() {
+            return ordinal() >= NULL_STRIDER.ordinal();
+        }
+
+        /** 3.4: the champion of a sealed site. */
+        public boolean champion() {
+            return planet() && ordinal() <= HELIOS_ENGINE.ordinal();
+        }
+
+        /** Floats over the ground. */
+        boolean floats() {
+            return this == VENUSIAN_ORACLE || this == RIFT_MENDER || this == HELIOS_ENGINE || this == GLARE_DRONE;
         }
 
         /** Wears the colours of the place (a model for each of the six). */
@@ -120,15 +144,18 @@ public class CtcGeoMob extends Monster implements GeoEntity {
     // 3.3, for DrillMobs
     int drillWait = 60, drillStep, drillDash, drillOpen, placeWait = 180;
     Vec3 drillDir = Vec3.ZERO;
+    /** 3.4, for PlanetMobs. */
+    final PlanetMobs.Mind mind = new PlanetMobs.Mind();
     private final java.util.List<Vec3[]> orbs = new java.util.ArrayList<>();   // position, velocity
 
     public CtcGeoMob(EntityType<? extends CtcGeoMob> type, Level level, Kind kind) {
         super(type, level);
         this.kind = kind;
-        this.xpReward = kind.boss ? 60 : kind.mini ? 40 : kind == Kind.RIFT_SKITTER ? 3 : 8;
+        this.xpReward = kind.boss ? 60 : kind.champion() ? 80 : kind.mini ? 40 : kind == Kind.RIFT_SKITTER ? 3 : 8;
         this.bar = kind.boss ? new ServerBossEvent(Component.literal(kind.title()).withStyle(ChatFormatting.GOLD), BossEvent.BossBarColor.YELLOW,
                 BossEvent.BossBarOverlay.NOTCHED_10) : null;
-        if (kind == Kind.VENUSIAN_ORACLE || kind == Kind.RIFT_MENDER) setNoGravity(true);
+        if (kind.floats()) setNoGravity(true);
+        if (!level.isClientSide) goals();
     }
 
     // ---------- animation ----------
@@ -148,8 +175,8 @@ public class CtcGeoMob extends Monster implements GeoEntity {
         controllers.add(new AnimationController<CtcGeoMob>(this, "action", 2, state -> software.bernie.geckolib.animation.PlayState.STOP)
                 .triggerableAnim("melee", RawAnimation.begin().thenPlay(anim("attack_melee")))
                 .triggerableAnim("special", RawAnimation.begin().thenPlay(anim("attack_special")))
-                .triggerableAnim("special2", RawAnimation.begin().thenPlay(anim(kind.boss ? "attack_special_2" : "attack_special")))
-                .triggerableAnim("special3", RawAnimation.begin().thenPlay(anim(kind.boss ? "attack_special_3" : "attack_special")))
+                .triggerableAnim("special2", RawAnimation.begin().thenPlay(anim(kind.boss || kind.champion() ? "attack_special_2" : "attack_special")))
+                .triggerableAnim("special3", RawAnimation.begin().thenPlay(anim(kind.boss || kind.champion() ? "attack_special_3" : "attack_special")))
                 .triggerableAnim("phase", RawAnimation.begin().thenPlay(anim(kind.boss ? "phase_change" : "attack_special"))));
     }
 
@@ -163,12 +190,34 @@ public class CtcGeoMob extends Monster implements GeoEntity {
         triggerAnim("action", "special");
     }
 
+    /** 3.4: a health attribute ends at 1024. What a champion has above {@link #TOP} makes every hit smaller instead. */
+    static final double TOP = 1000;
+
+    float soak() {
+        return Math.max(1, getPersistentData().getFloat("ctcSoak"));
+    }
+
+    /** Sets the real health of a big one (all factors in it) and fills it up. */
+    void health(double real) {
+        var a = getAttribute(Attributes.MAX_HEALTH);
+        if (a == null) return;
+        for (var mod : java.util.List.copyOf(a.getModifiers())) a.removeModifier(mod);
+        a.setBaseValue(Math.min(TOP, real));
+        getPersistentData().putFloat("ctcSoak", (float) Math.max(1, real / TOP));
+        setHealth(getMaxHealth());
+    }
+
+    void playSpecial(int n) {
+        triggerAnim("action", n <= 1 ? "special" : "special" + n);
+    }
+
     // ---------- goals ----------
 
-    @Override
-    protected void registerGoals() {
+    /** 3.4: Mob's constructor calls registerGoals() before {@link #kind} is set, so nothing here may ask for it (the ranged kinds never kept away). */
+    private void goals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        if (kind == Kind.RIFT_DISRUPTOR || kind == Kind.VENUSIAN_ORACLE || kind == Kind.RIFT_CALLER || kind == Kind.RIFT_MENDER) goalSelector.addGoal(2, new KeepDistance(this));
+        if (kind == Kind.RIFT_DISRUPTOR || kind == Kind.VENUSIAN_ORACLE || kind == Kind.RIFT_CALLER || kind == Kind.RIFT_MENDER
+                || kind == Kind.ACID_SPITTER || kind == Kind.GLARE_DRONE) goalSelector.addGoal(2, new KeepDistance(this));
         else goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.1, true));
         goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8));
         goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 16));
@@ -209,6 +258,7 @@ public class CtcGeoMob extends Monster implements GeoEntity {
 
     @Override
     public boolean doHurtTarget(Entity target) {
+        if (kind.planet() && mind.busy > 0) return false;
         boolean hit = super.doHurtTarget(target);
         triggerAnim("action", "melee");
         if (hit && target instanceof LivingEntity l) {
@@ -235,6 +285,9 @@ public class CtcGeoMob extends Monster implements GeoEntity {
         Entity src = source.getDirectEntity();
         boolean ranged = src != null && src != source.getEntity();
         if (kind.deep()) amount = DrillMobs.hurt(this, source, amount);
+        if (kind.planet()) amount = PlanetMobs.hurt(this, source, amount);
+        if (!source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) amount /= soak();
+        if (amount <= 0) return false;
         // Siege Warden: the tower shield stops shots from the front
         if (kind == Kind.SIEGE_WARDEN && ranged && special < specialCooldown() - 40) {
             Vec3 to = src.position().subtract(position()).normalize();
@@ -283,6 +336,11 @@ public class CtcGeoMob extends Monster implements GeoEntity {
         if (kind.deep()) {
             if (kind == Kind.RIFT_MENDER) hover();
             DrillMobs.tick(this, sl, t);
+            return;
+        }
+        if (kind.planet()) {
+            if (kind.floats()) hover();
+            PlanetMobs.tick(this, sl, t);
             return;
         }
         if (kind.boss) bossTick(sl);
@@ -497,7 +555,7 @@ public class CtcGeoMob extends Monster implements GeoEntity {
 
     @Override
     public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
-        return kind != Kind.VENUSIAN_ORACLE && !kind.deep() && super.causeFallDamage(distance, multiplier, source);
+        return kind != Kind.VENUSIAN_ORACLE && !kind.deep() && !kind.planet() && super.causeFallDamage(distance, multiplier, source);
     }
 
     // ---------- boss bar ----------

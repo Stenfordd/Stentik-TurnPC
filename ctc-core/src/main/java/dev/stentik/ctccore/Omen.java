@@ -126,6 +126,36 @@ public final class Omen {
         }
     }
 
+    /**
+     * 3.4: the test players hardly felt a painted attack: tungsten or voidsteel armor with Protection leaves 1-2 of 13 damage.
+     * Such a hit now always does at least this part of its full damage (Ward and Aegis still make it smaller).
+     */
+    private static float pierce;
+
+    private static float piercing(Entity owner) {
+        if (owner == null) return 0;
+        for (String tag : owner.getTags()) if (tag.equals("ctc_sky_boss")) return 0.3f;
+        else if (tag.equals("ctc_high_boss")) return owner.getPersistentData().getInt("ctcTier") >= 3 ? 0.42f : 0.36f;
+        if (owner instanceof CtcGeoMob m) return m.kind.champion() ? m.kind == CtcGeoMob.Kind.CAUSTIC_BREWER || m.kind == CtcGeoMob.Kind.HELIOS_ENGINE ? 0.36f : 0.32f
+                : m.kind.mini ? 0.24f + 0.03f * Rifts.tier(m.level()) : m.kind.planet() ? 0.28f : 0.2f;
+        return 0.2f;
+    }
+
+    /** A hit by a champion outside of a painted shape (a flare, the wrong half of the floor ...) that goes through armor like one. */
+    public static void strike(Entity owner, ServerPlayer p, float amount) {
+        pierce = piercing(owner);
+        try {
+            p.hurt(owner.damageSources().mobAttack((net.minecraft.world.entity.LivingEntity) owner), amount);
+        } finally {
+            pierce = 0;
+        }
+    }
+
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGH)
+    public static void through(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Pre event) {
+        if (pierce > 0 && event.getEntity() instanceof ServerPlayer) event.setNewDamage(Math.max(event.getNewDamage(), event.getOriginalDamage() * pierce));
+    }
+
     private static final List<Live> LIVE = new ArrayList<>();
     private static final List<Object[]> LATER = new ArrayList<>();   // {level, time, group, Runnable}
 
@@ -189,7 +219,12 @@ public final class Omen {
                 double up = p.getY() - m.y;
                 if (up > (wave ? 0.55 : 4) || up < -2.5 || !inside(m, ox, oz, p.getX(), p.getZ(), m.front(x.t - m.warn))) continue;
                 x.done.add(p);
-                x.hit.accept(p);
+                pierce = piercing(x.owner);
+                try {
+                    x.hit.accept(p);
+                } finally {
+                    pierce = 0;
+                }
             }
             if (x.t >= m.life()) {
                 LIVE.remove(x);
