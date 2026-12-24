@@ -31,7 +31,7 @@ public enum DrillModule {
     }
 
     static void init() {
-        CORE = item("seismic_core", Rarity.RARE, 64, "From the minibosses of the drill's third wave. Made into parts for the Seismic Drill.", null);
+        CORE = item("seismic_core", Rarity.RARE, 64, "From the bonus enemy after the drill's third wave. Made into parts for the Seismic Drill.", null);
         for (DrillModule m : values()) ITEMS.put(m, item(m.id, Rarity.UNCOMMON, 16, m.text, "Right-click a Seismic Drill to put it in (2 fit). Sneak + right-click with an empty hand takes them out."));
     }
 

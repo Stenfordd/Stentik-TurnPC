@@ -54,7 +54,18 @@ public class HighGadget extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player p, InteractionHand hand) {
         ItemStack stack = p.getItemInHand(hand);
-        if (!(level instanceof ServerLevel l) || !(p instanceof ServerPlayer sp)) return InteractionResultHolder.success(stack);
+        if (!(p instanceof ServerPlayer sp)) return InteractionResultHolder.success(stack);
+        return activate(sp) ? InteractionResultHolder.consume(stack) : InteractionResultHolder.fail(stack);
+    }
+
+    /** From the hand or from a Curios slot. */
+    private boolean activate(ServerPlayer sp) {
+        ServerLevel l = sp.serverLevel();
+        if (sp.getCooldowns().isOnCooldown(this)) {
+            sp.displayClientMessage(Component.translatable("ctccore.sky.gadget.wait", Component.translatable(getDescriptionId()),
+                    Math.max(1, Math.round(sp.getCooldowns().getCooldownPercent(this, 0) * seconds))).withStyle(ChatFormatting.GRAY), true);
+            return false;
+        }
         boolean done = switch (key) {
             case "star_astrolabe" -> stars(l, sp);
             case "tide_conch" -> tide(l, sp);
@@ -62,9 +73,43 @@ public class HighGadget extends Item {
             case "storm_capacitor" -> storm(l, sp);
             default -> back(l, sp);
         };
-        if (!done) return InteractionResultHolder.fail(stack);
-        p.getCooldowns().addCooldown(this, seconds * 20);
-        return InteractionResultHolder.consume(stack);
+        if (!done) return false;
+        sp.getCooldowns().addCooldown(this, seconds * 20);
+        dev.stentik.ctccore.PlayerMoves.play(sp, switch (key) {
+            case "storm_capacitor" -> dev.stentik.ctccore.PlayerMoves.Move.POINT;
+            case "tide_conch" -> dev.stentik.ctccore.PlayerMoves.Move.BURST;
+            case "eclipse_locket" -> dev.stentik.ctccore.PlayerMoves.Move.SPIN;
+            default -> dev.stentik.ctccore.PlayerMoves.Move.CAST;
+        });
+        return true;
+    }
+
+    // ---------- worn in the two Gadget slots of Curios, used with a key each ----------
+
+    public record Use(int slot) implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+        public static final Type<Use> TYPE = new Type<>(CtcCore.id("gadget_use"));
+        public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, Use> CODEC = net.minecraft.network.codec.StreamCodec.composite(
+                net.minecraft.network.codec.ByteBufCodecs.VAR_INT, Use::slot, Use::new);
+
+        @Override
+        public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public static void handle(Use u, net.neoforged.neoforge.network.handling.IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
+            if (!(ctx.player() instanceof ServerPlayer p) || !p.isAlive() || p.isSpectator()) return;
+            ItemStack s = worn(p, u.slot);
+            if (s.getItem() instanceof HighGadget g) g.activate(p);
+            else p.displayClientMessage(Component.translatable("ctccore.sky.gadget.empty", u.slot + 1).withStyle(ChatFormatting.GRAY), true);
+        });
+    }
+
+    private static ItemStack worn(ServerPlayer p, int slot) {
+        var all = dev.stentik.ctccore.CreativeWorld.curios(p);
+        var h = all == null ? null : all.get("gadget/getStacks");
+        return h == null || slot < 0 || slot >= h.getSlots() ? ItemStack.EMPTY : h.getStackInSlot(slot);
     }
 
     private static List<LivingEntity> foes(ServerLevel l, Vec3 at, double r) {
@@ -158,7 +203,7 @@ public class HighGadget extends Item {
     @SubscribeEvent
     public static void remember(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer p) || p.tickCount % 10 != 0) return;
-        if (!p.getInventory().contains(new ItemStack(SkyItems.CHRONO_KEY.get()))) {
+        if (!p.getInventory().contains(new ItemStack(SkyItems.CHRONO_KEY.get())) && !worn(p, 0).is(SkyItems.CHRONO_KEY.get()) && !worn(p, 1).is(SkyItems.CHRONO_KEY.get())) {
             PAST.remove(p.getUUID());
             return;
         }
@@ -211,5 +256,6 @@ public class HighGadget extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> lines, TooltipFlag flag) {
         lines.add(Component.translatable("item.ctccore." + key + ".desc").withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable("ctccore.sky.gadget.cooldown", seconds).withStyle(ChatFormatting.DARK_GRAY));
+        lines.add(Component.translatable("ctccore.sky.gadget.curios", Component.keybind("key.ctccore.gadget")).withStyle(ChatFormatting.DARK_GRAY));
     }
 }

@@ -29,7 +29,7 @@ import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 /**
  * 3.3: how players look while they fight. Hits with a weapon run through a combo of four different swings, chips and
  * weapon arts have a move of their own (spin, slam, somersault ...). Called at the end of the player model's own pose
- * (mixin PlayerPoseMixin); the turning of the whole body happens around the renderer. Can be switched off in the Chip panel.
+ * (mixin PlayerPoseMixin; next to Punchy! Moves only the moves for chips and arts); the turning of the whole body happens around the renderer. Can be switched off in the Chip panel.
  */
 @EventBusSubscriber(modid = CtcCore.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.GAME)
 public final class PlayerPoses {
@@ -109,21 +109,31 @@ public final class PlayerPoses {
         m.zRot = Mth.lerp(w, m.zRot, (float) z);
     }
 
-    /** After the vanilla pose. */
-    public static void apply(HumanoidModel<?> m, Player p, float age) {
-        if (!on() || p.isPassenger() || p.isSleeping() || p.isFallFlying() || p.isVisuallySwimming()) return;
+    /** Punchy! Moves has swings of its own, then only chips and weapon arts get a move from here. */
+    private static final boolean PUNCHY = net.neoforged.fml.ModList.get().isLoaded("punchy_moves");
+
+    /** After the vanilla pose. Returns whether it changed anything. */
+    public static boolean apply(HumanoidModel<?> m, Player p, float age) {
+        if (!on() || p.isPassenger() || p.isSleeping() || p.isFallFlying() || p.isVisuallySwimming()) return false;
         float partial = Mth.clamp(age - p.tickCount, 0, 1);
         float t = progress(p, partial);
         boolean right = p.getMainArm() == HumanoidArm.RIGHT;
         ModelPart main = right ? m.rightArm : m.leftArm, off = right ? m.leftArm : m.rightArm;
         ModelPart mainLeg = right ? m.rightLeg : m.leftLeg, offLeg = right ? m.leftLeg : m.rightLeg;
         int s = right ? 1 : -1;
-        if (t >= 0) move(m, NOW.get(p.getId()).move, t, main, off, mainLeg, offLeg, s);
-        else {
+        if (t >= 0) {
+            move(m, NOW.get(p.getId()).move, t, main, off, mainLeg, offLeg, s);
+            return true;
+        }
+        if (!PUNCHY) {
             float a = p.getAttackAnim(partial);
             Swing w = SWINGS.get(p.getId());
-            if (a > 0 && w != null && w.combo >= 0 && weapon(p.getMainHandItem()) && p.swingingArm == InteractionHand.MAIN_HAND && !p.isUsingItem()) swing(m, w.combo, a, main, off, mainLeg, offLeg, s);
+            if (a > 0 && w != null && w.combo >= 0 && weapon(p.getMainHandItem()) && p.swingingArm == InteractionHand.MAIN_HAND && !p.isUsingItem()) {
+                swing(m, w.combo, a, main, off, mainLeg, offLeg, s);
+                return true;
+            }
         }
+        return false;
     }
 
     private static void swing(HumanoidModel<?> m, int combo, float a, ModelPart main, ModelPart off, ModelPart mainLeg, ModelPart offLeg, int s) {

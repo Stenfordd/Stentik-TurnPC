@@ -854,5 +854,10 @@
   "entity.ctccore.bore_head": "Tunnel Bore",
   "ctccore.panel.anims_on": "Combat moves: on",
   "ctccore.panel.anims_off": "Combat moves: off",
-  "ctccore.panel.anims_tip": "Sword combos and moves for chips and weapon arts"
+  "ctccore.panel.anims_tip": "Sword combos and moves for chips and weapon arts",
+  "curios.identifier.gadget": "Gadget",
+  "ctccore.sky.gadget.wait": "%s: %s s left",
+  "ctccore.sky.gadget.empty": "No gadget in Curios slot %s",
+  "ctccore.sky.gadget.curios": "Or wear it in a Gadget slot (Curios): %s uses the first, sneak + the same key the second",
+  "key.ctccore.gadget": "Use Gadget (sneak: the second one)"
 }
