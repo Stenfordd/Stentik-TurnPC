@@ -320,7 +320,7 @@ public final class PlanetSites extends SavedData {
         final boolean overclock;
         final int color;
         int phase;            // 0 first wave, 1 second wave, 2 the champion
-        int max = 1;
+        int max = 1, lost;
         long seen, landing, since;   // since = when this wave came
         final List<UUID> mobs = new ArrayList<>();
         UUID boss;
@@ -479,7 +479,11 @@ public final class PlanetSites extends SavedData {
             } else if (f.boss != null && f.level.getEntity(f.boss) instanceof CtcGeoMob m) {
                 f.bar.setProgress(Math.max(0, m.getHealth() / m.getMaxHealth()));
                 if (m.getTarget() == null && !ps.isEmpty() && now % 20 == 0) m.setTarget(ps.get(f.level.random.nextInt(ps.size())));
+                f.lost = 0;
                 if (now % 200 == 0 && ps.size() > 1) m.setTarget(ps.get(f.level.random.nextInt(ps.size())));   // everybody gets a turn
+            } else if (!ps.isEmpty() && ++f.lost > 60) {   // gone without having died: it comes again
+                f.lost = 0;
+                champion(f);
             }
         }
     }
