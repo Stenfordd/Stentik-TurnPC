@@ -1,2 +1,2 @@
-SITE mercury|MINI Rift Caller.*|SITE venus
-10
+SITE mercury|MINI Rift Caller.*|SITE venus|SITE moon|SITE mars
+4

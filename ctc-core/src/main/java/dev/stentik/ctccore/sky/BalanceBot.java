@@ -85,7 +85,7 @@ public final class BalanceBot {
         float low, dealt, taken;
         final Map<String, float[]> by = new TreeMap<>();
         final Map<Object, Boolean> seen = new IdentityHashMap<>();
-        int swing;
+        int swing, wall;
         boolean idle;
 
         Bot(ServerPlayer p, long seed) { this.p = p; this.rnd = new Random(seed); }
@@ -215,7 +215,7 @@ public final class BalanceBot {
             public int kit() { return tier >= 3 ? 1 : 0; }
             public ServerLevel level() { return l; }
             public Vec3 mid() { return new Vec3(1000.5 + slot * 96, -60, 1000.5); }
-            public double radius() { return 24; }
+            public double radius() { return 34; }
             public void begin(ServerPlayer p) {
                 m = BotAccess.spawn(k, l, mid().add(8, 0, 0), tier, p);
             }
@@ -354,6 +354,8 @@ public final class BalanceBot {
             if (c < cost) { cost = c; go = q; }
         }
         Vec3 d = go.subtract(at).multiply(1, 0, 1);
+        if (p.horizontalCollision) b.wall = 14;
+        if (b.wall > 0 && b.wall-- > 0 && danger.isEmpty()) d = new Vec3(-d.z, 0, d.x).scale(b.t / 300 % 2 == 0 ? 1 : -1).add(d.scale(0.3));
         p.zza = 0;
         p.xxa = 0;
         p.setSprinting(false);
