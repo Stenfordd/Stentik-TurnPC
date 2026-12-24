@@ -130,6 +130,8 @@ public class SupplyCrate extends BaseEntityBlock {
         void tick() {
             if (++age < 24000 && (claimed.isEmpty() || !claimed.containsAll(fighters))) {
                 if (age % 200 == 0) setChanged();
+                if (!locked && age % 50 == 10)   // 3.3: a light in the colour of the rating, until everybody took their share
+                    Fx.at((ServerLevel) level, Fx.Shape.PILLAR, net.minecraft.world.phys.Vec3.atBottomCenterOf(worldPosition), 0.5f + 0.2f * rating, new int[] { 0xFFD8D8E0, 0xFFFFC860, 0xFFC070FF }[Math.max(0, Math.min(2, rating))], 44);
                 return;
             }
             ServerLevel l = (ServerLevel) level;
