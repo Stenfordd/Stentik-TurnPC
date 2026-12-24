@@ -17,6 +17,7 @@ RAMP={ # dark -> light
  'cyan':  ['0f3a4a','14607a','1f93ac','3fc6d6','86ecec','dcffff'],
  'black': ['08080a','0c0c10','121218','1a1a22','24242e','30303c']}
 RAMP={k:[tuple(int(c[i:i+2],16) for i in (0,2,4)) for c in v] for k,v in RAMP.items()}
+TURN=1   # -1: yaw as in the preview (the game turns Y the other way too; models from before 3.3's deep.py were drawn without it)
 FACES=('north','south','east','west','up','down')
 def paint(mat,w,h,face,seed,style=''):
     """style letters: r rivets, b no bevel, l horizontal lines, v vertical planks, g grate, * emissive"""
@@ -54,9 +55,9 @@ class Model:
         for b in s.bones:
             e={'name':b['name'],'pivot':b['pivot']}
             if b['parent']: e['parent']=b['parent']
-            if b['rot']: e['rotation']=[b['rot'][0],b['rot'][1],-b['rot'][2]]   # the game turns Z the other way
+            if b['rot']: e['rotation']=[b['rot'][0],TURN*b['rot'][1],-b['rot'][2]]   # the game turns Z the other way
             if b['cubes']:
-                e['cubes']=[{'origin':c['o'],'size':c['s'],'uv':c['uv'],**({'pivot':c['pivot'],'rotation':[c['rot'][0],c['rot'][1],-c['rot'][2]]} if c.get('rot') else {})} for c in b['cubes']]
+                e['cubes']=[{'origin':c['o'],'size':c['s'],'uv':c['uv'],**({'pivot':c['pivot'],'rotation':[c['rot'][0],TURN*c['rot'][1],-c['rot'][2]]} if c.get('rot') else {})} for c in b['cubes']]
             bones.append(e)
         geo={'format_version':'1.12.0','minecraft:geometry':[{'description':{'identifier':'geometry.'+s.id,'texture_width':N,'texture_height':N,'visible_bounds_width':5,'visible_bounds_height':5,'visible_bounds_offset':[0,1.5,0]},'bones':bones}]}
         json.dump(geo,open(OUT+f'geo/entity/{s.id}.geo.json','w'))

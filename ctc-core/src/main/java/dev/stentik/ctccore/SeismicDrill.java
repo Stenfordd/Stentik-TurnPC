@@ -276,6 +276,9 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
         /** 3.3: the miniboss of this run, whether it fell, and the parts built into the drill. */
         UUID mini;
         boolean miniDown;
+        /** When it lands (0 = not called yet) and where. */
+        int miniAt;
+        private BlockPos miniSpot;
         final List<DrillModule> modules = new ArrayList<>();
         BlockPos crate;
         private ServerBossEvent bar;
@@ -340,6 +343,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
             if (champion != null) tag.putUUID("champion", champion);
             if (mini != null) tag.putUUID("mini", mini);
             tag.putBoolean("miniDown", miniDown);
+            tag.putInt("miniAt", miniAt);
             ListTag mod = new ListTag();
             for (DrillModule x : modules) mod.add(net.minecraft.nbt.StringTag.valueOf(x.name()));
             tag.put("modules", mod);
@@ -374,6 +378,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
             champion = tag.hasUUID("champion") ? tag.getUUID("champion") : null;
             mini = tag.hasUUID("mini") ? tag.getUUID("mini") : null;
             miniDown = tag.getBoolean("miniDown");
+            miniAt = tag.getInt("miniAt");
             modules.clear();
             for (Tag x : tag.getList("modules", Tag.TAG_STRING)) if (DrillModule.byName(x.getAsString()) instanceof DrillModule d) modules.add(d);
             crate = tag.contains("crate") ? BlockPos.of(tag.getLong("crate")) : null;
@@ -504,6 +509,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
             champion = null;
             mini = null;
             miniDown = false;
+            miniAt = 0;
             Omen.cancel(this);
             fighters.clear();
             mobs.clear();
@@ -570,6 +576,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
             }
             events();
             extras(Rifts.at(sl(), worldPosition.below()));
+            bonus();
             if (t % 20 == 0) second();
             if (state == RUNNING && t % 10 == 1) info();
             if (state == RUNNING && wave < WAVES && t >= wave * WAVE_TICKS + 40) {
@@ -657,7 +664,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
             if (mini != null && !miniDown && !(l.getEntity(mini) instanceof Mob m && m.isAlive())) {
                 miniDown = true;
                 l.playSound(null, worldPosition, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.BLOCKS, 0.7f, 1.3f);
-                for (ServerPlayer pl : l.players()) if (pl.distanceToSqr(c) < 80 * 80) Momentum.burst(pl, null, "MINIBOSS DOWN! +1 SEISMIC CORE", 0xFF9A4DFF & 0xFFFFFF, 2);
+                for (ServerPlayer pl : l.players()) if (pl.distanceToSqr(c) < 80 * 80) Momentum.burst(pl, null, "BONUS ENEMY DOWN! +1 SEISMIC CORE", 0xD070FF, 2);
             }
             updateBar();
             sendData();   // integrity for the model's overheat look
@@ -789,8 +796,8 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
             String then = opened ? " The " + rift.ore.label + " deposit is open too! Bring the drill diesel or gasoline."
                     : rift != null ? " " + rift.runs + (rift.runs == 1 ? " more run" : " more runs") + " and the " + rift.ore.label + " deposit opens." : "";
             send(new DrillInfo(DrillInfo.WON, worldPosition, WAVES, WAVES, Math.max(0, integrity), 0, 0, -1, false, "Your Supply Crate is next to the drill." + then, 0));
-            say("Rating " + "BAS".charAt(rating) + (rating == 2 ? "! Perfect defence, the best crate." : rating == 1 ? ". For an S: beat the miniboss and keep the drill above 75%."
-                    : ". Better crates: beat the miniboss and keep the drill above 50%."), ChatFormatting.GOLD);
+            say("Rating " + "BAS".charAt(rating) + (rating == 2 ? "! Perfect defence, the best crate." : rating == 1 ? ". For an S: beat the bonus enemy and keep the drill above 75%."
+                    : ". Better crates: beat the bonus enemy and keep the drill above 50%."), ChatFormatting.GOLD);
             say("Drill defended! Your Supply Crate is next to the drill." + then, ChatFormatting.GREEN);
             for (UUID u : fighters) if (l.getPlayerByUUID(u) instanceof ServerPlayer p) Seismic.advancement(p, "drill_defended");
             CombatMastery.drillXp(l, worldPosition, fighters, CombatMastery.CHAMPION_XP, Rifts.place(l));   // 2.8: the champion fell
@@ -830,6 +837,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
             for (int k = 0; k < WAVES; k++) {
                 spawnWave(k);
                 wave = k + 1;
+                if (k == 2) for (t = 2 * WAVE_TICKS + 100; t < 3 * WAVE_TICKS; t++) bonus();
             }
             for (UUID u : mobs) if (l.getEntity(u) instanceof CtcGeoMob g) seen.merge(g.kind, 1, Integer::sum);
             String out = seen.toString();
@@ -858,6 +866,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
             integrity = 100;
             champion = mini = null;
             miniDown = false;
+            miniAt = 0;
             hideBar();
             return ok ? null : "waves: " + out;
         }
@@ -891,7 +900,6 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
             for (int i = 0; i < skitters; i++) spawn(geoType(CtcGeoMob.Kind.RIFT_SKITTER), 12, 22, tier, 0, null);
             for (int i = 0; i < bulwarks; i++) spawn(geoType(CtcGeoMob.Kind.RIFT_BULWARK), 12, 18, tier, 0, null);
             for (int i = 0; i < menders; i++) spawn(geoType(CtcGeoMob.Kind.RIFT_MENDER), 14, 20, tier, 0, null);
-            if (geo && k == 2) miniboss(tier, players);
             for (int i = 0; i < swarm; i++) spawn(pick(l.random, place.equals("moon") ? new EntityType<?>[] { EntityType.ZOMBIE, EntityType.STRAY, EntityType.SPIDER }
                     : new EntityType<?>[] { EntityType.ZOMBIE, EntityType.HUSK, EntityType.SPIDER }), 12, 22, tier, 0, null);
             // 2.8 Phase 2: Drill Breakers, Rift Disruptors (half of the snipers) and the Siege Warden when GeckoLib is there
@@ -944,13 +952,63 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
             return types[r.nextInt(types.length)];
         }
 
-        /** 3.3: the miniboss of the third wave. The run can be won without it, but it holds a Seismic Core. */
+        /** 3.3: the third wave is down, everybody thinks they can breathe ... and then lightning brings the bonus enemy. */
+        private void bonus() {
+            if (mini != null || miniDown || wave != 3 || !GeoMobs.available()) return;
+            ServerLevel l = sl();
+            if (miniAt == 0) {
+                if (t % 20 != 0 || t < 2 * WAVE_TICKS + 100) return;
+                boolean clear = mobs.stream().noneMatch(u -> l.getEntity(u) instanceof Mob m && m.isAlive());
+                if (!clear && t < 3 * WAVE_TICKS - 260) return;   // at the latest shortly before the fourth wave
+                miniAt = t + 110;
+                banner(clear ? "THIRD WAVE DOWN!" : "HALFWAY THROUGH!", 0x9BE07A, 1);
+                l.playSound(null, worldPosition, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 1.5f, 0.8f);
+            }
+            if (t == miniAt - 60) {
+                miniSpot = spot(9, 14);
+                banner("... A BONUS ENEMY IS COMING!", 0xD070FF, 2);
+                l.playSound(null, worldPosition, SoundEvents.TRIDENT_THUNDER.value(), SoundSource.HOSTILE, 3f, 0.5f);
+                if (miniSpot != null) {
+                    Vec3 at = Vec3.atBottomCenterOf(miniSpot);
+                    Omen.cast(l, this, null, Omen.Shape.CIRCLE, at, 4, 0, 0, 0xFFC060FF, 60, null, p -> {
+                        p.hurt(l.damageSources().lightningBolt(), 8);
+                        p.push(0, 0.5, 0);
+                        p.hurtMarked = true;
+                    }, null);
+                    Fx.at(l, Fx.Shape.IMPLODE, at.add(0, 0.2, 0), 7, 0xFFC060FF, 56);
+                }
+            }
+            if (t > miniAt - 60 && t < miniAt && t % 12 == 0 && miniSpot != null) {   // sparks climb out of the sky towards the spot
+                Vec3 at = Vec3.atBottomCenterOf(miniSpot);
+                double a = l.random.nextDouble() * Math.PI * 2;
+                Fx.shot(l, Fx.Shape.BOLT, at.add(Math.cos(a) * 10, 22, Math.sin(a) * 10), at.add(Math.cos(a) * 3, 0, Math.sin(a) * 3), 0.6f, 0xFFD890FF, 9);
+            }
+            if (t >= miniAt) miniboss(Math.max(1, Rifts.tier(l)), (int) l.players().stream().filter(p -> p.distanceToSqr(centre()) < 64 * 64).count());
+        }
+
+        private void banner(String text, int color, int shake) {
+            for (ServerPlayer pl : sl().players()) if (pl.distanceToSqr(centre()) < 80 * 80) Momentum.burst(pl, null, text, color, shake);
+        }
+
+        /** It holds a Seismic Core; the run can be won without beating it. */
         private void miniboss(int tier, int players) {
             ServerLevel l = sl();
             Rifts.Rift rift = Rifts.at(l, worldPosition.below());
             CtcGeoMob.Kind kind = (rift == null ? RiftKind.RIFT : rift.kind).mini(l.random);
             if (!(spawn(geoType(kind), 13, 18, tier, 0, Seismic.MINI) instanceof CtcGeoMob m)) return;
             mini = m.getUUID();
+            if (miniSpot != null) m.moveTo(miniSpot.getX() + 0.5, miniSpot.getY(), miniSpot.getZ() + 0.5, m.getYRot(), 0);
+            for (int i = 0; i < 3; i++) {   // three bolts at once, the middle one hits the spot
+                var b = EntityType.LIGHTNING_BOLT.create(l);
+                if (b == null) break;
+                b.moveTo(m.position().add(i == 0 ? 0 : i == 1 ? 1.6 : -1.6, 0, i == 0 ? 0 : i == 1 ? -1.2 : 1.2));
+                b.setVisualOnly(true);
+                l.addFreshEntity(b);
+            }
+            Fx.shot(l, Fx.Shape.BEAM, m.position().add(0, 40, 0), m.position(), 2.4f, 0xFFD890FF, 14);
+            Fx.at(l, Fx.Shape.RING, m.position(), 10, 0xFFC060FF, 24);
+            l.sendParticles(ParticleTypes.EXPLOSION_EMITTER, m.getX(), m.getY() + 0.5, m.getZ(), 1, 0, 0, 0, 0);
+            m.playSpecial();
             var hp = m.getAttribute(Attributes.MAX_HEALTH);
             if (hp != null && players > 1) {
                 hp.addPermanentModifier(new AttributeModifier(CtcCore.id("rift_party"), 0.45 * (players - 1), AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
@@ -960,7 +1018,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
             m.setCustomNameVisible(true);
             Fx.at(l, Fx.Shape.PILLAR, m.position(), 2f, 0xFFD070FF, 16);
             for (ServerPlayer pl : l.players())
-                if (pl.distanceToSqr(centre()) < 80 * 80) Momentum.burst(pl, null, "MINIBOSS: " + kind.title().toUpperCase(), 0xD070FF, 2);
+                if (pl.distanceToSqr(centre()) < 80 * 80) Momentum.burst(pl, null, "BONUS ENEMY: " + kind.title().toUpperCase(), 0xD070FF, 5);
         }
 
         private Mob spawn(EntityType<?> type, int rmin, int rmax, int tier, int chips, String tag) {

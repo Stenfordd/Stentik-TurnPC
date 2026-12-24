@@ -152,14 +152,28 @@ public enum RiftKind {
                 for (int[] c : mounds()) {
                     BlockPos m = at.apply(c[0], c[1]);
                     int g = Math.min(y - 1, l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, m.getX(), m.getZ()) - 1);
-                    for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) for (int dy = 0; dy <= 3; dy++) {
-                        double e = Math.sqrt(dx * dx + dz * dz + dy * dy * 1.7) + rnd.nextDouble() * 0.3;
-                        if (e > 3.2) continue;
-                        boolean egg = e > 1.6 && rnd.nextInt(5) == 0;
-                        l.setBlock(new BlockPos(m.getX() + dx, g + dy, m.getZ() + dz), egg ? Blocks.VERDANT_FROGLIGHT.defaultBlockState()
-                                : rnd.nextInt(4) == 0 ? Blocks.MUD.defaultBlockState() : Blocks.SCULK.defaultBlockState(), f);
+                    for (int dx = -5; dx <= 5; dx++) for (int dz = -5; dz <= 5; dz++) for (int dy = -1; dy <= 4; dy++) {
+                        double e = Math.sqrt(dx * dx + dz * dz + dy * dy * 1.5) + rnd.nextDouble() * 0.5;
+                        BlockPos p = new BlockPos(m.getX() + dx, g + dy, m.getZ() + dz);
+                        if (e > 4.6 || Math.hypot(p.getX() - r.x, p.getZ() - r.z) < 5) continue;
+                        boolean hole = dy >= 2 && dx * dx + dz * dz <= 2;   // a burrow in the top
+                        boolean egg = !hole && e > 3 && rnd.nextInt(6) == 0;
+                        l.setBlock(p, hole ? Blocks.AIR.defaultBlockState() : dy == 1 && dx * dx + dz * dz <= 2 ? Blocks.SHROOMLIGHT.defaultBlockState()
+                                : egg ? (rnd.nextBoolean() ? Blocks.VERDANT_FROGLIGHT : Blocks.OCHRE_FROGLIGHT).defaultBlockState()
+                                : rnd.nextInt(5) == 0 ? Blocks.MOSS_BLOCK.defaultBlockState() : rnd.nextInt(4) == 0 ? Blocks.PACKED_MUD.defaultBlockState() : Blocks.SCULK.defaultBlockState(), f);
                     }
-                    for (int k = 0; k < 3; k++) l.setBlock(new BlockPos(m.getX() + (c[1] > 0 ? 1 : -1), g + 4 + k, m.getZ()), k == 2 ? Blocks.OCHRE_FROGLIGHT.defaultBlockState() : Blocks.BONE_BLOCK.defaultBlockState(), f);
+                }
+                // the ribs of something big that lies here, arching over the crack; the middle stays free for the drill
+                for (int u : new int[] { -13, -9, -5, 5, 9, 13 }) for (int side : new int[] { -1, 1 }) {
+                    int reach = Math.abs(u) > 11 ? 7 : 9;
+                    for (int k = 0; k <= 22; k++) {
+                        double a = Math.PI * 0.62 * k / 22;
+                        int v = (int) Math.round(side * reach * Math.cos(a * 0.92)), h = (int) Math.round((reach - 1) * Math.sin(a));
+                        if (side * v < 1) break;
+                        BlockPos p = at.apply(u + (k > 14 ? Integer.signum(u) : 0), v).atY(y - 2 + h);
+                        l.setBlock(p, Blocks.BONE_BLOCK.defaultBlockState(), f);
+                        if (k < 8) l.setBlock(p.below(), Blocks.BONE_BLOCK.defaultBlockState(), f);
+                    }
                 }
             }
             default -> { }

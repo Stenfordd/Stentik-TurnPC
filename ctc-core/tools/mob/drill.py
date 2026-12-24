@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,'/home/claude/work/mob')
+import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 import kit
 def ramp(**k):

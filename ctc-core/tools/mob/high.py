@@ -1,5 +1,5 @@
 """3.3: bosses and mobs of the upper Sky (Tier 2 and 3)."""
-import sys; sys.path.insert(0,'/home/claude/work/mob')
+import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from drill import *          # kit + the extra colour ramps
 ramp(night='0a0f28 131b42 1f2c66 2f4490 4a66bc 7f9ce4', star='6a86c8 9cb8ee c4d8fc e4eeff ffffff ffffff', prism='12302c 1f4c46 33716a 4f988e 78bfb2 aee6d8', reef='0c1f22 153236 1f484c 2d6266 418085 64a6a8', coral='5a1c2c 8a2e40 c04a58 e07478 f4a4a0 ffd4cc',
  sunny='8a4a08 c07810 eca824 ffcf4c ffe88c fff8d0', moony='1c1430 2e2050 48327c 6a4cae 9474d8 c8b0fa', marble='5e584e 8a8274 b4ac9c d6d0c2 eeeae0 ffffff', volt='0c5a80 1890c0 38c8f0 7ce8ff c0f8ff ffffff', slate='14161c 20242c 2e343e 404854 58626f 7c8896', chron='3c1c6c 6430a8 9450e0 bc84ff deb8ff f6e8ff', ivory='6a5c40 948460 bcaa80 dccca0 f2e6c4 fffaea', velvet='1c0c24 301440 482060 643084 8848ac b478d4')
