@@ -17,3 +17,12 @@ def mod(p):
     for d in v['dependencies']:
         if d['dependency_type']=='required' and d.get('project_id'): mod(d['project_id'])
 for p in ('create','chipped','oh-the-biomes-weve-gone'): mod(p)
+# 3.3: the pack's third person animations, to see our moves on top of them
+import os
+try:
+    mod('punchymoves'); os.makedirs(out+'/../resourcepacks',exist_ok=True)
+    vs=json.loads(get('https://api.modrinth.com/v2/project/fluid-foolish/version?'+urllib.parse.urlencode({'game_versions':'["1.21.1"]'}))) or json.loads(get('https://api.modrinth.com/v2/project/fluid-foolish/version'))
+    f=next((f for f in vs[0]['files'] if f['primary']),vs[0]['files'][0]); open(out+'/../resourcepacks/ff.zip','wb').write(get(f['url'])); print('pack',f['filename'])
+    o=out+'/../options.txt'; L=[l for l in (open(o).read().splitlines() if os.path.exists(o) else ['version:3955']) if not l.startswith('resourcePacks')]
+    open(o,'w').write('\n'.join(L+['resourcePacks:["vanilla","mod_resources","file/ff.zip"]'])+'\n')
+except Exception as e: print('no punchy moves',e)
