@@ -1,1 +1,1 @@
-metro_1.*|high_.*|small_.*
+metro_1.*|deep_.*|mini_.*|rift_.*

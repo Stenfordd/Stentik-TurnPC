@@ -92,6 +92,19 @@ public final class ClientSelfTest {
                 SHOTS.add(new Shot("high_" + i + "c", 60, p -> highBoss(p, n, 1)));
             }
         }
+        for (int i = 0; i < 6; i++) {
+            int n = i;
+            SHOTS.add(new Shot("deep_" + i + places[i], i == 0 ? 300 : 120, p -> deep(p, places[n], n)));
+        }
+        for (int i = 0; i < 3; i++) {
+            int n = i;
+            SHOTS.add(new Shot("mini_" + i, 85, p -> mini(p, n)));
+        }
+        for (int i = 0; i < 5; i++) {
+            int n = i;
+            SHOTS.add(new Shot("rift_" + i + "a", 420, p -> rift(p, n, true)));
+            SHOTS.add(new Shot("rift_" + i + "b", 90, p -> rift(p, n, false)));
+        }
         SHOTS.add(new Shot("small_1", 160, p -> small(p, 0)));
         SHOTS.add(new Shot("small_2", 160, p -> small(p, 1)));
         SHOTS.add(new Shot("new_arena", 700, ClientSelfTest::arena));
@@ -225,6 +238,82 @@ public final class ClientSelfTest {
             l.addFreshEntity(m);
         }
         aim(p, o, 0.5, 2.3, 5.4, 0.4, 1.7, 0);
+    }
+
+    private static dev.stentik.ctccore.CtcGeoMob geo(ServerLevel l, dev.stentik.ctccore.CtcGeoMob.Kind k, double x, double y, double z, float yaw) {
+        var m = dev.stentik.ctccore.GeoMobs.TYPES.get(k).get().create(l);
+        m.moveTo(x, y, z, yaw, 0);
+        m.setYHeadRot(yaw);
+        m.setYBodyRot(yaw);
+        m.setNoAi(true);
+        m.setNoGravity(true);
+        m.setInvulnerable(true);
+        m.setPersistenceRequired();
+        m.setSilent(true);
+        l.addFreshEntity(m);
+        return m;
+    }
+
+    private static void ground(ServerLevel l, BlockPos o, String place) {
+        net.minecraft.world.level.block.Block floor = switch (place) {
+            case "moon" -> Blocks.LIGHT_GRAY_CONCRETE_POWDER; case "mars" -> Blocks.RED_SANDSTONE; case "venus" -> Blocks.SMOOTH_SANDSTONE;
+            case "mercury" -> Blocks.SMOOTH_BASALT; case "end" -> Blocks.END_STONE; default -> Blocks.MOSS_BLOCK; };
+        for (int x = -16; x <= 16; x++) for (int z = -10; z <= 14; z++) {
+            l.setBlock(o.offset(x, -1, z), floor.defaultBlockState(), 2);
+            if (z == -10) for (int y = 0; y < 14; y++) l.setBlock(o.offset(x, y, z), Blocks.GRAY_CONCRETE.defaultBlockState(), 2);
+        }
+    }
+
+    /** All six new kinds of one place. */
+    private static void deep(ServerPlayer p, String place, int n) {
+        GeoMobRenderer.show = place;
+        ServerLevel l = p.serverLevel();
+        BlockPos o = M.offset(n * 40, 0, 280);
+        ground(l, o, place);
+        var K = dev.stentik.ctccore.CtcGeoMob.Kind.values();
+        double[][] at = { { -3.4, 2.6, -14 }, { 2.9, 1.4, 20 }, { -0.3, 3.0, -4 }, { -4.6, -2.4, -22 }, { 0.2, -1.6, 0 }, { 5.0, -2.8, 18 } };
+        for (int i = 0; i < 6; i++) geo(l, K[7 + i], o.getX() + 0.5 + at[i][0], o.getY() + (i == 2 ? 1 : 0), o.getZ() + 0.5 + at[i][1], (float) at[i][2]);
+        aim(p, o, 0.5, 3.4, 9.6, 0.5, 1.4, 0);
+    }
+
+    private static void mini(ServerPlayer p, int n) {
+        ServerLevel l = p.serverLevel();
+        String place = new String[] { "mars", "end", "wilds" }[n];
+        GeoMobRenderer.show = place;
+        BlockPos o = M.offset(n * 40, 0, 330);
+        ground(l, o, place);
+        var K = dev.stentik.ctccore.CtcGeoMob.Kind.values();
+        var m = geo(l, K[10 + n], o.getX() + 0.5, o.getY(), o.getZ() - 5.5, 0);
+        m.playSpecial();
+        var mid = m.position();
+        var D = dev.stentik.ctccore.Omen.DANGER;
+        var S = dev.stentik.ctccore.Omen.Shape.values();
+        if (n == 0) dev.stentik.ctccore.Omen.cast(l, p, null, S[3], mid, 17, 3.4, 0, D, 110, null, q -> { }, null);
+        if (n == 1) {
+            dev.stentik.ctccore.Omen.cast(l, p, null, S[0], mid, 4, 0, 0, dev.stentik.ctccore.Omen.SAFE, 110, null, q -> { }, null);
+            dev.stentik.ctccore.Omen.cast(l, p, null, S[1], mid, 4, 13, 0, D, 110, null, q -> { }, null);
+        }
+        if (n == 2) dev.stentik.ctccore.Omen.cast(l, p, null, S[2], mid, 9, 42, 0, D, 110, null, q -> { }, null);
+        aim(p, o, 5.5, 6.2, 8.5, 0.5, 1.0, -2);
+    }
+
+    private static void rift(ServerPlayer p, int n, boolean first) {
+        GeoMobRenderer.show = null;
+        ServerLevel l = p.serverLevel();
+        BlockPos o = M.offset(n * 90, 0, 460);
+        if (first) {
+            var r = new dev.stentik.ctccore.Rifts.Rift();
+            r.x = o.getX();
+            r.z = o.getZ();
+            r.runs = 3;
+            r.kind = dev.stentik.ctccore.RiftKind.values()[n];
+            for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) l.getChunk((r.x >> 4) + x, (r.z >> 4) + z);
+            var data = dev.stentik.ctccore.Rifts.get(l);
+            data.list.add(r);
+            dev.stentik.ctccore.Rifts.build(l, data, r);
+            l.setBlock(r.core().above(), BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("ctccore:seismic_drill")).defaultBlockState(), 3);
+            look(p, l, o, new double[] { 27, 19, 25 }, 1);
+        } else look(p, l, o, new double[] { 11, 5, 14 }, 3);
     }
 
     private static net.minecraft.server.level.ServerBossEvent hudBar;
