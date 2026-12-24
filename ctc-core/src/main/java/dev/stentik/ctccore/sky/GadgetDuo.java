@@ -389,6 +389,12 @@ public enum GadgetDuo {
         }
     }
 
+    /** For pictures: the combo alone, without gadgets. */
+    public void show(ServerPlayer p, Vec3 from, Vec3 aim) {
+        link(p.serverLevel(), p, from);
+        run(p.serverLevel(), p, from, aim);
+    }
+
     /** CI: every pair of gadgets has one combo, whatever the order, and all of them run. */
     static String selfTest(ServerLevel l, ServerPlayer p) {
         String[] g = { "star_astrolabe", "tide_conch", "eclipse_locket", "storm_capacitor", "chrono_key" };

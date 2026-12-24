@@ -27,7 +27,7 @@ public class BoreScenes {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
         scene.title("tunnel_bore_parts", "Making a Tunnel Bore");
         scene.configureBasePlate(0, 0, 9);
-        scene.scaleSceneView(0.7f);
+        scene.scaleSceneView(0.85f);
         scene.showBasePlate();
         scene.idle(10);
         Selection crafters = util.select().fromTo(2, 1, 6, 6, 5, 6);
