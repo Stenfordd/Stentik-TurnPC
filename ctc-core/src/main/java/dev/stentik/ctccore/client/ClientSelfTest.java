@@ -105,6 +105,10 @@ public final class ClientSelfTest {
         SHOTS.add(new Shot("long_2", 60, p -> aim(p, T, 6.5, 3.6, 72, 6.5, 3.6, 119)));
         SHOTS.add(new Shot("long_3", 60, p -> aim(p, T, 8.8, 4.4, 109, 5, 4.4, 119)));
         SHOTS.add(new Shot("long_4", 100, ClientSelfTest::parts));
+        SHOTS.add(new Shot("pond_1", 60, p -> { p.setGameMode(GameType.SPECTATOR); ponder("tunnel_bore", 0); }));
+        for (int i = 2; i <= 9; i++) SHOTS.add(new Shot("pond_" + i, i == 2 ? 150 : 115, p -> { }));
+        SHOTS.add(new Shot("ponf_1", 100, p -> ponder("cutter_head", 0)));
+        for (int i = 2; i <= 5; i++) SHOTS.add(new Shot("ponf_" + i, 115, p -> { }));
         SHOTS.add(new Shot("bore_4", 60, ClientSelfTest::boreScreen));
         SHOTS.add(new Shot("bore_5", 60, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> mc.setScreen(null)); aim(p, T, -2.5, 13.4, 73, -8, 10.6, 70); }));
         SHOTS.add(new Shot("bore_6", 90, p -> {
@@ -169,7 +173,7 @@ public final class ClientSelfTest {
             }
             return;
         }
-        if (mc.screen != null && !(mc.screen instanceof BoreScreen)) mc.setScreen(null);
+        if (mc.screen != null && !(mc.screen instanceof BoreScreen || mc.screen instanceof net.createmod.ponder.foundation.ui.PonderUI)) mc.setScreen(null);
         mc.options.hideGui = !DrillHud.hold;
         var server = mc.getSingleplayerServer();
         if (server == null) return;
@@ -320,6 +324,11 @@ public final class ClientSelfTest {
             l.addFreshEntity(f);
         }
         p.connection.teleport(w.getX() + 3.5, w.getY() - 1.1, w.getZ() - 5.2, 0, 0);
+    }
+
+    private static void ponder(String id, int scene) {
+        var mc = Minecraft.getInstance();
+        mc.execute(() -> mc.setScreen(net.createmod.ponder.foundation.ui.PonderUI.of(new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.get(dev.stentik.ctccore.CtcCore.id(id))))));
     }
 
     private static void boreScreen(ServerPlayer p) {
