@@ -515,6 +515,11 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
 
         // ---------- the screen ----------
 
+        /** For pictures. */
+        public void picture(ServerPlayer p) {
+            view(p, true);
+        }
+
         void view(ServerPlayer p, boolean open) {
             viewers.put(p.getUUID(), viewers.containsKey(p.getUUID()) && !open ? viewers.get(p.getUUID()) : level.getGameTime());
             TunnelPlan.Data d = data();
