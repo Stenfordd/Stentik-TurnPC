@@ -142,6 +142,18 @@ public final class Omen {
         LATER.add(new Object[] { l, l.getGameTime() + ticks, group, what });
     }
 
+    /** CI bot: what is painted right now. */
+    public record Seen(Object key, Mark mark, int age, double x, double z) {}
+
+    public static List<Seen> seen(ServerLevel l) {
+        List<Seen> out = new ArrayList<>();
+        for (Live x : LIVE) if (x.level == l) {
+            Entity f = x.mark.follow < 0 ? null : l.getEntity(x.mark.follow);
+            out.add(new Seen(x, x.mark, x.t, f == null ? x.mark.x : f.getX(), f == null ? x.mark.z : f.getZ()));
+        }
+        return out;
+    }
+
     public static void cancel(Object group) {
         LIVE.removeIf(x -> x.group == group);
         LATER.removeIf(x -> x[2] == group);

@@ -132,7 +132,7 @@ public final class SkyBoss {
         }
     }
 
-    private static final Fight[] FIGHTS = new Fight[Trial.values().length];
+    static final Fight[] FIGHTS = new Fight[Trial.values().length];
 
     private SkyBoss() {
     }
@@ -179,7 +179,7 @@ public final class SkyBoss {
     }
 
     /** The counter of the arena: a charged lens. */
-    private static void lens(ServerLevel l, Fight f, int i, ServerPlayer p) {
+    static void lens(ServerLevel l, Fight f, int i, ServerPlayer p) {
         long now = l.getGameTime();
         if (now < f.ready[i]) {
             p.displayClientMessage(Component.translatable("ctccore.sky.arena.recharging", (f.ready[i] - now + 19) / 20), true);

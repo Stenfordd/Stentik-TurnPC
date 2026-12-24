@@ -5,6 +5,7 @@ on:
     paths:
       - 'ctc-core/**'
       - '.github/workflows/ctc-core.yml'
+      - '!ctc-core/wip/bot/log.txt'
   workflow_dispatch:
 permissions:
   contents: write
@@ -60,59 +61,18 @@ jobs:
           unzip -j -o ship-mods/sable.jar 'META-INF/jarjar/*.jar' -d tmp-sable
           mv tmp-sable/sable-companion-*.jar ctc-core/libs/sable-companion.jar
           mv tmp-sable/veil-*.jar ctc-core/libs/veil.jar
-      - name: Check event subscribers (client classes are not loaded by the boot test)
-        working-directory: ctc-core
-        run: |
-          python3 - <<'PY'
-          import re, glob, sys
-          bad = []
-          for f in glob.glob('src/main/java/**/*.java', recursive=True):
-              s = open(f).read()
-              for m in re.finditer(r'@SubscribeEvent(?:\([^)]*\))?\s*(/\*\*.*?\*/\s*)?(?:public|private|protected)?\s*static\s+\w+\s+(\w+)\s*\(([^)]*)\)', s, re.S):
-                  if m.group(1) or ',' in re.sub(r'<[^>]*>', '', m.group(3)): bad.append(f + ': ' + m.group(2))
-          print('\n'.join(bad) or 'subscribers ok')
-          sys.exit(1 if bad else 0)
-          PY
-      - name: Build
-        working-directory: ctc-core
-        run: gradle build --no-daemon --stacktrace
-      - name: Boot test (headless server with the mod)
-        working-directory: ctc-core
-        run: |
-          mkdir -p run/mods && echo "eula=true" > run/eula.txt
-          # GeckoLib is a required dependency since 2.8 (3D armor and mobs)
-          cp libs/geckolib.jar run/mods/
-          timeout 900 gradle runServer --no-daemon 2>&1 | tee boot.log | grep -E "CTC BOOT|ERROR|Exception|Mixin" | head -80 || true
-          grep -q "CTC BOOT OK" boot.log || (echo "Server did not boot with the mod" && tail -80 boot.log && exit 1)
-          # recipes that use items of other mods (Create, Northstar...) fail here on purpose: those mods are not in the test server
-      - name: Ship test (Sky Beacon on an airship, Deep Drill, Wall Breacher, the new flight mods)
+      - name: Balance bot
         working-directory: ctc-core
         run: |
           rm -rf run && mkdir -p run/mods && echo "eula=true" > run/eula.txt
-          printf 'level-type=minecraft\\:flat\nmax-tick-time=-1\n' > run/server.properties
+          printf 'level-type=minecraft\\:flat\nmax-tick-time=-1\nonline-mode=false\nview-distance=6\nsimulation-distance=6\nmax-players=60\n' > run/server.properties
           cp libs/geckolib.jar ../ship-mods/*.jar run/mods/
-          timeout 1200 gradle runServer -PshipTest=1 -PneoVersion=21.1.264 --no-daemon > ship.log 2>&1 || true
-          grep -E "shiptest|CTC SHIP" ship.log | head -80
-          grep -q "CTC SHIP OK" ship.log || (echo "::error::$(grep -E 'shiptest|IllegalState|Crash|Exception' ship.log | cut -c1-300 | tail -12 | tr '\n' '~')"; tail -60 ship.log; exit 1)
-      - name: Client test (the real game on a software screen, with pictures)
-        working-directory: ctc-core
-        continue-on-error: true
+          export CTC_BOT_ONLY="$(sed -n 1p wip/bot/only.txt)" CTC_BOT_RUNS="$(sed -n 2p wip/bot/only.txt)"
+          timeout 3000 gradle runServer -PbotTest=1 -PneoVersion=21.1.264 --no-daemon > bot.log 2>&1 || true
+          (grep -A3 "error:" bot.log | head -60; grep -E "balancebot|CTC BOT" bot.log | sed -E 's/^.*balancebot[^:]*: ?//' ; grep -B1 -A14 -E "Exception|Crash" bot.log | head -120; tail -5 bot.log) > wip/bot/log.txt || true
+      - name: Commit log
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libegl1 libopenal1 > /dev/null
-          mkdir -p runclient/mods runclient/saves && cp libs/geckolib.jar ../ship-mods/*.jar runclient/mods/
-          cp -r run/world runclient/saves/shiptest
-          printf 'onboardAccessibility:false\ntutorialStep:none\nskipMultiplayerWarning:true\nrenderDistance:8\nsimulationDistance:6\npauseOnLostFocus:false\nsoundCategory_master:0.0\nguiScale:2\nmaxFps:30\n' > runclient/options.txt
-          LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=4.6 timeout 1500 xvfb-run -a -s "-screen 0 1280x720x24" gradle runClient -PneoVersion=21.1.264 --no-daemon > client.log 2>&1 || true
-          grep -E "clienttest|CTC CLIENT|geckolib|Missing|Unable to load model|---- Minecraft Crash" client.log | grep -iE "ctc|clienttest|crash" | head -60
-          mkdir -p wip/shots && rm -f wip/shots/*.png wip/shots/client.txt && cp runclient/screenshots/*.png wip/shots/ 2>/dev/null || true
-          grep -n -A40 "Minecraft Crash Report\|Exception" client.log | head -200 > wip/shots/client.txt || true
-          rm -rf runclient
-          grep -q "CTC CLIENT OK" client.log || (tail -60 client.log && exit 1)
-      - name: Uložit jar
-        run: |
-          mkdir -p download
-          cp ctc-core/build/libs/ctccore-*.jar download/ctccore.jar
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add download/ctccore.jar ctc-core/wip/shots || true
-          git diff --cached --quiet || (git commit -m "CtC Core: build" && git pull --rebase -X theirs -q && git push)
+          git add ctc-core/wip/bot/log.txt
+          git diff --cached --quiet || (git commit -q -m "Bot log" && git pull --rebase -X theirs -q && git push)

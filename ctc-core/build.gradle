@@ -22,7 +22,8 @@ neoForge {
         server {
             server()
             programArgument '--nogui'
-            environment 'CTC_CI_BOOT', '1'
+            if (!findProperty('botTest')) environment 'CTC_CI_BOOT', '1'
+            if (findProperty('botTest')) environment 'CTC_CI_BOT', '1'
             if (findProperty('shipTest')) environment 'CTC_CI_SHIP', '1'
         }
         // CI: the real game on the ship test's world, takes pictures

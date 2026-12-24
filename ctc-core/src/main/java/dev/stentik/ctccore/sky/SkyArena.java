@@ -158,7 +158,7 @@ public final class SkyArena {
         }
     }
 
-    private static void start(ServerLevel level, int a, boolean overclock) {
+    static void start(ServerLevel level, int a, boolean overclock) {
         BlockPos c = centre(a);
         Fight f = new Fight(a, c);
         f.overclock = overclock;
@@ -687,7 +687,7 @@ public final class SkyArena {
         end(level, f, true);
     }
 
-    private static void end(ServerLevel level, Fight f, boolean won) {
+    static void end(ServerLevel level, Fight f, boolean won) {
         if (f.bar != null) f.bar.removeAllPlayers();
         for (UUID id : f.minions) {
             Entity m = level.getEntity(id);
