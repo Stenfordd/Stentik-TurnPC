@@ -816,6 +816,14 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
         /** CI: every wave of a run once, a finished miniboss and the crate of a perfect run. */
         String selfTest() {
             ServerLevel l = sl();
+            // the test world is empty: a floor for the mobs, gone again afterwards
+            List<BlockPos> floor = new ArrayList<>();
+            for (int x = -26; x <= 26; x++) for (int z = -26; z <= 26; z++) {
+                BlockPos p = worldPosition.offset(x, -1, z);
+                if (Math.max(Math.abs(x), Math.abs(z)) < 5 || !l.getBlockState(p).isAir()) continue;
+                l.setBlock(p, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+                floor.add(p);
+            }
             state = RUNNING;
             modules.addAll(List.of(DrillModule.SHOCK, DrillModule.SPLITTER));
             java.util.Map<CtcGeoMob.Kind, Integer> seen = new java.util.EnumMap<>(CtcGeoMob.Kind.class);
@@ -844,6 +852,7 @@ public class SeismicDrill extends HorizontalKineticBlock implements IBE<SeismicD
             Omen.cancel(this);
             despawnMobs();
             modules.clear();
+            for (BlockPos p : floor) l.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
             state = IDLE;
             t = wave = 0;
             integrity = 100;
