@@ -177,6 +177,13 @@ public final class Omen {
         LATER.removeIf(x -> x[2] == group);
     }
 
+    /** Painted marks and everything still to come. */
+    public static int planned(Object group) {
+        int n = running(group);
+        for (Object[] x : LATER) if (x[2] == group) n++;
+        return n;
+    }
+
     public static int running(Object group) {
         int n = 0;
         for (Live x : LIVE) if (x.group == group) n++;

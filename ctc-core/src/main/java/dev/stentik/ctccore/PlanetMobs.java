@@ -621,7 +621,7 @@ public final class PlanetMobs {
                 tick(m, l, dummy);
             }
             if (k.champion() && m.mind.step != 12) return k + " made " + m.mind.step + " attacks";
-            if (Omen.running(m) == 0 && k != CtcGeoMob.Kind.DUST_BURROWER && k != CtcGeoMob.Kind.ACID_SPITTER) return k + " paints nothing";
+            if (Omen.planned(m) == 0) return k + " paints nothing";
             if (k.champion()) {
                 m.mind.away = 5;
                 if (hurt(m, l.damageSources().playerAttack(dummy), 10) != 0) return k + " can be hit while it is away";
