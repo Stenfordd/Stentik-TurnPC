@@ -92,6 +92,12 @@ public final class ClientSelfTest {
                 SHOTS.add(new Shot("high_" + i + "c", 60, p -> highBoss(p, n, 1)));
             }
         }
+        SHOTS.add(new Shot("pose_00", 200, p -> pose(p, null)));
+        for (var m : dev.stentik.ctccore.PlayerMoves.Move.values()) {
+            SHOTS.add(new Shot("pose_" + (m.ordinal() < 9 ? "0" : "") + (m.ordinal() + 1) + "_" + m.name().toLowerCase(), 4, p -> pose(p, m)));
+            SHOTS.add(new Shot("pose_" + (m.ordinal() < 9 ? "0" : "") + (m.ordinal() + 1) + "_" + m.name().toLowerCase() + "_z", 26, p -> { }));
+        }
+        for (int i = 0; i < 8; i++) SHOTS.add(new Shot("swing_" + i, 7, p -> Minecraft.getInstance().execute(() -> Minecraft.getInstance().player.swing(net.minecraft.world.InteractionHand.MAIN_HAND))));
         SHOTS.add(new Shot("bore_1", 420, ClientSelfTest::bore));
         SHOTS.add(new Shot("bore_2", 260, p -> aim(p, T, 9.5, 3.6, 60, 5.5, 4.0, 69)));
         SHOTS.add(new Shot("bore_3", 260, p -> aim(p, T, 6.5, 3.4, 58, 6.5, 4.0, 69)));
@@ -245,8 +251,29 @@ public final class ClientSelfTest {
         aim(p, o, 0.5, 2.3, 5.4, 0.4, 1.7, 0);
     }
 
+    /** The own player from the front, in the middle of a move. */
+    private static void pose(ServerPlayer p, dev.stentik.ctccore.PlayerMoves.Move m) {
+        if (m != null) {
+            dev.stentik.ctccore.PlayerMoves.play(p, m);
+            return;
+        }
+        ServerLevel l = p.serverLevel();
+        BlockPos o = M.offset(0, 0, 400);
+        ground(l, o, "moon");
+        p.setGameMode(GameType.CREATIVE);
+        p.getAbilities().flying = false;
+        p.onUpdateAbilities();
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_SWORD));
+        p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_CHESTPLATE));
+        p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_LEGGINGS));
+        p.teleportTo(l, o.getX() + 0.5, o.getY(), o.getZ() + 2.5, 20, 6);
+        Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
+    }
+
     /** The bore goes on behind the four pieces of the metro. */
     private static void bore(ServerPlayer p) {
+        p.setGameMode(GameType.SPECTATOR);
+        Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
         ServerLevel l = p.serverLevel();
         for (int x = -10; x <= 22; x++) for (int y = -3; y <= 9; y++) for (int z = 68; z <= 100; z++)
             l.setBlock(T.offset(x, y, z), ((x * 31 + y * 17 + z * 7) % 11 == 0 ? Blocks.TUFF : Blocks.DEEPSLATE).defaultBlockState(), 18);
