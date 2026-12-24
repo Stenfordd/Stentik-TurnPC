@@ -33,6 +33,9 @@ def gate(v, C, z, h, w):
         for y in range(0, h):
             if v.get(C + x, y, z) is None and not inner(x, y): v.set(C + x, y, z, DB if (x + y) % 5 else W1)
     tube(v, C, z, 0)
+    for x in range(-4, 5):   # no half blocks in a wall that is seen from the hall
+        for y in (5, 6, 7):
+            if (v.get(C + x, y, z) or '').startswith(DBS + '_slab') or y == 7 and v.get(C + x, y, z) is None: v.set(C + x, y, z, DB)
 def arch(half, low, high): return lambda x: high - int(round((abs(x) / half) ** 2.4 * (high - low)))
 def bench(v, x, z, f):
     for i in range(3): v.set(x, 3, z + i, st(DOS, f))
@@ -120,7 +123,7 @@ def crossing():
                 for y in range(1, 8):
                     if inner(x, y): v.set(C + x, y, z, None)
             for x, y, b in SL[z % 17]:
-                if abs(x) <= 4 and not (y == 1 and abs(x) == 2 and 2 < z < N - 3): v.set(C + x, y, z, b)
+                if abs(x) <= 4 and not (y == 1 and abs(x) == 2 and 2 < z < N - 3): v.set(C + x, y, z, DB if y == 5 and b.startswith(DBS + '_slab') else b)
         v.turn(1)
     for k in range(N): v.set(C + 0, 1, k, TZ); v.set(k, 1, C, TX); v.set(C, 0, k, DB); v.set(k, 0, C, DB)
     v.set(C, 1, C, TC)
