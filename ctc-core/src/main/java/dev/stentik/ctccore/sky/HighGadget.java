@@ -103,6 +103,12 @@ public class HighGadget extends Item {
         return first != null && (first.activate(p) || true);
     }
 
+    private static ItemStack worn(ServerPlayer p, int slot) {
+        var all = dev.stentik.ctccore.CreativeWorld.curios(p);
+        var h = all == null ? null : all.get("gadget/getStacks");
+        return h == null || slot < 0 || slot >= h.getSlots() ? ItemStack.EMPTY : h.getStackInSlot(slot);
+    }
+
     private static List<LivingEntity> foes(ServerLevel l, Vec3 at, double r) {
         return l.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(r), e -> e instanceof Enemy && e.isAlive() && e.position().distanceTo(at) <= r);
     }
