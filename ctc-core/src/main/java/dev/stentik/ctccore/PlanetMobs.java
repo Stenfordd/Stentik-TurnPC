@@ -156,7 +156,7 @@ public final class PlanetMobs {
         }
         if (d.busy > 0) {
             d.busy--;
-            m.getNavigation().stop();
+            m.go(null, 0);
             if (d.away <= 0 && m.kind.champion()) m.setDeltaMovement(0, Math.min(0, m.getDeltaMovement().y), 0);
         }
         long now = l.getGameTime();
@@ -178,6 +178,10 @@ public final class PlanetMobs {
         if (d.flare > 0) flare(m, l);
         if (d.brew > 0) brew(m, l);
         if (d.away <= 0 && m.position().subtract(d.home).horizontalDistance() > 19) m.teleportTo(d.home.x, d.home.y, d.home.z);   // carried off or lured away
+        if (m.kind == CtcGeoMob.Kind.HELIOS_ENGINE && m.tickCount % 10 == 0) {   // drifts after you, but stays near the middle
+            Vec3 to = !near || d.busy > 0 ? null : t.position().subtract(d.home).multiply(1, 0, 1);
+            m.go(to == null ? null : d.home.add(to.length() > 5 ? to.normalize().scale(5) : to), 0.8);
+        }
         if (!near || d.busy > 0 || d.wait > 0 || m.distanceTo(t) > 34) return;
         if (!d.rage && m.getHealth() < m.getMaxHealth() * 0.5f) {
             d.rage = true;
