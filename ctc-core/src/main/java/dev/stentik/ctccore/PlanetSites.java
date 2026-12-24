@@ -203,6 +203,9 @@ public final class PlanetSites extends SavedData {
         return WINDS[(int) Math.round(Math.toDegrees(Math.atan2(-dx, dz)) / 45) + 8 & 7];
     }
 
+    /** What Create itself puts into the ground of the planets. */
+    private static final Set<String> NATURAL = Set.of("asurine", "crimsite", "limestone", "ochrum", "scorchia", "scoria", "veridium");
+
     /** A site, built or still to come, less than {@code d} blocks from here. */
     static boolean close(ServerLevel l, double x, double z, double d) {
         return planet(l) != null && dist(get(l).nearest(x, z), x, z) < d;
@@ -215,14 +218,16 @@ public final class PlanetSites extends SavedData {
     static String taken(ServerLevel l, Site s, int tries) {
         for (Rifts.Rift r : Rifts.get(l).list) if (Math.hypot(r.x - s.x, r.z - s.z) < 90) return "an anomaly";
         for (ServerPlayer p : l.players()) if (dist(s, p.getX(), p.getZ()) < HALF + 20) return "somebody stands here";
-        int out = HALF + 12;
+        int out = HALF + 12, lava = 0;
         for (int cx = s.x - out >> 4; cx <= s.x + out >> 4; cx++) for (int cz = s.z - out >> 4; cz <= s.z + out >> 4; cz++) {
             var c = l.getChunk(cx, cz);
             if (c.getInhabitedTime() > 24_000) return "somebody lives here";
             for (BlockPos b : c.getBlockEntitiesPos()) if (dist(s, b.getX() + 0.5, b.getZ() + 0.5) < out && !BuiltInRegistries.BLOCK.getKey(l.getBlockState(b).getBlock()).getPath().endsWith("_plume")) return l.getBlockState(b) + " at " + b.toShortString();
             if (tries < 8) for (int i = 0; i < 256; i += 3) {
                 BlockState top = l.getBlockState(new BlockPos(c.getPos().getBlockX(i & 15), c.getHeight(Heightmap.Types.WORLD_SURFACE, i & 15, i >> 4), c.getPos().getBlockZ(i >> 4)));
+                if (!top.getFluidState().isEmpty() && ++lava > 40) return "a lake";
                 String mod = BuiltInRegistries.BLOCK.getKey(top.getBlock()).getNamespace();
+                if (mod.equals("create") && NATURAL.contains(BuiltInRegistries.BLOCK.getKey(top.getBlock()).getPath())) continue;
                 if (!mod.equals("minecraft") && !mod.equals("northstar") && !mod.equals(CtcCore.MODID)) return "built of " + top;
             }
         }
@@ -670,7 +675,7 @@ public final class PlanetSites extends SavedData {
                 if (Math.abs(l.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1 - s.y) > 9) wall++;
             }
             log.append(String.format(" | %d %d y %d, ground %d to %d, wet %d, %s, taken: %s, %d ms, holes %d, under a roof %d, steep %d", s.x, s.z, s.y, lo, hi, wet, ground, no, ms, holes, roof, wall));
-            if (holes > 0 || roof > 40) return planet + ": holes or a roof" + log;
+            if (holes > 0 || roof > 60) return planet + ": holes or a roof" + log;
         }
         // a chest where the next one would stand: it has to go somewhere else
         Site s = data.at(3, 3);
