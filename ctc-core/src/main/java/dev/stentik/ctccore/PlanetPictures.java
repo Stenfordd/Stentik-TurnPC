@@ -27,6 +27,23 @@ public final class PlanetPictures {
         return c;
     }
 
+    /** The site where it really stands, on Northstar's ground. */
+    public static BlockPos real(ServerPlayer p, int n, double x, double y, double z, double tx, double ty, double tz) {
+        ServerLevel l = p.server.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("northstar", PLANETS[n])));
+        PlanetSites.Site s = PlanetSites.get(l).at(0, 0);
+        if (!s.built && REAL[n] == null) {
+            for (int cx = s.x - 48 >> 4; cx <= s.x + 48 >> 4; cx++) for (int cz = s.z - 48 >> 4; cz <= s.z + 48 >> 4; cz++) l.getChunk(cx, cz);
+            PlanetSites.build(l, s, PLANETS[n]);
+            REAL[n] = s.centre();
+        }
+        BlockPos o = REAL[n];
+        double dx = tx - x, dy = ty - y, dz = tz - z;
+        p.teleportTo(l, o.getX() + x, o.getY() + y - p.getEyeHeight(), o.getZ() + z, (float) Math.toDegrees(Math.atan2(dz, dx)) - 90, (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
+        return o;
+    }
+
+    private static final BlockPos[] REAL = new BlockPos[4];
+
     private static CtcGeoMob put(ServerLevel l, CtcGeoMob.Kind k, double x, double y, double z, float yaw) {
         CtcGeoMob m = GeoMobs.create(k, l);
         m.moveTo(x, y, z, yaw, 0);

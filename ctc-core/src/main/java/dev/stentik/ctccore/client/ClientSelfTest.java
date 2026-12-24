@@ -159,6 +159,16 @@ public final class ClientSelfTest {
                 }));
             }
         }
+        for (int i = 0; i < 4; i++) {
+            int n = i;
+            SHOTS.add(new Shot("real_" + i + "a", 700, p -> {
+                p.setGameMode(GameType.SPECTATOR);
+                p.serverLevel().setDayTime(6000);
+                p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 100000, 0, false, false));
+                dev.stentik.ctccore.PlanetPictures.real(p, n, 38, 26, 50, 0, 4, 0);
+            }));
+            SHOTS.add(new Shot("real_" + i + "b", 200, p -> dev.stentik.ctccore.PlanetPictures.real(p, n, -46, 7, 24, 0, 5, 0)));
+        }
         BlockPos Q = new BlockPos(400, -60, 0);
         SHOTS.add(new Shot("met_1", 300, p -> { p.setGameMode(GameType.SPECTATOR); p.serverLevel().setDayTime(6000); dev.stentik.ctccore.PlanetPictures.piece(p, "metro_station", Q); aim(p, Q, 16.2, 5.2, 2.6, 8, 4.0, 26); }));
         SHOTS.add(new Shot("met_2", 60, p -> aim(p, Q, 12.5, 4.0, 1.4, 12.5, 4.4, 30)));
