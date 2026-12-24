@@ -67,7 +67,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore.BE> {
     public static final double STRESS = 32;
     public static final int REACH = 128, VOIDS = 18;
-    static final int[] LENGTHS = { 32, 64, 128, 256, 512, 1024, 2048 };
+    public static final int MAX_TUNNEL = 2048;
 
     public TunnelBore(Properties p) {
         super(p);
@@ -194,7 +194,7 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
             return show != 0 ? show : getSpeed();
         }
 
-        /** Schematic Mode: the piece is built once (limit = how much of it). Tunnel Mode: again and again until the limit. */
+        /** Schematic Mode: the piece is built once, the whole of it. Tunnel Mode: again and again until the limit, any number of blocks. */
         boolean once;
         /** Without a plan: how far the start is moved to the right and up. */
         int side, up;
@@ -234,8 +234,9 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
             done = dug = 0;
             part = 0;
             paid = false;
+            boolean was = once;
             once = false;
-            if (limit < LENGTHS[0]) limit = 256;
+            if (was) limit = 256;
             say(s.isEmpty() ? "No plan: it builds the CtC metro. Add storage and rotation, then press Start." : "Ready. Add storage and rotation, then press Start.", false);
             setChanged();
         }
@@ -261,7 +262,7 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
             if (!d.dim().equals(level.dimension().location().toString())) return "This plan starts in another dimension.";
             if (done == 0 && d.at().distSqr(worldPosition) > REACH * REACH) return "Too far away: the bore has to stand within " + REACH + " blocks of the start.";
             if (TunnelPlan.Store.get((ServerLevel) level).plan(d.plan()) == null) return "This plan is lost, please copy the tunnel again.";
-            if (once && done >= limit) return limit < d.len() ? "This part is finished. Set a longer one to go on." : "The schematic is finished.";
+            if (once && done >= limit) return "The schematic is finished.";
             if (done >= limit) return "It has reached its length. Set a longer one to go on.";
             running = true;
             retry = 0;
@@ -537,11 +538,11 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
                 keep.add(k ? 1 : 0);
             });
             PacketDistributor.sendToPlayer(p, new View(worldPosition, open, running, bad, done, limit, ticks(speed()), status,
-                    d == null || d.plan() == 0 ? "No plan" : (d.plan() == TunnelPlan.METRO ? "CtC Metro, " : "") + d.w() + " x " + d.h() + " x " + d.len() + ", going " + d.facing().getName(), need, have, list, keep,
+                    d == null || d.plan() == 0 ? "No plan" : (d.plan() == TunnelPlan.METRO ? "Metro, " : "") + d.w() + " x " + d.h() + " x " + d.len() + ", " + d.facing().getName(), need, have, list, keep,
                     once, d == null ? 0 : d.plan(), d == null ? worldPosition : d.at(), d == null ? 0 : d.dir(), d == null ? 0 : d.len()));
         }
 
-        void act(ServerPlayer p, int action, ItemStack s) {
+        void act(ServerPlayer p, int action, ItemStack s, int value) {
             if (p.distanceToSqr(Vec3.atCenterOf(worldPosition)) > 64 || !p.mayBuild()) return;
             viewers.put(p.getUUID(), level.getGameTime());
             switch (action) {
@@ -555,16 +556,8 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
                 case Act.MODE -> mode();
                 case Act.LEFT, Act.RIGHT -> nudge(action == Act.LEFT ? -1 : 1, 0);
                 case Act.UP, Act.DOWN -> nudge(0, action == Act.UP ? 1 : -1);
-                case Act.LONGER, Act.SHORTER, Act.LONGER_8, Act.SHORTER_8 -> {
-                    TunnelPlan.Data d = data();
-                    if (once && d != null) {   // only a part of it: block by block
-                        int by = action == Act.LONGER ? 1 : action == Act.SHORTER ? -1 : action == Act.LONGER_8 ? 8 : -8;
-                        limit = Math.max(1, Math.min(d.len(), limit + by));
-                        break;
-                    }
-                    int i = 0;
-                    while (i < LENGTHS.length - 1 && LENGTHS[i] < limit) i++;
-                    limit = LENGTHS[Math.floorMod(i + (action == Act.LONGER || action == Act.LONGER_8 ? 1 : -1), LENGTHS.length)];
+                case Act.LENGTH -> {   // Tunnel Mode only, a schematic is always built whole
+                    if (!once) limit = Math.max(1, Math.min(MAX_TUNNEL, value));
                 }
                 case Act.VOID -> {   // not in the list -> void all -> keep one stack -> not in the list
                     if (s.isEmpty()) return;
@@ -674,11 +667,11 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
         }
     }
 
-    public record Act(BlockPos pos, int action, ItemStack item) implements CustomPacketPayload {
-        public static final int STAY = 0, START = 1, LONGER = 2, SHORTER = 3, VOID = 4, UNVOID = 5, MODE = 6, LONGER_8 = 7, SHORTER_8 = 8, LEFT = 9, RIGHT = 10, UP = 11, DOWN = 12;
+    public record Act(BlockPos pos, int action, ItemStack item, int value) implements CustomPacketPayload {
+        public static final int STAY = 0, START = 1, VOID = 4, UNVOID = 5, MODE = 6, LENGTH = 7, LEFT = 9, RIGHT = 10, UP = 11, DOWN = 12;
         public static final Type<Act> TYPE = new Type<>(CtcCore.id("bore_act"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Act> CODEC = StreamCodec.composite(BlockPos.STREAM_CODEC, Act::pos, net.minecraft.network.codec.ByteBufCodecs.VAR_INT,
-                Act::action, ItemStack.OPTIONAL_STREAM_CODEC, Act::item, Act::new);
+                Act::action, ItemStack.OPTIONAL_STREAM_CODEC, Act::item, net.minecraft.network.codec.ByteBufCodecs.VAR_INT, Act::value, Act::new);
 
         @Override
         public Type<? extends CustomPacketPayload> type() {
@@ -735,7 +728,7 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
 
     private static void handle(Act a, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
-            if (ctx.player() instanceof ServerPlayer p && p.level().isLoaded(a.pos) && p.level().getBlockEntity(a.pos) instanceof BE be) be.act(p, a.action, a.item);
+            if (ctx.player() instanceof ServerPlayer p && p.level().isLoaded(a.pos) && p.level().getBlockEntity(a.pos) instanceof BE be) be.act(p, a.action, a.item, a.value);
         });
     }
 
