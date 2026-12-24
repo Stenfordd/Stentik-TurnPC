@@ -106,6 +106,7 @@ public final class Rifts extends SavedData {
         if (level.dimension() == Level.OVERWORLD) return "wilds";
         if (level.dimension() == Level.END) return "end";
         String d = level.dimension().location().getPath();
+        if (d.contains("orbit")) return null;   // 3.4: mars_orbit and the others are empty space, not the planet
         for (String p : new String[] { "moon", "mars", "venus", "mercury" }) if (d.contains(p)) return p;
         return null;
     }
@@ -169,6 +170,7 @@ public final class Rifts extends SavedData {
             double a = rnd.nextDouble() * Math.PI * 2, d = filter == null ? 350 + rnd.nextDouble() * 450 : 1000 + rnd.nextDouble() * 1000;
             int x = (int) (from.getX() + Math.cos(a) * d), z = (int) (from.getZ() + Math.sin(a) * d);
             if (!allowed(place, x, z)) continue;
+            if (PlanetSites.close(level, x, z, 90)) continue;   // never into a sealed site
             Rift r = new Rift();
             r.x = x;
             r.z = z;

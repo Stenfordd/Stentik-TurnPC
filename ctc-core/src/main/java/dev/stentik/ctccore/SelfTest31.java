@@ -76,6 +76,12 @@ public final class SelfTest31 {
         check(planets == null, "planet mobs: " + planets);
         String sites = PlanetSites.selfTest(l);
         check(sites == null, "planet sites: " + sites);
+        for (ServerLevel w : l.getServer().getAllLevels()) {
+            check(!w.dimension().location().getPath().contains("orbit") || Rifts.place(w) == null, "an orbit counts as a planet: " + w.dimension().location());
+            if (PlanetSites.planet(w) == null) continue;
+            String real = PlanetSites.realTest(w);
+            check(real == null, "site on real ground: " + real);
+        }
         String relics = PlanetRelics.selfTest();
         check(relics == null, relics);
         check(l.getServer().getRecipeManager().byKey(CtcCore.id("orrery_of_worlds")).isPresent(), "no recipe for the Orrery of Worlds");
