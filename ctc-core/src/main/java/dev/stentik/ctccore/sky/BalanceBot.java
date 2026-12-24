@@ -435,7 +435,7 @@ public final class BalanceBot {
         });
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (LivingDamageEvent.Post e) -> {
             Bot b = of(e.getEntity());
-            if (b != null && b.job != null) {
+            if (b != null && b.job != null && b.t > 0) {
                 b.taken += e.getNewDamage();
                 b.low = Math.min(b.low, b.p.getHealth());
                 boolean omen = StackWalker.getInstance().walk(s -> s.anyMatch(f -> f.getClassName().endsWith(".Omen")));
@@ -443,7 +443,7 @@ public final class BalanceBot {
                 note(b, who, e.getNewDamage());
             }
             Bot a = of(e.getSource().getEntity());
-            if (a != null && a.job != null && e.getEntity() == a.job.boss()) a.dealt += e.getNewDamage();
+            if (a != null && a.job != null && a.t > 0 && e.getEntity() == a.job.boss()) a.dealt += e.getNewDamage();
         });
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> {
             try {

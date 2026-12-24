@@ -69,7 +69,7 @@ public final class BotAccess {
 
     public static CtcGeoMob siteBoss(Object f) {
         PlanetSites.Fight x = (PlanetSites.Fight) f;
-        return x.boss != null && x.level.getEntity(x.boss) instanceof CtcGeoMob m && m.isAlive() ? m : null;
+        return x != null && x.boss != null && x.level.getEntity(x.boss) instanceof CtcGeoMob m && m.isAlive() ? m : null;
     }
 
     public static boolean siteOver(Object f) {
