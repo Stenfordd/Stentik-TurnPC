@@ -97,7 +97,7 @@ public final class ClientSelfTest {
             SHOTS.add(new Shot("pose_" + (m.ordinal() < 9 ? "0" : "") + (m.ordinal() + 1) + "_" + m.name().toLowerCase(), 4, p -> pose(p, m)));
             SHOTS.add(new Shot("pose_" + (m.ordinal() < 9 ? "0" : "") + (m.ordinal() + 1) + "_" + m.name().toLowerCase() + "_z", 26, p -> { }));
         }
-        for (int i = 0; i < 8; i++) SHOTS.add(new Shot("swing_" + i, 7, p -> Minecraft.getInstance().execute(() -> Minecraft.getInstance().player.swing(net.minecraft.world.InteractionHand.MAIN_HAND))));
+        for (int i = 0; i < 8; i++) SHOTS.add(new Shot("swing_" + i, 5, p -> Minecraft.getInstance().execute(() -> Minecraft.getInstance().player.swing(net.minecraft.world.InteractionHand.MAIN_HAND))));
         SHOTS.add(new Shot("bore_1", 420, ClientSelfTest::bore));
         SHOTS.add(new Shot("bore_2", 260, p -> aim(p, T, 9.5, 3.6, 60, 5.5, 4.0, 69)));
         SHOTS.add(new Shot("bore_3", 260, p -> aim(p, T, 6.5, 3.4, 58, 6.5, 4.0, 69)));
@@ -263,6 +263,7 @@ public final class ClientSelfTest {
             return;
         }
         ServerLevel l = p.serverLevel();
+        LOG.info("clienttest punchy moves {} packs {}", net.neoforged.fml.ModList.get().isLoaded("punchy_moves"), Minecraft.getInstance().getResourcePackRepository().getSelectedIds());
         BlockPos o = M.offset(0, 0, 400);
         ground(l, o, "moon");
         p.setGameMode(GameType.CREATIVE);
