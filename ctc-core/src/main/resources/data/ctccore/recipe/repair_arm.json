@@ -1,0 +1,34 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "pattern": [
+    "  H",
+    "BPB",
+    " C ",
+    " C ",
+    "BMB"
+  ],
+  "key": {
+    "H": {
+      "item": "create:brass_hand"
+    },
+    "B": {
+      "tag": "c:plates/brass"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    },
+    "C": {
+      "item": "ctccore:seismic_core"
+    },
+    "M": {
+      "item": "create:brass_casing"
+    }
+  },
+  "result": {
+    "id": "ctccore:repair_arm",
+    "count": 1
+  },
+  "show_notification": true
+}

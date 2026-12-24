@@ -93,8 +93,8 @@ public class Scanner extends Item {
         new Found(filter, sl.dimension().location().toString(), r.x, r.z, r.ore, r.runs).to(stack);
         double d = Math.hypot(r.x - sp.getX(), r.z - sp.getZ());
         String runs = r.runs + (r.runs == 1 ? " run" : " runs") + " left";
-        say(sp, d < 12 ? "You are at the anomaly: " + r.ore.label + " (" + runs + ")."
-                : r.ore.label + " deposit: " + Rifts.direction(sp.blockPosition(), r.x, r.z) + " (" + runs + ")", ChatFormatting.GOLD);
+        say(sp, d < 12 ? "You are at the anomaly: " + r.kind.label + ", " + r.ore.label + " (" + runs + "). " + r.kind.hint
+                : (r.kind == RiftKind.RIFT ? "" : r.kind.label + ", ") + r.ore.label + " deposit: " + Rifts.direction(sp.blockPosition(), r.x, r.z) + " (" + runs + ")", ChatFormatting.GOLD);
         level.playSound(null, sp.blockPosition(), SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 0.6f, d < 100 ? 1.8f : d < 300 ? 1.3f : 0.8f);
         if (d >= 12) {
             Vec3 dir = new Vec3(r.x - sp.getX(), 0, r.z - sp.getZ()).normalize(), from = sp.position().add(0, 1.1, 0).add(dir.scale(1.5));

@@ -16,14 +16,16 @@ public final class GeoMobRenderer {
     public static String show;
 
     private static String place(CtcGeoMob mob, boolean drill) {
-        return !drill || mob.level() == null ? null : show != null ? show : Rifts.place(mob.level());
+        if (!drill || mob.level() == null) return null;
+        String at = show != null ? show : Rifts.place(mob.level());
+        return at == null && mob.kind.deep() ? "wilds" : at;   // the new kinds only have models of a place
     }
 
     private GeoMobRenderer() {
     }
 
     public static GeoEntityRenderer<CtcGeoMob> mob(EntityRendererProvider.Context ctx, CtcGeoMob.Kind kind) {
-        boolean drill = kind == CtcGeoMob.Kind.DRILL_BREAKER || kind == CtcGeoMob.Kind.RIFT_DISRUPTOR || kind == CtcGeoMob.Kind.SIEGE_WARDEN;
+        boolean drill = kind.drill();
         GeoEntityRenderer<CtcGeoMob> r = new GeoEntityRenderer<>(ctx, new DefaultedEntityGeoModel<CtcGeoMob>(CtcCore.id(kind.id), true) {
             // Phase 3: the drill's mobs wear the colours of the place they are summoned in; 3.2: and have a model of their own there
             @Override

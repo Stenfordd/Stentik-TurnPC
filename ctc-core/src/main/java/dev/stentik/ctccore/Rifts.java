@@ -38,6 +38,8 @@ public final class Rifts extends SavedData {
         public boolean built, northSouth;
         /** 3.1: the ore under it (colour of the beam, what the Deep Drill digs). */
         public Deposit ore = Deposit.IRON;
+        /** 3.3: what the place looks like and does. */
+        public RiftKind kind = RiftKind.RIFT;
         /** 3.1: a fuelled Deep Drill stands here, keep its chunk loaded while someone is online. */
         public boolean pumping;
 
@@ -69,6 +71,7 @@ public final class Rifts extends SavedData {
             rift.northSouth = c.getBoolean("ns");
             rift.ore = Deposit.byName(c.getString("ore"));   // null in worlds from before 3.1: picked in tick()
             rift.pumping = c.getBoolean("pumping");
+            rift.kind = RiftKind.byName(c.getString("kind"));
             r.list.add(rift);
         }
         r.firstDone = tag.getBoolean("firstDone");
@@ -88,6 +91,7 @@ public final class Rifts extends SavedData {
             c.putBoolean("ns", rift.northSouth);
             if (rift.ore != null) c.putString("ore", rift.ore.name());
             c.putBoolean("pumping", rift.pumping);
+            c.putString("kind", rift.kind.name());
             l.add(c);
         }
         tag.put("rifts", l);
@@ -171,6 +175,7 @@ public final class Rifts extends SavedData {
             r.runs = RUNS;
             r.ore = filter != null ? filter : Deposit.random(place, rnd);
             r.northSouth = rnd.nextBoolean();
+            r.kind = RiftKind.values()[rnd.nextInt(RiftKind.values().length)];
             data.list.add(r);
             data.setDirty();
             return r;
@@ -346,7 +351,7 @@ public final class Rifts extends SavedData {
                 if (!wall) for (int yy = top + 1; yy <= y; yy++) level.setBlock(c.atY(yy), air, flags);
             }
             // the ridges thrown up on both sides, with crystals on top
-            if (Math.abs(u) <= 13)
+            if (Math.abs(u) <= 13 && r.kind != RiftKind.GEODE)
                 for (int side : new int[] { -1, 1 })
                     for (int k = 2; k <= 3; k++) {
                         BlockPos c = at.apply(u, side * (w + k));
@@ -364,6 +369,7 @@ public final class Rifts extends SavedData {
                 for (int yy = y + 1; yy <= y + 4; yy++) level.setBlock(c.atY(yy), air, flags);
             }
         r.y = y;
+        r.kind.decorate(level, r, ridgeA, ridgeB, glassA, glassB, crystal, rnd);
         walkway(level, r);
         level.setBlock(r.core(), Seismic.CORE.get().defaultBlockState().setValue(AnomalyCore.ACTIVE, r.runs > 0), Block.UPDATE_ALL);
         r.built = true;
@@ -387,5 +393,29 @@ public final class Rifts extends SavedData {
         double ang = Math.toDegrees(Math.atan2(dz, dx));
         int i = (int) Math.round(((ang % 360) + 360) % 360 / 45.0) % 8;
         return dist + " blocks " + names[i];
+    }
+
+    /** CI: one anomaly of every kind is built, the bridge to the drill stays free, and it survives saving. */
+    static String selfTest(ServerLevel l, BlockPos near) {
+        Rifts data = get(l);
+        for (RiftKind k : RiftKind.values()) {
+            Rift r = new Rift();
+            r.x = near.getX() + 400 + k.ordinal() * 64;
+            r.z = near.getZ() + 400;
+            r.runs = RUNS;
+            r.kind = k;
+            for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) l.getChunk((r.x >> 4) + x, (r.z >> 4) + z);
+            data.list.add(r);
+            build(l, data, r);
+            if (!r.built) return k + " was not built";
+            if (!l.getBlockState(r.core()).is(Seismic.CORE.get())) return k + " has no core";
+            for (int v = 2; v <= 9; v++) for (int yy = 1; yy <= 2; yy++) for (int side = -1; side <= 1; side += 2) {
+                BlockPos p = r.northSouth ? r.core().offset(side * v, yy, 0) : r.core().offset(0, yy, side * v);
+                if (!l.getBlockState(p).getCollisionShape(l, p).isEmpty()) return k + ": " + l.getBlockState(p) + " on the bridge at " + v;
+            }
+            if (load(data.save(new CompoundTag(), l.registryAccess()), l.registryAccess()).list.get(data.list.size() - 1).kind != k) return k + " is not saved";
+            data.list.remove(r);
+        }
+        return null;
     }
 }

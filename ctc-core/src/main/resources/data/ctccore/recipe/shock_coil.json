@@ -1,0 +1,34 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "pattern": [
+    " E ",
+    "WCW",
+    "WPW",
+    "WCW",
+    "BBB"
+  ],
+  "key": {
+    "E": {
+      "item": "create:electron_tube"
+    },
+    "W": {
+      "item": "minecraft:copper_block"
+    },
+    "C": {
+      "item": "ctccore:seismic_core"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    },
+    "B": {
+      "tag": "c:plates/brass"
+    }
+  },
+  "result": {
+    "id": "ctccore:shock_coil",
+    "count": 1
+  },
+  "show_notification": true
+}

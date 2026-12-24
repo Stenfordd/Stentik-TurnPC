@@ -32,7 +32,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 public final class Seismic {
     /** The drill and the gate winch are Create machines: without Create (the CI boot test) they are not registered. */
     static final boolean CREATE = net.neoforged.fml.ModList.get().isLoaded("create");
-    public static final String RIFT_MOB = "ctc_rift", BREAKER = "ctc_rift_breaker", CHAMPION = "ctc_rift_champion";
+    public static final String RIFT_MOB = "ctc_rift", BREAKER = "ctc_rift_breaker", CHAMPION = "ctc_rift_champion", MINI = "ctc_rift_mini";
 
     public static final DeferredBlock<AnomalyCore> CORE = CtcCore.BLOCKS.register("anomaly_core",
             () -> new AnomalyCore(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(-1.0f, 3600000.0f)
@@ -114,6 +114,7 @@ public final class Seismic {
     }
 
     static void init() {
+        DrillModule.init();
     }
 
     private static <T extends Item> DeferredItem<T> listed(DeferredItem<T> item) {
@@ -141,8 +142,9 @@ public final class Seismic {
     /** Rift Champions shrug off most damage that does not come from a player (turrets wear down the swarm, not them). */
     @SubscribeEvent
     public static void championDamage(LivingIncomingDamageEvent event) {
-        if (!event.getEntity().getTags().contains(CHAMPION)) return;
-        if (!(event.getSource().getEntity() instanceof Player)) event.setAmount(event.getAmount() * 0.25f);
+        boolean mini = event.getEntity().getTags().contains(MINI);
+        if (!mini && !event.getEntity().getTags().contains(CHAMPION)) return;
+        if (!(event.getSource().getEntity() instanceof Player)) event.setAmount(event.getAmount() * (mini ? 0.5f : 0.25f));
     }
 
     // ---------- items ----------

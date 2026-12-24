@@ -1,0 +1,28 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "SCS",
+    "SBS",
+    "SCS",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "item": "createnuclear:steel_ingot"
+    },
+    "C": {
+      "item": "ctccore:seismic_core"
+    },
+    "B": {
+      "item": "create:brass_casing"
+    }
+  },
+  "result": {
+    "id": "ctccore:drill_plating",
+    "count": 1
+  },
+  "show_notification": true
+}
