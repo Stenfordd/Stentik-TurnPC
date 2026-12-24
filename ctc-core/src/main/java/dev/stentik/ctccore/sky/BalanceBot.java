@@ -544,7 +544,12 @@ public final class BalanceBot {
             b.t++;
             if (b.dead) finish(b, "DEAD");
             else if (b.job.over()) finish(b, "WIN");
-            else if (b.t > LIMIT) finish(b, "TIMEOUT");
+            else if (b.t > LIMIT) {
+                StringBuilder sb = new StringBuilder("bot at " + b.p.position().subtract(b.job.mid()) + " eat " + b.eat + " apples " + b.apples + " spec " + b.p.isSpectator());
+                for (Mob m : b.job.level().getEntitiesOfClass(Mob.class, b.p.getBoundingBox().inflate(60))) sb.append("; ").append(m.getType()).append(m.position().subtract(b.job.mid())).append(" hp ").append(m.getHealth()).append(" noai ").append(m.isNoAi()).append(" target ").append(m.getTarget() != null).append(" sees ").append(m.hasLineOfSight(b.p));
+                LOG.info("STUCK {} {} {}", b.job.name(), sb, BotAccess.site(b.job.name()));
+                finish(b, "TIMEOUT");
+            }
             else {
                 think(b);
                 b.p.doTick();

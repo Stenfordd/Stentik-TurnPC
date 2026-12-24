@@ -93,5 +93,11 @@ public final class BotAccess {
         return e instanceof CtcGeoMob m && m.mind.flare > 0 && m.mind.flare < 88 ? m : null;
     }
 
+    public static String site(String name) {
+        StringBuilder sb = new StringBuilder();
+        for (PlanetSites.Fight f : PlanetSites.FIGHTS) if (name.contains(f.planet)) sb.append("phase ").append(f.phase).append(" landing ").append(f.landing).append(" boss ").append(f.boss).append(" mobs ").append(f.mobs.size()).append(" since ").append(f.level.getGameTime() - f.since);
+        return sb.toString();
+    }
+
     private BotAccess() {}
 }
