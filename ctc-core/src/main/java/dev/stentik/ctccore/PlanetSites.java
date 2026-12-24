@@ -321,7 +321,7 @@ public final class PlanetSites extends SavedData {
         final int color;
         int phase;            // 0 first wave, 1 second wave, 2 the champion
         int max = 1;
-        long seen, landing;
+        long seen, landing, since;   // since = when this wave came
         final List<UUID> mobs = new ArrayList<>();
         UUID boss;
         ServerBossEvent bar;
@@ -379,6 +379,7 @@ public final class PlanetSites extends SavedData {
             add(f, guard(f.level, big ? CtcGeoMob.Kind.RIFT_BULWARK : PlanetMobs.small(f.planet), f.site.mid().add(Math.cos(a) * 11, 0, Math.sin(a) * 11), hp * (big ? 1.4 : 1.5), dmg));
         }
         f.max = Math.max(1, f.mobs.size());
+        f.since = f.level.getGameTime();
         f.bar.setName(Component.translatable("ctccore.site.wave", f.phase + 1));
         if (f.phase > 0) for (ServerPlayer p : players(f)) Momentum.burst(p, null, "SECOND WAVE", f.color & 0xFFFFFF, 1);
     }
@@ -461,7 +462,11 @@ public final class PlanetSites extends SavedData {
                 f.mobs.removeIf(id -> !(f.level.getEntity(id) instanceof CtcGeoMob m) || !m.isAlive());
                 f.bar.setProgress(Math.min(1, f.mobs.size() / (float) f.max));
                 if (now % 40 == 0) for (UUID id : f.mobs) if (f.level.getEntity(id) instanceof CtcGeoMob m) {
-                    if (m.position().distanceTo(f.site.mid()) > 26) m.teleportTo(f.site.x + 0.5, f.site.y + 1, f.site.z + 0.5);
+                    double out = m.position().subtract(f.site.mid()).horizontalDistance();
+                    // nobody has to look for the last one: what leaves the floor comes back, and after 45 seconds it shows itself
+                    if (out > ARENA + 1 || m.getY() < f.site.y - 3 || m.getY() > f.site.y + 6 || now - f.since > 900 && now % 200 == 0 && out > 8)
+                        m.teleportTo(f.site.x + 0.5 + f.level.random.nextGaussian() * 3, f.site.y + 1, f.site.z + 0.5 + f.level.random.nextGaussian() * 3);
+                    if (now - f.since > 900 && !m.hasGlowingTag()) m.setGlowingTag(true);
                     if (m.getTarget() == null && !ps.isEmpty()) m.setTarget(ps.get(f.level.random.nextInt(ps.size())));
                 }
                 if (!f.mobs.isEmpty()) continue;

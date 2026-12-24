@@ -230,6 +230,8 @@ public class CtcGeoMob extends Monster implements GeoEntity {
     static class KeepDistance extends Goal {
         final CtcGeoMob mob;
 
+        private int run, rest;
+
         KeepDistance(CtcGeoMob mob) {
             this.mob = mob;
             setFlags(java.util.EnumSet.of(Flag.MOVE, Flag.LOOK));
@@ -246,9 +248,17 @@ public class CtcGeoMob extends Monster implements GeoEntity {
             if (t == null) return;
             mob.getLookControl().setLookAt(t, 30, 30);
             double d = mob.distanceTo(t);
-            if (d < 10) {
-                Vec3 away = mob.position().subtract(t.position()).normalize().scale(6).add(mob.position());
-                mob.getNavigation().moveTo(away.x, away.y, away.z, 1.2);
+            if (rest > 0) rest--;
+            if (d < 7 && rest <= 0) {   // 3.4: a few steps back, then it has to stand for a while (nobody wants to run after it for minutes)
+                Vec3 away = mob.position().subtract(t.position()).multiply(1, 0, 1).normalize().scale(6).add(mob.position());
+                mob.getNavigation().moveTo(away.x, away.y, away.z, 1.1);
+                if (++run > 25) {
+                    run = 0;
+                    rest = 70;
+                    mob.getNavigation().stop();
+                }
+            } else if (d < 10) {
+                if (rest > 0) mob.getNavigation().stop();
             } else if (d > 20 || !mob.hasLineOfSight(t)) mob.getNavigation().moveTo(t, 1.0);
             else mob.getNavigation().stop();
         }
