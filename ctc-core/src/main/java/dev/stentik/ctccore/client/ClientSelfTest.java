@@ -41,7 +41,7 @@ public final class ClientSelfTest {
     private record Shot(String name, int ticks, Act act) {}
     private interface Act { void go(ServerPlayer p) throws Exception; }
     private static final java.util.List<Shot> SHOTS = new java.util.ArrayList<>();
-    private static final BlockPos T = new BlockPos(0, -50, 0), M = new BlockPos(200, -60, 0);
+    private static final BlockPos T = new BlockPos(0, -50, 0), M = new BlockPos(200, -60, 0), G = new BlockPos(200, -60, 640);
     private static int waiting, shot, t;
     private static boolean made;
 
@@ -334,7 +334,6 @@ public final class ClientSelfTest {
         p.connection.teleport(w.getX() + 3.5, w.getY() - 1.1, w.getZ() - 5.2, 0, 0);
     }
 
-    private static final BlockPos G = M.offset(0, 0, 640);
 
     /** A bore on open ground that shows what it would build. */
     private static void ghost(ServerPlayer p, boolean first) {
