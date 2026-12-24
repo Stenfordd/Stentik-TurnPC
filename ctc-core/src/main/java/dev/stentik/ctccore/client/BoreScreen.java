@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** 3.3: the Tunnel Bore's screen: start / stop, how long the tunnel gets, what one piece needs, and the list of voided items. */
 public class BoreScreen extends Screen {
-    private static final int W = 248, H = 222;
+    private static final int W = 250, H = 222;
     private TunnelBore.View v;
     private int x, y, age;
     private SteamButton go, shorter, longer;
@@ -70,7 +70,7 @@ public class BoreScreen extends Screen {
         CtcUi.panel(g, x, y, W, H);
         CtcUi.inset(g, x + 6, y + 5, W - 12, 12);
         CtcUi.inset(g, x + 8, y + 64, W - 16, 24);
-        for (int i = 0; i < 24; i++) CtcUi.inset(g, x + 8 + i % 6 * 19, y + 101 + i / 6 * 19 - (i / 6 > 1 ? 0 : 0), 18, 18);
+        for (int i = 0; i < 18; i++) CtcUi.inset(g, x + 8 + i % 6 * 19, y + 101 + i / 6 * 19, 18, 18);
         for (int i = 0; i < TunnelBore.VOIDS; i++) CtcUi.inset(g, x + 130 + i % 6 * 19, y + 101 + i / 6 * 19, 18, 18);
     }
 
@@ -89,7 +89,7 @@ public class BoreScreen extends Screen {
         g.drawString(font, "One piece needs", x + 9, y + 91, 0xFFC9A860, false);
         g.drawString(font, "Void these", x + 131, y + 91, 0xFFC9A860, false);
         List<Component> tip = null;
-        for (int i = 0; i < v.need().size() && i < 24; i++) {
+        for (int i = 0; i < v.need().size() && i < 18; i++) {
             int sx = x + 9 + i % 6 * 19, sy = y + 102 + i / 6 * 19, need = v.have().get(i * 2), have = v.have().get(i * 2 + 1);
             ItemStack s = v.need().get(i);
             g.renderItem(s, sx, sy);
@@ -105,10 +105,10 @@ public class BoreScreen extends Screen {
             if (in(mx, my, sx, sy)) tip = List.of(s.getHoverName(), Component.literal(keep ? "Keeps one stack, the rest is voided" : "All of it is voided").withStyle(ChatFormatting.GRAY),
                     Component.literal("Click to change, right-click to remove").withStyle(ChatFormatting.DARK_GRAY));
         }
-        g.drawString(font, "Click an item to void it:", x + 131, y + 162, 0xFF8C837B, false);
+        g.drawString(font, "Click one of these to void it:", x + 9, y + 165, 0xFF8C837B, false);
         List<ItemStack> mine = mine();
         for (int i = 0; i < mine.size(); i++) {
-            int sx = x + 9 + i % 12 * 19 + (i % 12 > 5 ? 8 : 0), sy = y + 180 + i / 12 * 18;
+            int sx = x + 9 + i % 12 * 19 + (i % 12 > 5 ? 8 : 0), sy = y + 178 + i / 12 * 19;
             if (in(mx, my, sx, sy)) g.fill(sx - 1, sy - 1, sx + 17, sy + 17, 0x60FFFFFF);
             g.renderItem(mine.get(i), sx, sy);
             if (in(mx, my, sx, sy)) tip = List.of(mine.get(i).getHoverName(), Component.literal("Click: put it on the void list").withStyle(ChatFormatting.GRAY));
@@ -147,7 +147,7 @@ public class BoreScreen extends Screen {
             return true;
         }
         List<ItemStack> mine = mine();
-        for (int i = 0; i < mine.size(); i++) if (in(mx, my, x + 9 + i % 12 * 19 + (i % 12 > 5 ? 8 : 0), y + 180 + i / 12 * 18)) {
+        for (int i = 0; i < mine.size(); i++) if (in(mx, my, x + 9 + i % 12 * 19 + (i % 12 > 5 ? 8 : 0), y + 178 + i / 12 * 19)) {
             send(TunnelBore.Act.VOID, mine.get(i));
             return true;
         }

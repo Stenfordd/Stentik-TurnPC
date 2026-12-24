@@ -486,7 +486,7 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
             List<ItemStack> need = new ArrayList<>(), list = new ArrayList<>();
             List<Integer> have = new ArrayList<>(), keep = new ArrayList<>();
             if (c != null) for (ItemStack s : c.cost()) {
-                if (need.size() >= 24) break;
+                if (need.size() >= 18) break;
                 need.add(s.copyWithCount(1));
                 have.add(s.getCount());
                 have.add(count(s));
