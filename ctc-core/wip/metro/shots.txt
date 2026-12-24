@@ -1,1 +1,1 @@
-metro_1.*|gho_.*
+metro_1.*|gho_.*|pond_[46]
