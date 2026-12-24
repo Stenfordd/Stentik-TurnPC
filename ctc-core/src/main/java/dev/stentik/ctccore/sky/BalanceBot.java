@@ -440,7 +440,7 @@ public final class BalanceBot {
         if (++tick == 40) {
             l.getServer().getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, l.getServer());
             l.getServer().getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_KEEPINVENTORY).set(true, l.getServer());
-            l.getServer().setDifficulty(Difficulty.HARD, true);
+            l.getServer().setDifficulty(net.minecraft.world.Difficulty.HARD, true);
             l.setDayTime(18000);
             for (int i = 0; i < 10; i++) BOTS.add(new Bot(join(l, "Bot" + i), 77 + i));
             for (Bot b : BOTS) b.idle = true;
