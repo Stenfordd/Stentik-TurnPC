@@ -100,6 +100,8 @@ public class ClientSetup {
         private static void drillRenderer(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
             event.registerBlockEntityRenderer(CreateMachines.DRILL_BE.get(), dev.stentik.ctccore.client.DrillRenderer::new);
             event.registerEntityRenderer(CreateMachines.BORE_HEAD.get(), dev.stentik.ctccore.client.BoreHeadRenderer::new);
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.stentik.ctccore.client.BoreGhost::world);
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.stentik.ctccore.client.BoreGhost::left);
         }
 
         private static final java.util.Map<String, net.minecraft.client.model.HumanoidModel<?>> ARMOR_MODELS = new java.util.HashMap<>();

@@ -14,10 +14,11 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** 3.3: the Tunnel Bore's screen: start / stop, how long the tunnel gets, what one piece needs, and the list of voided items. */
 public class BoreScreen extends Screen {
-    private static final int W = 250, H = 222;
+    private static final int W = 250, H = 222, SIDE = 118;   // SIDE = the panel on the right with the preview
     private TunnelBore.View v;
     private int x, y, age;
-    private SteamButton go, shorter, longer;
+    private SteamButton go, shorter, longer, mode, ghost;
+    private final List<SteamButton> move = new ArrayList<>();
 
     private BoreScreen(TunnelBore.View v) {
         super(Component.literal("Tunnel Bore"));
@@ -32,7 +33,14 @@ public class BoreScreen extends Screen {
 
     private void set(TunnelBore.View v) {
         this.v = v;
+        if (BoreGhost.shown(v.pos())) BoreGhost.show(v.pos(), spot());
         label();
+    }
+
+    /** The next piece: behind what is built already, in Schematic Mode always the whole thing. */
+    private BoreGhost.Spot spot() {
+        var dir = net.minecraft.core.Direction.from2DDataValue(v.dir());
+        return new BoreGhost.Spot(v.id(), v.at().relative(dir, v.once() || v.len() == 0 ? 0 : v.done() / v.len() * v.len()), dir);
     }
 
     private void send(int action, ItemStack s) {
@@ -41,16 +49,35 @@ public class BoreScreen extends Screen {
 
     @Override
     protected void init() {
-        x = (width - W) / 2;
+        x = (width - W - SIDE - 4) / 2;
         y = (height - H) / 2;
         go = addRenderableWidget(new SteamButton(x + W - 70, y + 20, 60, 20, Component.empty(), b -> send(TunnelBore.Act.START, ItemStack.EMPTY)));
-        shorter = addRenderableWidget(new SteamButton(x + W - 70, y + 44, 18, 16, Component.literal("-"), b -> send(TunnelBore.Act.SHORTER, ItemStack.EMPTY)));
-        longer = addRenderableWidget(new SteamButton(x + W - 28, y + 44, 18, 16, Component.literal("+"), b -> send(TunnelBore.Act.LONGER, ItemStack.EMPTY)));
+        shorter = addRenderableWidget(new SteamButton(x + W - 70, y + 44, 18, 16, Component.literal("-"), b -> send(hasShiftDown() ? TunnelBore.Act.SHORTER_8 : TunnelBore.Act.SHORTER, ItemStack.EMPTY)));
+        longer = addRenderableWidget(new SteamButton(x + W - 28, y + 44, 18, 16, Component.literal("+"), b -> send(hasShiftDown() ? TunnelBore.Act.LONGER_8 : TunnelBore.Act.LONGER, ItemStack.EMPTY)));
+        int px = x + W + 4;
+        mode = addRenderableWidget(new SteamButton(px + 6, y + 118, SIDE - 12, 18, Component.empty(), b -> send(TunnelBore.Act.MODE, ItemStack.EMPTY)));
+        ghost = addRenderableWidget(new SteamButton(px + 6, y + 140, SIDE - 12, 18, Component.empty(), b -> {
+            BoreGhost.show(v.pos(), BoreGhost.shown(v.pos()) ? null : spot());
+            label();
+        }));
+        move.clear();
+        String[] names = { "<", ">", "^", "v" };
+        int[] acts = { TunnelBore.Act.LEFT, TunnelBore.Act.RIGHT, TunnelBore.Act.UP, TunnelBore.Act.DOWN };
+        for (int i = 0; i < 4; i++) {
+            int act = acts[i];
+            move.add(addRenderableWidget(new SteamButton(px + 6 + i * 27, y + 174, 25, 16, Component.literal(names[i]), b -> send(act, ItemStack.EMPTY))));
+        }
         label();
     }
 
     private void label() {
-        if (go != null) go.setMessage(Component.literal(v.running() ? "Stop" : "Start"));
+        if (go == null) return;
+        go.setMessage(Component.literal(v.running() ? "Stop" : "Start"));
+        mode.setMessage(Component.literal(v.once() ? "Schematic Mode" : "Tunnel Mode"));
+        mode.active = !v.running();
+        ghost.setMessage(Component.literal(BoreGhost.shown(v.pos()) ? "Hide in the world" : "Show in the world"));
+        ghost.active = v.id() != 0;
+        for (SteamButton b : move) b.active = !v.running() && v.done() == 0 && v.id() != 0;
     }
 
     @Override
@@ -68,6 +95,9 @@ public class BoreScreen extends Screen {
     public void renderBackground(GuiGraphics g, int mx, int my, float partial) {
         super.renderBackground(g, mx, my, partial);
         CtcUi.panel(g, x, y, W, H);
+        int px = x + W + 4;
+        CtcUi.panel(g, px, y, SIDE, 212);
+        CtcUi.inset(g, px + 6, y + 16, SIDE - 12, 98);
         CtcUi.inset(g, x + 6, y + 5, W - 12, 12);
         CtcUi.inset(g, x + 8, y + 64, W - 16, 24);
         for (int i = 0; i < 18; i++) CtcUi.inset(g, x + 8 + i % 6 * 19, y + 101 + i / 6 * 19, 18, 18);
@@ -81,7 +111,13 @@ public class BoreScreen extends Screen {
         g.drawString(font, v.plan(), x + 10, y + 22, 0xFFF2F0E6, false);
         String speed = v.ticks() == 0 ? "No rotation" : "1 block every " + (v.ticks() >= 100 ? v.ticks() / 20 : Math.round(v.ticks() / 2f) / 10f) + " s";
         g.drawString(font, speed, x + 10, y + 33, v.ticks() == 0 ? 0xFFFF9A6A : 0xFFB8AFA6, false);
-        g.drawString(font, "Tunnel: " + v.done() + " of", x + 10, y + 48, 0xFFF2F0E6, false);
+        int px = x + W + 4;
+        g.drawCenteredString(font, v.once() ? "Built once" : "Next piece", px + SIDE / 2, y + 5, 0xFFC9A860);
+        if (v.id() == 0) g.drawCenteredString(font, "No plan", px + SIDE / 2, y + 60, 0xFF8C837B);
+        else if (!BoreGhost.draw(g, v.id(), px + 7, y + 17, SIDE - 14, 96, age + partial)) g.drawCenteredString(font, "Loading...", px + SIDE / 2, y + 60, 0xFF8C837B);
+        g.drawString(font, v.done() == 0 ? "Move the start:" : "Start is fixed now", px + 7, y + 163, 0xFF8C837B, false);
+        g.drawString(font, v.once() ? "Hold Shift: 8 blocks" : "Repeats the piece", px + 7, y + 196, 0xFF8C837B, false);
+        g.drawString(font, (v.once() ? "Built: " : "Tunnel: ") + v.done() + " of", x + 10, y + 48, 0xFFF2F0E6, false);
         g.drawCenteredString(font, String.valueOf(v.limit()), x + W - 40, y + 48, 0xFFFFD27A);
         CtcUi.bar(g, x + 84, y + 48, 86, 8, Math.min(1, v.done() / (float) Math.max(1, v.limit())), 0xFFE0A040);
         var lines = font.split(Component.literal(v.status()), W - 24);
