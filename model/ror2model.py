@@ -28,6 +28,14 @@ SURV = {
         # Ballista 3×900 % / 12 s, Laser Glaive 250 % / 7 s
         skills=[dict(d=27.0, cd=12.0, p=1.0, name="Ballista"), dict(d=2.5, cd=7.0, p=1.0, name="Laser Glaive")],
         crit0=0.01, focus=0.5),
+    "engineer_laser": dict(
+        # Laser Cutter: 9 zásahů/s při AS 1, proc 0,7; damage na zásah 30 % (1,2 s) -> 50 % (1,2 s) -> 70 % (držíš dál) (wiki Engineer).
+        # Předpoklad: laser držím ~6 s v kuse => průměr (1,2*0,3 + 1,2*0,5 + 3,6*0,7) / 6 = 0,58 (můj odhad).
+        prim=dict(h0=9.0, p=0.7, d=0.58, crit_arrows=False),
+        skills=[],     # miny a harpuny: wiki u nich neuvádí damage, proto nemodeluji
+        # 2 turrety TR12 Gauss, dědí všechny itemy (i attack speed): 0,70 damage na výstřel, 1 výstřel / 0,35 s, proc 1,0 (wiki); předpoklad: oba turrety stojí pořád
+        streams=[dict(h0=2 / 0.35, p=1.0, d=0.70, name="Engineer Turret")],
+        crit0=0.01, focus=0.5),
     "bandit_burst": dict(
         # Burst: 5 broků po 100 %, proc 0,5 každý; frekvence palby (1 salva/s při AS 1) je můj odhad
         prim=dict(h0=5.0, p=0.5, d=1.0, crit_arrows=False),
@@ -40,6 +48,9 @@ SURV = {
         skills=[dict(d=9.0, cd=4.0, p=1.0, name="Lights Out"), dict(d=3.6, cd=4.0, p=1.0, name="Serrated Dagger")],
         crit0=0.01, focus=0.9),
 }
+
+ATG_P = 0.02     # efektivní řetězení po zásahu rakety AtG. Wiki říká proc 1,0, ale v obou itemově těžkých runech (Commando 25 AtG, Engineer 11 AtG)
+                 # vychází jen ~2 % (Ukulele/Hook/Perforators mají průměrný zásah řádově menší než raketa); fit viz calib2.py
 
 def n(inv, k): return inv.get(k, 0)
 
@@ -97,7 +108,7 @@ def hit(ctx, dmg, p, mask=frozenset(), can_crit=True, src="prim", wt=1.0, acc=No
     E = sc["E"]
     k = n(inv, "AtG Missile Mk. 1")
     if k and "atg" not in mask:
-        hit(ctx, 3.0 * k * ctx.icbm_dmg * dmg, 1.0, mask | {"atg"}, True, "AtG Missile Mk. 1", wt * min(1.0, 0.10 * p) * ctx.missiles, acc)
+        hit(ctx, 3.0 * k * ctx.icbm_dmg * dmg, ATG_P, mask | {"atg"}, True, "AtG Missile Mk. 1", wt * min(1.0, 0.10 * p) * ctx.missiles, acc)
     k = n(inv, "Charged Perforator")
     if k and "cp" not in mask:
         hit(ctx, 5.0 * k * dmg, 1.0, mask | {"cp"}, True, "Charged Perforator", wt * min(1.0, 0.10 * p), acc)
@@ -106,7 +117,7 @@ def hit(ctx, dmg, p, mask=frozenset(), can_crit=True, src="prim", wt=1.0, acc=No
         T = min(3 + 2 * (k - 1), max(0, E - 1))
         if T > 0: hit(ctx, 0.8 * dmg, 0.2, mask | {"uku"}, True, "Ukulele", wt * min(1.0, 0.25 * p) * T, acc)
     k = n(inv, "Brilliant Behemoth")
-    if k and "beh" not in mask and src in ("Primary", "Skills"):   # Behemoth: jen přímé zásahy (kalibrace podle tvého Run logu)
+    if k and "beh" not in mask and "atg" not in mask:   # Run log: exploduje na primary i na bolty Ukulele, ale ne na zásahy raket AtG (run 2: 3,29M = 0,6 x 745 bolt x 7,2k)
         r = (4 + 2.5 * (k - 1)) * p
         Tb = 1 + (E - 1) * min(1.0, (r / 12.0) ** 2)
         add("Brilliant Behemoth", Tb * 0.6 * dmg * ctx.EC)
@@ -129,17 +140,19 @@ def hit(ctx, dmg, p, mask=frozenset(), can_crit=True, src="prim", wt=1.0, acc=No
     if k and "shrimp" not in mask:
         hit(ctx, 0.4 * k * ctx.icbm_dmg * dmg, 0.2, mask | {"shrimp"}, True, "Plasma Shrimp", wt * min(1.0, p) * 0.5 * ctx.missiles, acc)   # 50 % času máš štít (předpoklad)
     k = n(inv, "Shatterspleen")
-    if k: add("Shatterspleen", min(1.0, ctx.C * p) * 2.4 * dmg)     # bleed z critu (jako Tri-Tip 240 %)
+    if k: add("Shatterspleen", min(1.0, ctx.C * p) * 2.4)     # bleed z critu: 240 % ZÁKLADNÍHO damage (jako Tri-Tip), ne total damage zásahu
     k = n(inv, "Sticky Bomb")
     if k: add("Sticky Bomb", min(1.0, 0.05 * k * p) * 1.8 * dmg * min(E, 3))
     k = n(inv, "Tri-Tip Dagger")
-    if k: add("Tri-Tip Dagger", min(1.0, 0.10 * k * p) * 2.4 * dmg)
+    if k: add("Tri-Tip Dagger", min(1.0, 0.10 * k * p) * 2.4)      # 240 % základního damage; Run log: bleed 0,1 % (model s total damage ho nadhodnocoval 50x)
 
 def dps_acc(inv, scen, S):
     ctx = Ctx(inv, scen, S); sc = ctx.sc; acc = {}
     pr = S["prim"]
     h = pr["h0"] * ctx.A * ((1 + ctx.C) if pr["crit_arrows"] else 1.0)
     hit(ctx, pr["d"] * ctx.dmult, pr["p"], frozenset(), True, "Primary", h, acc)
+    for st in S.get("streams", []):     # trvalé zdroje zásahů navíc (např. turrety Engineera, které dědí itemy)
+        hit(ctx, st["d"] * ctx.dmult, st["p"], frozenset(), True, st["name"], st["h0"] * ctx.A, acc)
     cdr = cdr_factor(inv)
     for sk in S["skills"]:
         cd = max(1.0, sk["cd"] * cdr)      # efektivní minimum 1 s (animace/cast), ne 0,5 s z wiki: můj předpoklad
