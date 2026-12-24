@@ -22,6 +22,11 @@ public class CtcPonderPlugin implements PonderPlugin {
         helper.forComponents(CtcCore.STATION.getId(), CtcCore.CASING.getId())
                 .addStoryBoard("research_station", ResearchStationScenes::building)
                 .addStoryBoard("research_station", ResearchStationScenes::using);
+        helper.forComponents(rl("ctccore:tunnel_bore"), rl("ctccore:tunnel_plan"))
+                .addStoryBoard("tunnel_bore_use", BoreScenes::using)
+                .addStoryBoard("tunnel_bore_parts", BoreScenes::making);
+        helper.forComponents(rl("ctccore:cutter_head"), rl("ctccore:void_chamber"), rl("ctccore:placer_array"), rl("ctccore:plan_reader"), rl("ctccore:drive_unit"), rl("ctccore:bore_frame"))
+                .addStoryBoard("tunnel_bore_parts", BoreScenes::making);
         // Voidsteel itself comes from the KubeJS scripts of the pack (namespace ctc)
         helper.forComponents(rl("ctc:voidsteel_ore"), rl("ctc:raw_voidsteel"), rl("ctc:crushed_voidsteel"), rl("ctc:voidsteel_ingot"),
                         rl("ctc:molten_voidsteel_bucket"))

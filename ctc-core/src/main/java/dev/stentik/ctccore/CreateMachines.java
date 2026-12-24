@@ -50,6 +50,10 @@ public final class CreateMachines {
     public static final Supplier<net.minecraft.world.level.block.entity.BlockEntityType<GateWinch.WinchBE>> WINCH_BE = CtcCore.BLOCK_ENTITIES.register("gate_winch",
             () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder.of((pos, state) -> new GateWinch.WinchBE(CreateMachines.WINCH_BE.get(), pos, state), WINCH.get()).build(null));
 
+    static {
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(BoreSchematic::click);
+    }
+
     // 3.3: five parts and a frame for the Tunnel Bore, each from the Mechanical Crafter; Deployers put them together
     public static final java.util.List<DeferredItem<Item>> BORE_PARTS = java.util.stream.Stream.of("cutter_head", "void_chamber", "placer_array", "plan_reader", "drive_unit", "bore_frame")
             .map(CreateMachines::part).toList();
@@ -72,6 +76,7 @@ public final class CreateMachines {
         @Override
         public void appendHoverText(ItemStack s, TooltipContext ctx, List<Component> lines, TooltipFlag f) {
             lines.add(Component.literal("Digs a straight tunnel and builds it after a Tunnel Plan").withStyle(ChatFormatting.GRAY));
+            lines.add(Component.literal("or any placed schematic: sneak + right-click it with the schematic").withStyle(ChatFormatting.GRAY));
             lines.add(Component.literal("Rotation from behind, storage with the material on the other sides").withStyle(ChatFormatting.GRAY));
         }
     });
@@ -89,6 +94,7 @@ public final class CreateMachines {
         Materials.ALL.add(DRILL_ITEM);
         Materials.ALL.add(BORE_ITEM);
         Materials.ALL.add(PLAN);
+        Materials.ALL.addAll(BORE_PARTS);
         TunnelPlan.init();
     }
 
