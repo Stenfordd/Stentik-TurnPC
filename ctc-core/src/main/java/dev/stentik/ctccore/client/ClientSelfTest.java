@@ -92,6 +92,11 @@ public final class ClientSelfTest {
                 SHOTS.add(new Shot("high_" + i + "c", 60, p -> highBoss(p, n, 1)));
             }
         }
+        SHOTS.add(new Shot("bore_1", 420, ClientSelfTest::bore));
+        SHOTS.add(new Shot("bore_2", 260, p -> aim(p, T, 9.5, 3.6, 60, 5.5, 4.0, 69)));
+        SHOTS.add(new Shot("bore_3", 260, p -> aim(p, T, 6.5, 3.4, 58, 6.5, 4.0, 69)));
+        SHOTS.add(new Shot("bore_4", 60, ClientSelfTest::boreScreen));
+        SHOTS.add(new Shot("bore_5", 60, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> mc.setScreen(null)); aim(p, T, -2.5, 13.4, 73, -8, 10.6, 70); }));
         for (int i = 0; i < 6; i++) {
             int n = i;
             SHOTS.add(new Shot("deep_" + i + places[i], i == 0 ? 300 : 120, p -> deep(p, places[n], n)));
@@ -240,6 +245,32 @@ public final class ClientSelfTest {
         aim(p, o, 0.5, 2.3, 5.4, 0.4, 1.7, 0);
     }
 
+    /** The bore goes on behind the four pieces of the metro. */
+    private static void bore(ServerPlayer p) {
+        ServerLevel l = p.serverLevel();
+        for (int x = -10; x <= 22; x++) for (int y = -3; y <= 9; y++) for (int z = 68; z <= 100; z++)
+            l.setBlock(T.offset(x, y, z), ((x * 31 + y * 17 + z * 7) % 11 == 0 ? Blocks.TUFF : Blocks.DEEPSLATE).defaultBlockState(), 18);
+        dev.stentik.ctccore.TunnelBore.demo(l, T.offset(-8, 10, 70), T.offset(0, 0, 51), T.offset(12, 7, 67), net.minecraft.core.Direction.SOUTH, T.offset(12, 0, 68), 0);
+        aim(p, T, 6.5, 3.4, 54, 6.5, 4.0, 69);
+    }
+
+    private static void boreScreen(ServerPlayer p) {
+        java.util.List<net.minecraft.world.item.ItemStack> need = new java.util.ArrayList<>(), voids = new java.util.ArrayList<>();
+        java.util.List<Integer> have = new java.util.ArrayList<>();
+        String[] ids = { "deepslate_tiles", "stone_bricks", "polished_deepslate", "smooth_stone_slab", "iron_bars", "lantern", "waxed_copper_grate", "yellow_concrete", "deepslate_brick_stairs", "gray_concrete" };
+        int[] n = { 412, 230, 120, 96, 34, 17, 34, 52, 68, 17 };
+        for (int i = 0; i < ids.length; i++) {
+            need.add(new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.withDefaultNamespace(ids[i]))));
+            have.add(n[i]);
+            have.add(i == 5 ? 9 : n[i] * 3);
+        }
+        need.add(new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse("create:track"))));
+        have.add(17);
+        have.add(64);
+        for (String id : new String[] { "cobblestone", "cobbled_deepslate", "tuff", "gravel" }) voids.add(new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.withDefaultNamespace(id))));
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new dev.stentik.ctccore.TunnelBore.View(p.blockPosition(), true, true, true, 34, 256, 62, "Missing: 1x Lantern.", "13 x 8, pieces of 17, going south", need, have, voids, java.util.List.of(1, 1, 0, 0)));
+    }
+
     private static dev.stentik.ctccore.CtcGeoMob geo(ServerLevel l, dev.stentik.ctccore.CtcGeoMob.Kind k, double x, double y, double z, float yaw) {
         var m = dev.stentik.ctccore.GeoMobs.TYPES.get(k).get().create(l);
         m.moveTo(x, y, z, yaw, 0);
@@ -273,7 +304,7 @@ public final class ClientSelfTest {
         var K = dev.stentik.ctccore.CtcGeoMob.Kind.values();
         double[][] at = { { -3.4, 2.6, -14 }, { 2.9, 1.4, 20 }, { -0.3, 3.0, -4 }, { -4.6, -2.4, -22 }, { 0.2, -1.6, 0 }, { 5.0, -2.8, 18 } };
         for (int i = 0; i < 6; i++) geo(l, K[7 + i], o.getX() + 0.5 + at[i][0], o.getY() + (i == 2 ? 1 : 0), o.getZ() + 0.5 + at[i][1], (float) at[i][2]);
-        aim(p, o, 0.5, 3.4, 9.6, 0.5, 1.4, 0);
+        aim(p, o, 0.5, 2.7, 6.6, 0.5, 1.5, 0);
     }
 
     private static void mini(ServerPlayer p, int n) {
@@ -294,7 +325,7 @@ public final class ClientSelfTest {
             dev.stentik.ctccore.Omen.cast(l, p, null, S[1], mid, 4, 13, 0, D, 110, null, q -> { }, null);
         }
         if (n == 2) dev.stentik.ctccore.Omen.cast(l, p, null, S[2], mid, 9, 42, 0, D, 110, null, q -> { }, null);
-        aim(p, o, 5.5, 6.2, 8.5, 0.5, 1.0, -2);
+        aim(p, o, 4.2, 4.0, 1.6, 0.5, 1.3, -4.6);
     }
 
     private static void rift(ServerPlayer p, int n, boolean first) {
@@ -302,6 +333,10 @@ public final class ClientSelfTest {
         ServerLevel l = p.serverLevel();
         BlockPos o = M.offset(n * 90, 0, 460);
         if (first) {
+            for (int x = -40; x <= 40; x++) for (int z = -40; z <= 40; z++) {
+                int up = (int) Math.round(1.6 * Math.sin(x * 0.17 + n) + 1.6 * Math.cos(z * 0.15 + n * 2) + Math.max(0, Math.hypot(x, z) - 24) * 0.12);
+                for (int y = 8; y <= 12 + up; y++) l.setBlock(o.offset(x, y, z), (y == 12 + up ? (Math.floorMod(x * 7 + z * 13, 9) == 0 ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK) : Blocks.STONE).defaultBlockState(), 2);
+            }
             var r = new dev.stentik.ctccore.Rifts.Rift();
             r.x = o.getX();
             r.z = o.getZ();
@@ -312,8 +347,8 @@ public final class ClientSelfTest {
             data.list.add(r);
             dev.stentik.ctccore.Rifts.build(l, data, r);
             l.setBlock(r.core().above(), BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("ctccore:seismic_drill")).defaultBlockState(), 3);
-            look(p, l, o, new double[] { 27, 19, 25 }, 1);
-        } else look(p, l, o, new double[] { 11, 5, 14 }, 3);
+            look(p, l, o.above(12), new double[] { 19, 14, 18 }, 2);
+        } else look(p, l, o.above(12), new double[] { 9, 4, 12 }, 3);
     }
 
     private static net.minecraft.server.level.ServerBossEvent hudBar;

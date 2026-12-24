@@ -1,1 +1,1 @@
-metro_1.*|deep_.*|mini_.*|rift_.*
+metro_1.*|bore_.*|deep_.*|mini_.*|rift_.*
