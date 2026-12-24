@@ -42,7 +42,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 /** 3.3: the gadgets of the five upper arenas. Right-click, then a cooldown. They only ever touch hostile mobs. */
 @EventBusSubscriber(modid = CtcCore.MODID, bus = EventBusSubscriber.Bus.GAME)
 public class HighGadget extends Item {
-    private final String key;
+    final String key;
     private final int seconds;
 
     HighGadget(String key, int seconds) {
@@ -59,7 +59,7 @@ public class HighGadget extends Item {
     }
 
     /** From the hand or from a Curios slot. */
-    private boolean activate(ServerPlayer sp) {
+    boolean activate(ServerPlayer sp) {
         ServerLevel l = sp.serverLevel();
         if (sp.getCooldowns().isOnCooldown(this)) {
             sp.displayClientMessage(Component.translatable("ctccore.sky.gadget.wait", Component.translatable(getDescriptionId()),
@@ -84,42 +84,43 @@ public class HighGadget extends Item {
         return true;
     }
 
-    // ---------- worn in the two Gadget slots of Curios, used with a key each ----------
+    // ---------- worn in the two Gadget slots of Curios, used with G (Mastery.ability) ----------
 
-    public record Use(int slot) implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
-        public static final Type<Use> TYPE = new Type<>(CtcCore.id("gadget_use"));
-        public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, Use> CODEC = net.minecraft.network.codec.StreamCodec.composite(
-                net.minecraft.network.codec.ByteBufCodecs.VAR_INT, Use::slot, Use::new);
-
-        @Override
-        public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
-            return TYPE;
+    /** Uses the first worn gadget that is ready; when all of them charge, says how long the first one takes. False = none worn. */
+    public static boolean useWorn(ServerPlayer p) {
+        if (!p.isAlive() || p.isSpectator()) return false;
+        var all = dev.stentik.ctccore.CreativeWorld.curios(p);
+        var h = all == null ? null : all.get("gadget/getStacks");
+        HighGadget first = null;
+        for (int i = 0; h != null && i < h.getSlots(); i++) {
+            if (!(h.getStackInSlot(i).getItem() instanceof HighGadget g)) continue;
+            if (!p.getCooldowns().isOnCooldown(g)) {
+                g.activate(p);
+                return true;
+            }
+            if (first == null) first = g;
         }
+        return first != null && (first.activate(p) || true);
     }
 
-    public static void handle(Use u, net.neoforged.neoforge.network.handling.IPayloadContext ctx) {
-        ctx.enqueueWork(() -> {
-            if (!(ctx.player() instanceof ServerPlayer p) || !p.isAlive() || p.isSpectator()) return;
-            ItemStack s = worn(p, u.slot);
-            if (s.getItem() instanceof HighGadget g) g.activate(p);
-            else p.displayClientMessage(Component.translatable("ctccore.sky.gadget.empty", u.slot + 1).withStyle(ChatFormatting.GRAY), true);
-        });
-    }
-
-    private static ItemStack worn(ServerPlayer p, int slot) {
+    static ItemStack worn(ServerPlayer p, int slot) {
         var all = dev.stentik.ctccore.CreativeWorld.curios(p);
         var h = all == null ? null : all.get("gadget/getStacks");
         return h == null || slot < 0 || slot >= h.getSlots() ? ItemStack.EMPTY : h.getStackInSlot(slot);
     }
 
-    private static List<LivingEntity> foes(ServerLevel l, Vec3 at, double r) {
+    static List<LivingEntity> foes(ServerLevel l, Vec3 at, double r) {
         return l.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(r), e -> e instanceof Enemy && e.isAlive() && e.position().distanceTo(at) <= r);
     }
 
     /** Five stars fall where you look, one after the other. */
     private static boolean stars(ServerLevel l, ServerPlayer p) {
         Vec3 eye = p.getEyePosition();
-        Vec3 at = l.clip(new ClipContext(eye, eye.add(p.getLookAngle().scale(32)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getLocation();
+        starsAt(l, p, l.clip(new ClipContext(eye, eye.add(p.getLookAngle().scale(32)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getLocation());
+        return true;
+    }
+
+    static void starsAt(ServerLevel l, ServerPlayer p, Vec3 at) {
         l.playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 2f, 0.7f);
         Fx.at(l, Fx.Shape.IMPLODE, at.add(0, 0.1, 0), 5, 0xFF7FB2FF, 20);
         for (int i = 0; i < 5; i++) {
@@ -136,7 +137,6 @@ public class HighGadget extends Item {
                 }
             });
         }
-        return true;
     }
 
     /** A ring of water: heals and puts out you and your friends, throws hostile mobs back. */
@@ -256,6 +256,10 @@ public class HighGadget extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> lines, TooltipFlag flag) {
         lines.add(Component.translatable("item.ctccore." + key + ".desc").withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable("ctccore.sky.gadget.cooldown", seconds).withStyle(ChatFormatting.DARK_GRAY));
-        lines.add(Component.translatable("ctccore.sky.gadget.curios", Component.keybind("key.ctccore.gadget")).withStyle(ChatFormatting.DARK_GRAY));
+        lines.add(Component.translatable("ctccore.sky.gadget.duo", Component.keybind("key.ctccore.mastery_ability")).withStyle(ChatFormatting.LIGHT_PURPLE));
+        if (flag.hasShiftDown()) for (GadgetDuo d : GadgetDuo.values()) if (d.a.equals(key) || d.b.equals(key))
+            lines.add(Component.literal("  + ").append(Component.translatable("item.ctccore." + (d.a.equals(key) ? d.b : d.a))).append(": ")
+                    .append(Component.translatable("ctccore.sky.duo." + d.name().toLowerCase(java.util.Locale.ROOT))).withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable("ctccore.sky.gadget.curios", Component.keybind("key.ctccore.mastery_ability")).withStyle(ChatFormatting.DARK_GRAY));
     }
 }

@@ -145,6 +145,8 @@ public class ClientSetup {
                 // 3.2: the Astral Key in the making
                 if (ModList.get().isLoaded("create")) net.minecraft.client.renderer.item.ItemProperties.register(CreateMachines.INCOMPLETE_KEY.get(), CtcCore.id("parts"),
                         (stack, level, entity, seed) -> CreateMachines.keyParts(stack));
+                if (ModList.get().isLoaded("create")) net.minecraft.client.renderer.item.ItemProperties.register(CreateMachines.INCOMPLETE_BORE.get(), CtcCore.id("parts"),
+                        (stack, level, entity, seed) -> CreateMachines.keyParts(stack));
                 for (var bow : new net.minecraft.world.item.Item[] { Ranged.TITANIUM_BOW.get(), Ranged.VOIDSTEEL_BOW.get() }) {
                     net.minecraft.client.renderer.item.ItemProperties.register(bow, net.minecraft.resources.ResourceLocation.withDefaultNamespace("pull"),
                             (stack, level, entity, seed) -> entity == null || entity.getUseItem() != stack ? 0.0f

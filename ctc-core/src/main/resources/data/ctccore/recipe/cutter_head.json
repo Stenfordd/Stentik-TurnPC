@@ -1,0 +1,31 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "pattern": [
+    " DDD ",
+    "DWSWD",
+    "DSPSD",
+    "DWSWD",
+    " DDD "
+  ],
+  "key": {
+    "D": {
+      "item": "create:mechanical_drill"
+    },
+    "W": {
+      "item": "create:crushing_wheel"
+    },
+    "S": {
+      "item": "createnuclear:steel_ingot"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    }
+  },
+  "result": {
+    "id": "ctccore:cutter_head",
+    "count": 1
+  },
+  "show_notification": true
+}

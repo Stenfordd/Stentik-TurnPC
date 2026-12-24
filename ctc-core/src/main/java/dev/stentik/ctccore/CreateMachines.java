@@ -50,6 +50,21 @@ public final class CreateMachines {
     public static final Supplier<net.minecraft.world.level.block.entity.BlockEntityType<GateWinch.WinchBE>> WINCH_BE = CtcCore.BLOCK_ENTITIES.register("gate_winch",
             () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder.of((pos, state) -> new GateWinch.WinchBE(CreateMachines.WINCH_BE.get(), pos, state), WINCH.get()).build(null));
 
+    // 3.3: five parts and a frame for the Tunnel Bore, each from the Mechanical Crafter; Deployers put them together
+    public static final java.util.List<DeferredItem<Item>> BORE_PARTS = java.util.stream.Stream.of("cutter_head", "void_chamber", "placer_array", "plan_reader", "drive_unit", "bore_frame")
+            .map(CreateMachines::part).toList();
+    public static final DeferredItem<Item> INCOMPLETE_BORE = CtcCore.ITEMS.register("incomplete_tunnel_bore",
+            () -> new com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem(new Item.Properties()));
+
+    private static DeferredItem<Item> part(String id) {
+        return CtcCore.ITEMS.register(id, () -> new Item(new Item.Properties().stacksTo(16)) {
+            @Override
+            public void appendHoverText(ItemStack s, TooltipContext ctx, List<Component> lines, TooltipFlag f) {
+                lines.add(Component.translatable("item.ctccore." + id + ".desc").withStyle(ChatFormatting.GRAY));
+            }
+        });
+    }
+
     // 3.3: the Tunnel Bore, its plan and its cutting head
     public static final DeferredBlock<TunnelBore> BORE = CtcCore.BLOCKS.register("tunnel_bore",
             () -> new TunnelBore(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0f, 1200.0f).requiresCorrectToolForDrops().sound(SoundType.NETHERITE_BLOCK)));

@@ -181,6 +181,7 @@ public final class Mastery {
 
     /** Level 5: the focused chip works one level higher (Quarry never past 7x7). */
     public static int focusBonus(ItemStack s, ChipType t) {
+        if (t != null && CombatMastery.gear(s)) return CombatMastery.focusBonus(s, t);   // 3.3: weapons and armor too
         return t != null && t.leveled() && tool(s) && level(s) >= FOCUS && focus(s) == t ? 1 : 0;
     }
 
@@ -658,10 +659,10 @@ public final class Mastery {
 
     // ================================================================== active ability (key G)
 
-    public record Ability() implements CustomPacketPayload {
+    /** both = the key was held: the two worn gadgets together. */
+    public record Ability(boolean both) implements CustomPacketPayload {
         public static final Type<Ability> TYPE = new Type<>(CtcCore.id("mastery_ability"));
-        public static final Ability INSTANCE = new Ability();
-        public static final StreamCodec<ByteBuf, Ability> CODEC = StreamCodec.unit(INSTANCE);
+        public static final StreamCodec<ByteBuf, Ability> CODEC = StreamCodec.composite(net.minecraft.network.codec.ByteBufCodecs.BOOL, Ability::both, Ability::new);
 
         @Override
         public Type<? extends CustomPacketPayload> type() {
@@ -671,7 +672,9 @@ public final class Mastery {
 
     public static void handleAbility(Ability a, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
-            if (ctx.player() instanceof ServerPlayer p) ability(p);
+            if (!(ctx.player() instanceof ServerPlayer p)) return;
+            if (a.both()) dev.stentik.ctccore.sky.GadgetDuo.use(p);
+            else ability(p);
         });
     }
 
@@ -683,7 +686,10 @@ public final class Mastery {
     static void ability(ServerPlayer p) {
         ItemStack tool = p.getMainHandItem();
         boolean pick = perk(tool, Perk.PICKOBULUS) > 0, dig = perk(tool, Perk.EXCAVATOR) > 0;
+        // 3.3: one key for all: the tool's ability, else the weapon's Phantom Cleave, else the worn gadget (sneaking: always the gadget)
+        if (p.isShiftKeyDown() && dev.stentik.ctccore.sky.HighGadget.useWorn(p)) return;
         if (!pick && !dig) {
+            if (CombatMastery.cleave(p) || dev.stentik.ctccore.sky.HighGadget.useWorn(p)) return;
             Momentum.text(p, Component.translatable("ctccore.mastery.no_ability").getString(), 0xAAAAAA);
             return;
         }

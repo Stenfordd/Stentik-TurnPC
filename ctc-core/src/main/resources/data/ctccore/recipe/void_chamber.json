@@ -1,0 +1,40 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "pattern": [
+    "BFBFB",
+    "OLLLO",
+    "OLHLO",
+    "OLLLO",
+    "SCCCS"
+  ],
+  "key": {
+    "B": {
+      "item": "create:brass_funnel"
+    },
+    "F": {
+      "item": "create:andesite_funnel"
+    },
+    "O": {
+      "item": "minecraft:obsidian"
+    },
+    "L": {
+      "item": "minecraft:lava_bucket"
+    },
+    "H": {
+      "item": "create:smart_chute"
+    },
+    "S": {
+      "item": "createnuclear:steel_ingot"
+    },
+    "C": {
+      "item": "create:copper_casing"
+    }
+  },
+  "result": {
+    "id": "ctccore:void_chamber",
+    "count": 1
+  },
+  "show_notification": true
+}

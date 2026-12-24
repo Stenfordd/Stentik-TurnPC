@@ -197,6 +197,9 @@ public class CtcCore {
             () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
     public static final Supplier<DataComponentType<Integer>> COMBAT_FAR = COMPONENTS.register("combat_far",
             () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+    /** 3.3: XP from won Sky arenas (levels 5-10). */
+    public static final Supplier<DataComponentType<Integer>> COMBAT_SKY = COMPONENTS.register("combat_sky",
+            () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
     public static final Supplier<DataComponentType<List<String>>> COMBAT = COMPONENTS.register("combat",
             () -> DataComponentType.<List<String>>builder().persistent(Codec.STRING.listOf())
                     .networkSynchronized(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list())).build());
@@ -322,7 +325,6 @@ public class CtcCore {
         r.playToClient(Fx.Shot.TYPE, Fx.Shot.CODEC, Fx::handleShot);
         r.playToClient(Omen.Mark.TYPE, Omen.Mark.CODEC, (m, c) -> Omen.handle(m, c));
         r.playToClient(Omen.Play.TYPE, Omen.Play.CODEC, (m, c) -> Omen.handle(m, c));
-        r.playToServer(dev.stentik.ctccore.sky.HighGadget.Use.TYPE, dev.stentik.ctccore.sky.HighGadget.Use.CODEC, dev.stentik.ctccore.sky.HighGadget::handle);
         r.playToClient(PlayerMoves.Go.TYPE, PlayerMoves.Go.CODEC, PlayerMoves::handle);
         r.playToClient(DrillInfo.TYPE, DrillInfo.CODEC, DrillInfo::handle);
         r.playToClient(Fx.Hud.TYPE, Fx.Hud.CODEC, Fx::handleHud);

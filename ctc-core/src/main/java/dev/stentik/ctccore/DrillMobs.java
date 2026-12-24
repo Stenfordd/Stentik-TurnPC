@@ -79,6 +79,12 @@ final class DrillMobs {
         int age = m.tickCount;
         boolean near = t != null && t.isAlive();
         if (m.drillWait > 0) m.drillWait--;
+        if (m.kind.mini && m.placeWait > 0) m.placeWait--;
+        if (m.kind.mini && near && m.placeWait <= 0 && m.drillDash <= 0 && m.distanceTo(t) < 26) {
+            m.placeWait = 220;
+            m.drillWait = Math.max(m.drillWait, 45);
+            ofPlace(m, l, t, Rifts.place(l));
+        }
         switch (m.kind) {
             case RIFT_SKITTER -> {
                 double d = near ? m.distanceTo(t) : 99;
@@ -128,6 +134,91 @@ final class DrillMobs {
     }
 
     // ---------- the minibosses ----------
+
+    /** Every eleven seconds the place helps its miniboss: the same mob fights differently on the Moon and on Venus. */
+    static void ofPlace(CtcGeoMob m, ServerLevel l, LivingEntity t, String place) {
+        List<ServerPlayer> ps = l.getPlayers(p -> hittable(p) && p.distanceToSqr(m) < 26 * 26);
+        Vec3 at = m.position();
+        m.playSpecial();
+        String name;
+        switch (place == null ? "wilds" : place) {
+            case "moon" -> {   // the ground lets go: whoever stands close flies up
+                name = "Low Gravity";
+                sound(m, SoundEvents.BEACON_AMBIENT, 2f, 1.8f);
+                Omen.cast(l, m, m, Omen.Shape.CIRCLE, at, 8, 0, 0, Omen.DANGER, 36, null, p -> {
+                    hit(m, p, 0.4, 0, 0.9);
+                    p.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 25, 1, false, false));
+                    p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 80, 0, false, true));
+                }, () -> puff(l, ParticleTypes.END_ROD, at.add(0, 0.5, 0), 60, 4, 0.15));
+            }
+            case "mars" -> {   // two walls of dust, one after the other
+                name = "Dust Storm";
+                sound(m, SoundEvents.HORSE_BREATHE, 2f, 0.5f);
+                double y = yaw(at, t.position());
+                for (int i = 0; i < 2; i++) {
+                    double a = y + (i == 0 ? -28 : 28);
+                    Omen.later(l, m, i * 18, () -> Omen.cast(l, m, m, Omen.Shape.CONE, at, 14, 28, a, Omen.DANGER, 30, null, p -> {
+                        hit(m, p, 0.7, 1.1, 0.3);
+                        p.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0, false, true));
+                    }, () -> {
+                        double r = Math.toRadians(a);
+                        for (int k = 2; k < 14; k += 2) puff(l, ParticleTypes.CAMPFIRE_COSY_SMOKE, at.add(-Math.sin(r) * k, 0.8, Math.cos(r) * k), 5, k * 0.2, 0.03);
+                    }));
+                }
+            }
+            case "venus" -> {   // acid rain in three places at everybody
+                name = "Acid Rain";
+                sound(m, SoundEvents.LAVA_EXTINGUISH, 1.6f, 0.6f);
+                for (ServerPlayer p : ps) for (int i = 0; i < 3; i++) {
+                    Vec3 s = i == 0 ? p.position() : p.position().add(l.random.nextGaussian() * 4, 0, l.random.nextGaussian() * 4);
+                    Omen.cast(l, m, m, Omen.Shape.CIRCLE, s, 2.8, 0, 0, Omen.DANGER, 28 + i * 8, null, q -> {
+                        hit(m, q, 0.6, 0, 0.1);
+                        q.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 0));
+                    }, () -> puff(l, ParticleTypes.ITEM_SLIME, s.add(0, 0.4, 0), 30, 1.2, 0.1));
+                }
+            }
+            case "mercury" -> {   // rays of the sun around it, turned a little the second time
+                name = "Solar Flare";
+                sound(m, SoundEvents.FIRECHARGE_USE, 2f, 0.6f);
+                double y = yaw(at, t.position());
+                for (int w = 0; w < 2; w++) for (int i = 0; i < 6; i++) {
+                    double a = y + i * 60 + w * 30;
+                    Omen.later(l, m, w * 24, () -> Omen.cast(l, m, m, Omen.Shape.LINE, at, 15, 2, a, Omen.DANGER, 26, null, p -> {
+                        hit(m, p, 0.7, 0.2, 0.3);
+                        p.igniteForSeconds(4);
+                    }, () -> {
+                        double r = Math.toRadians(a);
+                        for (int k = 2; k < 15; k += 2) puff(l, ParticleTypes.FLAME, at.add(-Math.sin(r) * k, 0.3, Math.cos(r) * k), 5, 0.4, 0.04);
+                    }));
+                }
+            }
+            case "end" -> {   // the void pulls you in, then it bursts
+                name = "Void Pull";
+                sound(m, SoundEvents.ENDERMAN_STARE, 1.6f, 0.7f);
+                for (int i = 0; i < 6; i++) Omen.later(l, m, 6 + i * 4, () -> {
+                    for (ServerPlayer p : ps) if (hittable(p) && m.isAlive() && p.distanceTo(m) > 3) {
+                        Vec3 d = m.position().subtract(p.position()).multiply(1, 0, 1).normalize().scale(0.28);
+                        p.push(d.x, 0, d.z);
+                        p.hurtMarked = true;
+                    }
+                });
+                Omen.cast(l, m, m, Omen.Shape.CIRCLE, at, 6, 0, 0, Omen.DANGER, 46, null, p -> hit(m, p, 1.2, 1.2, 0.5), () -> puff(l, ParticleTypes.REVERSE_PORTAL, at.add(0, 1, 0), 120, 2.5, 0.3));
+            }
+            default -> {   // rocks from above
+                name = "Rockfall";
+                sound(m, SoundEvents.DEEPSLATE_BREAK, 2f, 0.5f);
+                for (ServerPlayer p : ps) for (int i = 0; i < 4; i++) {
+                    Vec3 s = i == 0 ? p.position() : p.position().add(l.random.nextGaussian() * 3.5, 0, l.random.nextGaussian() * 3.5);
+                    int wait = 24 + i * 7;
+                    Omen.cast(l, m, m, Omen.Shape.CIRCLE, s, 2.2, 0, 0, Omen.DANGER, wait, null, q -> hit(m, q, 0.7, 0.1, 0.2), () -> {
+                        puff(l, new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.COBBLED_DEEPSLATE.defaultBlockState()), s.add(0, 0.4, 0), 40, 1, 0.2);
+                        l.playSound(null, s.x, s.y, s.z, SoundEvents.DEEPSLATE_PLACE, SoundSource.HOSTILE, 1.4f, 0.6f);
+                    });
+                }
+            }
+        }
+        for (ServerPlayer p : ps) Momentum.text(p, name + "!", 0xD070FF);
+    }
 
     private static void borer(CtcGeoMob m, ServerLevel l, LivingEntity t, boolean near) {
         if (m.drillDash > 0) {   // the rush itself, along the line it has painted
@@ -289,6 +380,7 @@ final class DrillMobs {
                 tick(m, l, dummy);
             }
             if (k.mini && m.drillStep == 0) return k + " never attacked";
+            if (k.mini) for (String place : new String[] { "wilds", "moon", "mars", "venus", "mercury", "end" }) ofPlace(m, l, dummy, place);
             if (k == CtcGeoMob.Kind.RIFT_BULWARK) {
                 m.yBodyRot = 0;   // looks south
                 if (Math.abs(hurt(m, l.damageSources().explosion(null, null), 10) - 10) > 0.01) return "bulwark blocks what comes from nowhere";

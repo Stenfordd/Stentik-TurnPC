@@ -43,7 +43,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * and stuns them a moment. Sneak + right-click: Overclock Surge (5 000 FE, 18 s): 5 s of +25 % attack speed, every hit
  * arcs to 2 more mobs.</li>
  * <li>Witherite Cleaver: right-click, Wither Shockwave (10 s): a 5 block wave in front throws mobs back, Wither II.</li>
- * <li>Martian Glaive: +1 block reach in hand. Right-click, Flame Whirlwind (8 s): everything within 3.5 blocks takes 120 %,
+ * <li>Martian Glaive: +1.5 blocks reach in hand (Chips22). Right-click, Flame Whirlwind (8 s): everything within 3.5 blocks takes 120 %,
  * is thrown back and burns 5 s.</li>
  * <li>Tungsten Hammer: hits now and then (15 %) call red lightning (+40 % as magic damage, no fire, no block damage).
  * Right-click, Seismic Slam (10 s): a 4.5 block shockwave throws mobs up (Slowness II) and red lightning strikes the
@@ -56,7 +56,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 public final class WeaponArts {
     private static final String SABER = "ctc:steel_saber", BLADE = "ctc:titanium_blade", CLEAVER = "ctc:witherite_cleaver",
             GLAIVE = "ctc:martian_glaive", HAMMER = "ctc:tungsten_hammer", SWORD = "ctc:voidsteel_sword";
-    private static final ResourceLocation REACH = CtcCore.id("glaive_reach"), SURGE = CtcCore.id("overclock_surge");
+    private static final ResourceLocation SURGE = CtcCore.id("overclock_surge");
     private static final DustParticleOptions RED = new DustParticleOptions(new Vector3f(1f, 0.16f, 0.16f), 1.6f),
             WITHER = new DustParticleOptions(new Vector3f(0.45f, 0.05f, 0.1f), 1.8f);
 
@@ -366,13 +366,6 @@ public final class WeaponArts {
     @SubscribeEvent
     public static void tick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer p) || p.tickCount % 10 != 0) return;
-        // Martian Glaive: +1 block of reach while held
-        var reach = p.getAttribute(Attributes.ENTITY_INTERACTION_RANGE);
-        if (reach != null) {
-            boolean glaive = held(p).equals(GLAIVE);
-            if (glaive && reach.getModifier(REACH) == null) reach.addTransientModifier(new AttributeModifier(REACH, 1.0, AttributeModifier.Operation.ADD_VALUE));
-            else if (!glaive && reach.getModifier(REACH) != null) reach.removeModifier(REACH);
-        }
         // Overclock Surge ends
         var speed = p.getAttribute(Attributes.ATTACK_SPEED);
         if (speed != null && speed.getModifier(SURGE) != null && (p.getPersistentData().getLong("ctcSurge") < p.level().getGameTime() || !held(p).equals(BLADE)))

@@ -92,7 +92,6 @@ def block():
     def rec(out,t):
         json.dump({**t,'result':{'id':'ctccore:'+out,'count':1}},open(R+f'data/ctccore/recipe/{out}.json','w'),indent=2)
     I=lambda s:{'item':s}
-    rec('tunnel_bore',{'type':'create:mechanical_crafting','accept_mirrored':True,'category':'misc','pattern':['DDDDD','SPCPS','SCECS','SPCPS','SSHSS'],'key':{'D':I('create:mechanical_drill'),'S':I('createnuclear:steel_ingot'),'P':I('create:precision_mechanism'),'C':I('create:brass_casing'),'E':I('create:railway_casing'),'H':I('create:shaft')},'show_notification':True})
     rec('tunnel_plan',{'type':'minecraft:crafting_shapeless','category':'misc','ingredients':[I('create:empty_schematic'),I('minecraft:compass')]})
 if __name__=='__main__':
     m=head(); W=Image.new('RGB',(1500,620))

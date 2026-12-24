@@ -1,0 +1,32 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "ctccore:item/incomplete_tunnel_bore_0"
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "ctccore:parts": 0.1
+   },
+   "model": "ctccore:item/incomplete_tunnel_bore_1"
+  },
+  {
+   "predicate": {
+    "ctccore:parts": 0.2
+   },
+   "model": "ctccore:item/incomplete_tunnel_bore_2"
+  },
+  {
+   "predicate": {
+    "ctccore:parts": 0.3
+   },
+   "model": "ctccore:item/incomplete_tunnel_bore_3"
+  },
+  {
+   "predicate": {
+    "ctccore:parts": 0.4
+   },
+   "model": "ctccore:item/incomplete_tunnel_bore_4"
+  }
+ ]
+}

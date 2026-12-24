@@ -105,7 +105,7 @@ public final class SkyBoss {
         final Vec3 mid;            // on the floor
         final boolean overclock;
         int phase = 1;             // 1 seals, 2 the boss
-        long seen, next, stunned, summon, weak, shellOff;
+        long seen, next, stunned, summon, weak, shellOff, landing;
         int step;
         boolean overdrive, busy;
         final List<BlockPos> seals = new ArrayList<>();
@@ -267,7 +267,10 @@ public final class SkyBoss {
         Trial t = f.trial;
         Mob m = EntityType.VINDICATOR.create(l);
         if (m == null) return;
-        m.moveTo(f.mid.x, f.mid.y, f.mid.z, 0, 0);
+        m.moveTo(f.mid.x, f.mid.y + DROP, f.mid.z, 0, 0);
+        m.setNoAi(true);
+        m.setNoGravity(true);
+        m.setInvulnerable(true);
         m.setCustomName(Component.literal(t.boss));
         m.setCustomNameVisible(false);
         m.addTag(BOSS);
@@ -287,7 +290,8 @@ public final class SkyBoss {
         l.addFreshEntity(m);
         f.phase = 2;
         long now = l.getGameTime();
-        f.next = now + 70;
+        f.landing = now + ENTRANCE;
+        f.next = now + ENTRANCE + 60;
         f.summon = now + 500;
         for (int i = 0; i < 4; i++) {
             lit(l, f, i, true);
@@ -296,13 +300,55 @@ public final class SkyBoss {
         f.bar.setName(Component.literal(t.boss));
         f.bar.setColor(f.overclock ? BossEvent.BossBarColor.PURPLE : t.tier == 3 ? BossEvent.BossBarColor.WHITE : BossEvent.BossBarColor.BLUE);
         f.bar.setOverlay(BossEvent.BossBarOverlay.PROGRESS);
-        Omen.play(m, Move.ROAR, 40);
-        Fx.at(l, Fx.Shape.PILLAR, f.mid, 2.4f, t.color, 30);
-        Fx.at(l, Fx.Shape.RING, f.mid, 14, t.color, 26);
-        sound(l, f.mid, SoundEvents.WARDEN_ROAR, 2f, t.tier == 3 ? 0.8f : 1.2f);
+        Omen.play(m, Move.CAST, ENTRANCE);
+        Fx.at(l, Fx.Shape.PILLAR, f.mid, 2.4f, t.color, ENTRANCE);
+        Fx.at(l, Fx.Shape.IMPLODE, f.mid.add(0, 0.2, 0), 16, t.color, ENTRANCE);
+        sound(l, f.mid, SoundEvents.BEACON_ACTIVATE, 3f, 0.5f);
+        sound(l, f.mid, SoundEvents.WARDEN_SONIC_CHARGE, 2f, 0.6f);
         for (ServerPlayer p : players(l, f)) {
-            Momentum.burst(p, null, t.boss.toUpperCase(java.util.Locale.ROOT), t.color & 0xFFFFFF, 3);
             p.sendSystemMessage(Component.translatable("ctccore.sky.high.counter." + t.name().toLowerCase(java.util.Locale.ROOT)).withStyle(ChatFormatting.AQUA));
+        }
+    }
+
+    private static final int ENTRANCE = 64, DROP = 16;
+
+    /** The champion sinks out of the sky while the four lenses feed him with light. */
+    private static void descend(ServerLevel l, Fight f, Mob b, long now) {
+        double k = Math.max(0, (f.landing - now) / (double) ENTRANCE);
+        b.setNoAi(true);
+        b.setPos(f.mid.x, f.mid.y + DROP * k * k, f.mid.z);
+        b.setYRot((float) (k * 540));
+        b.setYBodyRot(b.getYRot());
+        b.setYHeadRot(b.getYRot());
+        b.hurtMarked = true;
+        long t = ENTRANCE - (f.landing - now);
+        if (t % 10 == 0) {
+            BlockPos s = f.seals.get((int) (t / 10) % 4);
+            Fx.shot(l, Fx.Shape.BEAM, Vec3.atCenterOf(s), b.position().add(0, b.getBbHeight() * 0.5, 0), 0.7f, f.trial.color, 16);
+            Fx.at(l, Fx.Shape.RING, f.mid.add(0, 0.1, 0), (float) (4 + 10 * k), f.trial.color, 14);
+            sound(l, f.mid, SoundEvents.NOTE_BLOCK_BELL.value(), 2f, (float) (0.6 + 0.8 * (1 - k)));
+        }
+        l.sendParticles(dust(f.trial.color, 2f), b.getX(), b.getY() + 1, b.getZ(), 8, 0.7, 1, 0.7, 0);
+        if (now >= f.landing) land(l, f, b);
+    }
+
+    private static void land(ServerLevel l, Fight f, Mob b) {
+        f.landing = 0;
+        b.setPos(f.mid.x, f.mid.y, f.mid.z);
+        b.setNoGravity(false);
+        b.setInvulnerable(false);
+        Omen.play(b, Move.ROAR, 40);
+        for (int i = 0; i < 3; i++) Fx.at(l, Fx.Shape.RING, f.mid.add(0, 0.1 + i * 0.7, 0), 20 - i * 5, f.trial.color, 26 + i * 4);
+        l.sendParticles(ParticleTypes.EXPLOSION_EMITTER, f.mid.x, f.mid.y + 0.5, f.mid.z, 1, 0, 0, 0, 0);
+        for (int i = 0; i < 40; i++) {
+            double a = i * Math.PI / 20;
+            l.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, f.mid.x + Math.cos(a) * 3, f.mid.y + 0.2, f.mid.z + Math.sin(a) * 3, 0, Math.cos(a), 0.05, Math.sin(a), 0.35);
+        }
+        sound(l, f.mid, SoundEvents.WARDEN_ROAR, 3f, f.trial.tier == 3 ? 0.8f : 1.2f);
+        sound(l, f.mid, SoundEvents.GENERIC_EXPLODE.value(), 2f, 0.6f);
+        for (ServerPlayer p : players(l, f)) {
+            Momentum.burst(p, null, f.trial.boss.toUpperCase(java.util.Locale.ROOT), f.trial.color & 0xFFFFFF, 8);
+            if (p.position().distanceTo(f.mid) < 7) push(p, f.mid, 0.9, 0.45);   // out from under his feet
         }
     }
 
@@ -349,6 +395,10 @@ public final class SkyBoss {
         Mob b = boss(l, f);
         if (b == null || !b.isAlive()) return;
         f.bar.setProgress(b.getHealth() / b.getMaxHealth());
+        if (f.landing > 0) {
+            descend(l, f, b, now);
+            return;
+        }
         if (now % 20 == 0) for (int i = 0; i < 4; i++) {
             boolean ready = now >= f.ready[i];
             if (l.getBlockState(f.seals.get(i)).getValue(CopperBulbBlock.LIT) != ready) lit(l, f, i, ready);
@@ -993,6 +1043,18 @@ public final class SkyBoss {
         Fx.at(l, Fx.Shape.PILLAR, at, 3, f.trial.color, 40);
         l.sendParticles(ParticleTypes.END_ROD, at.x, at.y + 1.2, at.z, 120, 0.4, 0.6, 0.4, 0.4);
         sound(l, at, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 2f, 1f);
+        Object party = new Object();   // the fight's own marks are taken back in end()
+        for (int i = 0; i < 9; i++) {
+            int n = i;
+            Omen.later(l, party, 6 + i * 7, () -> {
+                double a = n * Math.PI * 2 * 0.382;
+                Vec3 s = f.mid.add(Math.cos(a) * (6 + n), 0, Math.sin(a) * (6 + n));
+                Fx.shot(l, Fx.Shape.BEAM, s, s.add(0, 14 + n, 0), 0.5f, f.trial.color, 14);
+                Fx.at(l, Fx.Shape.SPHERE, s.add(0, 14 + n, 0), 5, n % 2 == 0 ? f.trial.color : 0xFFFFE08A, 20);
+                l.sendParticles(ParticleTypes.FIREWORK, s.x, s.y + 14 + n, s.z, 60, 0.3, 0.3, 0.3, 0.3);
+                sound(l, s, n % 2 == 0 ? SoundEvents.FIREWORK_ROCKET_LARGE_BLAST : SoundEvents.FIREWORK_ROCKET_TWINKLE, 3f, 0.8f + n * 0.05f);
+            });
+        }
         for (ServerPlayer p : players(l, f)) {
             Momentum.burst(p, null, "VICTORY", 0xFFD27A, 2);
             p.sendSystemMessage(Component.translatable("ctccore.sky.arena.won", f.trial.boss).withStyle(ChatFormatting.GREEN));
@@ -1066,6 +1128,8 @@ public final class SkyBoss {
 
     /** CI: places every arena, looks at its floor and lets each boss go through all of its attacks. */
     public static String selfTest(ServerLevel l, ServerPlayer dummy) {
+        String duo = GadgetDuo.selfTest(l, dummy);
+        if (duo != null) return "gadgets: " + duo;
         for (Trial t : Trial.values()) {
             SkySites.ensure(l, t.site);
             BlockPos c = t.centre();
@@ -1080,6 +1144,8 @@ public final class SkyBoss {
             tick(l, f, l.getGameTime());
             Mob b = boss(l, f);
             if (f.phase != 2 || b == null) return t + ": no boss";
+            for (long now = l.getGameTime(); f.landing > 0; now++) descend(l, f, b, now);
+            if (b.isInvulnerable() || b.position().distanceTo(f.mid) > 0.1) return t + ": he did not land";
             if (dummy != null) {
                 dummy.moveTo(f.mid.x + 5, f.mid.y, f.mid.z);
                 List<ServerPlayer> ps = List.of(dummy);

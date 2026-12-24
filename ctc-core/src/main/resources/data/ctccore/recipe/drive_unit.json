@@ -1,0 +1,37 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "pattern": [
+    "SGGGS",
+    "GCRCG",
+    "XRPRX",
+    "GCRCG",
+    "SGGGS"
+  ],
+  "key": {
+    "S": {
+      "item": "createnuclear:steel_ingot"
+    },
+    "G": {
+      "item": "create:large_cogwheel"
+    },
+    "C": {
+      "item": "create:brass_casing"
+    },
+    "R": {
+      "item": "create:rotation_speed_controller"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    },
+    "X": {
+      "item": "create:steam_engine"
+    }
+  },
+  "result": {
+    "id": "ctccore:drive_unit",
+    "count": 1
+  },
+  "show_notification": true
+}

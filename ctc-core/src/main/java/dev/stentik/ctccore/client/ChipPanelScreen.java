@@ -498,13 +498,15 @@ public class ChipPanelScreen extends Screen {
             float part = next == 0 ? 1f : (xp - from) / (float) Math.max(1, next - from);
             CtcUi.bar(g, bx, y + 3, bw, 8, part, next == 0 ? 0xFFB07CFF : 0xFF7FE07F);
             hits.add(new Hit(bx, y + 3, bw, 8, () -> {}, List.of(next == 0
-                    ? Component.translatable("ctccore.armory.coming_soon").withStyle(ChatFormatting.LIGHT_PURPLE)
+                    ? Component.translatable("ctccore.armory.max").withStyle(ChatFormatting.LIGHT_PURPLE)
                     : Component.translatable("ctccore.mastery.tip_xp", xp, next),
-                    Component.translatable("ctccore.armory.xp_rule").withStyle(ChatFormatting.GRAY))));
+                    Component.translatable("ctccore.armory.source." + (CombatMastery.source(s) < 0 ? "max" : CombatMastery.source(s))).withStyle(ChatFormatting.AQUA),
+                    Component.translatable("ctccore.armory.xp_rule").withStyle(ChatFormatting.GRAY),
+                    Component.translatable("ctccore.armory.xp_rule2").withStyle(ChatFormatting.GRAY))));
             String pre = CombatMastery.weapon(s) ? "ctccore.wperk." : "ctccore.aperk.";
             int x = left + 150;
             for (int l = 1; l <= CombatMastery.MAX; l++) {
-                boolean have = lvl >= l, soon = l > CombatMastery.CAP_NOW;
+                boolean have = lvl >= l, soon = l > 4;   // 5-10: Sky arenas
                 int col = have ? 0xFF3FB950 : soon ? 0xFF3A3248 : 0xFF505058;
                 CtcUi.socket(g, x, y + 15, 16, have ? 0xFF3FB950 : soon ? 0xFF5A4A78 : 0);
                 if (have) g.fill(x + 3, y + 18, x + 13, y + 28, 0x603FB950);
@@ -513,8 +515,15 @@ public class ChipPanelScreen extends Screen {
                 List<Component> tip = new ArrayList<>();
                 tip.add(Component.translatable("ctccore.mastery.row", l).withStyle(ChatFormatting.GOLD));
                 tip.add(Component.translatable(pre + l).withStyle(ChatFormatting.GRAY));
-                if (soon) tip.add(Component.translatable("ctccore.armory.coming_soon").withStyle(ChatFormatting.LIGHT_PURPLE));
-                hits.add(new Hit(x, y + 16, 15, 15, () -> {}, tip));
+                boolean pick = have && l == CombatMastery.FOCUS;
+                if (pick) {
+                    ChipType f = CombatMastery.focus(s);
+                    tip.add(f == null ? Component.translatable("ctccore.armory.focus_pick").withStyle(ChatFormatting.AQUA)
+                            : Component.translatable("ctccore.armory.focus_now", Component.translatable("item.ctccore." + f.id + "_chip")).withStyle(ChatFormatting.AQUA));
+                    if (f == null) g.renderOutline(x + 1, y + 16, 14, 14, 0xFF6FE3FF);
+                }
+                if (soon && !have) tip.add(Component.translatable("ctccore.armory.source." + (l <= 6 ? 1 : l <= 8 ? 2 : 3)).withStyle(ChatFormatting.LIGHT_PURPLE));
+                hits.add(new Hit(x, y + 16, 15, 15, pick ? () -> send(slot, ChipPanel.GEAR_FOCUS, 0) : () -> {}, tip));
                 x += 16;
             }
             y += rowH;
