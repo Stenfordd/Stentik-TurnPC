@@ -126,7 +126,7 @@ public class HighGadget extends Item {
         var h = all == null ? null : all.get("gadget/getStacks");
         HighGadget first = null;
         for (int i = 0; h != null && i < h.getSlots(); i++) {
-            if (!(h.getStackInSlot(i).getItem() instanceof HighGadget g)) continue;
+            if (!(h.getStackInSlot(i).getItem() instanceof HighGadget g) || dev.stentik.ctccore.PlanetRelics.off(h.getStackInSlot(i)) != 0) continue;
             if (!p.getCooldowns().isOnCooldown(g)) {
                 g.activate(p);
                 return true;
