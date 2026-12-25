@@ -55,35 +55,36 @@ ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
 ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
 ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
-[11:17:04] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
+[11:30:26] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
 java.lang.IllegalStateException: Failed to open OpenAL device
-[11:17:08] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.TitleScreen
-[11:17:19] [Server thread/INFO] [ctccore/clienttest/]: clienttest dumped biomes
-[11:17:20] [Server thread/INFO] [ctccore/clienttest/]: clienttest dumped placed
-[11:17:20] [Server thread/INFO] [ctccore/clienttest/]: clienttest dumped configured
-[11:17:20] [Server thread/INFO] [ctccore/clienttest/]: clienttest dumped tags
-[11:17:21] [Server thread/INFO] [ctccore/clienttest/]: clienttest dumped mobs
-[11:17:21] [Server thread/INFO] [ctccore/clienttest/]: clienttest dumped blocks
-[11:17:22] [Server thread/INFO] [ctccore/clienttest/]: clienttest dumped recipes
-[11:17:22] [Server thread/INFO] [ctccore/clienttest/]: clienttest dumped items
-[11:17:22] [Server thread/INFO] [ctccore/clienttest/]: clienttest dumped names
-[11:17:22] [Server thread/INFO] [ctccore/clienttest/]: clienttest dumped structures
-[11:17:22] [Server thread/INFO] [ctccore/clienttest/]: clienttest dumped mods
-[11:17:22] [Server thread/INFO] [ctccore/clienttest/]: clienttest dumped
-[11:20:19] [Render thread/INFO] [ctccore/clienttest/]: clienttest dump_1 at BlockPos{x=-6, y=-60, z=-8} in minecraft:overworld
-[11:20:19] [Render thread/INFO] [ctccore/clienttest/]: CTC CLIENT OK (1 pictures)
-[11:20:20] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars_orbit): All chunks are saved
-[11:20:20] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (creative): All chunks are saved
-[11:20:20] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[11:20:20] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[11:20:20] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (earth_orbit): All chunks are saved
-[11:20:20] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars): All chunks are saved
-[11:20:20] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury_orbit): All chunks are saved
-[11:20:20] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury): All chunks are saved
-[11:20:20] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus): All chunks are saved
-[11:20:20] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (spatial_storage): All chunks are saved
-[11:20:20] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798197312560.json
+[11:30:29] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.TitleScreen
+[11:30:40] [Server thread/INFO] [ctccore/clienttest/]: clienttest dumped biomes
+[11:30:40] [Server thread/INFO] [ctccore/clienttest/]: clienttest dumped placed
+[11:30:40] [Server thread/INFO] [ctccore/clienttest/]: clienttest dumped configured
+[11:30:40] [Server thread/INFO] [ctccore/clienttest/]: clienttest dumped tags
+[11:30:41] [Server thread/INFO] [ctccore/clienttest/]: clienttest dumped mobs
+[11:30:41] [Server thread/INFO] [ctccore/clienttest/]: clienttest dumped blocks
+[11:30:41] [Server thread/INFO] [ctccore/clienttest/]: clienttest dumped recipes
+[11:30:42] [Server thread/INFO] [ctccore/clienttest/]: clienttest dumped items
+[11:30:42] [Server thread/INFO] [ctccore/clienttest/]: clienttest dumped names
+[11:30:42] [Server thread/INFO] [ctccore/clienttest/]: clienttest dumped structures
+[11:30:44] [Server thread/INFO] [ctccore/clienttest/]: clienttest dumped dims
+[11:30:44] [Server thread/INFO] [ctccore/clienttest/]: clienttest dumped mods
+[11:30:44] [Server thread/INFO] [ctccore/clienttest/]: clienttest dumped
+[11:33:39] [Render thread/INFO] [ctccore/clienttest/]: clienttest dump_1 at BlockPos{x=5, y=-60, z=-10} in minecraft:overworld
+[11:33:39] [Render thread/INFO] [ctccore/clienttest/]: CTC CLIENT OK (1 pictures)
+[11:33:40] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (moon): All chunks are saved
+[11:33:40] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus_orbit): All chunks are saved
+[11:33:40] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[11:33:40] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[11:33:40] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (sky): All chunks are saved
+[11:33:40] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (earth_orbit): All chunks are saved
+[11:33:40] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars_orbit): All chunks are saved
+[11:33:40] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars): All chunks are saved
+[11:33:40] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury): All chunks are saved
+[11:33:40] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (spatial_storage): All chunks are saved
+[11:33:40] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798198135596.json
 
-BUILD SUCCESSFUL in 5m 12s
+BUILD SUCCESSFUL in 4m 48s
 7 actionable tasks: 6 executed, 1 up-to-date
