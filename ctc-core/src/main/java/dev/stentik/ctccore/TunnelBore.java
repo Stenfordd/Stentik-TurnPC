@@ -104,11 +104,16 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
         for (int i = 0; i < 3; i++) if (stack.is(CreateMachines.RINGS.get(i).get())) {   // 3.5: a bigger cutter, for good
             if (level.isClientSide) return ItemInteractionResult.SUCCESS;
             if (!(level.getBlockEntity(pos) instanceof BE be)) return ItemInteractionResult.FAIL;
-            if (be.cut != i) {
-                player.displayClientMessage(Component.literal(be.cut > i ? "This Cutter Ring is in the bore already." : "First the " + new ItemStack(CreateMachines.RINGS.get(be.cut).get()).getHoverName().getString() + ".").withStyle(ChatFormatting.RED), true);
+            if (be.cut > i) {
+                player.displayClientMessage(Component.literal(be.cut == i + 1 ? "This Cutter Ring is in the bore already." : "There is a bigger Cutter Ring in the bore already.").withStyle(ChatFormatting.RED), true);
                 return ItemInteractionResult.SUCCESS;
             }
-            be.cut++;
+            if (be.running) {
+                player.displayClientMessage(Component.literal("Stop the bore first.").withStyle(ChatFormatting.RED), true);
+                return ItemInteractionResult.SUCCESS;
+            }
+            be.ringOut((ServerPlayer) player);   // the smaller one comes back, the next ring is made of it
+            be.cut = i + 1;
             be.setChanged();
             if (!player.getAbilities().instabuild) stack.shrink(1);
             player.displayClientMessage(Component.literal("The bore can dig " + RINGS[i] + " now.").withStyle(ChatFormatting.GREEN), true);
@@ -137,7 +142,8 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
         if (p.isShiftKeyDown() && !be.running && !be.plan.isEmpty()) {
             if (!p.getInventory().add(be.plan)) p.drop(be.plan, false);
             be.setPlan(ItemStack.EMPTY);
-        } else be.view(p, true);
+        } else if (p.isShiftKeyDown() && !be.running && be.cut > 0 && p.getMainHandItem().isEmpty()) be.ringOut(p);
+        else be.view(p, true);
         return InteractionResult.SUCCESS;
     }
 
@@ -148,7 +154,7 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
             if (!be.plan.isEmpty()) Block.popResource(level, pos, be.plan);
             for (ItemStack s : be.hold) Block.popResource(level, pos, s);
             be.hold.clear();
-            for (int i = 0; i < be.cut; i++) Block.popResource(level, pos, new ItemStack(CreateMachines.RINGS.get(i).get()));
+            if (be.cut > 0) Block.popResource(level, pos, new ItemStack(CreateMachines.RINGS.get(be.cut - 1).get()));
             be.cut = 0;
         }
         super.onRemove(state, level, pos, now, moved);
@@ -180,7 +186,7 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
 
     public static class BE extends KineticBlockEntity {
         ItemStack plan = ItemStack.EMPTY;
-        /** 3.5: how many Cutter Rings are in it: 0 digs up to 5 x 5, 1 = 7 x 7, 2 = 9 x 9, 3 = 15 x 15. Building needs none. */
+        /** 3.5: which Cutter Ring is in it: 0 = none, digs up to 5 x 5, 1 = 7 x 7, 2 = 9 x 9, 3 = 15 x 15 (and everything smaller). Building needs none. */
         int cut;
         boolean running;
         int done, limit = 256;
@@ -427,10 +433,19 @@ behind();
             setChanged();
         }
 
+        void ringOut(ServerPlayer p) {
+            if (cut <= 0) return;
+            ItemStack s = new ItemStack(CreateMachines.RINGS.get(cut - 1).get());
+            cut = 0;
+            setChanged();
+            if (!p.getInventory().add(s)) p.drop(s, false);
+            level.playSound(null, worldPosition, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, 1f, 0.8f);
+        }
+
         /** Which Cutter Ring is missing for this piece, or null. */
         String ring() {
             int need = builtIn() && BoreSchematic.piece(piece).mine() ? piece == BoreSchematic.Piece.MINE_BIG.id() ? 3 : piece == BoreSchematic.Piece.MINE.id() ? 2 : piece == BoreSchematic.Piece.MINE_7.id() ? 1 : 0 : 0;
-            return need <= cut ? null : "To dig " + RINGS[need - 1] + " right-click the bore with the Cutter Ring " + RINGS[need - 1] + (need - cut > 1 ? ", after the smaller ones." : ".");
+            return need <= cut ? null : "To dig " + RINGS[need - 1] + " right-click the bore with the Cutter Ring " + RINGS[need - 1] + ".";
         }
 
         String start() {

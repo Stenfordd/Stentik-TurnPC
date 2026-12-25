@@ -3,9 +3,9 @@
   "accept_mirrored": true,
   "category": "misc",
   "pattern": [
-    "DCD",
+    "DRD",
     "CSC",
-    "DCD"
+    "D D"
   ],
   "key": {
     "C": {
@@ -13,6 +13,9 @@
     },
     "D": {
       "item": "create:mechanical_drill"
+    },
+    "R": {
+      "item": "ctccore:double_compressed_redstone"
     },
     "S": {
       "item": "createnuclear:steel_ingot"

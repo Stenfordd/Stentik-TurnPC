@@ -3,27 +3,30 @@
   "accept_mirrored": true,
   "category": "misc",
   "pattern": [
-    "QDCD ",
+    "RDQDR",
     "DSSSD",
-    "CSXSC",
-    "DSSSD",
-    " DCDQ"
+    "SSOS ",
+    "DSPSD",
+    "RDQDR"
   ],
   "key": {
-    "C": {
-      "item": "ctccore:compressed_redstone"
-    },
     "D": {
       "item": "create:mechanical_drill"
     },
+    "O": {
+      "item": "ctccore:cutter_ring_9"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    },
     "Q": {
-      "item": "ctccore:quadruple_compressed_deepslate"
+      "item": "ctccore:pentuple_compressed_deepslate"
+    },
+    "R": {
+      "item": "ctccore:double_compressed_redstone"
     },
     "S": {
       "item": "createnuclear:steel_ingot"
-    },
-    "X": {
-      "item": "create:precision_mechanism"
     }
   },
   "result": {
