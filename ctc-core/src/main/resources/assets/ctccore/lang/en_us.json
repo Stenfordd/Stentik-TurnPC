@@ -988,7 +988,7 @@
   "ctccore.panel.worn.no_relic": "Empty. Relics come from the sites on the planets.",
   "ctccore.panel.worn.no_gadget": "Empty. Gadgets come from the upper Sky arenas.",
   "ctccore.panel.worn.gadget_tip": "Switched off, G skips this gadget",
-  "ctccore.panel.worn.hint": "Click an effect to switch it off or on. You wear them in the Curios slots.",
+  "ctccore.panel.worn.hint": "Click an effect to switch it off or on",
   "ctccore.relic.effect.jump": "High jump",
   "ctccore.relic.effect.jump.tip": "Almost two blocks high, and 6 blocks more without fall damage",
   "ctccore.relic.effect.float": "Float",
