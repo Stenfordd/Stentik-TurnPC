@@ -36,6 +36,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 /** Branch metro-shots only: builds the metro module in the real game and takes pictures of it. */
 @EventBusSubscriber(modid = CtcCore.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.GAME)
 public final class ClientSelfTest {
+    private static boolean hand;
     private static final boolean ON = System.getenv("CTC_CI_CLIENT") != null;
     private static final Logger LOG = LoggerFactory.getLogger("ctccore/clienttest");
     private record Shot(String name, int ticks, Act act) {}
@@ -209,9 +210,9 @@ public final class ClientSelfTest {
             dev.stentik.ctccore.PlanetPictures.look(p, (String) a[1], (int) a[3], (int) a[4], (int) a[5], (int) a[6], (int) a[7], (int) a[8]); }));
         BlockPos N2 = new BlockPos(3000, 40, 0);
         SHOTS.add(new Shot("n35_40_base", 700, p -> { p.setGameMode(GameType.SPECTATOR); p.serverLevel().setDayTime(6000); LOG.info("clienttest BASE35 {}", dev.stentik.ctccore.PlanetPictures.base35(p, N2));
-            dev.stentik.ctccore.PlanetPictures.look(p, "SWITCH_RIGHT", -62, 30, 78, 22, 78, 0); }));
-        SHOTS.add(new Shot("n35_41_base", 300, p -> dev.stentik.ctccore.PlanetPictures.look(p, "SWITCH_RIGHT", -70, 4, 34, 10, 30, 0)));
-        SHOTS.add(new Shot("n35_42_base", 300, p -> dev.stentik.ctccore.PlanetPictures.look(p, "WORKSHOP", 70, -24, 40, -10, 20, 0)));
+            dev.stentik.ctccore.PlanetPictures.look(p, "SWITCH_RIGHT", -48, 46, 74, 24, 84, 0); }));
+        SHOTS.add(new Shot("n35_41_base", 300, p -> dev.stentik.ctccore.PlanetPictures.look(p, "SWITCH_RIGHT", -44, 6, 26, 14, 14, 0)));
+        SHOTS.add(new Shot("n35_42_base", 300, p -> dev.stentik.ctccore.PlanetPictures.look(p, "WORKSHOP", 80, 40, 46, -20, 10, 0)));
         SHOTS.add(new Shot("n35_30_screen", 160, p -> { p.setGameMode(GameType.CREATIVE); BlockPos b = N.offset(-40, 0, 0); p.serverLevel().setBlock(b.offset(0, -1, 3), Blocks.STONE.defaultBlockState(), 2); aim(p, b, 0.5, 1.6, 3.5, 0.5, 0.5, 0.5); dev.stentik.ctccore.PlanetPictures.screen35(p, b); }));
         for (int i = 0; i < 6; i++) {
             int n = i;
@@ -219,8 +220,17 @@ public final class ClientSelfTest {
         }
         SHOTS.add(new Shot("worn_0", 60, p -> { p.setGameMode(GameType.CREATIVE); dev.stentik.ctccore.PlanetPictures.wear(p); }));
         SHOTS.add(new Shot("worn_1", 60, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> mc.setScreen(new ChipPanelScreen())); }));
+        SHOTS.add(new Shot("worn_2", 60, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> {
+            try {
+                var f = ChipPanelScreen.class.getDeclaredField("tab");
+                f.setAccessible(true);
+                f.setInt(null, 1);
+            } catch (Exception e) {
+                LOG.info("clienttest no tab", e);
+            }
+        }); }));
         String[] fp = { "steel_saber", "voidsteel_sword", "martian_glaive", "tungsten_hammer" };
-        SHOTS.add(new Shot("fp_000", 200, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> mc.setScreen(null)); pose(p, null); mc.execute(() -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON)); }));
+        SHOTS.add(new Shot("fp_000", 200, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> mc.setScreen(null)); pose(p, null); hand = true; p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_SWORD)); mc.execute(() -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON)); }));
         for (int i = 0; i < 4; i++) for (int c = 0; c < 4; c++) {
             int n = i;
             SHOTS.add(new Shot("fp_" + (i + 1) + (c + 1) + "a", 3, p -> { WeaponSwings.test = fp[n]; Minecraft.getInstance().execute(() -> Minecraft.getInstance().player.swing(net.minecraft.world.InteractionHand.MAIN_HAND)); }));
@@ -286,7 +296,7 @@ public final class ClientSelfTest {
             return;
         }
         if (mc.screen != null && !(mc.screen instanceof BoreScreen || mc.screen instanceof ChipPanelScreen || mc.screen instanceof net.createmod.ponder.foundation.ui.PonderUI)) mc.setScreen(null);
-        mc.options.hideGui = !DrillHud.hold;
+        mc.options.hideGui = !DrillHud.hold && !hand;
         var server = mc.getSingleplayerServer();
         if (server == null) return;
         SHOTS.removeIf(q -> !q.name.matches(System.getenv("CTC_SHOTS")));
