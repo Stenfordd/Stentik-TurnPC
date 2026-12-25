@@ -75,6 +75,10 @@ public final class SelfTest31 {
         String endless = EndlessArena.selfTest(upper, net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(upper));
         check(endless == null, "endless crown: " + endless);
         LOG.info("endless crown ok");
+        ServerLevel theEnd = l.getServer().getLevel(net.minecraft.world.level.Level.END);
+        String throne = LastFight.selfTest(theEnd, net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(theEnd));
+        check(throne == null, "last throne: " + throne);
+        LOG.info("last throne ok");
         String planets = PlanetMobs.selfTest(l, CORE.above(3), fake);
         check(planets == null, "planet mobs: " + planets);
         String sites = PlanetSites.selfTest(l);

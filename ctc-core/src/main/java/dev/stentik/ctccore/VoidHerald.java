@@ -222,6 +222,7 @@ public class VoidHerald extends Monster implements software.bernie.geckolib.anim
             if (p != null && p.distanceToSqr(this) < 96 * 96) {
                 if (!p.getInventory().add(heart)) p.drop(heart, false);
                 p.sendSystemMessage(Component.translatable("ctccore.boss.trophy", heart.getHoverName()));
+                if (EndlessArena.worthy(p)) p.sendSystemMessage(Component.translatable("ctccore.throne.hint").withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE));
             }
         }
         if (fighters.isEmpty()) spawnAtLocation(new ItemStack(Materials.VOID_HEART.get()));
@@ -289,6 +290,15 @@ public class VoidHerald extends Monster implements software.bernie.geckolib.anim
                 if (player != null) player.displayClientMessage(Component.translatable("ctccore.void_sigil.busy"), true);
                 return InteractionResult.FAIL;
             }
+            if (player instanceof ServerPlayer sp && sp.isShiftKeyDown()) {   // 3.5: the last fight
+                String no = LastFight.awaken(sp, at);
+                if (no != null) {
+                    sp.displayClientMessage(Component.translatable(no).withStyle(net.minecraft.ChatFormatting.RED), true);
+                    return InteractionResult.FAIL;
+                }
+                if (!sp.getAbilities().instabuild) ctx.getItemInHand().shrink(1);
+                return InteractionResult.CONSUME;
+            }
             VoidHerald boss = CtcCore.VOID_HERALD.get().create(server);
             if (boss == null) return InteractionResult.FAIL;
             boss.moveTo(at.getX() + 0.5, at.getY() + 2, at.getZ() + 0.5, ctx.getRotation() + 180, 0);
@@ -304,6 +314,7 @@ public class VoidHerald extends Monster implements software.bernie.geckolib.anim
         @Override
         public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> lines, net.minecraft.world.item.TooltipFlag flag) {
             lines.add(Component.translatable("ctccore.void_sigil.tip").withStyle(net.minecraft.ChatFormatting.DARK_PURPLE));
+            lines.add(Component.translatable("ctccore.void_sigil.tip2").withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE));
         }
     }
 

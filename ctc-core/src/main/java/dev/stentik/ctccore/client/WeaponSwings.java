@@ -108,11 +108,16 @@ final class WeaponSwings {
         return d == 0 ? 0 : -d * cut(y, a);
     }
 
+    /** So that the weapon stays in the picture at the ends of a wide cut. */
+    private static double near(double v) {
+        return Math.tanh(v);
+    }
+
     /** The own hands: the same cut, seen from behind the weapon. */
     static void hand(Style y, int combo, float a, PoseStack pose, int s) {
         Cut c = y.cuts[combo % y.cuts.length];
         float w = weight(y, a), k = cut(y, a);
-        double x = Mth.lerp(k, c.x0, c.x1) + 1.5, side = Mth.lerp(k, c.y0, c.y1), roll = Mth.lerp(k, c.z0, c.z1);
+        double x = near(Mth.lerp(k, c.x0, c.x1) + 1.5), side = near(Mth.lerp(k, c.y0, c.y1)), roll = Mth.lerp(k, c.z0, c.z1);
         boolean thrust = Math.abs(c.x1 - c.x0) < 0.8 && Math.abs(c.y1 - c.y0) < 1.0;
         if (thrust) {
             float out = Mth.sin(Mth.clamp((a - y.wind * 0.5f) / 0.8f, 0, 1) * Mth.PI);

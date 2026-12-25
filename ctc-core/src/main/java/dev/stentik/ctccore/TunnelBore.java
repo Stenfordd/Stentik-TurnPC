@@ -305,7 +305,7 @@ behind();
 
         /** The piece before or after this one on the screen that fits to where the line is. */
         void browse(int by) {
-            int n = BoreSchematic.Piece.MERGE.ordinal() + 1, now = BoreSchematic.piece(piece).choice().ordinal();
+            int n = BoreSchematic.Piece.MINE_BIG.ordinal() + 1, now = BoreSchematic.piece(piece).choice().ordinal();
             int[] end = end(false);
             for (int i = 1; i < n; i++) {
                 var p = BoreSchematic.Piece.values()[Math.floorMod(now + by * i, n)];
@@ -373,7 +373,7 @@ behind();
         void mode() {
             if (running) return;
             TunnelPlan.Data d = data();
-            if (builtIn() && !once && !BoreSchematic.piece(piece).endless()) return;
+            if (builtIn() && !once && (!BoreSchematic.piece(piece).endless() || BoreSchematic.piece(piece).mine())) return;
             once = !once;
             limit = once && d != null ? d.len() : 256;
             setChanged();
@@ -438,10 +438,30 @@ behind();
             return speed == 0 ? 0 : Math.max(20, Math.round(8000 / Math.abs(speed)));
         }
 
+        /** The big mine takes out more than twice as much with every slice. */
+        private int slow(int ticks) {
+            return builtIn() && piece == BoreSchematic.Piece.MINE_BIG.id() ? ticks * 5 / 2 : ticks;
+        }
+
+        /** 3.5: while it only digs it wants a lot more: 128 SU per RPM for the 9 x 9, 256 for the 15 x 15 (8 192 and 16 384 at 64 RPM). */
+        float impact() {
+            if (!running || !builtIn()) return (float) STRESS;
+            return piece == BoreSchematic.Piece.MINE.id() ? 128 : piece == BoreSchematic.Piece.MINE_BIG.id() ? 256 : (float) STRESS;
+        }
+
+        @Override
+        public float calculateStressApplied() {
+            return lastStressApplied = impact();
+        }
+
         @Override
         public void tick() {
             super.tick();
             if (!(level instanceof ServerLevel l)) return;
+            if (hasNetwork() && lastStressApplied != impact()) {
+                getOrCreateNetwork().updateStressFor(this, calculateStressApplied());
+                sendData();
+            }
             if (!viewers.isEmpty() && l.getGameTime() % 10 == 0) {
                 viewers.values().removeIf(t -> l.getGameTime() - t > 50);
                 for (UUID u : viewers.keySet()) if (l.getPlayerByUUID(u) instanceof ServerPlayer p) view(p, false);
@@ -477,7 +497,7 @@ behind();
                 retry--;
                 return;
             }
-            String stop = step(l, d, c, 1f / ticks(speed()));
+            String stop = step(l, d, c, 1f / slow(ticks(speed())));
             if (stop != null) {
                 say(stop, true);
                 retry = 40;
@@ -773,7 +793,7 @@ behind();
                 list.add(new ItemStack(i));
                 keep.add(k ? 1 : 0);
             });
-            PacketDistributor.sendToPlayer(p, new View(worldPosition, open, running, bad, done, limit, ticks(speed()), status,
+            PacketDistributor.sendToPlayer(p, new View(worldPosition, open, running, bad, done, limit, slow(ticks(speed())), status,
                     d == null || d.plan() == 0 ? "No plan" : (d.plan() < 0 ? BoreSchematic.piece(d.plan()).title + ", " : "") + d.w() + " x " + d.h() + " x " + d.len() + ", " + d.facing().getName(), need, have, list, keep,
                     once, d == null ? 0 : d.plan(), d == null ? worldPosition : d.at(), d == null ? 0 : d.dir(), d == null ? 0 : d.len(), line, route(), open()));
         }

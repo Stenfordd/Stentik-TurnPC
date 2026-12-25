@@ -21,7 +21,8 @@ public final class BossBars {
     private static final Map<String, String> BARS = Map.of(
             "entity.minecraft.ender_dragon", "ender_dragon",
             "entity.minecraft.wither", "wither",
-            "entity.ctccore.void_herald", "void_herald");
+            "entity.ctccore.void_herald", "void_herald",
+            "entity.ctccore.awakened_herald", "void_herald");
 
     private static String key(Component name) {
         if (name.getContents() instanceof TranslatableContents t) return t.getKey();
@@ -34,6 +35,7 @@ public final class BossBars {
             Map.entry("entity.minecraft.ender_dragon", "ender_dragon_ctc"),
             Map.entry("entity.minecraft.wither", "wither_ctc"),
             Map.entry("entity.ctccore.void_herald", "void_herald"),
+            Map.entry("entity.ctccore.awakened_herald", "void_herald"),
             Map.entry("entity.ctccore.lunar_sentinel", "lunar_sentinel"),
             Map.entry("entity.ctccore.martian_warden", "martian_warden"),
             Map.entry("entity.ctccore.venusian_oracle", "venusian_oracle"),

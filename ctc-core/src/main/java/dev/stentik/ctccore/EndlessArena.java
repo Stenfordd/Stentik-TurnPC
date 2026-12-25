@@ -573,7 +573,7 @@ public final class EndlessArena {
         text(l, mid().add(0, 9, -20), BOARD, 3f, board(l));
     }
 
-    private static void text(ServerLevel l, Vec3 at, String tag, float scale, Component what) {
+    static void text(ServerLevel l, Vec3 at, String tag, float scale, Component what) {
         CompoundTag t = new CompoundTag();
         t.putString("id", "minecraft:text_display");
         t.putString("text", Component.Serializer.toJson(what, l.registryAccess()));

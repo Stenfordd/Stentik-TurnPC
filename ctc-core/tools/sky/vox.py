@@ -109,6 +109,8 @@ class Vox:
             if b and '[' in b:
                 nm, p = b[:-1].split('['); kv = dict(q.split('=') for q in p.split(','))
                 if 'facing' in kv: kv['facing'] = sw.get(kv['facing'], kv['facing'])
+                if kv.get('shape') in ('pd', 'nd'): kv['shape'] = 'nd' if kv['shape'] == 'pd' else 'pd'      # a diagonal track runs the other way
+                elif kv.get('shape', '').endswith(('_left', '_right')): kv['shape'] = kv['shape'].replace('_left', '_L').replace('_right', '_left').replace('_L', '_right')
                 kv = {sw.get(k, k): v for k, v in kv.items()}; b = nm + '[' + ','.join(f'{k}={v}' for k, v in sorted(kv.items())) + ']'
             new.append(b)
         s.names = new; s.ix = {b: i for i, b in enumerate(new) if b}

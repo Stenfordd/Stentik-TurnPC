@@ -15,7 +15,7 @@ import net.neoforged.neoforge.client.model.data.ModelData;
 
 /** 2.9: Gemini's JSON part models for the trophies, drawn by hand in their block entity renderer. */
 public final class Parts {
-    public static final String[] PLACES = { "wilds", "moon", "mars", "venus", "mercury", "end" };
+    public static final String[] PLACES = { "wilds", "moon", "mars", "venus", "mercury", "end", "throne" };
 
     private Parts() {
     }

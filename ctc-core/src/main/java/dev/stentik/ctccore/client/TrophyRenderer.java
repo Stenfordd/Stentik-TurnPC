@@ -22,6 +22,19 @@ public class TrophyRenderer implements BlockEntityRenderer<RiftTrophy.BE> {
         if (!java.util.List.of(Parts.PLACES).contains(p)) p = "wilds";
         float t = (be.getLevel() == null ? 0 : be.getLevel().getGameTime() % 72000) + partial;
         Parts.draw("rift_trophy_" + p + "_base", pose, buffers, light, overlay);
+        if (p.equals("throne")) {   // 3.5: his mask looks at you, the broken ring turns behind it
+            pose.pushPose();
+            pose.translate(0.5, 0, 0.5);
+            pose.mulPose(Axis.YP.rotationDegrees(180 - be.getBlockState().getValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING).toYRot()));
+            pose.translate(-0.5, 0, -0.5);
+            Parts.draw("rift_trophy_throne_crystal", pose, buffers, 0xF000F0, overlay);
+            pose.translate(0.5, 0.625, 0);
+            pose.mulPose(Axis.ZP.rotationDegrees(t * 0.6f));
+            pose.translate(-0.5, -0.625, 0);
+            Parts.draw("rift_trophy_throne_shards", pose, buffers, 0xF000F0, overlay);
+            pose.popPose();
+            return;
+        }
         pose.pushPose();
         pose.translate(0.5, Math.sin(t * 0.08) * 0.045, 0.5);
         pose.mulPose(Axis.YP.rotationDegrees(t * 1.2f));

@@ -129,7 +129,9 @@ def slant(glass=False):
     v = Vox(21, 8, 12, 46); o = Vox(21 + 36, 8, 36, 46)
     for z in range(36):
         for (d, y), b in slanted(z, glass).items(): o.set(10 + d + z, y, z, b)
-    if not glass: backed(o, (10, 3, 0))
+    if not glass:
+        backed(o, (10, 3, 0))
+        for z in range(0, 36, 6): o.set(10 + z, 7, z, LMP)      # the windows at the sides give less light at an angle: lamps in the ridge
     for z in range(12, 24):
         for x in range(21):
             for y in range(8): v.set(x, y, z - 12, o.get(x + z, y, z))
@@ -237,7 +239,7 @@ def depot(tracks=6, room=60, gap=7):
                 if not has(q, k + 1) and k: continue
                 if not (0 <= x < v.w): continue
                 if rib(z) and I[x, z] and near[x, z] >= 2.9 and (k > 0 or 14 < z < N - 15):
-                    for y in range(1, T[x, z]): v.set(x, y, z, PIL if y in (1, T[x, z] - 1) else DOL + '[axis=y]')
+                    for y in range(1, T[x, z]): v.set(x, y, z, PIL if y in (1, T[x, z] - 1) else LMP if y == 5 and ((z - 3) // 6 + k) % 2 else DOL + '[axis=y]')
                     v.set(x, T[x, z], z, DOP)
                 if (z - 3) % 6 == 3 and I[x, z]: v.set(x, T[x, z], z, LMP); v.set(C + q * gap * k, T[x, z], z, LMP) if k and 0 <= C + q * gap * k < v.w and T[C + q * gap * k, z] == T[x, z] else None
     for z in (0, N - 1):
@@ -268,6 +270,41 @@ def seal(name, v, mouths):
             t = P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]; t /= np.linalg.norm(t); l = np.array([t[2], 0, -t[0]])
             for s, y in ((-1.9, .6), (1.9, .6), (0, .6), (-1.9, 2.5), (1.9, 2.5), (0, 3.5), (-1.2, 3.4), (1.2, 3.4)):
                 c = P[i] + l * s; c = (math.floor(c[0]), math.floor(P[i][1] + y), math.floor(c[2])); assert v.get(*c) is None or y < 1 and ('type=bottom' in v.get(*c) or 'track' in v.get(*c)), (name, 'in the way of a train', c, v.get(*c))
+AX = {'zo': ((0, 1),), 'xo': ((1, 0),), 'pd': ((1, 1),), 'nd': ((-1, 1),)}
+def network(name, v):
+    """every track of a piece belongs to one network, the way Create joins them: the ends of two tracks are the same point"""
+    par = {}
+    def find(a):
+        while par.setdefault(a, a) != a: a = par[a]
+        return a
+    for x, y, z in zip(*np.nonzero(v.g)):
+        b = v.get(x, y, z)
+        if 'track_' not in b: continue
+        ax, az = AX[b.split('shape=')[1].split(',')[0]][0]; e = [(2 * x + 1 + q * ax, y, 2 * z + 1 + q * az) for q in (-1, 1)]; par[find(e[0])] = find(e[1])
+    for p, a, q, b in v.rails:
+        e = [(2 * k[0] + 1 + round(c[0]), k[1], 2 * k[2] + 1 + round(c[2])) for k, c in ((p, a), (q, b))]
+        assert e[0] in par and e[1] in par, (name, 'a curve without a track', p, q); par[find(e[0])] = find(e[1])
+    n = len({find(a) for a in list(par)}); return n
+def light(v, len_=None):
+    """block light on the tracks: least and average"""
+    g = np.zeros(v.g.shape, int); q = collections.deque()
+    for c in zip(*np.nonzero(v.g)):
+        if v.get(*c) == LMP: g[c] = 15; q.append(c)
+    open_ = lambda b: b is None or 'track_' in b or 'bars' in b or 'glass' in b or 'fence' in b or 'pane' in b
+    while q:
+        c = q.popleft()
+        for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
+            n = tuple(c[i] + d[i] for i in range(3))
+            if all(0 <= n[i] < v.g.shape[i] for i in range(3)) and open_(v.get(*n)) and g[n] < g[c] - 1: g[n] = g[c] - 1; q.append(n)
+    s0 = (v.info['at'][0], v.info['at'][1] + 3, v.d // 3 if v.info.get('shear') is None and v.get(v.info['at'][0], v.info['at'][1] + 3, v.d // 3) is None else 0); seen = {s0}; q = collections.deque(seen)
+    while q:
+        c = q.popleft()
+        for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
+            n = tuple(c[i] + d[i] for i in range(3))
+            if all(0 <= n[i] < v.g.shape[i] for i in range(3)) and n not in seen and v.get(*n) is None: seen.add(n); q.append(n)
+    # where something can stand: free, on a block, away from the open ends
+    t = [g[c] for c in seen if 6 < c[2] < v.d - 6 and c[1] < v.h - 2 and v.get(c[0], c[1] - 1, c[2]) and v.get(c[0], c[1] + 1, c[2]) is None and 'bars' not in v.get(c[0], c[1] - 1, c[2])] or [0]
+    return t.count(0), len(t), sum(t) / len(t)
 def mirrored(v, ax, back=False):
     i = dict(v.info); v.flip(ax)
     if ax == 0:
@@ -317,7 +354,7 @@ if __name__ == '__main__':
             o.info = dict(at=(10 + (0 if sh > 0 else 47), 0), shear=sh); seal(name, o, [Z0, Z1(o)])
         c = collections.Counter(b.split('[')[0] for b in (v.names[i] for i in v.g.ravel()) if b)
         i = v.info; r = lambda x: v.w - 1 - x; i['out'] = i['out'] or (0, 0, 0, 0)      # for the bore: columns count to the right
-        print(f"{name:17} {v.w}x{v.h}x{v.d} in=({r(i['at'][0])},{i['at'][1]}) out=(a {i['out'][0]}, r {-i['out'][1]}, u {i['out'][2]}, turn {i['out'][3]})" + (' SHEAR ' + str(-i['shear']) if i.get('shear') else ''), 'branch', i.get('branch') and (i['branch'][0], -i['branch'][1], i['branch'][3]), sum(c.values()), 'blocks', len(v.rails), 'curves')
+        print(f"{name:17} {v.w}x{v.h}x{v.d} in=({r(i['at'][0])},{i['at'][1]}) out=(a {i['out'][0]}, r {-i['out'][1]}, u {i['out'][2]}, turn {i['out'][3]})" + (' SHEAR ' + str(-i['shear']) if i.get('shear') else ''), 'branch', i.get('branch') and (i['branch'][0], -i['branch'][1], i['branch'][3]), sum(c.values()), 'blocks', len(v.rails), 'curves', 'networks', network(name, v if m else o), 'dark %d of %d, light %.1f' % light(v if m else o))
         if '-c' in sys.argv: print('   ', dict(c.most_common(12)))
         k = 7 if 'depot' in name else 20 if v.d < 20 else 15; top = 5 if v.h == 8 else 7 if v.h == 11 else 99
         def cut(g, top=top, name=name):
