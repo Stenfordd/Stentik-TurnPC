@@ -23,7 +23,7 @@
       "item": "createnuclear:steel_ingot"
     },
     "X": {
-      "item": "ctccore:seismic_core"
+      "item": "create:precision_mechanism"
     }
   },
   "result": {
