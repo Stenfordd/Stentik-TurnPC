@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "ctccore:triple_compressed_deepslate"
+    }
+  ],
+  "result": {
+    "id": "ctccore:double_compressed_deepslate",
+    "count": 9
+  }
+}

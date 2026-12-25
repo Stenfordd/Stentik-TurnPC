@@ -68,6 +68,7 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
     public static final double STRESS = 32;
     public static final int REACH = 128, VOIDS = 18;
     public static final int MAX_TUNNEL = 2048;
+    static final String[] RINGS = { "7 x 7", "9 x 9", "15 x 15" };
 
     public TunnelBore(Properties p) {
         super(p);
@@ -100,6 +101,25 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        for (int i = 0; i < 3; i++) if (stack.is(CreateMachines.RINGS.get(i).get())) {   // 3.5: a bigger cutter, for good
+            if (level.isClientSide) return ItemInteractionResult.SUCCESS;
+            if (!(level.getBlockEntity(pos) instanceof BE be)) return ItemInteractionResult.FAIL;
+            if (be.cut > i) {
+                player.displayClientMessage(Component.literal(be.cut == i + 1 ? "This Cutter Ring is in the bore already." : "There is a bigger Cutter Ring in the bore already.").withStyle(ChatFormatting.RED), true);
+                return ItemInteractionResult.SUCCESS;
+            }
+            if (be.running) {
+                player.displayClientMessage(Component.literal("Stop the bore first.").withStyle(ChatFormatting.RED), true);
+                return ItemInteractionResult.SUCCESS;
+            }
+            be.ringOut((ServerPlayer) player);   // the smaller one comes back, the next ring is made of it
+            be.cut = i + 1;
+            be.setChanged();
+            if (!player.getAbilities().instabuild) stack.shrink(1);
+            player.displayClientMessage(Component.literal("The bore can dig " + RINGS[i] + " now.").withStyle(ChatFormatting.GREEN), true);
+            level.playSound(null, pos, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 1f, 0.7f);
+            return ItemInteractionResult.SUCCESS;
+        }
         if (!(stack.getItem() instanceof TunnelPlan)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (level.isClientSide) return ItemInteractionResult.SUCCESS;
         if (!(level.getBlockEntity(pos) instanceof BE be)) return ItemInteractionResult.FAIL;
@@ -122,7 +142,8 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
         if (p.isShiftKeyDown() && !be.running && !be.plan.isEmpty()) {
             if (!p.getInventory().add(be.plan)) p.drop(be.plan, false);
             be.setPlan(ItemStack.EMPTY);
-        } else be.view(p, true);
+        } else if (p.isShiftKeyDown() && !be.running && be.cut > 0 && p.getMainHandItem().isEmpty()) be.ringOut(p);
+        else be.view(p, true);
         return InteractionResult.SUCCESS;
     }
 
@@ -133,6 +154,8 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
             if (!be.plan.isEmpty()) Block.popResource(level, pos, be.plan);
             for (ItemStack s : be.hold) Block.popResource(level, pos, s);
             be.hold.clear();
+            if (be.cut > 0) Block.popResource(level, pos, new ItemStack(CreateMachines.RINGS.get(be.cut - 1).get()));
+            be.cut = 0;
         }
         super.onRemove(state, level, pos, now, moved);
     }
@@ -163,6 +186,8 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
 
     public static class BE extends KineticBlockEntity {
         ItemStack plan = ItemStack.EMPTY;
+        /** 3.5: which Cutter Ring is in it: 0 = none, digs up to 5 x 5, 1 = 7 x 7, 2 = 9 x 9, 3 = 15 x 15 (and everything smaller). Building needs none. */
+        int cut;
         boolean running;
         int done, limit = 256;
         /** 0..1: how far the head is through the next slice; dug = cells of it that are gone already. */
@@ -408,6 +433,21 @@ behind();
             setChanged();
         }
 
+        void ringOut(ServerPlayer p) {
+            if (cut <= 0) return;
+            ItemStack s = new ItemStack(CreateMachines.RINGS.get(cut - 1).get());
+            cut = 0;
+            setChanged();
+            if (!p.getInventory().add(s)) p.drop(s, false);
+            level.playSound(null, worldPosition, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, 1f, 0.8f);
+        }
+
+        /** Which Cutter Ring is missing for this piece, or null. */
+        String ring() {
+            int need = builtIn() && BoreSchematic.piece(piece).mine() ? piece == BoreSchematic.Piece.MINE_BIG.id() ? 3 : piece == BoreSchematic.Piece.MINE.id() ? 2 : piece == BoreSchematic.Piece.MINE_7.id() ? 1 : 0 : 0;
+            return need <= cut ? null : "To dig " + RINGS[need - 1] + " right-click the bore with the Cutter Ring " + RINGS[need - 1] + ".";
+        }
+
         String start() {
             TunnelPlan.Data d = data();
             if (d == null || d.plan() == 0) return "Put a Tunnel Plan in first.";
@@ -427,6 +467,8 @@ behind();
             if (TunnelPlan.Store.get((ServerLevel) level).plan(d.plan()) == null) return "This plan is lost, please copy the tunnel again.";
             if (once && done >= limit) return "The schematic is finished.";
             if (done >= limit) return "It has reached its length. Set a longer one to go on.";
+            String ring = ring();
+            if (ring != null) return ring;
             running = true;
             retry = 0;
             say("Starting...", false);
@@ -626,6 +668,11 @@ behind();
                 if (head != null) head.discard();   // it has another size
                 head = null;
                 l.playSound(null, worldPosition, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.BLOCKS, 1f, 1.4f);
+                String ring = ring();
+                if (ring != null) {
+                    stop(null);
+                    say(ring, true);
+                }
                 return;
             }
             if (done >= limit) {
@@ -843,6 +890,7 @@ behind();
             if (clientPacket) return;
             if (!plan.isEmpty()) tag.put("plan", plan.save(lookup));
             tag.putInt("done", done);
+            tag.putInt("cut", cut);
             tag.putInt("limit", limit);
             tag.putBoolean("once", once);
             tag.putInt("piece", piece);
@@ -881,6 +929,7 @@ behind();
             done = tag.getInt("done");
             limit = tag.contains("limit") ? tag.getInt("limit") : 256;
             once = tag.getBoolean("once");
+            cut = Math.max(0, Math.min(3, tag.getInt("cut")));
             piece = tag.contains("piece") && BoreSchematic.piece(tag.getInt("piece")) != null ? tag.getInt("piece") : TunnelPlan.METRO;
             offset = tag.getInt("offset");
             line = tag.contains("line") ? tag.getInt("line") : offset;

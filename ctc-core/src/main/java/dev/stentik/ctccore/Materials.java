@@ -81,6 +81,8 @@ public final class Materials {
     public static final DeferredItem<Item> CHIP_SOCKET_4 = item("chip_socket_iv");
     /** 2.6: 9 redstone blocks pressed with Molten Mercury; goes into the higher Chip Sockets. */
     public static final DeferredItem<Item> COMPRESSED_REDSTONE = item("compressed_redstone");
+    /** 3.5: nine of them, for the Cutter Rings. */
+    public static final DeferredItem<Item> DOUBLE_REDSTONE = item("double_compressed_redstone");
 
     /** Which Chip Socket this is (1-4), 0 for anything else. */
     public static int socketTier(net.minecraft.world.item.ItemStack s) {

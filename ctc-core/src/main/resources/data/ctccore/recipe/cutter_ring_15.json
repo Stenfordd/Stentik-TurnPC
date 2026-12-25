@@ -1,0 +1,37 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "pattern": [
+    "RDQDR",
+    "DSSSD",
+    "SSOS ",
+    "DSPSD",
+    "RDQDR"
+  ],
+  "key": {
+    "D": {
+      "item": "create:mechanical_drill"
+    },
+    "O": {
+      "item": "ctccore:cutter_ring_9"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    },
+    "Q": {
+      "item": "ctccore:pentuple_compressed_deepslate"
+    },
+    "R": {
+      "item": "ctccore:double_compressed_redstone"
+    },
+    "S": {
+      "item": "createnuclear:steel_ingot"
+    }
+  },
+  "result": {
+    "id": "ctccore:cutter_ring_15",
+    "count": 1
+  },
+  "show_notification": true
+}
