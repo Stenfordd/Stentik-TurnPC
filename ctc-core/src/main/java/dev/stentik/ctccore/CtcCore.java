@@ -344,6 +344,7 @@ public class CtcCore {
         Energy.registerItems(event);
         SpoutFlask.capabilities(event);
         if (Seismic.CREATE) DeepDrill.capabilities(event);
+        if (Seismic.CREATE) event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CreateMachines.BORE_BE.get(), (be, side) -> be.stock);
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, FLOODLIGHT_BE.get(), (be, side) -> be.energy);
         event.registerBlock(Capabilities.EnergyStorage.BLOCK, (level, pos, state, be, side) -> be == null ? null : ElectricHopper.storage(be), ELECTRIC_HOPPER.get());
         event.registerBlock(Capabilities.EnergyStorage.BLOCK, (level, pos, state, be, side) -> PoweredFurnace.level(be) > 0 ? ElectricHopper.storage(be) : null,

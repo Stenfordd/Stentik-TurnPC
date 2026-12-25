@@ -93,6 +93,7 @@ public final class CreateMachines {
             lines.add(Component.literal("Digs a straight tunnel where its front looks and builds it: the CtC metro, a Tunnel Plan").withStyle(ChatFormatting.GRAY));
             lines.add(Component.literal("or any placed schematic (sneak + right-click it with the schematic)").withStyle(ChatFormatting.GRAY));
             lines.add(Component.literal("Rotation from behind, storage with the material on the other sides").withStyle(ChatFormatting.GRAY));
+            lines.add(Component.literal("With a Mine piece it only digs and keeps everything inside").withStyle(ChatFormatting.GRAY));
         }
     });
     public static final DeferredItem<TunnelPlan> PLAN = CtcCore.ITEMS.register("tunnel_plan", () -> new TunnelPlan(new Item.Properties().stacksTo(1)));

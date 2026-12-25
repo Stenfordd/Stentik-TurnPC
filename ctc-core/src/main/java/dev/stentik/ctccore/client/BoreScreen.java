@@ -20,8 +20,11 @@ public class BoreScreen extends Screen {
     private int x, y, age;
     private EditBox number;
     private boolean filling;
-    private SteamButton go, shorter, longer, mode, ghost, before, after, clear, press;
-    private static final String[] PRESS = { "off", "Compressed", "Double", "Triple", "Quadruple", "Pentuple" };
+    private SteamButton go, shorter, longer, mode, ghost, before, after, clear, flip;
+    /** 3.5.2: the bore's own storage or the usual page; null = what fits to the piece. */
+    private Boolean tab;
+    private int scroll;
+    private static final int COLS = 4, LINES = 5, CW = 57, CH = 21;
     /** 3.4: the built-in pieces, id = -1 - index (BoreSchematic.Piece). */
     private static final String[] PIECES = { "Tunnel", "Station", "Crossing", "Exit", "Workshop", "Turn 45\u00b0 left", "Turn 45\u00b0 right", "Turn 90\u00b0 left", "Turn 90\u00b0 right", "Switch left", "Switch right", "Ramp down", "Ramp up",
             "Glass tunnel", "Depot, 2 tracks", "Depot, 3 tracks", "Depot, 4 tracks", "Depot, 5 tracks", "Depot, 6 tracks", "Split", "Double tunnel", "Double glass", "Double turn left", "Double turn right", "Merge", "Mine 5 x 5", "Mine 7 x 7", "Mine 9 x 9", "Mine 15 x 15",
@@ -115,7 +118,10 @@ public class BoreScreen extends Screen {
             BoreGhost.show(v.pos(), BoreGhost.shown(v.pos()) ? null : spot());
             label();
         }));
-        press = addRenderableWidget(new SteamButton(x + 8, y + 101, 114, 18, Component.empty(), b -> send(TunnelBore.Act.PRESS, ItemStack.EMPTY)));
+        flip = addRenderableWidget(new SteamButton(x + W - 62, y + 88, 54, 13, Component.empty(), b -> {
+            tab = !stock();
+            label();
+        }));
         move.clear();
         String[] names = { "<", ">", "^", "v" };
         int[] acts = { TunnelBore.Act.LEFT, TunnelBore.Act.RIGHT, TunnelBore.Act.UP, TunnelBore.Act.DOWN };
@@ -131,7 +137,30 @@ public class BoreScreen extends Screen {
         label();
     }
 
-    /** It only digs: there is nothing it needs, so the press stands in that place. */
+    /** The page with what is in the bore itself. */
+    private boolean stock() {
+        return (digs() || !v.stock().isEmpty()) && (tab == null ? digs() : tab);
+    }
+
+    private int lines() {
+        return Math.max(0, (v.stock().size() + COLS - 1) / COLS - LINES);
+    }
+
+    /** The slot of the storage under the mouse, or -1. */
+    private int cell(double mx, double my) {
+        int cx = (int) Math.floor((mx - x - 8) / CW), cy = (int) Math.floor((my - y - 103) / CH), i = (cy + scroll) * COLS + cx;
+        return stock() && cx >= 0 && cx < COLS && cy >= 0 && cy < LINES && i < v.stock().size() ? i : -1;
+    }
+
+    private boolean box(int i, double mx) {
+        return !v.into().get(i).isEmpty() && mx >= x + 8 + i % COLS * CW + 42;
+    }
+
+    private static String many(long n) {
+        return n < 10000 ? String.valueOf(n) : n < 1000000 ? n / 1000 + (n < 100000 ? "." + n / 100 % 10 : "") + "k" : n / 1000000 + "." + n / 100000 % 10 + "M";
+    }
+
+    /** It only digs: there is nothing it needs. */
     private boolean digs() {
         return v.id() <= -26 && v.id() >= -29;
     }
@@ -150,8 +179,9 @@ public class BoreScreen extends Screen {
         amount.visible = ours && ENDLESS.contains(pick);
         side.visible = ours && v.ends();
         side.active = !v.running();
-        press.visible = digs();
-        press.setMessage(Component.literal(v.press() == 0 ? "Press: off" : "Press: up to " + PRESS[v.press()]));
+        scroll = Math.max(0, Math.min(scroll, lines()));
+        flip.visible = digs() || !v.stock().isEmpty();
+        flip.setMessage(Component.literal(!stock() ? "Storage" : digs() ? "Void list" : "Material"));
         go.setMessage(Component.literal(v.running() ? "Stop" : "Start"));
         mode.setMessage(Component.literal(v.once() ? "Schematic Mode" : "Tunnel Mode"));
         mode.active = !v.running();
@@ -191,8 +221,9 @@ public class BoreScreen extends Screen {
         CtcUi.inset(g, px + 6, y + 19, SIDE - 12, 90);
         CtcUi.inset(g, x + 6, y + 5, W - 12, 12);
         CtcUi.inset(g, x + 8, y + 64, W - 16, 24);
-        if (!digs()) for (int i = 0; i < 18; i++) CtcUi.inset(g, x + 8 + i % 6 * 19, y + 101 + i / 6 * 19, 18, 18);
-        for (int i = 0; i < TunnelBore.VOIDS; i++) CtcUi.inset(g, x + 130 + i % 6 * 19, y + 101 + i / 6 * 19, 18, 18);
+        if (stock()) for (int i = 0; i < COLS * LINES; i++) CtcUi.inset(g, x + 8 + i % COLS * CW, y + 103 + i / COLS * CH, CW - 1, CH - 1);
+        else if (!digs()) for (int i = 0; i < 18; i++) CtcUi.inset(g, x + 8 + i % 6 * 19, y + 101 + i / 6 * 19, 18, 18);
+        if (!stock()) for (int i = 0; i < TunnelBore.VOIDS; i++) CtcUi.inset(g, x + 130 + i % 6 * 19, y + 101 + i / 6 * 19, 18, 18);
     }
 
     @Override
@@ -224,25 +255,24 @@ public class BoreScreen extends Screen {
         CtcUi.bar(g, x + 84, y + 48, 86, 8, Math.min(1, v.done() / (float) Math.max(1, v.limit())), 0xFFE0A040);
         var lines = font.split(Component.literal(v.status()), W - 24);
         for (int i = 0; i < Math.min(2, lines.size()); i++) g.drawString(font, lines.get(i), x + 12, y + (lines.size() == 1 ? 72 : 67) + i * 10, v.bad() ? 0xFFFF8A6A : 0xFF9BE07A, false);
-        g.drawString(font, digs() ? "Compressed blocks" : "One piece needs", x + 9, y + 91, 0xFFC9A860, false);
-        if (digs()) {
-            var text = font.split(Component.literal(v.press() == 0 ? "Presses the stones it digs, nine into one." : v.pressMax() < 5 ? "A bigger Cutter Ring presses further." : "Nine of each become the next one."), 112);
-            for (int i = 0; i < Math.min(3, text.size()); i++) g.drawString(font, text.get(i), x + 9, y + 124 + i * 10, 0xFF8C837B, false);
-        }
-        g.drawString(font, "Void these", x + 131, y + 91, 0xFFC9A860, false);
         List<Component> tip = null;
-        if (digs() && mx >= x + 8 && mx < x + 122 && my >= y + 101 && my < y + 119)
-            tip = List.of(Component.literal("Presses Cobblestone and Cobbled Deepslate in the storage"), Component.literal("This bore can go up to " + PRESS[v.pressMax()]).withStyle(ChatFormatting.GRAY),
-                    Component.literal("No ring: Double, 7 x 7: Triple, 9 x 9: Quadruple, 15 x 15: Pentuple").withStyle(ChatFormatting.DARK_GRAY),
-                    Component.literal("What is on the void list is left alone").withStyle(ChatFormatting.DARK_GRAY));
-        for (int i = 0; i < v.need().size() && i < 18; i++) {
+        boolean stock = stock();
+        if (stock) tip = stock(g, mx, my);
+        else {
+            if (digs()) {
+                var text = font.split(Component.literal("What is on this list never gets into the bore, or only one stack of it."), 112);
+                for (int i = 0; i < text.size(); i++) g.drawString(font, text.get(i), x + 9, y + 103 + i * 10, 0xFF8C837B, false);
+            } else g.drawString(font, "One piece needs", x + 9, y + 91, 0xFFC9A860, false);
+            g.drawString(font, "Void these", x + 131, y + 91, 0xFFC9A860, false);
+        }
+        for (int i = 0; !stock && i < v.need().size() && i < 18; i++) {
             int sx = x + 9 + i % 6 * 19, sy = y + 102 + i / 6 * 19, need = v.have().get(i * 2), have = v.have().get(i * 2 + 1);
             ItemStack s = v.need().get(i);
             g.renderItem(s, sx, sy);
             count(g, need > 999 ? need / 1000 + "k" : String.valueOf(need), sx, sy, have >= need ? 0xFF9BE07A : 0xFFFF8A6A);
             if (in(mx, my, sx, sy)) tip = List.of(s.getHoverName(), Component.literal("Needs " + need + ", in the storage " + have).withStyle(have >= need ? ChatFormatting.GREEN : ChatFormatting.RED));
         }
-        for (int i = 0; i < v.voids().size() && i < TunnelBore.VOIDS; i++) {
+        for (int i = 0; !stock && i < v.voids().size() && i < TunnelBore.VOIDS; i++) {
             int sx = x + 131 + i % 6 * 19, sy = y + 102 + i / 6 * 19;
             boolean keep = v.keep().get(i) == 1;
             ItemStack s = v.voids().get(i);
@@ -251,9 +281,9 @@ public class BoreScreen extends Screen {
             if (in(mx, my, sx, sy)) tip = List.of(s.getHoverName(), Component.literal(keep ? "Keeps one stack, the rest is voided" : "All of it is voided").withStyle(ChatFormatting.GRAY),
                     Component.literal("Click to change, right-click to remove").withStyle(ChatFormatting.DARK_GRAY));
         }
-        g.drawString(font, "Click one of these to void it:", x + 9, y + 165, 0xFF8C837B, false);
+        if (!stock) g.drawString(font, "Click one of these to void it:", x + 9, y + 165, 0xFF8C837B, false);
         List<ItemStack> mine = mine();
-        for (int i = 0; i < mine.size(); i++) {
+        for (int i = 0; !stock && i < mine.size(); i++) {
             int sx = x + 9 + i % 12 * 19 + (i % 12 > 5 ? 8 : 0), sy = y + 178 + i / 12 * 19;
             if (in(mx, my, sx, sy)) g.fill(sx - 1, sy - 1, sx + 17, sy + 17, 0x60FFFFFF);
             g.renderItem(mine.get(i), sx, sy);
@@ -271,6 +301,68 @@ public class BoreScreen extends Screen {
             if (!v.route().isEmpty() && mx >= px + 6 && mx < px + SIDE - 6 && my >= y + 180 && my < y + 200) tip = List.of(Component.literal("After this piece:"), Component.literal(v.route()).withStyle(ChatFormatting.GRAY));
         }
         if (tip != null) g.renderComponentTooltip(font, tip, mx, my);
+    }
+
+    /** What is in the bore: one slot for every item, and a box to tick where nine of it can be pressed into the next one. */
+    private List<Component> stock(GuiGraphics g, int mx, int my) {
+        boolean locked = v.ticks() == 0;
+        long all = 0;
+        for (long n : v.many()) all += n;
+        g.drawString(font, locked ? "Locked: it needs rotation" : "In the bore: " + many(all), x + 9, y + 91, locked ? 0xFFFF8A6A : 0xFFC9A860, false);
+        List<Component> tip = null;
+        int over = cell(mx, my);
+        for (int i = scroll * COLS; i < Math.min(v.stock().size(), (scroll + LINES) * COLS); i++) {
+            int cx = x + 8 + i % COLS * CW, cy = y + 103 + (i / COLS - scroll) * CH;
+            ItemStack s = v.stock().get(i), to = v.into().get(i);
+            long n = v.many().get(i);
+            boolean on = (v.marks().get(i) & 1) != 0;
+            int ring = v.marks().get(i) >> 1;
+            if (i == over && !locked && !box(i, mx)) g.fill(cx + 1, cy + 1, cx + CW - 2, cy + CH - 2, 0x30FFFFFF);
+            g.renderItem(s, cx + 2, cy + 2);
+            String t = many(n);
+            float k = Math.min(1, 23f / font.width(t));
+            g.pose().pushPose();
+            g.pose().translate(cx + 20, cy + 10 - 4 * k, 200);
+            g.pose().scale(k, k, 1);
+            g.drawString(font, t, 0, 0, 0xFFF2F0E6, true);
+            g.pose().popPose();
+            if (!to.isEmpty()) {
+                int bx = cx + 45, by = cy + 6;
+                g.fill(bx, by, bx + 8, by + 8, i == over && box(i, mx) ? 0xFFF2F0E6 : 0xFF8C837B);
+                g.fill(bx + 1, by + 1, bx + 7, by + 7, 0xFF1B191F);
+                if (on) g.fill(bx + 2, by + 2, bx + 6, by + 6, ring > 0 ? 0xFF7A5A34 : 0xFFE0A040);
+            }
+            if (locked) g.fill(cx + 1, cy + 1, cx + CW - 2, cy + CH - 2, 0x90141218);
+            if (i != over) continue;
+            tip = new ArrayList<>();
+            if (box(i, mx)) {
+                tip.add(Component.literal("Press nine into " + to.getHoverName().getString() + ": " + (on ? "on" : "off")));
+                if (ring > 0) tip.add(Component.literal("Needs the Cutter Ring " + new String[] { "7 x 7", "9 x 9", "15 x 15" }[Math.min(3, ring) - 1] + " in the bore").withStyle(ChatFormatting.RED));
+                tip.add(Component.literal("Click to turn it " + (on ? "off" : "on")).withStyle(ChatFormatting.GRAY));
+            } else {
+                tip.add(s.getHoverName());
+                tip.add(Component.literal(String.format(java.util.Locale.ROOT, "%,d", n).replace(',', ' ')).withStyle(ChatFormatting.GOLD));
+                tip.add(Component.literal(locked ? "Give the bore rotation to open it" : "Click: a stack, right-click: one, Shift: all that fits").withStyle(ChatFormatting.GRAY));
+            }
+        }
+        if (v.stock().isEmpty()) {
+            g.drawCenteredString(font, "Nothing here yet. What it digs stays in the bore.", x + W / 2, y + 140, 0xFFB8AFA6);
+            g.drawCenteredString(font, "Take it by hand, or with a Funnel or a Chute.", x + W / 2, y + 151, 0xFFB8AFA6);
+        }
+        if (lines() > 0) {
+            int h = LINES * CH - 1, bar = Math.max(10, h * LINES / (LINES + lines()));
+            g.fill(x + 238, y + 103, x + 241, y + 103 + h, 0xFF1B191F);
+            g.fill(x + 238, y + 103 + (h - bar) * scroll / lines(), x + 241, y + 103 + (h - bar) * scroll / lines() + bar, 0xFFC9A860);
+        }
+        g.drawString(font, "Break the bore and all of this is gone.", x + 9, y + 210, 0xFF8C837B, false);
+        return tip;
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double dx, double dy) {
+        if (!stock() || lines() == 0 || mx > x + W) return super.mouseScrolled(mx, my, dx, dy);
+        scroll = Math.max(0, Math.min(lines(), scroll - (int) Math.signum(dy)));
+        return true;
     }
 
     /** The different blocks in the player's inventory, stackable ones only, the usual digging rubbish first. */
@@ -309,6 +401,13 @@ public class BoreScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
+        int c = cell(mx, my);
+        if (c >= 0) {
+            if (box(c, mx)) send(TunnelBore.Act.PRESS, v.stock().get(c));
+            else if (v.ticks() != 0) send(TunnelBore.Act.TAKE, v.stock().get(c), hasShiftDown() ? 2 : button == 1 ? 1 : 0);
+            return true;
+        }
+        if (stock()) return super.mouseClicked(mx, my, button);
         for (int i = 0; i < v.voids().size(); i++) if (in(mx, my, x + 131 + i % 6 * 19, y + 102 + i / 6 * 19)) {
             send(button == 1 ? TunnelBore.Act.UNVOID : TunnelBore.Act.VOID, v.voids().get(i));
             return true;

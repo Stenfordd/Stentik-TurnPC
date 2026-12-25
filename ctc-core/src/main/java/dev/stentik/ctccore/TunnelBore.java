@@ -147,6 +147,27 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
         return InteractionResult.SUCCESS;
     }
 
+    // 3.5.2: with items in it the bore is as hard as netherite and takes 10 seconds at least; whoever breaks it loses them all
+
+    @Override
+    protected float getDestroyProgress(BlockState state, Player player, net.minecraft.world.level.BlockGetter level, BlockPos pos) {
+        float p = super.getDestroyProgress(state, player, level, pos);
+        return level.getBlockEntity(pos) instanceof BE be && be.full() ? Math.min(p * state.getDestroySpeed(level, pos) / 50, 1 / 200f) : p;
+    }
+
+    @Override
+    protected void attack(BlockState state, Level level, BlockPos pos, Player player) {
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof BE be && be.full()) player.displayClientMessage(Component.literal("Break it and everything inside is gone. Take it out first.").withStyle(ChatFormatting.RED), true);
+        super.attack(state, level, pos, player);
+    }
+
+    @Override
+    public InteractionResult onSneakWrenched(BlockState state, net.minecraft.world.item.context.UseOnContext ctx) {
+        if (!(ctx.getLevel().getBlockEntity(ctx.getClickedPos()) instanceof BE be) || !be.full()) return super.onSneakWrenched(state, ctx);
+        if (!ctx.getLevel().isClientSide && ctx.getPlayer() != null) ctx.getPlayer().displayClientMessage(Component.literal("There are items in the bore. Take them out first.").withStyle(ChatFormatting.RED), true);
+        return InteractionResult.SUCCESS;
+    }
+
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState now, boolean moved) {
         if (!level.isClientSide && !now.is(state.getBlock()) && level.getBlockEntity(pos) instanceof BE be) {
@@ -188,8 +209,8 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
         ItemStack plan = ItemStack.EMPTY;
         /** 3.5: which Cutter Ring is in it: 0 = none, digs up to 5 x 5, 1 = 7 x 7, 2 = 9 x 9, 3 = 15 x 15 (and everything smaller). Building needs none. */
         int cut;
-        /** 3.5.2: while it only digs it presses the stones in its storage into compressed blocks: 0 = off, 1 = Compressed ... 5 = Pentuple. Without a ring up to 2, every ring one more. */
-        int press;
+        final BoreStock stock = new BoreStock(this);
+        private boolean wasFull;
         boolean running;
         int done, limit = 256;
         /** 0..1: how far the head is through the next slice; dug = cells of it that are gone already. */
@@ -444,41 +465,39 @@ behind();
             level.playSound(null, worldPosition, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, 1f, 0.8f);
         }
 
-        int pressMax() {
-            return cut + 2;
+        /** 3.5.2: it only digs; what comes out stays in the machine and never goes to the chests, those are for building. */
+        boolean digs() {
+            return builtIn() && BoreSchematic.piece(piece).mine();
         }
 
-        /** 3.5.2: nine stones become one compressed block, nine of those the next one, up to what is chosen. What stands on the void list is left alone. */
-        void squeeze() {
-            int until = Math.min(press, pressMax());
-            if (until <= 0 || !builtIn() || !BoreSchematic.piece(piece).mine()) return;
-            Map<Item, Integer> have = new HashMap<>();
-            for (IItemHandler h : storage()) for (int i = 0; i < h.getSlots(); i++) {
-                ItemStack s = h.getStackInSlot(i);
-                if (!s.isEmpty() && s.isComponentsPatchEmpty()) have.merge(s.getItem(), s.getCount(), Integer::sum);
-            }
-            for (int kind = 0; kind < 2; kind++) {
-                Item from = kind == 0 ? Items.COBBLED_DEEPSLATE : Items.COBBLESTONE;
-                for (int t = 0; t < until; t++) {
-                    Item to = CreateMachines.COMPRESSED.get(kind * 5 + t).get().asItem();
-                    if (voids.containsKey(from) || voids.containsKey(to)) break;
-                    int n = have.getOrDefault(from, 0) / 9;
-                    if (n > 0) {
-                        int got = take(new ItemStack(from), n * 9, false), made = got / 9;
-                        put(new ItemStack(from), got % 9);
-                        put(new ItemStack(to), made);
-                        have.merge(to, made, Integer::sum);
-                    }
-                    from = to;
-                }
-            }
+        /** Its own storage only opens while it turns. */
+        boolean turning() {
+            return speed() != 0;
         }
 
-        /** Into the storage, and what does not fit waits in the machine. */
-        private void put(ItemStack s, int n) {
-            for (; n > 0; n -= 64) {
-                ItemStack rest = store(s.copyWithCount(Math.min(64, n)));
-                if (!rest.isEmpty()) TunnelPlan.add(hold, rest, rest.getCount());
+        /** Is something in it? The client only knows this much, for how long it takes to break it. */
+        boolean full() {
+            return level != null && level.isClientSide ? wasFull : !stock.isEmpty();
+        }
+
+        /** Dug items into the machine itself; the void list counts here too. */
+        void bank(ItemStack s) {
+            Boolean keep = voids.get(s.getItem());
+            long n = s.getCount();
+            if (keep != null) n = keep ? Math.min(n, s.getMaxStackSize() - stock.count(s.getItem())) : 0;
+            stock.add(s, n);
+        }
+
+        /** Out of the machine into the player's inventory: how = 0 a stack, 1 one, 2 everything that fits. */
+        void give(ServerPlayer p, ItemStack s, int how) {
+            if (!turning()) return;
+            var inv = new net.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper(p.getInventory());
+            for (int i = 0; i < (how == 2 ? 64 : 1); i++) {
+                ItemStack out = stock.take(s, how == 1 ? 1 : 64, true);
+                if (out.isEmpty()) return;
+                int n = out.getCount(), rest = ItemHandlerHelper.insertItemStacked(inv, out, false).getCount();
+                stock.take(s, n - rest, false);
+                if (rest > 0) return;
             }
         }
 
@@ -540,6 +559,10 @@ behind();
         public void tick() {
             super.tick();
             if (!(level instanceof ServerLevel l)) return;
+            if (wasFull == stock.isEmpty()) {
+                wasFull = !wasFull;
+                sendData();
+            }
             if (hasNetwork() && lastStressApplied != impact()) {
                 getOrCreateNetwork().updateStressFor(this, calculateStressApplied());
                 sendData();
@@ -591,7 +614,10 @@ behind();
             Direction dir = d.facing();
             var turn = c.turn(dir);
             if (!hold.isEmpty()) {
-                squeeze();
+                if (digs()) hold.replaceAll(s -> {
+                    bank(s);
+                    return ItemStack.EMPTY;
+                });
                 hold.replaceAll(this::store);
                 hold.removeIf(ItemStack::isEmpty);
                 if (!hold.isEmpty()) return "The storage is full: add more, or void " + hold.get(0).getHoverName().getString() + ".";
@@ -633,6 +659,10 @@ behind();
                 if (s.isAir() || s == want || want == TunnelPlan.KEEP) continue;
                 chip = s;
                 for (ItemStack x : Block.getDrops(s, l, p, l.getBlockEntity(p), null, new ItemStack(Items.NETHERITE_PICKAXE))) {
+                    if (digs()) {
+                        bank(x);
+                        continue;
+                    }
                     ItemStack rest = store(x);
                     if (!rest.isEmpty()) TunnelPlan.add(hold, rest, rest.getCount());
                 }
@@ -657,7 +687,7 @@ behind();
                 BlockPos p = TunnelPlan.cell(d, c, done, r, u);
                 if (c.cell(done, r, u).state().isAir() && !l.getBlockState(p).getFluidState().isEmpty()) l.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
             }
-            squeeze();
+            if (digs()) stock.squeeze(l);
             rails(l, d, c, dir);
             l.playSound(null, mid, SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 1f, 0.7f);
             next(l, d);
@@ -882,9 +912,20 @@ behind();
                 list.add(new ItemStack(i));
                 keep.add(k ? 1 : 0);
             });
+            List<ItemStack> in = new ArrayList<>(), into = new ArrayList<>();
+            List<Long> many = new ArrayList<>();
+            List<Integer> marks = new ArrayList<>();
+            for (BoreStock.Slot s : stock.slots) {
+                if (in.size() >= 400) break;
+                Item to = s.one.isComponentsPatchEmpty() ? stock.bigger(level, s.one.getItem()) : null;
+                in.add(s.one);
+                many.add(s.n);
+                into.add(to == null ? ItemStack.EMPTY : new ItemStack(to));
+                marks.add((stock.pressed(s.one.getItem()) ? 1 : 0) | (to != null && BoreStock.ring(to) > cut ? BoreStock.ring(to) << 1 : 0));
+            }
             PacketDistributor.sendToPlayer(p, new View(worldPosition, open, running, bad, done, limit, slow(ticks(speed())), status,
                     d == null || d.plan() == 0 ? "No plan" : (d.plan() < 0 ? BoreSchematic.piece(d.plan()).title + ", " : "") + d.w() + " x " + d.h() + " x " + d.len() + ", " + d.facing().getName(), need, have, list, keep,
-                    once, d == null ? 0 : d.plan(), d == null ? worldPosition : d.at(), d == null ? 0 : d.dir(), d == null ? 0 : d.len(), line, route(), open(), Math.min(press, pressMax()), pressMax()));
+                    once, d == null ? 0 : d.plan(), d == null ? worldPosition : d.at(), d == null ? 0 : d.dir(), d == null ? 0 : d.len(), line, route(), open(), in, many, into, marks));
         }
 
         void act(ServerPlayer p, int action, ItemStack s, int value) {
@@ -916,7 +957,12 @@ behind();
                     } else if (!now) voids.put(s.getItem(), true);
                     else voids.remove(s.getItem());
                 }
-                case Act.PRESS -> press = Math.floorMod(Math.min(press, pressMax()) + (value == 1 ? -1 : 1), pressMax() + 1);
+                case Act.PRESS -> {
+                    if (s.isEmpty() || stock.bigger(level, s.getItem()) == null) return;
+                    stock.press.put(s.getItem(), !stock.pressed(s.getItem()));
+                    stock.squeeze(level);
+                }
+                case Act.TAKE -> give(p, s, value);
                 case Act.UNVOID -> voids.remove(s.getItem());
                 default -> { }
             }
@@ -930,11 +976,14 @@ behind();
         protected void write(CompoundTag tag, HolderLookup.Provider lookup, boolean clientPacket) {
             super.write(tag, lookup, clientPacket);
             tag.putBoolean("running", running);
-            if (clientPacket) return;
+            if (clientPacket) {
+                tag.putBoolean("full", !stock.isEmpty());
+                return;
+            }
+            tag.put("stock", stock.save(lookup));
             if (!plan.isEmpty()) tag.put("plan", plan.save(lookup));
             tag.putInt("done", done);
             tag.putInt("cut", cut);
-            tag.putInt("press", press);
             tag.putInt("limit", limit);
             tag.putBoolean("once", once);
             tag.putInt("piece", piece);
@@ -968,13 +1017,16 @@ behind();
         protected void read(CompoundTag tag, HolderLookup.Provider lookup, boolean clientPacket) {
             super.read(tag, lookup, clientPacket);
             running = tag.getBoolean("running");
-            if (clientPacket) return;
+            if (clientPacket) {
+                wasFull = tag.getBoolean("full");
+                return;
+            }
+            stock.load(tag.getCompound("stock"), lookup);
             plan = tag.contains("plan") ? ItemStack.parse(lookup, tag.get("plan")).orElse(ItemStack.EMPTY) : ItemStack.EMPTY;
             done = tag.getInt("done");
             limit = tag.contains("limit") ? tag.getInt("limit") : 256;
             once = tag.getBoolean("once");
             cut = Math.max(0, Math.min(3, tag.getInt("cut")));
-            press = Math.max(0, Math.min(5, tag.getInt("press")));
             piece = tag.contains("piece") && BoreSchematic.piece(tag.getInt("piece")) != null ? tag.getInt("piece") : TunnelPlan.METRO;
             offset = tag.getInt("offset");
             line = tag.contains("line") ? tag.getInt("line") : offset;
@@ -1011,16 +1063,18 @@ behind();
 
     // ================= network =================
 
-    /** What the screen shows. need: one of every item, have: count for one piece, count in the storage, and so on. */
+    /** What the screen shows. need: one of every item, have: count for one piece, count in the storage, and so on. stock: what is in the bore itself, many: how many, into: what nine of them press into, marks: 1 = pressed, 2 * ring = the Cutter Ring it needs first. */
     public record View(BlockPos pos, boolean open, boolean running, boolean bad, int done, int limit, int ticks, String status, String plan, List<ItemStack> need, List<Integer> have,
-            List<ItemStack> voids, List<Integer> keep, boolean once, int id, BlockPos at, int dir, int len, int offset, String route, boolean ends, int press, int pressMax) implements CustomPacketPayload {
+            List<ItemStack> voids, List<Integer> keep, boolean once, int id, BlockPos at, int dir, int len, int offset, String route, boolean ends,
+            List<ItemStack> stock, List<Long> many, List<ItemStack> into, List<Integer> marks) implements CustomPacketPayload {
         public static final Type<View> TYPE = new Type<>(CtcCore.id("bore_view"));
         public static final StreamCodec<RegistryFriendlyByteBuf, View> CODEC = new StreamCodec<>() {
             @Override
             public View decode(RegistryFriendlyByteBuf b) {
                 return new View(b.readBlockPos(), b.readBoolean(), b.readBoolean(), b.readBoolean(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readUtf(), b.readUtf(),
                         ItemStack.OPTIONAL_LIST_STREAM_CODEC.decode(b), b.readList(x -> x.readVarInt()), ItemStack.OPTIONAL_LIST_STREAM_CODEC.decode(b), b.readList(x -> x.readVarInt()),
-                        b.readBoolean(), b.readVarInt(), b.readBlockPos(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readUtf(), b.readBoolean(), b.readVarInt(), b.readVarInt());
+                        b.readBoolean(), b.readVarInt(), b.readBlockPos(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readUtf(), b.readBoolean(),
+                        ItemStack.OPTIONAL_LIST_STREAM_CODEC.decode(b), b.readList(x -> x.readVarLong()), ItemStack.OPTIONAL_LIST_STREAM_CODEC.decode(b), b.readList(x -> x.readVarInt()));
             }
 
             @Override
@@ -1032,7 +1086,10 @@ behind();
                 ItemStack.OPTIONAL_LIST_STREAM_CODEC.encode(b, v.voids);
                 b.writeCollection(v.keep, (x, i) -> x.writeVarInt(i));
                 b.writeBoolean(v.once).writeVarInt(v.id).writeBlockPos(v.at).writeVarInt(v.dir).writeVarInt(v.len).writeVarInt(v.offset).writeUtf(v.route).writeBoolean(v.ends);
-                b.writeVarInt(v.press).writeVarInt(v.pressMax);
+                ItemStack.OPTIONAL_LIST_STREAM_CODEC.encode(b, v.stock);
+                b.writeCollection(v.many, (x, i) -> x.writeVarLong(i));
+                ItemStack.OPTIONAL_LIST_STREAM_CODEC.encode(b, v.into);
+                b.writeCollection(v.marks, (x, i) -> x.writeVarInt(i));
             }
         };
 
@@ -1043,7 +1100,7 @@ behind();
     }
 
     public record Act(BlockPos pos, int action, ItemStack item, int value) implements CustomPacketPayload {
-        public static final int STAY = 0, START = 1, VOID = 4, UNVOID = 5, MODE = 6, LENGTH = 7, LEFT = 9, RIGHT = 10, UP = 11, DOWN = 12, PIECE = 13, THEN = 14, CLEAR = 15, SIDE = 16, PRESS = 17;
+        public static final int STAY = 0, START = 1, VOID = 4, UNVOID = 5, MODE = 6, LENGTH = 7, LEFT = 9, RIGHT = 10, UP = 11, DOWN = 12, PIECE = 13, THEN = 14, CLEAR = 15, SIDE = 16, PRESS = 17, TAKE = 18;
         public static final Type<Act> TYPE = new Type<>(CtcCore.id("bore_act"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Act> CODEC = StreamCodec.composite(BlockPos.STREAM_CODEC, Act::pos, net.minecraft.network.codec.ByteBufCodecs.VAR_INT,
                 Act::action, ItemStack.OPTIONAL_STREAM_CODEC, Act::item, net.minecraft.network.codec.ByteBufCodecs.VAR_INT, Act::value, Act::new);
