@@ -122,7 +122,7 @@ public class BoreScreen extends Screen {
         before.visible = after.visible = clear.visible = back.visible = on.visible = add.visible = ours;
         before.active = after.active = !v.running();
         clear.active = !v.route().isEmpty();
-        side.visible = ours && v.open();
+        side.visible = ours && v.ends();
         side.active = !v.running();
         go.setMessage(Component.literal(v.running() ? "Stop" : "Start"));
         mode.setMessage(Component.literal(v.once() ? "Schematic Mode" : "Tunnel Mode"));
