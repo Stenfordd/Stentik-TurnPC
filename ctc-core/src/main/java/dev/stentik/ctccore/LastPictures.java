@@ -16,6 +16,7 @@ public final class LastPictures {
     public static void look(ServerPlayer p, double x, double y, double z, double tx, double ty, double tz) {
         ServerLevel l = p.server.getLevel(net.minecraft.world.level.Level.END);
         LastFight.build(l);
+        Routes.get(p.server).endStable = true;
         double dx = tx - x, dy = ty - y, dz = tz - z;
         Vec3 o = LastFight.mid();
         p.setGameMode(GameType.SPECTATOR);
