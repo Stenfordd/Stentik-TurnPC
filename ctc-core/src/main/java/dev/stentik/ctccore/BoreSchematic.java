@@ -140,6 +140,12 @@ final class BoreSchematic {
     }
 
     /** The blocks of a built-in piece. Null when it cannot be built here. */
+    /** For the screen: which way a piece runs at 45 degrees (-1 left, 1 right). */
+    public static int shear(int id) {
+        Piece p = piece(id);
+        return p == null ? 0 : p.shear();
+    }
+
     static TunnelPlan.Copy built(int id) {
         Piece p = piece(id);
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();

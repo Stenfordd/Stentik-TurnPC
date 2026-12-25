@@ -36,7 +36,7 @@ public class BoreScreen extends Screen {
     private static String many = "64";
     private SteamButton back, on, add, side;
     private static int pick;   // the piece the + adds to the route
-    private static final java.util.Set<Integer> ENDLESS = java.util.Set.of(0, 13, 20, 21, 25, 26, 27, 28, 29, 30);
+    private static final java.util.Set<Integer> ENDLESS = java.util.Set.of(0, 13, 20, 21, 25, 26, 27, 28, 29, 30, 31, 32);
     private final List<SteamButton> move = new ArrayList<>();
 
     private BoreScreen(TunnelBore.View v) {
@@ -59,7 +59,7 @@ public class BoreScreen extends Screen {
     /** The next piece: behind what is built already, in Schematic Mode always the whole thing. */
     private BoreGhost.Spot spot() {
         var dir = net.minecraft.core.Direction.from2DDataValue(v.dir());
-        int on = v.once() || v.len() == 0 ? 0 : v.done() / v.len() * v.len(), shear = v.id() == -26 || v.id() == -28 ? -1 : v.id() == -27 || v.id() == -29 ? 1 : 0;
+        int on = v.once() || v.len() == 0 ? 0 : v.done() / v.len() * v.len(), shear = dev.stentik.ctccore.BoreSchematic.shear(v.id());
         return new BoreGhost.Spot(v.id(), v.at().relative(dir, on).relative(dir.getClockWise(), on * shear), dir);
     }
 
