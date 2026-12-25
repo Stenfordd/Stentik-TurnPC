@@ -878,7 +878,7 @@ behind();
 
     /** What the screen shows. need: one of every item, have: count for one piece, count in the storage, and so on. */
     public record View(BlockPos pos, boolean open, boolean running, boolean bad, int done, int limit, int ticks, String status, String plan, List<ItemStack> need, List<Integer> have,
-            List<ItemStack> voids, List<Integer> keep, boolean once, int id, BlockPos at, int dir, int len, int offset, String route, boolean open) implements CustomPacketPayload {
+            List<ItemStack> voids, List<Integer> keep, boolean once, int id, BlockPos at, int dir, int len, int offset, String route, boolean ends) implements CustomPacketPayload {
         public static final Type<View> TYPE = new Type<>(CtcCore.id("bore_view"));
         public static final StreamCodec<RegistryFriendlyByteBuf, View> CODEC = new StreamCodec<>() {
             @Override
@@ -896,7 +896,7 @@ behind();
                 b.writeCollection(v.have, (x, i) -> x.writeVarInt(i));
                 ItemStack.OPTIONAL_LIST_STREAM_CODEC.encode(b, v.voids);
                 b.writeCollection(v.keep, (x, i) -> x.writeVarInt(i));
-                b.writeBoolean(v.once).writeVarInt(v.id).writeBlockPos(v.at).writeVarInt(v.dir).writeVarInt(v.len).writeVarInt(v.offset).writeUtf(v.route).writeBoolean(v.open);
+                b.writeBoolean(v.once).writeVarInt(v.id).writeBlockPos(v.at).writeVarInt(v.dir).writeVarInt(v.len).writeVarInt(v.offset).writeUtf(v.route).writeBoolean(v.ends);
             }
         };
 
