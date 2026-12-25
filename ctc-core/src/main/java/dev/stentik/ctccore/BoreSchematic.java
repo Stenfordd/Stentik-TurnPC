@@ -24,7 +24,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
  * 3.3: any Create schematic for the Tunnel Bore. Place it as for the Schematicannon, then sneak + right-click the bore with
  * it: the bore builds it where its outline stands, the way you look, once (set a longer length and it goes on repeating it).
  */
-final class BoreSchematic {
+public final class BoreSchematic {
     private BoreSchematic() {
     }
 
@@ -43,7 +43,7 @@ final class BoreSchematic {
         SPLIT("metro_split", "Split", 9, 0), DOUBLE("metro_double", "Double tunnel", 9, 0), DOUBLE_GLASS("metro_double_glass", "Double glass tunnel", 9, 0),
         DOUBLE_LEFT("metro_double_left", "Double turn 90 left", 22, 0, 22, -23, 0, -1), DOUBLE_RIGHT("metro_double_right", "Double turn 90 right", 9, 0, 22, 23, 0, 1), MERGE("metro_merge", "Merge", 9, 0),
         // only digs: a small quarry for stone, from the floor the bore stands on
-        MINE("", "Mine 9 x 9", 4, -1), MINE_BIG("", "Mine 15 x 15", 7, -1),
+        MINE_5("", "Mine 5 x 5", 2, -1), MINE_7("", "Mine 7 x 7", 3, -1), MINE("", "Mine 9 x 9", 4, -1), MINE_BIG("", "Mine 15 x 15", 7, -1),
         // nobody chooses these: what tunnel, glass and turns become while the line runs at 45 degrees
         SLANT_LEFT("metro_slant_left", "Tunnel", 10, 0), SLANT_RIGHT("metro_slant_right", "Tunnel", 10, 0), SLANT_GLASS_LEFT("metro_slant_glass_left", "Glass tunnel", 10, 0), SLANT_GLASS_RIGHT("metro_slant_glass_right", "Glass tunnel", 10, 0),
         IN_LEFT("metro_in_left", "Turn 45 left", 9, 0, 30, 17, 0, 0), IN_RIGHT("metro_in_right", "Turn 45 right", 23, 0, 30, -17, 0, 0),
@@ -80,7 +80,7 @@ final class BoreSchematic {
 
         /** Takes the rock out and builds nothing. */
         boolean mine() {
-            return this == MINE || this == MINE_BIG;
+            return ordinal() >= MINE_5.ordinal() && ordinal() <= MINE_BIG.ordinal();
         }
 
         /** Water around it stays where it is. */
@@ -140,6 +140,12 @@ final class BoreSchematic {
     }
 
     /** The blocks of a built-in piece. Null when it cannot be built here. */
+    /** For the screen: which way a piece runs at 45 degrees (-1 left, 1 right). */
+    public static int shear(int id) {
+        Piece p = piece(id);
+        return p == null ? 0 : p.shear();
+    }
+
     static TunnelPlan.Copy built(int id) {
         Piece p = piece(id);
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
@@ -285,7 +291,7 @@ final class BoreSchematic {
         if (!be.once || be.limit != 17) return "Schematic Mode: " + be.once + " " + be.limit;
         // the pieces behind each other: a station, then more tunnel by itself
         int[][] sizes = { { 13, 8, 17 }, { 25, 12, 35 }, { 31, 13, 31 }, { 21, 32, 41 }, { 31, 11, 45 }, { 33, 8, 30 }, { 33, 8, 30 }, { 29, 8, 29 }, { 29, 8, 29 }, { 29, 8, 29 }, { 29, 8, 29 }, { 13, 18, 44 }, { 13, 18, 44 },
-                { 13, 8, 17 }, { 23, 11, 92 }, { 30, 11, 120 }, { 37, 11, 120 }, { 44, 11, 148 }, { 51, 11, 148 }, { 19, 8, 16 }, { 19, 8, 17 }, { 19, 8, 17 }, { 32, 8, 32 }, { 32, 8, 32 }, { 19, 8, 16 }, { 9, 9, 1 }, { 15, 15, 1 }, { 21, 8, 12 }, { 21, 8, 12 },
+                { 13, 8, 17 }, { 23, 11, 92 }, { 30, 11, 120 }, { 37, 11, 120 }, { 44, 11, 148 }, { 51, 11, 148 }, { 19, 8, 16 }, { 19, 8, 17 }, { 19, 8, 17 }, { 32, 8, 32 }, { 32, 8, 32 }, { 19, 8, 16 }, { 5, 5, 1 }, { 7, 7, 1 }, { 9, 9, 1 }, { 15, 15, 1 }, { 21, 8, 12 }, { 21, 8, 12 },
                 { 21, 8, 12 }, { 21, 8, 12 }, { 33, 8, 30 }, { 33, 8, 30 }, { 36, 8, 21 }, { 36, 8, 21 } };
         for (Piece k : Piece.values()) {
             var x = built(k.id());

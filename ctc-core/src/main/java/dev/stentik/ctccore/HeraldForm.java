@@ -36,10 +36,10 @@ import software.bernie.geckolib.util.GeckoLibUtil;
  */
 public class HeraldForm extends Monster implements GeoEntity {
     public enum Form {
-        DUEL("awakened_herald", 2.0f, 4.6f, 1.25f, List.of("slash1", "slash2", "cast", "fall", "spin", "roar", "stagger", "vanish", "appear")),
-        TITAN("herald_titan", 9f, 26f, 4f, List.of("gaze", "roar", "right", "left", "death")),
-        RIGHT("herald_hand_right", 5f, 2.8f, 4f, List.of("hurt", "death")),
-        LEFT("herald_hand_left", 5f, 2.8f, 4f, List.of("hurt", "death"));
+        DUEL("awakened_herald", 2.8f, 7.2f, 2f, List.of("slash1", "slash2", "cast", "fall", "spin", "roar", "stagger", "vanish", "appear")),
+        TITAN("herald_titan", 11f, 32f, 5.2f, List.of("gaze", "roar", "right", "left", "death")),
+        RIGHT("herald_hand_right", 5.4f, 3f, 4.5f, List.of("hurt", "death")),
+        LEFT("herald_hand_left", 5.4f, 3f, 4.5f, List.of("hurt", "death"));
 
         public final String id;
         public final float width, height, scale;
@@ -84,7 +84,7 @@ public class HeraldForm extends Monster implements GeoEntity {
 
     static AttributeSupplier.Builder attributes() {
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 1000).add(Attributes.ARMOR, 12).add(Attributes.ARMOR_TOUGHNESS, 6)
-                .add(Attributes.ATTACK_DAMAGE, 16).add(Attributes.KNOCKBACK_RESISTANCE, 1).add(Attributes.FOLLOW_RANGE, 64);
+                .add(Attributes.ATTACK_DAMAGE, 13).add(Attributes.KNOCKBACK_RESISTANCE, 1).add(Attributes.FOLLOW_RANGE, 64);
     }
 
     @Override
@@ -263,7 +263,7 @@ public class HeraldForm extends Monster implements GeoEntity {
 
     @Override
     public AABB getBoundingBoxForCulling() {
-        return getBoundingBox().inflate(form == Form.TITAN ? 24 : 6);
+        return getBoundingBox().inflate(form == Form.TITAN ? 30 : 8);
     }
 
     @Override

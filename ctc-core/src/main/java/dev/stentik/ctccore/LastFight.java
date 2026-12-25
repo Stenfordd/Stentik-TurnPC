@@ -111,11 +111,11 @@ public final class LastFight {
 
     /** In front of the gate; the giant rises here. */
     static Vec3 gate() {
-        return mid().add(0, -6.5, -34);
+        return mid().add(0, -10, -35);
     }
 
     static Vec3 home(HeraldForm hand) {
-        return mid().add(hand.form == HeraldForm.Form.RIGHT ? -14 : 14, 3, -20);   // he looks south: his right is in the west
+        return mid().add(hand.form == HeraldForm.Form.RIGHT ? -16 : 16, 4, -21);   // he looks south: his right is in the west
     }
 
     /** Does this body still belong to a fight? */
@@ -305,7 +305,7 @@ public final class LastFight {
         blocks(r.level, 0);
         r.bar = new ServerBossEvent(name(0), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
         r.duel = spawn(r, HeraldForm.Form.DUEL, mid().add(0, 22, -8), 0);
-        r.duel.health(1300 * scale(r));
+        r.duel.health(DUEL * scale(r));
         r.duel.go(mid().add(0, 0, -8), 80, false);
         Fx.at(r.level, Fx.Shape.PILLAR, mid().add(0, 0, -8), 4, VIOLET, 90);
         for (ServerPlayer p : active(r)) Momentum.burst(p, null, "THE LAST THRONE", VIOLET & 0xFFFFFF, 4);
@@ -618,13 +618,13 @@ public final class LastFight {
             if (!h.moving() && Omen.planned(r) == 0) {
                 Vec3 d = flat(t.position()).subtract(flat(h.position()));
                 h.face(yaw(h.position(), t.position()));
-                boolean far = d.length() > 3.6;
+                boolean far = d.length() > 4.6;
                 if (far) {
                     Vec3 to = within(h.position().add(d.normalize().scale(0.24)), 24);
                     h.setPos(to.x, to.y, to.z);
                 } else if (now % 24 == 0) {   // too close for too long: a quick cut
                     h.act("slash1");
-                    cone(r, h.position(), yaw(h.position(), t.position()), 5.5, 60, 20, 0.6);
+                    cone(r, h.position(), yaw(h.position(), t.position()), 7, 60, 22, 0.6);
                 }
                 h.hold(far ? "glide" : "idle");
             }
@@ -673,11 +673,11 @@ public final class LastFight {
                 if (t == null) return;
                 double y = yaw(h.position(), t.position());
                 double d = flat(h.position()).distanceTo(flat(t.position()));
-                Vec3 at = d < 3.4 ? flat(h.position()) : within(t.position().subtract(dir(y).scale(3.2)), 24);
+                Vec3 at = d < 4.4 ? flat(h.position()) : within(t.position().subtract(dir(y).scale(4.2)), 24);
                 h.face(y);
                 h.go(at, 8, false);
                 h.act(k % 2 == 0 ? "slash1" : "slash2");
-                cone(r, at, y, k == n - 1 ? 10 : 8.5, k == n - 1 ? 85 : 62, 22, 1);
+                cone(r, at, y, k == n - 1 ? 11 : 9.5, k == n - 1 ? 85 : 62, 22, 1);
                 sound(r.level, at, SoundEvents.ENDERMAN_TELEPORT, 1f, 0.5f);
             });
         }
@@ -841,7 +841,7 @@ public final class LastFight {
         sound(r.level, mid(), SoundEvents.ILLUSIONER_MIRROR_MOVE, 3f, 0.6f);
     }
 
-    static final double ECHO = 420;
+    static final double ECHO = 300;
 
     private static void echoes(Run r, long now) {
         if (now - r.since < 55 || r.test != null && r.echoes.isEmpty() && r.count == 0) return;
@@ -860,7 +860,7 @@ public final class LastFight {
             rise(r);
             return;
         }
-        if (now % 30 == 0) Fx.at(r.level, Fx.Shape.SHIELD, mid().add(0, 2.4, 0), 4, VIOLET, 32);
+        if (now % 30 == 0) Fx.at(r.level, Fx.Shape.SHIELD, mid().add(0, 3.6, 0), 6, VIOLET, 32);
         for (HeraldEcho e : r.echoes) {
             if (e.getTarget() == null || !e.getTarget().isAlive() || r.fallen.contains(e.getTarget().getUUID()) || now % 100 == 0) {
                 ServerPlayer own = e.owner() != null && !r.fallen.contains(e.owner()) && r.level.getPlayerByUUID(e.owner()) instanceof ServerPlayer p ? p : nearest(r, e.position());
@@ -919,7 +919,7 @@ public final class LastFight {
         });
         later(r, 58, () -> {
             h.put(mid().add(0, 60, -34));
-            Fx.shot(r.level, Fx.Shape.BOLT, mid().add(0, 6, 0), gate().add(0, 20, 0), 3, VIOLET, 20);
+            Fx.shot(r.level, Fx.Shape.BOLT, mid().add(0, 6, 0), gate().add(0, 24, 0), 3, VIOLET, 20);
         });
         for (int i = 0; i < 8; i++) {
             int k = i;
@@ -928,7 +928,7 @@ public final class LastFight {
         }
         later(r, 110, () -> {
             h.discard();
-            titans(r, gate().add(0, -34, 0));
+            titans(r, gate().add(0, -40, 0));
             r.titan.go(gate(), 110, false);
             for (HeraldForm x : List.of(r.right, r.left)) x.go(home(x), 130, false);
             sound(r.level, gate(), SoundEvents.WARDEN_EMERGE, 4f, 0.5f);
@@ -953,7 +953,8 @@ public final class LastFight {
         }
     }
 
-    static final double TITAN = 2000;
+    /** Real health for one player: the first two stages together, the giant. */
+    static final double DUEL = 2700, TITAN = 2000;
 
     static void giant(Run r) {
         stage(r, Stage.GIANT);
@@ -1099,7 +1100,7 @@ public final class LastFight {
     private static void beam(Run r, Vec3 from, double yaw) {
         Vec3 end = from.add(dir(yaw).scale(50));
         Omen.cast(r.level, r, r.titan, Omen.Shape.LINE, from, 50, 5.6, yaw, Omen.DANGER, 26, null, p -> hit(r.titan, p, 1.1, p.position(), 0, 0.2), () -> {
-            Vec3 eyes = r.titan.position().add(0, 20.5, 3.6);
+            Vec3 eyes = r.titan.position().add(0, 25.5, 4.6);
             Fx.shot(r.level, Fx.Shape.BEAM, eyes, from.add(dir(yaw).scale(30)), 1.4f, VIOLET, 7);
             Fx.shot(r.level, Fx.Shape.BEAM, from.add(dir(yaw).scale(16)).add(0, 0.3, 0), end.add(0, 0.3, 0), 1.6f, PALE, 7);
             sound(r.level, from.add(dir(yaw).scale(30)), SoundEvents.WARDEN_SONIC_BOOM, 0.7f, 1.5f);
@@ -1119,8 +1120,8 @@ public final class LastFight {
         }
         later(r, 24, () -> h.open = true);
         shout(r, "HIS HEART IS OPEN", GOLD, 3);
-        sound(r.level, h.position().add(0, 14, 0), SoundEvents.WARDEN_AGITATED, 4f, 0.5f);
-        for (int i = 20; i < 180; i += 20) later(r, i, () -> Fx.at(r.level, Fx.Shape.RING, h.position().add(0, 9, 7), 3, GOLD, 14));
+        sound(r.level, h.position().add(0, 15, 0), SoundEvents.WARDEN_AGITATED, 4f, 0.5f);
+        for (int i = 20; i < 180; i += 20) later(r, i, () -> Fx.at(r.level, Fx.Shape.RING, h.position().add(0, 15, 6), 3.5f, GOLD, 14));
     }
 
     private static void close(Run r) {
@@ -1164,11 +1165,11 @@ public final class LastFight {
             sound(r.level, at, SoundEvents.GENERIC_EXPLODE.value(), 2f, 0.5f + r.level.random.nextFloat() * 0.4f);
         });
         later(r, 118, () -> {
-            Fx.at(r.level, Fx.Shape.IMPLODE, h.position().add(0, 13, 2), 34, PALE, 30);
+            Fx.at(r.level, Fx.Shape.IMPLODE, h.position().add(0, 17, 3), 34, PALE, 30);
             sound(r.level, mid(), SoundEvents.WARDEN_SONIC_CHARGE, 4f, 0.5f);
         });
         later(r, 148, () -> {
-            Vec3 at = h.position().add(0, 13, 2);
+            Vec3 at = h.position().add(0, 17, 3);
             Fx.at(r.level, Fx.Shape.SPHERE, at, 30, PALE, 26);
             Fx.at(r.level, Fx.Shape.RING, at, 60, VIOLET, 34);
             puff(r.level, ParticleTypes.FLASH, at, 6, 6, 0);
@@ -1201,7 +1202,7 @@ public final class LastFight {
         for (int i = 0; i < names.size(); i += 3) c.append(Component.literal("\n" + String.join("   ", names.subList(i, Math.min(names.size(), i + 3)))).withStyle(s -> s.withColor(PALE & 0xFFFFFF).withBold(true)));
         c.append(Component.literal("\nin " + time).withStyle(s -> s.withColor(0xB8AFC6).withBold(false)));
         clearText(l);
-        EndlessArena.text(l, mid().add(0, 9, -26), TEXT, 4f, c);
+        EndlessArena.text(l, mid().add(0, 10, -24), TEXT, 6.5f, c);
         if (r.test == null) {
             l.getServer().getPlayerList().broadcastSystemMessage(Component.translatable("ctccore.throne.won", String.join(", ", names), time).withStyle(ChatFormatting.LIGHT_PURPLE), false);
             for (int i = 0; i < 24; i++) Omen.later(l, TEXT, 10 + i * 12, () -> {

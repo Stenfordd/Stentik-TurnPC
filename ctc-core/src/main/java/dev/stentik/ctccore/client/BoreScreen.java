@@ -23,20 +23,20 @@ public class BoreScreen extends Screen {
     private SteamButton go, shorter, longer, mode, ghost, before, after, clear;
     /** 3.4: the built-in pieces, id = -1 - index (BoreSchematic.Piece). */
     private static final String[] PIECES = { "Tunnel", "Station", "Crossing", "Exit", "Workshop", "Turn 45\u00b0 left", "Turn 45\u00b0 right", "Turn 90\u00b0 left", "Turn 90\u00b0 right", "Switch left", "Switch right", "Ramp down", "Ramp up",
-            "Glass tunnel", "Depot, 2 tracks", "Depot, 3 tracks", "Depot, 4 tracks", "Depot, 5 tracks", "Depot, 6 tracks", "Split", "Double tunnel", "Double glass", "Double turn left", "Double turn right", "Merge", "Mine 9 x 9", "Mine 15 x 15",
+            "Glass tunnel", "Depot, 2 tracks", "Depot, 3 tracks", "Depot, 4 tracks", "Depot, 5 tracks", "Depot, 6 tracks", "Split", "Double tunnel", "Double glass", "Double turn left", "Double turn right", "Merge", "Mine 5 x 5", "Mine 7 x 7", "Mine 9 x 9", "Mine 15 x 15",
             "Tunnel at 45\u00b0", "Tunnel at 45\u00b0", "Glass at 45\u00b0", "Glass at 45\u00b0", "Turn 45\u00b0 left", "Turn 45\u00b0 right", "Turn 45\u00b0 left", "Turn 45\u00b0 right" };
     private static final String DEPOT = "Straight on in the middle, and tracks to park whole trains on";
     private static final String[] TIPS = { "Plain tunnel, as long as you want", "Two platforms, 35 blocks long", "A round hall, ways out on all four sides", "Stairs to the surface, 27 blocks up on the left",
             "A hall to build trains in: two side tracks, a pit and tools", "The line goes on at an angle; turn again for 90\u00b0", "The line goes on at an angle; turn again for 90\u00b0", "A wide quarter turn to the left", "A wide quarter turn to the right",
             "Straight on, and a second way to the left", "Straight on, and a second way to the right", "10 blocks down over 40 blocks", "10 blocks up over 40 blocks", "For the sea: the water stays outside",
-            DEPOT, DEPOT, DEPOT, DEPOT, DEPOT, "One track becomes two", "Two tracks side by side", "Two tracks under glass", "A quarter turn to the left with two tracks", "A quarter turn to the right with two tracks", "Two tracks become one", "Only digs and builds nothing: for a lot of stone", "Only digs and builds nothing: for even more stone",
+            DEPOT, DEPOT, DEPOT, DEPOT, DEPOT, "One track becomes two", "Two tracks side by side", "Two tracks under glass", "A quarter turn to the left with two tracks", "A quarter turn to the right with two tracks", "Two tracks become one", "Only digs and builds nothing", "Only digs. Twice the power of the 5 x 5", "Only digs. Four times the power of the 5 x 5", "Only digs. Twelve times the power of the 5 x 5",
             "Plain tunnel, as long as you want", "Plain tunnel, as long as you want", "The water stays outside", "The water stays outside", "And one more half turn", "And one more half turn", "And one more half turn", "And one more half turn" };
-    private static final int CHOICE = 27, ROWS = H + 18;   // how many can be chosen; the panel on the right is a little higher
+    private static final int CHOICE = 29, ROWS = H + 18;   // how many can be chosen; the panel on the right is a little higher
     private EditBox amount;   // how long the piece on the list gets
     private static String many = "64";
     private SteamButton back, on, add, side;
     private static int pick;   // the piece the + adds to the route
-    private static final java.util.Set<Integer> ENDLESS = java.util.Set.of(0, 13, 20, 21, 25, 26, 27, 28, 29, 30);
+    private static final java.util.Set<Integer> ENDLESS = java.util.Set.of(0, 13, 20, 21, 25, 26, 27, 28, 29, 30, 31, 32);
     private final List<SteamButton> move = new ArrayList<>();
 
     private BoreScreen(TunnelBore.View v) {
@@ -59,7 +59,7 @@ public class BoreScreen extends Screen {
     /** The next piece: behind what is built already, in Schematic Mode always the whole thing. */
     private BoreGhost.Spot spot() {
         var dir = net.minecraft.core.Direction.from2DDataValue(v.dir());
-        int on = v.once() || v.len() == 0 ? 0 : v.done() / v.len() * v.len(), shear = v.id() == -26 || v.id() == -28 ? -1 : v.id() == -27 || v.id() == -29 ? 1 : 0;
+        int on = v.once() || v.len() == 0 ? 0 : v.done() / v.len() * v.len(), shear = dev.stentik.ctccore.BoreSchematic.shear(v.id());
         return new BoreGhost.Spot(v.id(), v.at().relative(dir, on).relative(dir.getClockWise(), on * shear), dir);
     }
 
