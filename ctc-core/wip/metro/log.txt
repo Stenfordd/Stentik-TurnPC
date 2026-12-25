@@ -6,7 +6,7 @@ TerraBlender-neoforge-1.21.1-4.1.0.8.jar
 athena-neoforge-1.21.1-4.0.6.jar
 chipped-neoforge-1.21.1-4.0.2.jar
 create-1.21.1-6.0.10.jar
-curios-neoforge-9.6.1+1.21.1.jar
+curios-neoforge-9.5.1+1.21.1.jar
 geckolib-neoforge-1.21.1-4.9.3.jar
 punchy-moves-1.1-neoforge-1.21.1.jar
 railways.jar
@@ -26,58 +26,60 @@ ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
 ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
 ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
-	at net.neoforged.devlaunch.Main.main(Main.java:55) [DevLaunch-1.0.1.jar:?] {}
-[11:02:53] [Render thread/ERROR] [ne.ne.fm.ModLoader/]: Cowardly refusing to send event net.neoforged.neoforge.client.event.sound.SoundEngineLoadEvent to a broken mod state
-[11:02:46] [main/ERROR] [ne.ne.fm.lo.ModSorter/LOADING]: Missing or unsupported mandatory dependencies:
-[11:02:51] [Render thread/FATAL] [ne.ne.fm.ModLoader/CORE]: Error during pre-loading phase: Mod curios requires neoforge 21.1.265 or above
-[11:02:54] [Render thread/ERROR] [minecraft/CrashReport]: Negative index in crash report handler (0/31)
-[11:02:54] [Render thread/FATAL] [ne.ne.ne.cl.lo.ClientModLoader/]: Crash report saved to ./crash-reports/crash-2026-12-25_11.02.54-fml.txt
----- Minecraft Crash Report ----
-net.neoforged.neoforge.logging.CrashReportExtender$ModLoadingCrashException: Mod loading has failed
-	Failure message: Mod curios requires neoforge 21.1.265 or above
----- Minecraft Crash Report ----
-// Quite honestly, I wouldn't worry myself about that.
+[11:49:58] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
+java.lang.IllegalStateException: Failed to open OpenAL device
+[11:50:01] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.TitleScreen
+[11:50:18] [Server thread/INFO] [ctccore/clienttest/]: clienttest METRO35 TUNNEL 0 curves, wrong 0; SWITCH_LEFT 1 curves, wrong 0; TURN_RIGHT 1 curves, wrong 0; TUNNEL 0 curves, wrong 0; TURN_LEFT 1 curves, wrong 0; RAMP_DOWN 1 curves, wrong 0; GLASS 0 curves, wrong 0; SPLIT 2 curves, wrong 0; DOUBLE 0 curves, wrong 0; DOUBLE_RIGHT 2 curves, wrong 0; MERGE 2 curves, wrong 0; DEPOT_6 12 curves, wrong 0; CURVE_RIGHT 1 curves, wrong 0; RAMP_UP 1 curves, wrong 0; WORKSHOP 0 curves, wrong 0; 
+[11:50:38] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_00 at BlockPos{x=1200, y=68, z=0} in minecraft:overworld
+[11:50:40] [Server thread/INFO] [ctccore/clienttest/]: clienttest CHECK35 networks 53 [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [4 nodes] [2 nodes] [4 nodes] [2 nodes] [2 nodes] [2 nodes] [17 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [75 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes], wet cells in the glass 0
+[11:50:50] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_01_switch_in at BlockPos{x=1200, y=41, z=20} in minecraft:overworld
+[11:51:03] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_02_curve_in at BlockPos{x=1201, y=41, z=48} in minecraft:overworld
+[11:51:15] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_02b_slant at BlockPos{x=1183, y=41, z=78} in minecraft:overworld
+[11:51:52] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_03_ramp_in at BlockPos{x=1135, y=41, z=138} in minecraft:overworld
+[11:52:04] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_04_glass_in at BlockPos{x=1136, y=31, z=184} in minecraft:overworld
+[11:52:17] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_05_glass_out at BlockPos{x=1149, y=36, z=187} in minecraft:overworld
+[11:52:29] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_06_split_in at BlockPos{x=1135, y=31, z=233} in minecraft:overworld
+[11:52:41] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_07_double_in at BlockPos{x=1131, y=32, z=249} in minecraft:overworld
+[11:52:53] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_08_double_curve at BlockPos{x=1136, y=32, z=283} in minecraft:overworld
+[11:53:06] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_09_depot_fan at BlockPos{x=1092, y=34, z=304} in minecraft:overworld
+[11:53:18] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_10_depot_in at BlockPos{x=1050, y=35, z=290} in minecraft:overworld
+[11:53:30] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_11_depot_back at BlockPos{x=992, y=35, z=308} in minecraft:overworld
+[11:53:45] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_20_switch at BlockPos{x=1188, y=63, z=8} in minecraft:overworld
+[11:54:01] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_21_curve at BlockPos{x=1170, y=63, z=39} in minecraft:overworld
+[11:54:16] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_21b_slant at BlockPos{x=1184, y=71, z=55} in minecraft:overworld
+[11:54:31] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_22_double at BlockPos{x=1104, y=53, z=274} in minecraft:overworld
+[11:54:46] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_23_depot at BlockPos{x=1122, y=89, z=269} in minecraft:overworld
+[11:55:02] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_24_depot2 at BlockPos{x=1076, y=67, z=351} in minecraft:overworld
+[11:55:04] [Server thread/INFO] [ctccore/clienttest/]: clienttest BASE35 STATION 0 curves, wrong 0; SWITCH_RIGHT 1 curves, wrong 0; TUNNEL 0 curves, wrong 0; DEPOT_3 6 curves, wrong 0; WORKSHOP 0 curves, wrong 0; 
+[11:55:37] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_40_base at BlockPos{x=2976, y=115, z=-26} in minecraft:overworld
+[11:55:52] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_41_base at BlockPos{x=3002, y=71, z=-34} in minecraft:overworld
+[11:56:07] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_42_base at BlockPos{x=2787, y=77, z=97} in minecraft:overworld
+[11:56:16] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_30_screen at BlockPos{x=1162, y=39, z=2} in minecraft:overworld
+[11:56:42] [Render thread/INFO] [ctccore/clienttest/]: clienttest ec_0 at BlockPos{x=46, y=243, z=-2450} in ctccore:sky
+[11:57:07] [Render thread/INFO] [ctccore/clienttest/]: clienttest ec_1 at BlockPos{x=4, y=188, z=5} in ctccore:sky
+[11:57:13] [Render thread/INFO] [ctccore/clienttest/]: clienttest ec_2 at BlockPos{x=14, y=224, z=-2483} in ctccore:sky
+[11:57:18] [Render thread/INFO] [ctccore/clienttest/]: clienttest ec_3 at BlockPos{x=10, y=221, z=-2488} in ctccore:sky
+[11:57:24] [Render thread/INFO] [ctccore/clienttest/]: clienttest ec_4 at BlockPos{x=0, y=221, z=-2499} in ctccore:sky
+[11:57:32] [Render thread/INFO] [ctccore/clienttest/]: clienttest ec_5 at BlockPos{x=0, y=223, z=-2494} in ctccore:sky
+[11:57:36] [Render thread/INFO] [ctccore/clienttest/]: clienttest worn_0 at BlockPos{x=0, y=223, z=-2494} in ctccore:sky
+[11:57:39] [Render thread/INFO] [ctccore/clienttest/]: clienttest worn_1 at BlockPos{x=0, y=223, z=-2494} in ctccore:sky
+[11:57:39] [Server thread/INFO] [ctccore/clienttest/]: clienttest punchy moves true packs [vanilla, mod_resources, file/ff.zip]
+[11:57:49] [Render thread/INFO] [ctccore/clienttest/]: clienttest fp_000 at BlockPos{x=200, y=247, z=402} in minecraft:overworld
+[11:57:49] [Render thread/INFO] [ctccore/clienttest/]: clienttest fp_11a at BlockPos{x=200, y=243, z=402} in minecraft:overworld
+[11:57:50] [Render thread/INFO] [ctccore/clienttest/]: clienttest fp_11b at BlockPos{x=200, y=241, z=402} in minecraft:overworld
+[11:57:50] [Render thread/INFO] [ctccore/clienttest/]: clienttest fp_12a at BlockPos{x=200, y=237, z=402} in minecraft:overworld
+[11:58:02] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[11:58:02] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars_orbit): All chunks are saved
+[11:58:02] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars): All chunks are saved
+[11:58:02] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus): All chunks are saved
+[11:58:02] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (creative): All chunks are saved
+[11:58:02] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (moon): All chunks are saved
+[11:58:02] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (sky): All chunks are saved
+[11:58:02] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[11:58:02] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (earth_orbit): All chunks are saved
+[11:58:02] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury): All chunks are saved
+[11:58:02] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798199285998.json
 
-Time: 2026-12-25 11:02:54
-Description: Mod loading failures have occurred; consult the issue messages for more details
-
-net.neoforged.neoforge.logging.CrashReportExtender$ModLoadingCrashException: Mod loading has failed
-
-
-A detailed walkthrough of the error, its code path and all known details is as follows:
----------------------------------------------------------------------------------------
-
--- Mod loading issue for: curios --
-Details:
-	Mod file: /home/runner/work/Stentik-TurnPC/Stentik-TurnPC/ctc-core/runclient/mods/curios-neoforge-9.6.1+1.21.1.jar
-	Failure message: Mod curios requires neoforge 21.1.265 or above
-		Currently, neoforge is 21.1.264
-		
-	Mod version: 9.6.1+1.21.1
-	Mod issues URL: https://github.com/TheIllusiveC4/Curios/issues
-	Exception message: <No associated exception found>
-
--- System Details --
-Details:
-	Minecraft Version: 1.21.1
-	Minecraft Version ID: 1.21.1
-	Operating System: Linux (amd64) version 7.0.0-1024-azure
-	Java Version: 21.0.13.1, Eclipse Adoptium
-	Java VM Version: OpenJDK 64-Bit Server VM (mixed mode, sharing), Eclipse Adoptium
-	Memory: 209956304 bytes (200 MiB) / 622854144 bytes (594 MiB) up to 4190109696 bytes (3996 MiB)
-	CPUs: 4
-	ModLauncher services: 
-		sponge-mixin-0.16.4+mixin.0.8.7.jar mixin PLUGINSERVICE 
-		loader-4.0.45.jar slf4jfixer PLUGINSERVICE 
-		loader-4.0.45.jar runtime_enum_extender PLUGINSERVICE 
-		at-modlauncher-10.0.1.jar accesstransformer PLUGINSERVICE 
-		loader-4.0.45.jar runtimedistcleaner PLUGINSERVICE 
-		modlauncher-11.0.5.jar mixin TRANSFORMATIONSERVICE 
-		modlauncher-11.0.5.jar fml TRANSFORMATIONSERVICE 
-	FML Language Providers: 
-		javafml@4.0
-		lowcodefml@4.0
-		minecraft@4.0
-	Mod List: 
-		neoforge-21.1.264.jar                             |Minecraft                     |minecraft                     |1.21.1              |Manifest: NOSIGNATURE
-		neoforge-21.1.264.jar                             |NeoForge                      |neoforge                      |21.1.264            |Manifest: NOSIGNATURE
+BUILD SUCCESSFUL in 10m
+7 actionable tasks: 6 executed, 1 up-to-date
