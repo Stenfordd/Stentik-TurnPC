@@ -160,6 +160,27 @@ public final class DataDump {
         write(dir, "mods", mods);
     }
 
+    static void over(net.minecraft.server.MinecraftServer s, Path dir) throws Exception {
+        ServerLevel d = s.overworld();
+        JsonObject o = new JsonObject();
+        JsonArray a = new JsonArray();
+        var g = d.getChunkSource().getGenerator();
+        g.getBiomeSource().possibleBiomes().forEach(h -> h.unwrapKey().ifPresent(k -> a.add(k.location().toString())));
+        o.add("possible", a);
+        JsonObject st = new JsonObject();
+        for (int i = 0; i < 160000; i++) {
+            int x = (i % 400 - 200) * 256, z = (i / 400 - 200) * 256;
+            for (int y : new int[] { 200, 66, 0, -50 }) {
+                var h = g.getBiomeSource().getNoiseBiome(x >> 2, y >> 2, z >> 2, d.getChunkSource().randomState().sampler());
+                String k = h.unwrapKey().map(q -> q.location().toString()).orElse("?");
+                st.addProperty(k, (st.has(k) ? st.get(k).getAsInt() : 0) + 1);
+            }
+        }
+        o.add("sample", st);
+        o.addProperty("source", String.valueOf(g.getBiomeSource().getClass()));
+        write(dir, "over", o);
+    }
+
     private static void write(Path dir, String name, JsonElement what) throws Exception {
         Files.createDirectories(dir);
         try (var w = new OutputStreamWriter(new GZIPOutputStream(Files.newOutputStream(dir.resolve("dump_" + name + ".json.gz"))), StandardCharsets.UTF_8)) {

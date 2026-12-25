@@ -283,6 +283,14 @@ public class CtcCore {
         modBus.addListener((net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent e) ->
                 e.modify(net.minecraft.world.level.block.entity.BlockEntityType.HOPPER, ELECTRIC_HOPPER.get()));
         modBus.addListener(CtcCore::unbreakableVoidsteel);
+        if (System.getenv("CTC_OVER") != null) net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStartedEvent e) -> {
+            try {
+                DataDump.over(e.getServer(), java.nio.file.Path.of(System.getenv("CTC_OVER")));
+            } catch (Throwable t) {
+                org.slf4j.LoggerFactory.getLogger("clienttest").error("CTC OVER failed", t);
+            }
+            Runtime.getRuntime().halt(0);
+        });
         if (System.getenv("CTC_CI_BOOT") != null && System.getenv("CTC_CI_SHIP") == null) {
             // CI only: the server came up with the mod, recipes and mixins loaded -> say so and shut down
             net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStartedEvent e) -> {
