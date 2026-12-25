@@ -216,7 +216,7 @@ public final class PlanetPictures {
         for (int a = 0; a < len; a++) for (int x = -16; x < 29; x++) {
             boolean in = x >= 1 && x <= 11;
             double hill = 1.2 + Math.sin(a * 0.35 + x * 0.2) * 0.8 + Math.max(0, Math.abs(x - 6) - 9) * 0.25;
-            for (int u = -3; u <= 16; u++) l.setBlock(TunnelPlan.cell(d.at(), d.facing(), a, x, u), (u <= hill && !(in && u > 0) ? Blocks.SAND : u == 16 ? Blocks.BARRIER : a == 0 || a == len - 1 || x == -16 || x == 28 ? Blocks.BARRIER : Blocks.WATER).defaultBlockState(), 18);
+            for (int u = -3; u <= 16; u++) l.setBlock(TunnelPlan.cell(d.at(), d.facing(), a, x, u), (u <= hill && !(in && u > 0) ? Blocks.SAND : u == 16 ? Blocks.BARRIER : (a == 0 || a == len - 1 || x == -16 || x == 28) && !(in && u <= 9) ? Blocks.BARRIER : Blocks.WATER).defaultBlockState(), 18);
             if (in || a == 0 || a == len - 1) continue;
             int top = (int) Math.floor(hill) + 1;
             if (r.nextInt(5) == 0) {
@@ -242,6 +242,18 @@ public final class PlanetPictures {
 
     /** What Create thinks of the tracks: one network for all of it, and how many wet cells are inside the glass by now. */
     public static String check35(ServerPlayer p) {
+        for (String k : AT.keySet()) {   // the ticks that join tracks only run near a player
+            var d0 = AT.get(k);
+            var c0 = BoreSchematic.built(d0.plan());
+            for (int a = 0; a < c0.len; a++) for (int r = 0; r < c0.w; r++) {
+                BlockPos at = TunnelPlan.cell(d0, c0, a, r, BoreSchematic.piece(d0.plan()).u + 1 > c0.h ? 1 : 1);
+                for (int u = 0; u < c0.h; u++) {
+                    BlockPos q = TunnelPlan.cell(d0, c0, a, r, u);
+                    var st = p.serverLevel().getBlockState(q);
+                    if (st.getBlock() instanceof com.simibubi.create.content.trains.track.ITrackBlock) com.simibubi.create.content.trains.track.TrackPropagator.onRailAdded(p.serverLevel(), q, st);
+                }
+            }
+        }
         StringBuilder b = new StringBuilder("networks " + com.simibubi.create.Create.RAILWAYS.trackNetworks.size());
         for (var g : com.simibubi.create.Create.RAILWAYS.trackNetworks.values()) b.append(" [").append(g.getNodes().size()).append(" nodes]");
         var d = AT.get("GLASS");
@@ -265,6 +277,55 @@ public final class PlanetPictures {
         var c = BoreSchematic.built(d.plan());
         for (int a = 0; a < (c.shear != 0 ? 30 : c.len); a++) for (int r = 0; r < c.w; r++) for (int u = from; u < c.h; u++) if (c.cell(a, r, u).state() != TunnelPlan.KEEP)
             p.serverLevel().setBlock(TunnelPlan.cell(d, c, a, r, u), Blocks.AIR.defaultBlockState(), 18);
+    }
+
+    /** 3.5: the Endless Crown: 0 = from outside, 1 = the gate, 2 = a wave, 3 = a champion, 4 = the boons, 5 = the board. */
+    public static void crown(ServerPlayer p, int step) {
+        ServerLevel l = p.server.getLevel(dev.stentik.ctccore.sky.SkyWorld.DIM);
+        p.server.overworld().setDayTime(5000);
+        BlockPos c = EndlessArena.CENTRE;
+        if (step == 0) {
+            chunks(l, c, 60);
+            dev.stentik.ctccore.sky.SkySites.ensure(l, "endless");
+            p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+            eye(p, l, c, 46, 26, 50, 0, 5, 0);
+        } else if (step == 1) {
+            dev.stentik.ctccore.sky.SkyHarbour.send(p, true);
+            eye(p, l, new BlockPos(0, 186, 0), 3.5, 4.2, 5, 0, 4, 20);
+        } else if (step == 2) {
+            p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+            var r = new EndlessArena.Run(l);
+            r.test = java.util.List.of(p);
+            r.party.add(p.getUUID());
+            r.names.put(p.getUUID(), "KingStentik");
+            EndlessArena.show(r, 7);
+            eye(p, l, c, 14, 7, 17, -2, 1, -2);
+        } else if (step == 3) {
+            EndlessArena.show(EndlessArena.run, 10);
+            eye(p, l, c, 10, 4.5, 12, 0, 2, 0);
+        } else if (step == 4) {
+            EndlessArena.show(EndlessArena.run, -1);
+            eye(p, l, c, 0, 4, 1, 0, 2, -11);
+        } else {
+            EndlessArena.end(EndlessArena.run);
+            EndlessArena.show(null, 0);
+            eye(p, l, c, 0, 6, 6, 0, 9, -20);
+        }
+    }
+
+    private static void eye(ServerPlayer p, ServerLevel l, BlockPos o, double x, double y, double z, double tx, double ty, double tz) {
+        double dx = tx - x, dy = ty - y, dz = tz - z;
+        p.teleportTo(l, o.getX() + 0.5 + x, o.getY() + y - p.getEyeHeight(), o.getZ() + 0.5 + z, (float) Math.toDegrees(Math.atan2(dz, dx)) - 90, (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))));
+    }
+
+    /** Relic and gadgets on, for the panel. */
+    public static void wear(ServerPlayer p) {
+        var all = CreativeWorld.curios(p);
+        if (all == null || !all.containsKey("relic/getStacks")) return;
+        var s = new net.minecraft.world.item.ItemStack(PlanetRelics.ORRERY.get());
+        s.set(CtcCore.WORN_OFF.get(), 8);
+        all.get("relic/getStacks").setStackInSlot(0, s);
+        all.get("gadget/getStacks").setStackInSlot(0, new net.minecraft.world.item.ItemStack(dev.stentik.ctccore.sky.SkyItems.CHRONO_KEY.get()));
     }
 
     public static void screen35(ServerPlayer p, BlockPos at) {

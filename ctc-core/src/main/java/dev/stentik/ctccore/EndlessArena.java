@@ -677,6 +677,27 @@ public final class EndlessArena {
         }
     }
 
+    /** Pictures only. */
+    static void show(Run r, int wave) {
+        if (r == null) {
+            Scores s = scores(((ServerLevel) net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer().getLevel(SkyWorld.DIM)));
+            s.add(new Score(14, 1130, List.of("Buchta", "KingStentik")));
+            s.add(new Score(9, 640, List.of("KingAdamoss")));
+            showBoard(net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer().getLevel(SkyWorld.DIM));
+            return;
+        }
+        if (wave < 0) {
+            for (UUID id : r.mobs) if (r.level.getEntity(id) instanceof Entity e) e.discard();
+            r.mobs.clear();
+            fight(r, r.level.getGameTime());
+            return;
+        }
+        if (run == null) start(r);
+        for (UUID id : r.mobs) if (r.level.getEntity(id) instanceof Entity e) e.discard();
+        r.wave = wave - 1;
+        wave(r);
+    }
+
     static void end(Run r) {
         run = null;
         Omen.cancel(r);

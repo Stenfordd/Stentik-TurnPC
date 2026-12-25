@@ -17,7 +17,7 @@ def mod(p):
     print(p,f['filename']); open(out+'/'+f['filename'],'wb').write(get(f['url']))
     for d in v['dependencies']:
         if d['dependency_type']=='required' and d.get('project_id'): mod(d['project_id'])
-for p in ('create','chipped','oh-the-biomes-weve-gone','northstar-redux'): mod(p)
+for p in ('create','chipped','oh-the-biomes-weve-gone','northstar-redux','curios'): mod(p)
 # 3.3: the pack's third person animations, to see our moves on top of them
 import os
 try:

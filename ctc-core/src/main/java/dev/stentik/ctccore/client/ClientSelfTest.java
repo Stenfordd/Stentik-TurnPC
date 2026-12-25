@@ -208,6 +208,19 @@ public final class ClientSelfTest {
         for (Object[] a : w35) SHOTS.add(new Shot("n35_" + a[0], 300, p -> { dev.stentik.ctccore.PlanetPictures.open(p, (String) a[1], (int) a[2]);
             dev.stentik.ctccore.PlanetPictures.look(p, (String) a[1], (int) a[3], (int) a[4], (int) a[5], (int) a[6], (int) a[7], (int) a[8]); }));
         SHOTS.add(new Shot("n35_30_screen", 160, p -> { p.setGameMode(GameType.CREATIVE); BlockPos b = N.offset(-40, 0, 0); p.serverLevel().setBlock(b.offset(0, -1, 3), Blocks.STONE.defaultBlockState(), 2); aim(p, b, 0.5, 1.6, 3.5, 0.5, 0.5, 0.5); dev.stentik.ctccore.PlanetPictures.screen35(p, b); }));
+        for (int i = 0; i < 6; i++) {
+            int n = i;
+            SHOTS.add(new Shot("ec_" + i, i < 2 ? 500 : i == 5 ? 160 : 110, p -> dev.stentik.ctccore.PlanetPictures.crown(p, n)));
+        }
+        SHOTS.add(new Shot("worn_0", 60, p -> { p.setGameMode(GameType.CREATIVE); dev.stentik.ctccore.PlanetPictures.wear(p); }));
+        SHOTS.add(new Shot("worn_1", 60, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> mc.setScreen(new ChipPanelScreen())); }));
+        String[] fp = { "steel_saber", "voidsteel_sword", "martian_glaive", "tungsten_hammer" };
+        SHOTS.add(new Shot("fp_000", 200, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> mc.setScreen(null)); pose(p, null); mc.execute(() -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON)); }));
+        for (int i = 0; i < 4; i++) for (int c = 0; c < 4; c++) {
+            int n = i;
+            SHOTS.add(new Shot("fp_" + (i + 1) + (c + 1) + "a", 3, p -> { WeaponSwings.test = fp[n]; Minecraft.getInstance().execute(() -> Minecraft.getInstance().player.swing(net.minecraft.world.InteractionHand.MAIN_HAND)); }));
+            SHOTS.add(new Shot("fp_" + (i + 1) + (c + 1) + "b", 1, p -> { }));
+        }
         SHOTS.add(new Shot("weap_000", 200, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> mc.setScreen(null)); pose(p, null); }));
         String[] arms = { "steel_saber", "titanium_blade", "voidsteel_sword", "voidsteel_battle_axe", "witherite_cleaver", "martian_glaive", "tungsten_hammer" };
         for (int i = 0; i < 7; i++) for (int c = 0; c < 4; c++) {
@@ -267,7 +280,7 @@ public final class ClientSelfTest {
             }
             return;
         }
-        if (mc.screen != null && !(mc.screen instanceof BoreScreen || mc.screen instanceof net.createmod.ponder.foundation.ui.PonderUI)) mc.setScreen(null);
+        if (mc.screen != null && !(mc.screen instanceof BoreScreen || mc.screen instanceof ChipPanelScreen || mc.screen instanceof net.createmod.ponder.foundation.ui.PonderUI)) mc.setScreen(null);
         mc.options.hideGui = !DrillHud.hold;
         var server = mc.getSingleplayerServer();
         if (server == null) return;
