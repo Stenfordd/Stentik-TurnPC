@@ -37,7 +37,7 @@ public final class SkyHarbour {
 
     static BlockPos gate(int i) {
         double a = Math.toRadians(GATE[i]);
-        return new BlockPos((int) Math.round(32 + Math.cos(a) * 17) - 32, FLOOR, (int) Math.round(32 + Math.sin(a) * 17) - 32);
+        return new BlockPos((int) Math.rint(32 + Math.cos(a) * 17) - 32, FLOOR, (int) Math.rint(32 + Math.sin(a) * 17) - 32);   // rint: the harbour was drawn with halves rounded to even
     }
 
     /** 3.5: the sixth gate, south of the middle, to the Endless Crown. */
