@@ -30,7 +30,12 @@ public final class LastPictures {
         r.party.add(p.getUUID());
         r.names.put(p.getUUID(), "Stentik");
         r.names.put(new java.util.UUID(1, 2), "KingAdamoss");
-        LastFight.start(r);
+        LastFight.run = r;
+        r.begin = r.since = r.now();
+        r.bar = new net.minecraft.server.level.ServerBossEvent(net.minecraft.network.chat.Component.translatable("entity.ctccore.awakened_herald"), net.minecraft.world.BossEvent.BossBarColor.PURPLE, net.minecraft.world.BossEvent.BossBarOverlay.PROGRESS);
+        LastFight.spawn(r, HeraldForm.Form.DUEL, LastFight.mid(), 0);
+        for (int i = 0; i < 4; i++) p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.values()[5 - i], new net.minecraft.world.item.ItemStack(Armors.SETS.get("voidsteel")[i].get()));
+        p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_SWORD));
         r.duel.put(LastFight.mid());
         switch (stage) {
             case "duel" -> LastFight.duel(r);

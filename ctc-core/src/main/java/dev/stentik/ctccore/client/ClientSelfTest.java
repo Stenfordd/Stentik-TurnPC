@@ -225,13 +225,13 @@ public final class ClientSelfTest {
         SHOTS.add(new Shot("throne_09_collapse", 50, p -> { dev.stentik.ctccore.LastPictures.look(p, 6, 10, 22, 0, 1, 0); dev.stentik.ctccore.LastPictures.start(p, "broken"); dev.stentik.ctccore.LastPictures.attack(4); }));
         SHOTS.add(new Shot("throne_10_stars", 28, p -> { dev.stentik.ctccore.LastPictures.look(p, 8, 14, 26, 0, 1, 0); dev.stentik.ctccore.LastPictures.start(p, "broken"); dev.stentik.ctccore.LastPictures.attack(5); }));
         SHOTS.add(new Shot("throne_11_grid", 34, p -> { dev.stentik.ctccore.LastPictures.look(p, 10, 20, 30, 0, 0, 0); dev.stentik.ctccore.LastPictures.start(p, "broken"); dev.stentik.ctccore.LastPictures.attack(6); }));
-        SHOTS.add(new Shot("throne_12_mirror", 80, p -> { dev.stentik.ctccore.LastPictures.look(p, 6, 3.2, 10, 0, 3, -4); dev.stentik.ctccore.LastPictures.start(p, "mirror"); }));
+        SHOTS.add(new Shot("throne_12_mirror", 80, p -> { dev.stentik.ctccore.LastPictures.look(p, 5, 3, 9, -1, 2.6, -6); dev.stentik.ctccore.LastPictures.start(p, "mirror"); }));
         SHOTS.add(new Shot("throne_13_copy", 30, p -> { dev.stentik.ctccore.LastPictures.look(p, 1.6, 1.8, -5.4, 0, 1.3, -9); }));
         SHOTS.add(new Shot("throne_14_rise", 200, p -> { dev.stentik.ctccore.LastPictures.look(p, 0, 3, 13, 0, 9, -34); dev.stentik.ctccore.LastPictures.start(p, "rise"); }));
         SHOTS.add(new Shot("throne_15_giant", 60, p -> { dev.stentik.ctccore.LastPictures.look(p, 0, 2, 13, 0, 9, -34); dev.stentik.ctccore.LastPictures.start(p, "giant"); }));
         SHOTS.add(new Shot("throne_16_side", 30, p -> { dev.stentik.ctccore.LastPictures.look(p, 26, 16, 14, 0, 6, -26); }));
         SHOTS.add(new Shot("throne_17_palm", 50, p -> { dev.stentik.ctccore.LastPictures.look(p, 6, 9, 20, 0, 3, -8); dev.stentik.ctccore.LastPictures.start(p, "giant"); dev.stentik.ctccore.LastPictures.strike(0); }));
-        SHOTS.add(new Shot("throne_18_sweep", 38, p -> { dev.stentik.ctccore.LastPictures.look(p, 0, 12, 22, 0, 2, -8); dev.stentik.ctccore.LastPictures.start(p, "giant"); dev.stentik.ctccore.LastPictures.strike(1); }));
+        SHOTS.add(new Shot("throne_18_sweep", 32, p -> { dev.stentik.ctccore.LastPictures.look(p, 0, 12, 22, 0, 2, -8); dev.stentik.ctccore.LastPictures.start(p, "giant"); dev.stentik.ctccore.LastPictures.strike(1); }));
         SHOTS.add(new Shot("throne_19_clap", 40, p -> { dev.stentik.ctccore.LastPictures.look(p, 0, 9, 21, 0, 2, -4); dev.stentik.ctccore.LastPictures.start(p, "giant"); dev.stentik.ctccore.LastPictures.strike(2); }));
         SHOTS.add(new Shot("throne_20_gaze", 50, p -> { dev.stentik.ctccore.LastPictures.look(p, 0, 12, 22, 0, 6, -20); dev.stentik.ctccore.LastPictures.start(p, "giant"); dev.stentik.ctccore.LastPictures.strike(3); }));
         SHOTS.add(new Shot("throne_21_heart", 60, p -> { dev.stentik.ctccore.LastPictures.look(p, 3, 2.4, 1, 0, 7, -22); dev.stentik.ctccore.LastPictures.start(p, "giant"); dev.stentik.ctccore.LastPictures.heart(); }));
