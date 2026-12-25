@@ -443,10 +443,10 @@ behind();
             return builtIn() && piece == BoreSchematic.Piece.MINE_BIG.id() ? ticks * 5 / 2 : ticks;
         }
 
-        /** 3.5: while it only digs it wants a lot more: 128 SU per RPM for the 9 x 9, 256 for the 15 x 15 (8 192 and 16 384 at 64 RPM). */
+        /** 3.5: while it only digs it wants a lot more: SU per RPM: 32 for 5 x 5, 64 for 7 x 7, 128 for 9 x 9, 384 for 15 x 15 (at 64 RPM 2 048, 4 096, 8 192 and 24 576). */
         float impact() {
             if (!running || !builtIn()) return (float) STRESS;
-            return piece == BoreSchematic.Piece.MINE.id() ? 128 : piece == BoreSchematic.Piece.MINE_BIG.id() ? 256 : (float) STRESS;
+            return piece == BoreSchematic.Piece.MINE_7.id() ? 64 : piece == BoreSchematic.Piece.MINE.id() ? 128 : piece == BoreSchematic.Piece.MINE_BIG.id() ? 384 : (float) STRESS;
         }
 
         @Override

@@ -43,7 +43,7 @@ final class BoreSchematic {
         SPLIT("metro_split", "Split", 9, 0), DOUBLE("metro_double", "Double tunnel", 9, 0), DOUBLE_GLASS("metro_double_glass", "Double glass tunnel", 9, 0),
         DOUBLE_LEFT("metro_double_left", "Double turn 90 left", 22, 0, 22, -23, 0, -1), DOUBLE_RIGHT("metro_double_right", "Double turn 90 right", 9, 0, 22, 23, 0, 1), MERGE("metro_merge", "Merge", 9, 0),
         // only digs: a small quarry for stone, from the floor the bore stands on
-        MINE("", "Mine 9 x 9", 4, -1), MINE_BIG("", "Mine 15 x 15", 7, -1),
+        MINE_5("", "Mine 5 x 5", 2, -1), MINE_7("", "Mine 7 x 7", 3, -1), MINE("", "Mine 9 x 9", 4, -1), MINE_BIG("", "Mine 15 x 15", 7, -1),
         // nobody chooses these: what tunnel, glass and turns become while the line runs at 45 degrees
         SLANT_LEFT("metro_slant_left", "Tunnel", 10, 0), SLANT_RIGHT("metro_slant_right", "Tunnel", 10, 0), SLANT_GLASS_LEFT("metro_slant_glass_left", "Glass tunnel", 10, 0), SLANT_GLASS_RIGHT("metro_slant_glass_right", "Glass tunnel", 10, 0),
         IN_LEFT("metro_in_left", "Turn 45 left", 9, 0, 30, 17, 0, 0), IN_RIGHT("metro_in_right", "Turn 45 right", 23, 0, 30, -17, 0, 0),
@@ -80,7 +80,7 @@ final class BoreSchematic {
 
         /** Takes the rock out and builds nothing. */
         boolean mine() {
-            return this == MINE || this == MINE_BIG;
+            return ordinal() >= MINE_5.ordinal() && ordinal() <= MINE_BIG.ordinal();
         }
 
         /** Water around it stays where it is. */
@@ -328,6 +328,7 @@ final class BoreSchematic {
         l.setBlock(at, CreateMachines.BORE.get().defaultBlockState(), Block.UPDATE_ALL);   // looks north
         l.setBlock(at.above(), net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState(), Block.UPDATE_ALL);
         if (!(l.getBlockEntity(at) instanceof TunnelBore.BE be) || !(l.getBlockEntity(at.above()) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity box)) return "no bore";
+        for (Piece p : new Piece[] { Piece.MINE_5, Piece.MINE_7 }) if (built(p.id()) == null || built(p.id()).w != p.r * 2 + 1 || built(p.id()).h != p.r * 2 + 1) return p + ": " + built(p.id());
         be.piece(Piece.MINE.id());
         if (be.once || !be.data().at().equals(at.offset(-4, 0, -1))) return "mine: " + be.once + " " + be.data();
         be.limit = 3;
