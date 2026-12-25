@@ -291,7 +291,7 @@ public final class BoreSchematic {
         if (!be.once || be.limit != 17) return "Schematic Mode: " + be.once + " " + be.limit;
         // the pieces behind each other: a station, then more tunnel by itself
         int[][] sizes = { { 13, 8, 17 }, { 25, 12, 35 }, { 31, 13, 31 }, { 21, 32, 41 }, { 31, 11, 45 }, { 33, 8, 30 }, { 33, 8, 30 }, { 29, 8, 29 }, { 29, 8, 29 }, { 29, 8, 29 }, { 29, 8, 29 }, { 13, 18, 44 }, { 13, 18, 44 },
-                { 13, 8, 17 }, { 23, 11, 92 }, { 30, 11, 120 }, { 37, 11, 120 }, { 44, 11, 148 }, { 51, 11, 148 }, { 19, 8, 16 }, { 19, 8, 17 }, { 19, 8, 17 }, { 32, 8, 32 }, { 32, 8, 32 }, { 19, 8, 16 }, { 9, 9, 1 }, { 15, 15, 1 }, { 21, 8, 12 }, { 21, 8, 12 },
+                { 13, 8, 17 }, { 23, 11, 92 }, { 30, 11, 120 }, { 37, 11, 120 }, { 44, 11, 148 }, { 51, 11, 148 }, { 19, 8, 16 }, { 19, 8, 17 }, { 19, 8, 17 }, { 32, 8, 32 }, { 32, 8, 32 }, { 19, 8, 16 }, { 5, 5, 1 }, { 7, 7, 1 }, { 9, 9, 1 }, { 15, 15, 1 }, { 21, 8, 12 }, { 21, 8, 12 },
                 { 21, 8, 12 }, { 21, 8, 12 }, { 33, 8, 30 }, { 33, 8, 30 }, { 36, 8, 21 }, { 36, 8, 21 } };
         for (Piece k : Piece.values()) {
             var x = built(k.id());
@@ -334,7 +334,6 @@ public final class BoreSchematic {
         l.setBlock(at, CreateMachines.BORE.get().defaultBlockState(), Block.UPDATE_ALL);   // looks north
         l.setBlock(at.above(), net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState(), Block.UPDATE_ALL);
         if (!(l.getBlockEntity(at) instanceof TunnelBore.BE be) || !(l.getBlockEntity(at.above()) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity box)) return "no bore";
-        for (Piece p : new Piece[] { Piece.MINE_5, Piece.MINE_7 }) if (built(p.id()) == null || built(p.id()).w != p.r * 2 + 1 || built(p.id()).h != p.r * 2 + 1) return p + ": " + built(p.id());
         be.piece(Piece.MINE.id());
         if (be.once || !be.data().at().equals(at.offset(-4, 0, -1))) return "mine: " + be.once + " " + be.data();
         be.limit = 3;
