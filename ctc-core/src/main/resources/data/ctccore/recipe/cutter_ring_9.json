@@ -1,0 +1,31 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "pattern": [
+    " DCD ",
+    "DSSSD",
+    "CSXSC",
+    "DSSSD",
+    " DCD "
+  ],
+  "key": {
+    "C": {
+      "item": "ctccore:triple_compressed_deepslate"
+    },
+    "D": {
+      "item": "create:mechanical_drill"
+    },
+    "S": {
+      "item": "createnuclear:steel_ingot"
+    },
+    "X": {
+      "item": "ctccore:seismic_core"
+    }
+  },
+  "result": {
+    "id": "ctccore:cutter_ring_9",
+    "count": 1
+  },
+  "show_notification": true
+}

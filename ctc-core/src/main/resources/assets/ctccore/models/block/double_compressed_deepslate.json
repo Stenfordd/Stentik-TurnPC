@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "ctccore:block/double_compressed_deepslate"
+  }
+}

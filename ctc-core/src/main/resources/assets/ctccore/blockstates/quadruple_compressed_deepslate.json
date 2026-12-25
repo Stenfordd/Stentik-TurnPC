@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "ctccore:block/quadruple_compressed_deepslate"
+    }
+  }
+}

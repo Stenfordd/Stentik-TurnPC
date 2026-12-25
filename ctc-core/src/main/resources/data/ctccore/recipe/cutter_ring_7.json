@@ -1,0 +1,26 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "pattern": [
+    "DCD",
+    "CSC",
+    "DCD"
+  ],
+  "key": {
+    "C": {
+      "item": "ctccore:double_compressed_deepslate"
+    },
+    "D": {
+      "item": "create:mechanical_drill"
+    },
+    "S": {
+      "item": "createnuclear:steel_ingot"
+    }
+  },
+  "result": {
+    "id": "ctccore:cutter_ring_7",
+    "count": 1
+  },
+  "show_notification": true
+}

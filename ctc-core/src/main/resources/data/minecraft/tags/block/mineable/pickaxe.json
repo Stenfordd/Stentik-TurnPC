@@ -18,6 +18,10 @@
     {
       "id": "ctccore:tunnel_bore",
       "required": false
-    }
+    },
+    "ctccore:compressed_deepslate",
+    "ctccore:double_compressed_deepslate",
+    "ctccore:triple_compressed_deepslate",
+    "ctccore:quadruple_compressed_deepslate"
   ]
 }

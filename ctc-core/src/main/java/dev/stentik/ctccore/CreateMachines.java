@@ -58,6 +58,16 @@ public final class CreateMachines {
     // 3.3: five parts and a frame for the Tunnel Bore, each from the Mechanical Crafter; Deployers put them together
     public static final java.util.List<DeferredItem<Item>> BORE_PARTS = java.util.stream.Stream.of("cutter_head", "void_chamber", "placer_array", "plan_reader", "drive_unit", "bore_frame")
             .map(CreateMachines::part).toList();
+    /** 3.5: put into a bore one after the other they let it dig 7 x 7, 9 x 9 and 15 x 15. */
+    public static final java.util.List<DeferredItem<Item>> RINGS = java.util.stream.Stream.of("cutter_ring_7", "cutter_ring_9", "cutter_ring_15").map(CreateMachines::part).toList();
+    /** 3.5: 9, 81, 729 and 6 561 Cobbled Deepslate in one block: what the Cutter Rings are made of. */
+    public static final java.util.List<DeferredBlock<net.minecraft.world.level.block.Block>> COMPRESSED = java.util.stream.Stream.of("compressed_deepslate", "double_compressed_deepslate", "triple_compressed_deepslate", "quadruple_compressed_deepslate")
+            .map(id -> {
+                var b = CtcCore.BLOCKS.registerSimpleBlock(id, net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.DEEPSLATE).requiresCorrectToolForDrops()
+                        .strength(5f, 12f).sound(net.minecraft.world.level.block.SoundType.DEEPSLATE));
+                Materials.ALL.add(CtcCore.ITEMS.registerSimpleBlockItem(b));
+                return b;
+            }).toList();
     public static final DeferredItem<Item> INCOMPLETE_BORE = CtcCore.ITEMS.register("incomplete_tunnel_bore",
             () -> new com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem(new Item.Properties()));
 

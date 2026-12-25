@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "ctccore:compressed_deepslate"
+    }
+  },
+  "result": {
+    "id": "ctccore:double_compressed_deepslate",
+    "count": 1
+  }
+}
