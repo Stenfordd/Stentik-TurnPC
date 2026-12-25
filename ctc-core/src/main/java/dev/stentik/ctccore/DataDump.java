@@ -160,8 +160,7 @@ public final class DataDump {
         write(dir, "mods", mods);
     }
 
-    static void over(net.minecraft.server.MinecraftServer s, Path dir) throws Exception {
-        ServerLevel d = s.overworld();
+    static void over(ServerLevel d, Path dir) throws Exception {
         JsonObject o = new JsonObject();
         JsonArray a = new JsonArray();
         var g = d.getChunkSource().getGenerator();

@@ -283,9 +283,10 @@ public class CtcCore {
         modBus.addListener((net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent e) ->
                 e.modify(net.minecraft.world.level.block.entity.BlockEntityType.HOPPER, ELECTRIC_HOPPER.get()));
         modBus.addListener(CtcCore::unbreakableVoidsteel);
-        if (System.getenv("CTC_OVER") != null) net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStartedEvent e) -> {
+        if (System.getenv("CTC_OVER") != null) net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.LevelEvent.Load e) -> {
+            if (!(e.getLevel() instanceof net.minecraft.server.level.ServerLevel l) || l.dimension() != net.minecraft.world.level.Level.OVERWORLD) return;
             try {
-                DataDump.over(e.getServer(), java.nio.file.Path.of(System.getenv("CTC_OVER")));
+                DataDump.over(l, java.nio.file.Path.of(System.getenv("CTC_OVER")));
             } catch (Throwable t) {
                 org.slf4j.LoggerFactory.getLogger("clienttest").error("CTC OVER failed", t);
             }
