@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  */
 public final class PlayerMoves {
     public enum Move {
-        SLAM(16), SPIN(16), THRUST(12), UPPER(13), CAST(22), SWEEP(13), GUARD(16), STOMP(14), BURST(18), POINT(14), FLIP(13), DOUBLE(12), DIG(16), SHIVER(20);
+        SLAM(16), SPIN(16), THRUST(12), UPPER(13), CAST(22), SWEEP(13), GUARD(16), STOMP(14), BURST(18), POINT(14), FLIP(13), DOUBLE(12), DIG(16), SHIVER(20), THROW(12);
 
         public final int ticks;
 

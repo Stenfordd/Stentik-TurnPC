@@ -395,7 +395,7 @@
   "ctccore.chip.jetpack.helmet": "Only works in a chestplate",
   "ctccore.chip.jetpack.legs": "Only works in a chestplate",
   "ctccore.chip.jetpack.boots": "Only works in a chestplate",
-  "ctccore.gear.power_armor": "Charged: +2 armor, +1 toughness",
+  "ctccore.gear.power_armor": "Charged: +0.5 armor, +0.5 toughness",
   "ctccore.gear.titanium_blade": "Charged: +2 dmg, crits chain lightning",
   "ctccore.gear.overclock": "Charged: Quarry and abilities use FE, shorter cooldowns",
   "ctccore.gear.charged_weapon": "Charged: +2 damage",
