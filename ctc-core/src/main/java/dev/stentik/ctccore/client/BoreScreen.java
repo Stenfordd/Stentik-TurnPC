@@ -30,7 +30,7 @@ public class BoreScreen extends Screen {
             "Straight on, and six tracks to park on, 60 to 116 blocks each", "One track becomes two", "Two tracks side by side, every click 64 blocks more", "Two tracks under glass, every click 64 blocks more",
             "A quarter turn to the left with two tracks", "A quarter turn to the right with two tracks", "Two tracks become one" };
     private SteamButton back, on, add, side;
-    private static int next;   // the piece the + adds to the route
+    private static int pick;   // the piece the + adds to the route
     private static final java.util.Set<Integer> ENDLESS = java.util.Set.of(0, 11, 14, 15);
     private final List<SteamButton> move = new ArrayList<>();
 
@@ -91,9 +91,9 @@ public class BoreScreen extends Screen {
         int px = x + W + 4;
         before = addRenderableWidget(new SteamButton(px + 6, y + 3, 16, 14, Component.literal("<"), b -> piece(-1)));
         after = addRenderableWidget(new SteamButton(px + SIDE - 22, y + 3, 16, 14, Component.literal(">"), b -> piece(1)));
-        back = addRenderableWidget(new SteamButton(px + 6, y + 201, 12, 14, Component.literal("<"), b -> next = Math.floorMod(next - 1, PIECES.length)));
-        on = addRenderableWidget(new SteamButton(px + 72, y + 201, 12, 14, Component.literal(">"), b -> next = (next + 1) % PIECES.length));
-        add = addRenderableWidget(new SteamButton(px + 85, y + 201, 13, 14, Component.literal("+"), b -> send(TunnelBore.Act.THEN, ItemStack.EMPTY, next + 1)));
+        back = addRenderableWidget(new SteamButton(px + 6, y + 201, 12, 14, Component.literal("<"), b -> pick = Math.floorMod(pick - 1, PIECES.length)));
+        on = addRenderableWidget(new SteamButton(px + 72, y + 201, 12, 14, Component.literal(">"), b -> pick = (pick + 1) % PIECES.length));
+        add = addRenderableWidget(new SteamButton(px + 85, y + 201, 13, 14, Component.literal("+"), b -> send(TunnelBore.Act.THEN, ItemStack.EMPTY, pick + 1)));
         side = addRenderableWidget(new SteamButton(px + 6, y + 164, SIDE - 12, 14, Component.literal("Go on at the other end"), b -> send(TunnelBore.Act.SIDE, ItemStack.EMPTY)));
         clear = addRenderableWidget(new SteamButton(px + 99, y + 201, 13, 14, Component.literal("x"), b -> send(TunnelBore.Act.CLEAR, ItemStack.EMPTY)));
         mode = addRenderableWidget(new SteamButton(px + 6, y + 112, SIDE - 12, 18, Component.empty(), b -> send(TunnelBore.Act.MODE, ItemStack.EMPTY)));
@@ -182,7 +182,7 @@ public class BoreScreen extends Screen {
             String next = "Then: " + (v.route().isEmpty() ? "nothing yet" : v.route());
             var rows = font.split(Component.literal(next), SIDE - 14);
             for (int i = 0; i < Math.min(2, rows.size()); i++) g.drawString(font, rows.get(i), px + 7, y + 181 + i * 9, v.route().isEmpty() ? 0xFF8C837B : 0xFFF2F0E6, false);
-            String name = PIECES[next];
+            String name = PIECES[pick];
             float k = Math.min(1, 50f / font.width(name));
             g.pose().pushPose();
             g.pose().translate(px + 45, y + 208 - 4 * k, 0);
@@ -227,7 +227,7 @@ public class BoreScreen extends Screen {
                     Component.literal("It may end in the middle of a piece").withStyle(ChatFormatting.DARK_GRAY));
         if (v.id() < 0) {
             if (mx >= px + 6 && mx < px + 98 && my >= y + 201 && my < y + 215)
-                tip = List.of(Component.literal("Then: " + PIECES[next]), Component.literal(TIPS[next]).withStyle(ChatFormatting.GRAY), Component.literal("+ puts it behind the rest, the bore goes on by itself").withStyle(ChatFormatting.DARK_GRAY));
+                tip = List.of(Component.literal("Then: " + PIECES[pick]), Component.literal(TIPS[pick]).withStyle(ChatFormatting.GRAY), Component.literal("+ puts it behind the rest, the bore goes on by itself").withStyle(ChatFormatting.DARK_GRAY));
             if (side.visible && mx >= px + 6 && mx < px + SIDE - 6 && my >= y + 164 && my < y + 178)
                 tip = List.of(Component.literal("Behind a switch the line has two ends"), Component.literal("The bore goes on at the other one, click again to come back").withStyle(ChatFormatting.GRAY));
             if (mx >= px + 22 && mx < px + SIDE - 22 && my >= y + 3 && my < y + 17) tip = List.of(Component.literal(PIECES[-v.id() - 1]), Component.literal(TIPS[-v.id() - 1]).withStyle(ChatFormatting.GRAY));
