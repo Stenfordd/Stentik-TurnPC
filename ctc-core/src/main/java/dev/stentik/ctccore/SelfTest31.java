@@ -72,6 +72,9 @@ public final class SelfTest31 {
         check(high == null, "upper sky: " + high);
         LOG.info("upper sky ok");
         var fake = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(l);
+        String endless = EndlessArena.selfTest(upper, net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(upper));
+        check(endless == null, "endless crown: " + endless);
+        LOG.info("endless crown ok");
         String planets = PlanetMobs.selfTest(l, CORE.above(3), fake);
         check(planets == null, "planet mobs: " + planets);
         String sites = PlanetSites.selfTest(l);

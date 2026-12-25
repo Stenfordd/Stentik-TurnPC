@@ -44,10 +44,8 @@ public final class SkySites {
         ring("t3a_0", "sky_t3/sky_t3_storm_spire", 1400, 90, 172);
         ring("t3a_1", "sky_t3/sky_t3_chrono_cathedral", 1400, 270, 172);
         for (int i = 0; i < 2; i++) ring("t4_" + i, "sky/sky_t4_ruin_locked", 1900, 30 + i * 180, 175);
-        // T5: four 36x36 pieces around a point 2500 north
-        for (int px = 0; px < 2; px++)
-            for (int pz = 0; pz < 2; pz++)
-                FIXED.add(new Site("t5_" + px + pz, "sky/sky_t5_ruin_locked_x" + px + "_z" + pz, -36 + px * 36 + 18, 195, -2500 - 36 + pz * 36 + 18));
+        // 3.5: the last sealed ruin became the Endless Crown
+        FIXED.add(new Site("endless", "sky/sky_endless_crown", 0, 195, -2500));
         // cannon targets around ring 1
         for (int i = 0; i < 6; i++) ring("target_" + i, i % 2 == 0 ? "sky/sky_target_watch_balloon" : "sky/sky_target_flak_buoy", 560, 30 + i * 60, 140);
     }
@@ -103,7 +101,7 @@ public final class SkySites {
         Placed placed = placed(level);
         SkyParkour.place(level, placed, p.getBlockX(), p.getBlockZ(), 112);
         for (Site s : near(p.getBlockX(), p.getBlockZ(), 112)) {
-            if (s.key.matches("t[45]_.*") && p.distanceToSqr(s.x, s.y + 10, s.z) < 45 * 45)
+            if (s.key.startsWith("t4_") && p.distanceToSqr(s.x, s.y + 10, s.z) < 45 * 45)
                 p.displayClientMessage(net.minecraft.network.chat.Component.translatable("ctccore.sky.sealed")
                         .withStyle(net.minecraft.ChatFormatting.GOLD), true);
             if (placed.keys.contains(s.key)) continue;
@@ -145,7 +143,7 @@ public final class SkySites {
 
     /** 3.3: the big arenas take the place of whatever stood there before (an old sealed ruin, a cloud, a tree). */
     private static void clear(ServerLevel level, Site s, BlockPos at, net.minecraft.core.Vec3i size) {
-        if (!s.key.startsWith("t2a") && !s.key.startsWith("t3a") && !s.key.equals("harbour")) return;
+        if (!s.key.startsWith("t2a") && !s.key.startsWith("t3a") && !s.key.equals("harbour") && !s.key.equals("endless")) return;
         for (BlockPos p : BlockPos.betweenClosed(at, at.offset(size.getX() - 1, size.getY() - 1, size.getZ() - 1)))
             if (!level.getBlockState(p).isAir()) level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
     }
