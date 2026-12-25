@@ -99,9 +99,9 @@ public final class PlanetPictures {
         if (!(l.getBlockEntity(at) instanceof TunnelBore.BE be)) return;
         be.piece(-2);
         be.then.clear();
-        be.then(-1);
-        be.then(-1);
-        be.then(-4);
+        be.then(-1, 64);
+        be.then(-1, 64);
+        be.then(-4, 0);
         be.show = 128;
         be.picture(p);
     }
@@ -116,9 +116,9 @@ public final class PlanetPictures {
         if (!(l.getBlockEntity(at) instanceof TunnelBore.BE be) || !(l.getBlockEntity(at.above()) instanceof net.minecraft.world.level.block.entity.BarrelBlockEntity box)) return "no bore";
         be.voids.put(net.minecraft.world.item.Items.COBBLESTONE, false);
         be.piece(-2);
-        be.then(-1);
-        be.then(-3);
-        be.then(-4);
+        be.then(-1, 64);
+        be.then(-3, 0);
+        be.then(-4, 0);
         String no = be.start();
         if (no != null) return no;
         for (int i = 0; i < 2000 && be.running; i++) {
@@ -166,21 +166,21 @@ public final class PlanetPictures {
         be.voids.put(net.minecraft.world.item.Items.COBBLESTONE, false);
         be.voids.put(net.minecraft.world.item.Items.SAND, false);
         StringBuilder out = new StringBuilder();
-        Object[][] route = { { BoreSchematic.Piece.TUNNEL, 17 }, { BoreSchematic.Piece.SWITCH_LEFT, 0 }, { BoreSchematic.Piece.CURVE_RIGHT, 0 }, { BoreSchematic.Piece.RAMP_DOWN, 0 }, { BoreSchematic.Piece.GLASS, 51 }, { BoreSchematic.Piece.SPLIT, 0 },
-                { BoreSchematic.Piece.DOUBLE, 34 }, { BoreSchematic.Piece.DOUBLE_RIGHT, 0 }, { BoreSchematic.Piece.MERGE, 0 }, { BoreSchematic.Piece.DEPOT, 0 }, null, { BoreSchematic.Piece.TUNNEL, 17 }, { BoreSchematic.Piece.RAMP_UP, 0 }, { BoreSchematic.Piece.WORKSHOP, 0 } };
+        Object[][] route = { { BoreSchematic.Piece.TUNNEL, 17 }, { BoreSchematic.Piece.SWITCH_LEFT, 0 }, { BoreSchematic.Piece.TURN_RIGHT, 0 }, { BoreSchematic.Piece.TUNNEL, 30 }, { BoreSchematic.Piece.TURN_LEFT, 0 }, { BoreSchematic.Piece.RAMP_DOWN, 0 }, { BoreSchematic.Piece.GLASS, 51 }, { BoreSchematic.Piece.SPLIT, 0 },
+                { BoreSchematic.Piece.DOUBLE, 34 }, { BoreSchematic.Piece.DOUBLE_RIGHT, 0 }, { BoreSchematic.Piece.MERGE, 0 }, { BoreSchematic.Piece.DEPOT_6, 0 }, null, { BoreSchematic.Piece.CURVE_RIGHT, 0 }, { BoreSchematic.Piece.RAMP_UP, 0 }, { BoreSchematic.Piece.WORKSHOP, 0 } };
         for (Object[] q : route) {
             if (q == null) {
                 be.side();
                 continue;
             }
             BoreSchematic.Piece k = (BoreSchematic.Piece) q[0];
-            if (be.piece != k.id()) be.piece(k.id());
-            if (be.piece != k.id()) return out + " cannot choose " + k + ": " + be.status;
+            if (BoreSchematic.piece(be.piece).choice() != k) be.piece(k.id());
+            if (BoreSchematic.piece(be.piece).choice() != k) return out + " cannot choose " + k + ": " + be.status;
             if ((int) q[1] > 0) be.limit = (int) q[1];
             var c = BoreSchematic.built(be.piece);
             var d = be.data();
-            AT.put(k.name() + (AT.containsKey(k.name()) ? "2" : ""), d);
-            chunks(l, TunnelPlan.cell(d.at(), d.facing(), be.limit / 2, c.w / 2, 0), Math.max(c.w, be.limit) / 2 + 24);
+            AT.put(BoreSchematic.piece(be.piece).name(), d);
+            chunks(l, TunnelPlan.cell(d, c, be.limit / 2, c.w / 2, 0), Math.max(c.w, be.limit) / 2 + 24);
             if (k == BoreSchematic.Piece.GLASS) sea(l, d, be.limit);
             String no = be.start();
             if (no != null) return out + " " + k + ": " + no;
@@ -196,7 +196,7 @@ public final class PlanetPictures {
             int wrong = 0;
             for (int a = 0; a < be.done; a++) for (int u = 0; u < c.h; u++) for (int r = 0; r < c.w; r++) {
                 var want = c.cell(a, r, u).state();
-                BlockPos b = TunnelPlan.cell(d.at(), d.facing(), a, r, u);
+                BlockPos b = TunnelPlan.cell(d, c, a, r, u);
                 if (want == TunnelPlan.KEEP) continue;
                 var is = l.getBlockState(b);
                 if (want.isAir() ? !is.getFluidState().isEmpty() || !is.isAir() && !net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(is.getBlock()).getPath().equals("fake_track") : !is.is(want.getBlock())) wrong++;
@@ -272,7 +272,7 @@ public final class PlanetPictures {
         l.setBlock(at, CreateMachines.BORE.get().defaultBlockState(), 3);
         if (!(l.getBlockEntity(at) instanceof TunnelBore.BE be)) return;
         be.piece(BoreSchematic.Piece.SWITCH_LEFT.id());
-        for (var k : new BoreSchematic.Piece[] { BoreSchematic.Piece.RAMP_DOWN, BoreSchematic.Piece.SPLIT, BoreSchematic.Piece.DOUBLE, BoreSchematic.Piece.MERGE }) be.then(k.id());
+        for (var k : new BoreSchematic.Piece[] { BoreSchematic.Piece.TUNNEL, BoreSchematic.Piece.TURN_LEFT, BoreSchematic.Piece.GLASS }) be.then(k.id(), k == BoreSchematic.Piece.TUNNEL ? 200 : 100);
         be.show = 128;
         be.picture(p);
     }
