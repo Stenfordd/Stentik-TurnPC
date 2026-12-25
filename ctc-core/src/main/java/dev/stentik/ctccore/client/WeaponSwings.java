@@ -68,7 +68,10 @@ final class WeaponSwings {
     private WeaponSwings() {
     }
 
+    static String test;   // pictures only
+
     static Style of(ItemStack s) {
+        if (test != null) return STYLES.get(test);
         if (s.isEmpty()) return null;
         var id = BuiltInRegistries.ITEM.getKey(s.getItem());
         return id.getNamespace().equals("ctc") ? STYLES.get(id.getPath()) : null;

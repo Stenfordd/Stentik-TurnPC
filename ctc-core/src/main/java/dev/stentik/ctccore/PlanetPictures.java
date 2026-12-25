@@ -151,6 +151,132 @@ public final class PlanetPictures {
         return "running " + be.running + ", " + be.status + " wrong " + wrong + " of " + all + " " + first;
     }
 
+    // ================= 3.5: the metro goes round corners =================
+
+    private static final java.util.Map<String, TunnelPlan.Data> AT = new java.util.LinkedHashMap<>();
+
+    /** A real bore builds the line into the air: down a switch, a ramp, glass in the sea, two tracks, a depot, and the side way. */
+    public static String metro35(ServerPlayer p, BlockPos at) {
+        ServerLevel l = p.serverLevel();
+        l.getServer().getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, l.getServer());
+        chunks(l, at, 40);
+        l.setBlock(at, CreateMachines.BORE.get().defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, net.minecraft.core.Direction.SOUTH), 3);
+        l.setBlock(at.above(), Blocks.BARREL.defaultBlockState(), 3);
+        if (!(l.getBlockEntity(at) instanceof TunnelBore.BE be) || !(l.getBlockEntity(at.above()) instanceof net.minecraft.world.level.block.entity.BarrelBlockEntity box)) return "no bore";
+        be.voids.put(net.minecraft.world.item.Items.COBBLESTONE, false);
+        be.voids.put(net.minecraft.world.item.Items.SAND, false);
+        StringBuilder out = new StringBuilder();
+        Object[][] route = { { BoreSchematic.Piece.TUNNEL, 17 }, { BoreSchematic.Piece.SWITCH_LEFT, 0 }, { BoreSchematic.Piece.CURVE_RIGHT, 0 }, { BoreSchematic.Piece.RAMP_DOWN, 0 }, { BoreSchematic.Piece.GLASS, 51 }, { BoreSchematic.Piece.SPLIT, 0 },
+                { BoreSchematic.Piece.DOUBLE, 34 }, { BoreSchematic.Piece.DOUBLE_RIGHT, 0 }, { BoreSchematic.Piece.MERGE, 0 }, { BoreSchematic.Piece.DEPOT, 0 }, null, { BoreSchematic.Piece.TUNNEL, 17 }, { BoreSchematic.Piece.RAMP_UP, 0 }, { BoreSchematic.Piece.WORKSHOP, 0 } };
+        for (Object[] q : route) {
+            if (q == null) {
+                be.side();
+                continue;
+            }
+            BoreSchematic.Piece k = (BoreSchematic.Piece) q[0];
+            if (be.piece != k.id()) be.piece(k.id());
+            if (be.piece != k.id()) return out + " cannot choose " + k + ": " + be.status;
+            if ((int) q[1] > 0) be.limit = (int) q[1];
+            var c = BoreSchematic.built(be.piece);
+            var d = be.data();
+            AT.put(k.name() + (AT.containsKey(k.name()) ? "2" : ""), d);
+            chunks(l, TunnelPlan.cell(d.at(), d.facing(), be.limit / 2, c.w / 2, 0), Math.max(c.w, be.limit) / 2 + 24);
+            if (k == BoreSchematic.Piece.GLASS) sea(l, d, be.limit);
+            String no = be.start();
+            if (no != null) return out + " " + k + ": " + no;
+            for (int i = 0; i < 1000 && be.running; i++) {
+                box.clearContent();
+                java.util.List<net.minecraft.world.item.ItemStack> need = new java.util.ArrayList<>();
+                for (int u = 0; u < c.h; u++) for (int r = 0; r < c.w; r++) for (var x : c.cell(be.done, r, u).cost()) TunnelPlan.add(need, x, x.getCount());
+                int slot = 0;
+                for (var x : need) for (int n = x.getCount(); n > 0 && slot < 27; n -= x.getMaxStackSize()) box.setItem(slot++, x.copyWithCount(Math.min(n, x.getMaxStackSize())));
+                String s = be.step(l, be.data(), c, 1);
+                if (s != null) return out + " " + k + " at " + be.done + ": " + s;
+            }
+            int wrong = 0;
+            for (int a = 0; a < be.done; a++) for (int u = 0; u < c.h; u++) for (int r = 0; r < c.w; r++) {
+                var want = c.cell(a, r, u).state();
+                BlockPos b = TunnelPlan.cell(d.at(), d.facing(), a, r, u);
+                if (want == TunnelPlan.KEEP) continue;
+                var is = l.getBlockState(b);
+                if (want.isAir() ? !is.getFluidState().isEmpty() || !is.isAir() && !is.is(com.simibubi.create.AllBlocks.FAKE_TRACK.get()) : !is.is(want.getBlock())) wrong++;
+            }
+            out.append(k).append(" ").append(c.rails.size()).append(" curves, wrong ").append(wrong).append("; ");
+        }
+        return out.toString();
+    }
+
+    private static void chunks(ServerLevel l, BlockPos c, int r) {
+        for (int x = c.getX() - r >> 4; x <= c.getX() + r >> 4; x++) for (int z = c.getZ() - r >> 4; z <= c.getZ() + r >> 4; z++) l.getChunk(x, z);
+    }
+
+    private static void sea(ServerLevel l, TunnelPlan.Data d, int len) {
+        var r = new java.util.Random(5);
+        String[] corals = { "tube", "brain", "bubble", "fire", "horn" };
+        for (int a = 0; a < len; a++) for (int x = -16; x < 29; x++) {
+            boolean in = x >= 1 && x <= 11;
+            double hill = 1.2 + Math.sin(a * 0.35 + x * 0.2) * 0.8 + Math.max(0, Math.abs(x - 6) - 9) * 0.25;
+            for (int u = -3; u <= 16; u++) l.setBlock(TunnelPlan.cell(d.at(), d.facing(), a, x, u), (u <= hill && !(in && u > 0) ? Blocks.SAND : u == 16 ? Blocks.BARRIER : a == 0 || a == len - 1 || x == -16 || x == 28 ? Blocks.BARRIER : Blocks.WATER).defaultBlockState(), 18);
+            if (in || a == 0 || a == len - 1) continue;
+            int top = (int) Math.floor(hill) + 1;
+            if (r.nextInt(5) == 0) {
+                String k = corals[r.nextInt(5)];
+                int h = 1 + r.nextInt(4);
+                for (int i = 0; i < h; i++) l.setBlock(TunnelPlan.cell(d.at(), d.facing(), a, x, top + i), block(k + "_coral_block"), 18);
+                l.setBlock(TunnelPlan.cell(d.at(), d.facing(), a, x, top + h), block(corals[r.nextInt(5)] + (r.nextBoolean() ? "_coral" : "_coral_fan")), 18);
+            } else if (r.nextInt(7) == 0) l.setBlock(TunnelPlan.cell(d.at(), d.facing(), a, x, top), Blocks.SEA_PICKLE.defaultBlockState().setValue(net.minecraft.world.level.block.SeaPickleBlock.PICKLES, 4), 18);
+            if (r.nextInt(26) == 0) {
+                var f = (r.nextBoolean() ? net.minecraft.world.entity.EntityType.TROPICAL_FISH : net.minecraft.world.entity.EntityType.PUFFERFISH).create(l);
+                BlockPos b = TunnelPlan.cell(d.at(), d.facing(), a, x, 5 + r.nextInt(7));
+                f.moveTo(b.getX() + 0.5, b.getY(), b.getZ() + 0.5, r.nextInt(360), 0);
+                f.setPersistenceRequired();
+                if (f instanceof net.minecraft.world.entity.animal.TropicalFish t) t.setVariant(net.minecraft.world.entity.animal.TropicalFish.Pattern.values()[r.nextInt(12)]);
+                l.addFreshEntity(f);
+            }
+        }
+    }
+
+    private static net.minecraft.world.level.block.state.BlockState block(String id) {
+        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.withDefaultNamespace(id)).defaultBlockState();
+    }
+
+    /** What Create thinks of the tracks: one network for all of it, and how many wet cells are inside the glass by now. */
+    public static String check35(ServerPlayer p) {
+        StringBuilder b = new StringBuilder("networks " + com.simibubi.create.Create.RAILWAYS.trackNetworks.size());
+        for (var g : com.simibubi.create.Create.RAILWAYS.trackNetworks.values()) b.append(" [").append(g.getNodes().size()).append(" nodes]");
+        var d = AT.get("GLASS");
+        var c = BoreSchematic.built(d.plan());
+        int wet = 0;
+        for (int a = 0; a < 51; a++) for (int u = 0; u < c.h; u++) for (int r = 0; r < c.w; r++) if (c.cell(a, r, u).state().isAir() && !p.serverLevel().getBlockState(TunnelPlan.cell(d.at(), d.facing(), a, r, u)).getFluidState().isEmpty()) wet++;
+        return b + ", wet cells in the glass " + wet;
+    }
+
+    /** Eyes and target in the blocks of a piece: along, right, up. */
+    public static void look(ServerPlayer p, String piece, double a, double r, double u, double ta, double tr, double tu) {
+        var d = AT.get(piece);
+        Vec3 o = Vec3.atCenterOf(d.at()), f = Vec3.atLowerCornerOf(d.facing().getNormal()), s = Vec3.atLowerCornerOf(d.facing().getClockWise().getNormal());
+        Vec3 e = o.add(f.scale(a)).add(s.scale(r)).add(0, u, 0), t = o.add(f.scale(ta)).add(s.scale(tr)).add(0, tu, 0), v = t.subtract(e);
+        p.teleportTo(p.serverLevel(), e.x, e.y - p.getEyeHeight(), e.z, (float) Math.toDegrees(Math.atan2(v.z, v.x)) - 90, (float) -Math.toDegrees(Math.atan2(v.y, Math.hypot(v.x, v.z))));
+    }
+
+    /** Takes the roof off. */
+    public static void open(ServerPlayer p, String piece, int from) {
+        var d = AT.get(piece);
+        var c = BoreSchematic.built(d.plan());
+        for (int a = 0; a < c.len; a++) for (int r = 0; r < c.w; r++) for (int u = from; u < c.h; u++) if (c.cell(a, r, u).state() != TunnelPlan.KEEP)
+            p.serverLevel().setBlock(TunnelPlan.cell(d.at(), d.facing(), a, r, u), Blocks.AIR.defaultBlockState(), 18);
+    }
+
+    public static void screen35(ServerPlayer p, BlockPos at) {
+        ServerLevel l = p.serverLevel();
+        l.setBlock(at, CreateMachines.BORE.get().defaultBlockState(), 3);
+        if (!(l.getBlockEntity(at) instanceof TunnelBore.BE be)) return;
+        be.piece(BoreSchematic.Piece.SWITCH_LEFT.id());
+        for (var k : new BoreSchematic.Piece[] { BoreSchematic.Piece.RAMP_DOWN, BoreSchematic.Piece.SPLIT, BoreSchematic.Piece.DOUBLE, BoreSchematic.Piece.MERGE }) be.then(k.id());
+        be.show = 128;
+        be.picture(p);
+    }
+
     private PlanetPictures() {
     }
 }

@@ -192,6 +192,33 @@ public final class ClientSelfTest {
         BlockPos R = new BlockPos(800, -40, 0);
         SHOTS.add(new Shot("met_8", 700, p -> { p.setGameMode(GameType.SPECTATOR); LOG.info("clienttest LINE {}", dev.stentik.ctccore.PlanetPictures.line(p, R)); aim(p, R, 4.5, 4, 32, 0.5, 2.6, 60); }));
         SHOTS.add(new Shot("met_9", 100, p -> aim(p, R, 5.5, 3.6, 135, 9, 8, 146)));
+        BlockPos N = new BlockPos(1200, 40, 0);
+        SHOTS.add(new Shot("n35_00", 500, p -> { p.setGameMode(GameType.SPECTATOR); p.serverLevel().setDayTime(6000); aim(p, N, 0.5, 30, 0.5, 20, 0, 40); LOG.info("clienttest METRO35 {}", dev.stentik.ctccore.PlanetPictures.metro35(p, N)); }));
+        Object[][] v35 = {
+            { "01_switch_in", "SWITCH_LEFT", 1.5, 22, 3.6, 16, 17, 2.6 }, { "02_curve_in", "CURVE_RIGHT", 1.0, 5.2, 3.8, 16, 8.5, 2.6 }, { "03_ramp_in", "RAMP_DOWN", 1, 6, 14, 24, 6, 7.5 }, { "04_glass_in", "GLASS", 3, 5.0, 3.4, 26, 8.0, 3.8 },
+            { "05_glass_out", "GLASS", 6, -8, 9, 28, 7, 3 }, { "06_split_in", "SPLIT", 0.5, 9, 3.8, 12, 9, 2.6 }, { "07_double_in", "DOUBLE", 1, 12.8, 4.2, 22, 8, 2.8 }, { "08_double_curve", "DOUBLE_RIGHT", 0.5, 8, 4.4, 18, 14, 2.4 },
+            { "09_depot_fan", "DEPOT", 4, 25, 6.4, 44, 22, 1.5 }, { "10_depot_in", "DEPOT", 46, 39, 7.6, 100, 14, 0.5 }, { "11_depot_back", "DEPOT", 104, 21.5, 7.4, 60, 34, 1 } };
+        for (Object[] a : v35) SHOTS.add(new Shot("n35_" + a[0], 240, p -> { if (a[0].equals("01_switch_in")) LOG.info("clienttest CHECK35 {}", dev.stentik.ctccore.PlanetPictures.check35(p));
+            dev.stentik.ctccore.PlanetPictures.look(p, (String) a[1], ((Number) a[2]).doubleValue(), ((Number) a[3]).doubleValue(), ((Number) a[4]).doubleValue(), ((Number) a[5]).doubleValue(), ((Number) a[6]).doubleValue(), ((Number) a[7]).doubleValue()); }));
+        Object[][] w35 = { { "20_switch", "SWITCH_LEFT", 5, -10, 34, 26, 14, 8, 1 }, { "21_curve", "CURVE_RIGHT", 5, -8, 36, 24, 13, 14, 1 }, { "22_double", "DOUBLE_RIGHT", 5, -8, 40, 26, 15, 16, 1 }, { "23_depot", "DEPOT", 7, -26, 60, 62, 72, 24, 0 }, { "24_depot2", "DEPOT", 7, 20, -22, 40, 78, 26, 0 } };
+        for (Object[] a : w35) SHOTS.add(new Shot("n35_" + a[0], 300, p -> { dev.stentik.ctccore.PlanetPictures.open(p, (String) a[1], (int) a[2]);
+            dev.stentik.ctccore.PlanetPictures.look(p, (String) a[1], (int) a[3], (int) a[4], (int) a[5], (int) a[6], (int) a[7], (int) a[8]); }));
+        SHOTS.add(new Shot("n35_30_screen", 160, p -> { p.setGameMode(GameType.CREATIVE); BlockPos b = N.offset(-40, 0, 0); p.serverLevel().setBlock(b.offset(0, -1, 3), Blocks.STONE.defaultBlockState(), 2); aim(p, b, 0.5, 1.6, 3.5, 0.5, 0.5, 0.5); dev.stentik.ctccore.PlanetPictures.screen35(p, b); }));
+        SHOTS.add(new Shot("weap_000", 200, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> mc.setScreen(null)); pose(p, null); }));
+        String[] arms = { "steel_saber", "titanium_blade", "voidsteel_sword", "voidsteel_battle_axe", "witherite_cleaver", "martian_glaive", "tungsten_hammer" };
+        for (int i = 0; i < 7; i++) for (int c = 0; c < 4; c++) {
+            int n = i, k = c;
+            SHOTS.add(new Shot("weap_" + (i + 1) + (c + 1) + "a", 4, p -> {
+                if (k == 0) {
+                    var it = BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse("ctc:" + arms[n]));
+                    if (it != net.minecraft.world.item.Items.AIR) p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(it));
+                    else LOG.info("clienttest no item {}", arms[n]);
+                    WeaponSwings.test = arms[n];
+                }
+                Minecraft.getInstance().execute(() -> Minecraft.getInstance().player.swing(net.minecraft.world.InteractionHand.MAIN_HAND));
+            }));
+            SHOTS.add(new Shot("weap_" + (i + 1) + (c + 1) + "b", 1, p -> { }));
+        }
         SHOTS.add(new Shot("small_1", 160, p -> small(p, 0)));
         SHOTS.add(new Shot("small_2", 160, p -> small(p, 1)));
         SHOTS.add(new Shot("new_arena", 700, ClientSelfTest::arena));
