@@ -15,12 +15,11 @@ ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_
 ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
 ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+[21:48:06] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
 ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
 ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
-[21:40:40] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
-java.lang.IllegalStateException: Failed to open OpenAL device
---
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
 ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
@@ -28,28 +27,28 @@ ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
 ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
 ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
-[21:40:40] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 4096x4096x4 minecraft:textures/atlas/blocks.png-atlas
-[21:40:40] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x4 minecraft:textures/atlas/signs.png-atlas
-[21:40:43] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.TitleScreen
-[21:40:58] [Render thread/INFO] [ctccore/clienttest/]: clienttest press_0 at BlockPos{x=1154, y=39, z=3} in minecraft:overworld
-[21:41:06] [Render thread/INFO] [ctccore/clienttest/]: clienttest press_1 at BlockPos{x=1148, y=39, z=3} in minecraft:overworld
-[21:41:14] [Render thread/INFO] [ctccore/clienttest/]: clienttest press_2 at BlockPos{x=1142, y=39, z=3} in minecraft:overworld
-[21:41:22] [Render thread/INFO] [ctccore/clienttest/]: clienttest press_3 at BlockPos{x=1136, y=39, z=3} in minecraft:overworld
-[21:41:30] [Render thread/INFO] [ctccore/clienttest/]: clienttest press_4 at BlockPos{x=1130, y=39, z=3} in minecraft:overworld
-[21:41:31] [Render thread/INFO] [ctccore/clienttest/]: CTC CLIENT OK (5 pictures)
-[21:41:31] [Render thread/INFO] [ctccore/clienttest/]: CTC CLIENT OK (5 pictures)
-[21:41:32] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars): All chunks are saved
-[21:41:32] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (moon): All chunks are saved
-[21:41:32] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (sky): All chunks are saved
-[21:41:32] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury): All chunks are saved
-[21:41:32] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury_orbit): All chunks are saved
-[21:41:32] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[21:41:32] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[21:41:32] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (creative): All chunks are saved
-[21:41:32] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars_orbit): All chunks are saved
-[21:41:32] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus): All chunks are saved
-[21:41:32] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798234759958.json
+java.lang.IllegalStateException: Failed to open OpenAL device
+	at TRANSFORMER/minecraft@1.21.1/com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:207) ~[neoforge-21.1.264.jar%23190!/:?] {re:classloading,pl:runtimedistcleaner:A}
+[21:48:09] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.TitleScreen
+[21:48:25] [Render thread/INFO] [ctccore/clienttest/]: clienttest press_0 at BlockPos{x=1154, y=39, z=3} in minecraft:overworld
+[21:48:33] [Render thread/INFO] [ctccore/clienttest/]: clienttest press_1 at BlockPos{x=1148, y=39, z=3} in minecraft:overworld
+[21:48:41] [Render thread/INFO] [ctccore/clienttest/]: clienttest press_2 at BlockPos{x=1142, y=39, z=3} in minecraft:overworld
+[21:48:50] [Render thread/INFO] [ctccore/clienttest/]: clienttest press_3 at BlockPos{x=1136, y=39, z=3} in minecraft:overworld
+[21:48:58] [Render thread/INFO] [ctccore/clienttest/]: clienttest press_4 at BlockPos{x=1130, y=39, z=3} in minecraft:overworld
+[21:48:58] [Render thread/INFO] [ctccore/clienttest/]: CTC CLIENT OK (5 pictures)
+[21:48:58] [Render thread/INFO] [ctccore/clienttest/]: CTC CLIENT OK (5 pictures)
+[21:49:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus_orbit): All chunks are saved
+[21:49:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (creative): All chunks are saved
+[21:49:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus): All chunks are saved
+[21:49:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury_orbit): All chunks are saved
+[21:49:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars_orbit): All chunks are saved
+[21:49:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[21:49:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars): All chunks are saved
+[21:49:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (sky): All chunks are saved
+[21:49:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[21:49:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (moon): All chunks are saved
+[21:49:00] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798235198245.json
 
-BUILD SUCCESSFUL in 2m 16s
+BUILD SUCCESSFUL in 2m 25s
 7 actionable tasks: 6 executed, 1 up-to-date
