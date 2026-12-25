@@ -24,7 +24,7 @@ public class BoreScreen extends Screen {
     /** 3.5.2: the bore's own storage or the usual page; null = what fits to the piece. */
     private Boolean tab;
     private int scroll;
-    private static final int COLS = 4, LINES = 5, CW = 57, CH = 21;
+    private static final int COLS = 4, LINES = 5, CW = 57, CH = 20;
     /** 3.4: the built-in pieces, id = -1 - index (BoreSchematic.Piece). */
     private static final String[] PIECES = { "Tunnel", "Station", "Crossing", "Exit", "Workshop", "Turn 45\u00b0 left", "Turn 45\u00b0 right", "Turn 90\u00b0 left", "Turn 90\u00b0 right", "Switch left", "Switch right", "Ramp down", "Ramp up",
             "Glass tunnel", "Depot, 2 tracks", "Depot, 3 tracks", "Depot, 4 tracks", "Depot, 5 tracks", "Depot, 6 tracks", "Split", "Double tunnel", "Double glass", "Double turn left", "Double turn right", "Merge", "Mine 5 x 5", "Mine 7 x 7", "Mine 9 x 9", "Mine 15 x 15",
@@ -346,7 +346,7 @@ public class BoreScreen extends Screen {
             }
         }
         if (v.stock().isEmpty()) {
-            g.drawCenteredString(font, "Nothing here yet. What it digs stays in the bore.", x + W / 2, y + 140, 0xFFB8AFA6);
+            g.drawCenteredString(font, "Nothing here yet. What it digs stays here.", x + W / 2, y + 140, 0xFFB8AFA6);
             g.drawCenteredString(font, "Take it by hand, or with a Funnel or a Chute.", x + W / 2, y + 151, 0xFFB8AFA6);
         }
         if (lines() > 0) {
@@ -354,7 +354,7 @@ public class BoreScreen extends Screen {
             g.fill(x + 238, y + 103, x + 241, y + 103 + h, 0xFF1B191F);
             g.fill(x + 238, y + 103 + (h - bar) * scroll / lines(), x + 241, y + 103 + (h - bar) * scroll / lines() + bar, 0xFFC9A860);
         }
-        g.drawString(font, "Break the bore and all of this is gone.", x + 9, y + 210, 0xFF8C837B, false);
+        g.drawString(font, "Break the bore and all of this is gone.", x + 9, y + 207, 0xFF8C837B, false);
         return tip;
     }
 
