@@ -326,7 +326,7 @@ public final class BoreSchematic {
         return line == null ? rails(l, o.offset(48, 0, 0)) : line;
     }
 
-    /** 3.5: only digging: everything lands in the storage and nothing is built. */
+    /** 3.5: only digging: everything stays in the bore, nothing gets into the chest and nothing is built. */
     private static String mine(ServerLevel l, BlockPos at) {
         var stone = net.minecraft.world.level.block.Blocks.DEEPSLATE.defaultBlockState();
         for (BlockPos p : BlockPos.betweenClosed(at.offset(-6, -1, -6), at.offset(6, 10, -1))) l.setBlock(p, stone, Block.UPDATE_CLIENTS);
@@ -344,11 +344,12 @@ public final class BoreSchematic {
         if (be.calculateStressApplied() != 128) return "mine: it only wants " + be.calculateStressApplied();
         for (int i = 0; i < 20 && no == null && be.running; i++) no = be.step(l, be.data(), built(be.piece), 0.5f);
         if (no != null || be.running) return "mine: " + no + " at " + be.done;
-        int n = box.countItem(net.minecraft.world.item.Items.COBBLED_DEEPSLATE);
+        long n = be.stock.count(net.minecraft.world.item.Items.COBBLED_DEEPSLATE);
+        if (!box.isEmpty()) return "mine: something got into the chest";
         boolean clean = true;
         for (BlockPos p : BlockPos.betweenClosed(at.offset(-4, 0, -3), at.offset(4, 8, -1))) clean &= l.getBlockState(p).isAir();
         if (n != 9 * 9 * 3 || !clean || !l.getBlockState(at.offset(0, -1, -2)).is(net.minecraft.world.level.block.Blocks.DEEPSLATE)) return "mine: " + n + " deepslate, empty " + clean;
-        String pressed = press(be, box);
+        String pressed = press(l, at, be);
         if (pressed != null) return pressed;
         box.clearContent();
         l.removeBlock(at.above(), false);
@@ -356,45 +357,85 @@ public final class BoreSchematic {
         return null;
     }
 
-    /** 3.5.2: the bore presses its stones; nothing gets lost, whatever ring is in it and whatever is on the void list. */
-    private static String press(TunnelBore.BE be, net.minecraft.world.level.block.entity.ChestBlockEntity box) {
+    /** 3.5.2: the bore's own storage: pressing loses nothing and stops at the ring or where the tick is gone, it only opens while it turns, survives saving, and is hard to break. */
+    private static String press(ServerLevel l, BlockPos at, TunnelBore.BE be) {
+        var stock = be.stock;
         var cobble = net.minecraft.world.item.Items.COBBLESTONE;
-        int was = be.cut;
         for (int kind = 0; kind < 2; kind++) for (int cut = 0; cut <= 3; cut++) {
             var raw = kind == 0 ? net.minecraft.world.item.Items.COBBLED_DEEPSLATE : cobble;
-            box.clearContent();
+            stock.slots.clear();
+            stock.press.clear();
             be.cut = cut;
-            be.press = 5;
-            int stones = 26 * 64 + 5;
-            for (int i = 0; i < 26; i++) box.setItem(i, new net.minecraft.world.item.ItemStack(raw, 64));
-            box.setItem(26, new net.minecraft.world.item.ItemStack(raw, 5));
-            // a full chest: with the big ones in it already the pentuple comes out too
-            if (cut == 3) {
-                box.setItem(25, new net.minecraft.world.item.ItemStack(CreateMachines.COMPRESSED.get(kind * 5 + 3).get(), 8));
-                box.setItem(24, new net.minecraft.world.item.ItemStack(CreateMachines.COMPRESSED.get(kind * 5 + 2).get(), 8));
-                stones += 8 * 6561 + 8 * 729 - 128;
-            }
-            be.squeeze();
-            int sum = box.countItem(raw), each = 1, top = -1;
+            long stones = 3 * 59049L + 4321, sum = 0, each = 1;
+            stock.add(new ItemStack(raw), stones);
+            stock.squeeze(l);
+            if (stock.count(raw) != stones) return "press: it is off and works";
+            stock.press.put(raw, true);
+            stock.squeeze(l);
+            sum = stock.count(raw);
             for (int t = 0; t < 5; t++) {
-                int n = box.countItem(CreateMachines.COMPRESSED.get(kind * 5 + t).get().asItem());
+                long n = stock.count(CreateMachines.COMPRESSED.get(kind * 5 + t).get().asItem());
                 sum += n * (each *= 9);
-                if (n > 0) top = t;
-                if (t < cut + 1 && n > 8) return "press: " + n + " of step " + t + " left with ring " + cut;
+                if (t < cut + 1 && n > 8 || t > cut + 1 && n > 0 || t == cut + 1 && n == 0) return "press: " + n + " of step " + t + " with ring " + cut;
             }
-            if (sum != stones || !be.hold.isEmpty()) return "press: " + stones + " stones became " + sum + " with ring " + cut + ", waiting " + be.hold;
-            if (top != (cut == 0 ? 1 : cut == 3 ? 4 : 2)) return "press: ring " + cut + " came to step " + top;
+            if (sum != stones || stock.count(raw) > 8) return "press: " + stones + " stones became " + sum + " with ring " + cut;
         }
-        box.clearContent();
-        be.voids.put(cobble, true);
-        box.setItem(0, new net.minecraft.world.item.ItemStack(cobble, 64));
-        be.squeeze();
-        if (box.countItem(cobble) != 64) return "press: it took what the void list keeps";
-        be.voids.remove(cobble);
-        be.press = 0;
-        be.squeeze();
-        if (box.countItem(cobble) != 64) return "press: it is off and works";
-        be.cut = was;
+        // without the tick on the Compressed ones it stops there; other things with a way back get pressed too, the rest does not
+        var first = CreateMachines.COMPRESSED.get(5).get().asItem();
+        stock.slots.clear();
+        stock.press.clear();
+        stock.press.put(cobble, true);
+        stock.press.put(first, false);
+        stock.press.put(net.minecraft.world.item.Items.RAW_IRON, true);
+        stock.press.put(net.minecraft.world.item.Items.SAND, true);
+        stock.add(new ItemStack(cobble), 900);
+        stock.add(new ItemStack(net.minecraft.world.item.Items.RAW_IRON), 20);
+        stock.add(new ItemStack(net.minecraft.world.item.Items.SAND), 40);
+        stock.squeeze(l);
+        if (stock.count(first) != 100 || stock.count(net.minecraft.world.item.Items.RAW_IRON_BLOCK) != 2 || stock.count(net.minecraft.world.item.Items.RAW_IRON) != 2 || stock.count(net.minecraft.world.item.Items.SAND) != 40)
+            return "press: " + stock.count(first) + " Compressed Cobblestone, " + stock.count(net.minecraft.world.item.Items.RAW_IRON_BLOCK) + " raw iron blocks";
+        // the void list
+        be.voids.clear();
+        be.voids.put(net.minecraft.world.item.Items.DIRT, false);
+        be.voids.put(net.minecraft.world.item.Items.GRAVEL, true);
+        for (int i = 0; i < 3; i++) {
+            be.bank(new ItemStack(net.minecraft.world.item.Items.DIRT, 50));
+            be.bank(new ItemStack(net.minecraft.world.item.Items.GRAVEL, 50));
+        }
+        be.voids.clear();
+        if (stock.count(net.minecraft.world.item.Items.DIRT) != 0 || stock.count(net.minecraft.world.item.Items.GRAVEL) != 64) return "stock: void list " + stock.count(net.minecraft.world.item.Items.GRAVEL);
+        // saved and loaded
+        var other = new BoreStock(be);
+        other.load(stock.save(l.registryAccess()), l.registryAccess());
+        if (other.count(first) != 100 || other.pressed(first) || !other.pressed(cobble) || other.slots.size() != stock.slots.size()) return "stock: it does not survive saving";
+        // only open while it turns
+        var out = l.getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, at, Direction.UP);
+        var hand = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(l);
+        hand.getInventory().clearContent();
+        if (out == null || out.getSlots() != 0) return "stock: open without rotation";
+        be.give(hand, new ItemStack(first), 2);
+        if (stock.count(first) != 100 || !hand.getInventory().isEmpty()) return "stock: a hand gets in without rotation";
+        be.show = 64;
+        be.give(hand, new ItemStack(first), 1);
+        be.give(hand, new ItemStack(first), 0);
+        if (stock.count(first) != 35 || hand.getInventory().countItem(first) != 65) return "stock: " + stock.count(first) + " left, " + hand.getInventory().countItem(first) + " in the hand";
+        be.give(hand, new ItemStack(first), 2);
+        if (stock.count(first) != 0 || hand.getInventory().countItem(first) != 100) return "stock: not everything came out";
+        int slots = out.getSlots(), sand = -1;
+        for (int i = 0; i < slots; i++) if (out.getStackInSlot(i).is(net.minecraft.world.item.Items.SAND)) sand = i;
+        if (sand < 0 || out.extractItem(sand, 64, true).getCount() != 40 || out.extractItem(sand, 64, false).getCount() != 40 || out.getSlots() != slots - 1 || out.insertItem(0, new ItemStack(cobble), false).isEmpty()) return "stock: the pipe side is wrong";
+        // breaking it
+        hand.getInventory().clearContent();
+        hand.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.NETHERITE_PICKAXE));
+        float full = l.getBlockState(at).getDestroyProgress(hand, l, at);
+        stock.slots.clear();
+        float empty = l.getBlockState(at).getDestroyProgress(hand, l, at);
+        hand.getInventory().clearContent();
+        if (full <= 0 || full > 1 / 199f || empty < full * 3) return "stock: breaking it full " + full + ", empty " + empty;
+        // and gone with the machine
+        stock.add(new ItemStack(net.minecraft.world.item.Items.DIAMOND), 100);
+        l.removeBlock(at, false);
+        if (!l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(at).inflate(4), e -> e.getItem().is(net.minecraft.world.item.Items.DIAMOND)).isEmpty()) return "stock: it dropped its items";
         return null;
     }
 
