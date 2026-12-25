@@ -508,7 +508,7 @@ public final class ClientSelfTest {
         have.add(17);
         have.add(64);
         for (String id : new String[] { "cobblestone", "cobbled_deepslate", "tuff", "gravel" }) voids.add(new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.withDefaultNamespace(id))));
-        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new dev.stentik.ctccore.TunnelBore.View(p.blockPosition(), true, true, true, 34, 256, 62, "Missing: 1x Lantern.", "13 x 8, pieces of 17, going south", need, have, voids, java.util.List.of(1, 1, 0, 0), false, -1, T.offset(12, 0, 68), 0, 17, 0, ""));
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new dev.stentik.ctccore.TunnelBore.View(p.blockPosition(), true, true, true, 34, 256, 62, "Missing: 1x Lantern.", "13 x 8, pieces of 17, going south", need, have, voids, java.util.List.of(1, 1, 0, 0), false, -1, T.offset(12, 0, 68), 0, 17, 0, "", false));
     }
 
     private static dev.stentik.ctccore.CtcGeoMob geo(ServerLevel l, dev.stentik.ctccore.CtcGeoMob.Kind k, double x, double y, double z, float yaw) {

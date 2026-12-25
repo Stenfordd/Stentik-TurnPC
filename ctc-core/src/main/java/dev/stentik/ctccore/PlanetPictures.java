@@ -199,7 +199,7 @@ public final class PlanetPictures {
                 BlockPos b = TunnelPlan.cell(d.at(), d.facing(), a, r, u);
                 if (want == TunnelPlan.KEEP) continue;
                 var is = l.getBlockState(b);
-                if (want.isAir() ? !is.getFluidState().isEmpty() || !is.isAir() && !is.is(com.simibubi.create.AllBlocks.FAKE_TRACK.get()) : !is.is(want.getBlock())) wrong++;
+                if (want.isAir() ? !is.getFluidState().isEmpty() || !is.isAir() && !net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(is.getBlock()).getPath().equals("fake_track") : !is.is(want.getBlock())) wrong++;
             }
             out.append(k).append(" ").append(c.rails.size()).append(" curves, wrong ").append(wrong).append("; ");
         }
