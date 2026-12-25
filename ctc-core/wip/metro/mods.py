@@ -3,6 +3,7 @@ import json,sys,urllib.request,urllib.parse
 out=sys.argv[1]; seen=set()
 PIN={'chipped':'chipped-neoforge-1.21.1-4.0.2.jar','oh-the-biomes-weve-gone':'Oh-The-Biomes-Weve-Gone-NeoForge-2.6.3.jar','create':'create-1.21.1-6.0.10.jar'}
 PINF={'Corgilib-NeoForge-1.21.1-5.0.0.10.jar','Oh-The-Trees-Youll-Grow-neoforge-1.21.1-5.3.6.jar','TerraBlender-neoforge-1.21.1-4.1.0.8.jar','geckolib-neoforge-1.21.1-4.9.3.jar','Northstar-0.6.6+1.21.1.jar'}|set(PIN.values())
+if 'dump' in open('wip/metro/shots.txt').read(): PINF|=set(json.load(open('wip/metro/pins.json')))
 def get(u): return urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'ctc-core-ci'})).read()
 def mod(p):
     if p in seen: return
@@ -26,3 +27,9 @@ try:
     o=out+'/../options.txt'; L=[l for l in (open(o).read().splitlines() if os.path.exists(o) else ['version:3955']) if not l.startswith('resourcePacks')]
     open(o,'w').write('\n'.join(L+['resourcePacks:["vanilla","mod_resources","file/ff.zip"]'])+'\n')
 except Exception as e: print('no punchy moves',e)
+
+# 3.5: the run that writes down what the whole pack has in it
+if 'dump' in open('wip/metro/shots.txt').read():
+    for p in ('terralith','regions-unexplored','incendium','nullscape','l_enders-cataclysm','createnuclear','create-diesel-generators','towns-and-towers','when-dungeons-arise','yungs-better-mineshafts','yungs-better-dungeons','yungs-better-strongholds','yungs-better-witch-huts','yungs-better-desert-temples','yungs-better-jungle-temples','yungs-better-ocean-monuments','yungs-better-nether-fortresses','yungs-better-end-island','farmers-delight','create-ore-excavation','createaddition','ae2','create-deco','lithostitched'):
+        try: mod(p)
+        except Exception as e: print('FAILED',p,e)
