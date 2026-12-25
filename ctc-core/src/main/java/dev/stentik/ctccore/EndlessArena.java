@@ -482,10 +482,9 @@ public final class EndlessArena {
         if (n >= 2 && p.getRandom().nextInt(3) == 0) SkyRewards.give(p, SkyRewards.stack("ctccore:sky_core_t3", 1));
         Scores s = scores(r.level);
         int best = s.best.getOrDefault(p.getUUID(), 0);
-        for (int[] t : new int[][] { { 10, 0 }, { 20, 1 }, { 30, 2 } }) if (r.wave >= t[0] && best < t[0]) {
-            String[] id = { "ctc_crowned", "ctc_unbroken", "ctc_endless" };
-            p.server.getCommands().performPrefixedCommand(p.server.createCommandSourceStack().withSuppressedOutput(), "ctctitle unlock " + id[t[1]] + " " + p.getGameProfile().getName());
-            SkyRewards.give(p, SkyRewards.stack("ctccore:voidsteel_amplifier", 1));
+        for (int t : new int[] { 5, 10, 20, 30 }) if (r.wave >= t) {
+            Challenges.award(p, "endless_" + t);   // the quest book has a title for 10, 20 and 30
+            if (best < t && t > 5) SkyRewards.give(p, SkyRewards.stack("ctccore:voidsteel_amplifier", 1));
         }
         if (r.wave > best) {
             s.best.put(p.getUUID(), r.wave);
