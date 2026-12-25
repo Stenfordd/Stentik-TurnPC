@@ -1,174 +1,294 @@
-44 fights
+6 fights
+endless Bot0 AVERAGE: w0 NONE {} after 0 s, health 20 low 99 taken 0
+endless Bot0 AVERAGE: w1 NONE {} after 3 s, health 20 low 99 taken 0
 combo MOONWELL: 0 UNLOADED_TO_CHUNK at (-1005.1053049700145, -60.0, 1004.0576733692346)
 combo MOONWELL: 1 UNLOADED_TO_CHUNK at (-1005.3702417779272, -60.0, 1003.4053600475509)
 combo MOONWELL: 2 UNLOADED_TO_CHUNK at (-1003.7749117601013, -60.0, 1005.5225766982281)
 combo MOONWELL: 3 UNLOADED_TO_CHUNK at (-1000.9286767600736, -60.0, 1006.4852717837857)
 combo MOONWELL: 4 UNLOADED_TO_CHUNK at (-997.918701807885, -60.0, 1005.9257285023431)
 combo MOONWELL: 5 UNLOADED_TO_CHUNK at (-995.8946950299855, -60.0, 1004.0576733692346)
-combo MOONWELL: 262 on five mobs, 27 on the boss, player 10 -> 20 health, moved 0.0, 0 alive
-combo DARK_STAR: 382 on five mobs, 108 on the boss, player 10 -> 14 health, moved 0.0, 6 alive
+combo MOONWELL: 53 on five mobs, 7 on the boss, player 10 -> 20 health, moved 0.0, 0 alive
+combo DARK_STAR: 0 UNLOADED_TO_CHUNK at (-1101.1053049700145, -60.0, 1004.0576733692346)
+combo DARK_STAR: 1 UNLOADED_TO_CHUNK at (-1101.370241777927, -60.0, 1003.4053600475509)
+combo DARK_STAR: 2 UNLOADED_TO_CHUNK at (-1099.7749117601013, -60.0, 1005.5225766982281)
+combo DARK_STAR: 3 UNLOADED_TO_CHUNK at (-1096.9286767600736, -60.0, 1006.4852717837857)
+combo DARK_STAR: 4 UNLOADED_TO_CHUNK at (-1093.9187018078849, -60.0, 1005.9257285023431)
+combo DARK_STAR: 5 UNLOADED_TO_CHUNK at (-1091.8946950299855, -60.0, 1004.0576733692346)
+combo DARK_STAR: 339 on five mobs, 72 on the boss, player 10 -> 14 health, moved 0.0, 0 alive
 combo CONSTELLATION: 539 on five mobs, 145 on the boss, player 10 -> 14 health, moved 0.0, 4 alive
 combo SHOOTING_STAR: 137 on five mobs, 19 on the boss, player 10 -> 20 health, moved 0.0, 6 alive
 combo UNDERTOW: 234 on five mobs, 72 on the boss, player 10 -> 20 health, moved 0.0, 6 alive
-combo THUNDER_SEA: 544 on five mobs, 125 on the boss, player 10 -> 20 health, moved 0.0, 4 alive
+combo THUNDER_SEA: 512 on five mobs, 196 on the boss, player 10 -> 20 health, moved 0.0, 5 alive
 combo EBB_AND_FLOW: 119 on five mobs, 34 on the boss, player 10 -> 20 health, moved 0.0, 6 alive
-combo BLACK_STORM: 430 on five mobs, 41 on the boss, player 10 -> 14 health, moved 0.0, 3 alive
+combo BLACK_STORM: 389 on five mobs, 94 on the boss, player 10 -> 14 health, moved 0.0, 6 alive
 combo TWIN_SHADOW: 116 on five mobs, 64 on the boss, player 10 -> 20 health, moved 0.0, 6 alive
 combo TIME_STOP: 118 on five mobs, 14 on the boss, player 10 -> 20 health, moved 0.0, 6 alive
-MINI Rift Caller @ wilds / AVERAGE: WIN       19s (boss   19s) dealt   461 (23.9/s) taken    2 low 20 apples 0 | minion x6=2
-MINI Rift Caller @ moon / AVERAGE: WIN       26s (boss   26s) dealt   560 (21.0/s) taken    5 low 19 apples 0 | minion x6=2 omen s1 x1=1 omen s2 x1=1
-MINI Rift Caller @ mars / AVERAGE: WIN       28s (boss   28s) dealt   673 (24.1/s) taken   12 low 14 apples 0 | omen s1 x3=10 minion x8=2
-MINI Rift Caller @ venus / AVERAGE: WIN       30s (boss   30s) dealt   774 (25.8/s) taken   15 low 13 apples 0 | omen s1 x4=12 minion x7=2 magic x2=1
-MINI Rift Caller @ mercury / AVERAGE: WIN       30s (boss   30s) dealt   767 (25.5/s) taken   20 low 13 apples 0 | omen s4 x3=10 minion x14=3 omen s1 x1=2 omen s3 x1=2 onFire x5=2
-MINI Rift Caller @ end / AVERAGE: WIN       32s (boss   32s) dealt   880 (26.8/s) taken    1 low 20 apples 0 | minion x4=1
-MINI Rift Caller @ wilds / GOOD: WIN       13s (boss   13s) dealt   464 (34.9/s) taken    1 low 20 apples 0 | minion x3=1
-MINI Rift Caller @ moon / GOOD: WIN       17s (boss   17s) dealt   564 (32.1/s) taken    1 low 20 apples 0 | minion x3=1
-MINI Rift Caller @ mars / GOOD: WIN       18s (boss   18s) dealt   671 (36.1/s) taken    1 low 20 apples 0 | minion x6=1
-MINI Rift Caller @ venus / GOOD: WIN       20s (boss   20s) dealt   765 (38.0/s) taken    5 low 18 apples 0 | minion x10=2 omen s1 x1=2 magic x2=1
-MINI Rift Caller @ mercury / GOOD: WIN       20s (boss   20s) dealt   769 (36.9/s) taken   15 low 14 apples 0 | omen s1 x4=12 minion x6=1 onFire x3=1
-MINI Rift Caller @ end / GOOD: WIN       27s (boss   27s) dealt   876 (32.2/s) taken    5 low 17 apples 0 | omen s4 x1=3 minion x8=2
-SITE moon / AVERAGE: WIN       72s (boss   36s) dealt   813 (22.3/s) taken   59 low  4 apples 1 | minion x22=24 melee x9=17 omen s3 x2=11 omen s2 x1=4 omen s1 x1=3 omen s0 x1=1
-SITE venus / AVERAGE: WIN       84s (boss   33s) dealt   999 (30.0/s) taken   43 low 10 apples 1 | minion x20=22 omen s1 x3=18 melee x6=4
-SITE mars / AVERAGE: WIN       95s (boss   39s) dealt   882 (22.4/s) taken   88 low  5 apples 3 | minion x36=46 omen s0 x4=22 melee x9=13 omen s3 x1=5 omen s1 x1=2
-SITE mercury / AVERAGE: WIN      106s (boss   52s) dealt   983 (18.8/s) taken   65 low 11 apples 0 | minion x19=19 omen s1 x3=17 melee x10=12 omen s0 x1=6 omen s3 x1=5 omen s2 x1=4 onFire x7=3
-tick 2400, 16 of 44 fights, [SITE venus, SITE mars, SITE mercury, SITE moon]
-SITE moon / AVERAGE: WIN       69s (boss   32s) dealt   807 (25.2/s) taken   48 low  8 apples 1 | melee x12=20 minion x14=19 omen s3 x1=7 omen s0 x1=2
-SITE venus / AVERAGE: WIN       71s (boss   37s) dealt   984 (26.5/s) taken   37 low 10 apples 1 | omen s1 x3=18 minion x9=10 omen s0 x1=6 melee x6=4
-SITE mars / AVERAGE: WIN       85s (boss   36s) dealt   882 (24.4/s) taken   57 low  9 apples 1 | minion x16=21 omen s0 x3=18 melee x6=10 omen s3 x1=5 omen s1 x1=2
-SITE mercury / AVERAGE: WIN       88s (boss   45s) dealt   993 (21.6/s) taken   57 low  8 apples 1 | minion x14=14 omen s4 x1=12 melee x10=12 omen s0 x2=9 omen s3 x1=5 omen s2 x1=4 onFire x8=2
-SITE moon / AVERAGE: WIN       77s (boss   36s) dealt   807 (22.1/s) taken   67 low  7 apples 2 | minion x27=29 melee x11=17 omen s3 x1=7 omen s0 x2=7 omen s2 x1=4 omen s1 x1=3
-tick 4800, 21 of 44 fights, [SITE venus, SITE mars, SITE mercury, SITE moon]
-SITE venus / AVERAGE: WIN       80s (boss   33s) dealt  1006 (30.4/s) taken   53 low 11 apples 0 | minion x13=17 omen s0 x2=12 omen s2 x1=9 melee x9=9 omen s1 x1=6 magic x1=0
-SITE mars / AVERAGE: WIN       82s (boss   36s) dealt   892 (24.7/s) taken   59 low  7 apples 2 | minion x23=31 omen s0 x4=13 omen s3 x2=11 melee x3=4
-SITE mercury / AVERAGE: WIN       83s (boss   44s) dealt   995 (22.2/s) taken   85 low  6 apples 1 | omen s1 x5=28 omen s0 x3=15 minion x12=14 omen s4 x1=12 melee x9=8 omen s3 x1=5 onFire x12=4
-SITE moon / AVERAGE: WIN       72s (boss   31s) dealt   813 (26.2/s) taken   62 low  6 apples 2 | minion x24=28 omen s0 x4=14 melee x5=8 omen s3 x1=7 omen s2 x1=4 omen s1 x1=0
-SITE venus / AVERAGE: WIN       73s (boss   30s) dealt  1004 (33.2/s) taken   34 low 14 apples 0 | minion x17=16 melee x9=11 omen s1 x1=6 magic x3=1
-tick 7200, 26 of 44 fights, [SITE venus, SITE mars, SITE mercury, SITE moon]
-SITE mars / AVERAGE: WIN       81s (boss   39s) dealt   882 (22.5/s) taken   60 low  8 apples 1 | minion x20=25 omen s0 x4=19 melee x5=10 omen s1 x1=4 omen s3 x1=1
-SITE moon / GOOD: WIN       63s (boss   25s) dealt   806 (31.9/s) taken   35 low 15 apples 0 | minion x16=20 melee x8=15
-SITE mercury / AVERAGE: WIN       90s (boss   46s) dealt   988 (21.4/s) taken   61 low  8 apples 1 | omen s0 x3=15 minion x11=15 omen s4 x1=12 melee x11=12 omen s1 x1=6 onFire x10=2
-SITE venus / GOOD: WIN       74s (boss   29s) dealt   992 (33.7/s) taken   24 low 17 apples 0 | minion x16=14 melee x7=9 magic x2=1
-SITE moon / GOOD: WIN       53s (boss   25s) dealt   815 (32.1/s) taken   24 low 17 apples 0 | minion x10=13 melee x6=11
-SITE mars / GOOD: WIN       68s (boss   27s) dealt   873 (31.8/s) taken   28 low 13 apples 0 | minion x17=22 melee x3=6
-SITE mercury / GOOD: WIN       81s (boss   41s) dealt   986 (23.6/s) taken   54 low  8 apples 1 | omen s4 x1=12 melee x11=11 minion x12=10 omen s0 x2=10 omen s1 x1=6 omen s3 x1=5 onFire x6=1
-SITE venus / GOOD: WIN       67s (boss   28s) dealt   997 (34.9/s) taken   19 low 17 apples 0 | minion x13=11 melee x7=9
-tick 9600, 34 of 44 fights, [SITE venus, SITE mars, SITE mercury, SITE moon]
-SITE moon / GOOD: WIN       56s (boss   25s) dealt   804 (31.4/s) taken   38 low 10 apples 0 | minion x17=21 melee x7=13 omen s0 x1=4
-SITE mars / GOOD: WIN       65s (boss   27s) dealt   882 (31.7/s) taken   40 low 11 apples 0 | minion x18=21 omen s0 x2=11 melee x4=8
-SITE venus / GOOD: WIN       68s (boss   30s) dealt   993 (33.0/s) taken   24 low 17 apples 0 | minion x13=14 melee x8=10
-SITE moon / GOOD: WIN       53s (boss   25s) dealt   806 (32.1/s) taken   23 low 17 apples 0 | minion x10=12 melee x6=11
-SITE mercury / GOOD: WIN       86s (boss   42s) dealt   984 (23.2/s) taken   42 low  8 apples 1 | melee x13=13 omen s4 x1=12 minion x11=10 omen s0 x1=6 onFire x8=2
-SITE mars / GOOD: WIN       80s (boss   28s) dealt   892 (31.2/s) taken   43 low 10 apples 1 | minion x27=32 melee x5=10
-tick 12000, 40 of 44 fights, [SITE venus, SITE mars, SITE mercury]
-SITE venus / GOOD: WIN       72s (boss   33s) dealt  1012 (30.1/s) taken   26 low 14 apples 0 | minion x16=12 melee x7=8 omen s1 x1=6 magic x1=0
-SITE mercury / GOOD: WIN       88s (boss   43s) dealt   992 (22.8/s) taken   52 low  8 apples 1 | melee x13=14 omen s4 x1=12 omen s0 x2=10 minion x8=9 omen s1 x1=6 onFire x7=1
-SITE mars / GOOD: WIN       71s (boss   28s) dealt   882 (31.2/s) taken   42 low 10 apples 0 | minion x22=29 melee x6=13
-tick 14400, 43 of 44 fights, [SITE mercury]
-SITE mercury / GOOD: WIN       83s (boss   40s) dealt   988 (24.2/s) taken   60 low  8 apples 1 | minion x15=14 omen s4 x1=12 melee x11=12 omen s0 x2=10 omen s1 x1=6 omen s3 x1=5 onFire x9=2
+endless Bot0 AVERAGE: w2 NONE {} after 15 s, health 20 low 20 taken 0
+endless Bot0 AVERAGE: w3 NONE {} after 16 s, health 20 low 20 taken 0
+endless Bot0 AVERAGE: w4 NONE {} after 17 s, health 20 low 16 taken 6
+endless Bot0 AVERAGE: w5 NONE {} after 36 s, health 20 low 16 taken 12
+tick 2400, 0 of 6 fights, [ENDLESS]
+endless Bot0 AVERAGE: w6 RAGE {VIGOR=1} after 29 s, health 24 low 15 taken 21
+endless Bot0 AVERAGE: w7 RAGE {VIGOR=1} after 40 s, health 24 low 23 taken 5
+endless Bot0 AVERAGE: w8 RAGE {VIGOR=1} after 63 s, health 24 low 17 taken 30
+tick 4800, 0 of 6 fights, [ENDLESS]
+endless Bot0 AVERAGE: w9 RAGE {VIGOR=1} after 94 s, health 24 low 16 taken 81
+tick 7200, 0 of 6 fights, [ENDLESS]
+endless Bot0 AVERAGE: w10 RAGE {VIGOR=1} after 108 s, health 24 low 14 taken 97
+tick 9600, 0 of 6 fights, [ENDLESS]
+endless Bot0 AVERAGE: w11 MOON {VIGOR=1, LEECH=1} after 115 s, health 24 low 11 taken 150
+tick 12000, 0 of 6 fights, [ENDLESS]
+endless Bot0 AVERAGE: w12 MOON {VIGOR=1, LEECH=1} after 74 s, health 24 low 20 taken 57
+endless Bot0 AVERAGE: w13 MOON {VIGOR=1, LEECH=1} after 96 s, health 24 low 19 taken 66
+tick 14400, 0 of 6 fights, [ENDLESS]
+tick 16800, 0 of 6 fights, [ENDLESS]
+endless Bot0 AVERAGE: w14 MOON {VIGOR=1, LEECH=1} after 153 s, health 24 low 11 taken 151
+tick 19200, 0 of 6 fights, [ENDLESS]
+endless Bot0 AVERAGE: w15 MOON {VIGOR=1, LEECH=1} after 149 s, health 24 low 13 taken 143
+tick 21600, 0 of 6 fights, [ENDLESS]
+endless Bot0 AVERAGE: w16 METEORS {VIGOR=1, LEECH=1, WARD=1} after 119 s, health 24 low 13 taken 106
+tick 24000, 0 of 6 fights, [ENDLESS]
+tick 26400, 0 of 6 fights, [ENDLESS]
+endless Bot0 AVERAGE: w17 METEORS {VIGOR=1, LEECH=1, WARD=1} after 185 s, health 24 low 9 taken 228
+tick 28800, 0 of 6 fights, [ENDLESS]
+endless Bot0 AVERAGE: w18 METEORS {VIGOR=1, LEECH=1, WARD=1} after 142 s, health 24 low 15 taken 126
+tick 31200, 0 of 6 fights, [ENDLESS]
+tick 33600, 0 of 6 fights, [ENDLESS]
+endless Bot0 AVERAGE: w19 METEORS {VIGOR=1, LEECH=1, WARD=1} after 258 s, health 24 low 10 taken 331
+tick 36000, 0 of 6 fights, [ENDLESS]
+ENDLESS / AVERAGE: DEAD    1869s (boss 1779s) dealt  3916 ( 2.2/s) taken  239 low  0 apples 12 | minion x1135=1730 magic x39=34 omen w15 x4=27 omen w10 x5=23 melee x27=18 omen w5 x4=14 onFire x34=7
+ENDLESS END w19 METEORS {VIGOR=1, LEECH=1, WARD=1}
+endless Bot1 AVERAGE: w0 NONE {} after 0 s, health 20 low 99 taken 0
+endless Bot1 AVERAGE: w1 NONE {} after 3 s, health 20 low 99 taken 0
+endless Bot1 AVERAGE: w2 NONE {} after 15 s, health 20 low 20 taken 0
+endless Bot1 AVERAGE: w3 NONE {} after 17 s, health 20 low 20 taken 0
+tick 38400, 1 of 6 fights, [ENDLESS]
+endless Bot1 AVERAGE: w4 NONE {} after 21 s, health 20 low 17 taken 10
+endless Bot1 AVERAGE: w5 NONE {} after 29 s, health 20 low 16 taken 12
+endless Bot1 AVERAGE: w6 METEORS {WARD=1} after 46 s, health 20 low 14 taken 22
+tick 40800, 1 of 6 fights, [ENDLESS]
+endless Bot1 AVERAGE: w7 METEORS {WARD=1} after 32 s, health 20 low 16 taken 22
+endless Bot1 AVERAGE: w8 METEORS {WARD=1} after 41 s, health 20 low 15 taken 23
+endless Bot1 AVERAGE: w9 METEORS {WARD=1} after 57 s, health 20 low 19 taken 14
+tick 43200, 1 of 6 fights, [ENDLESS]
+endless Bot1 AVERAGE: w10 METEORS {WARD=1} after 70 s, health 20 low 15 taken 39
+endless Bot1 AVERAGE: w11 SWIFT {WARD=2} after 63 s, health 20 low 8 taken 35
+tick 45600, 1 of 6 fights, [ENDLESS]
+tick 48000, 1 of 6 fights, [ENDLESS]
+endless Bot1 AVERAGE: w12 SWIFT {WARD=2} after 157 s, health 20 low 7 taken 190
+tick 50400, 1 of 6 fights, [ENDLESS]
+endless Bot1 AVERAGE: w13 SWIFT {WARD=2} after 107 s, health 20 low 11 taken 101
+tick 52800, 1 of 6 fights, [ENDLESS]
+endless Bot1 AVERAGE: w14 SWIFT {WARD=2} after 116 s, health 20 low 10 taken 99
+tick 55200, 1 of 6 fights, [ENDLESS]
+endless Bot1 AVERAGE: w15 SWIFT {WARD=2} after 160 s, health 20 low 10 taken 174
+tick 57600, 1 of 6 fights, [ENDLESS]
+endless Bot1 AVERAGE: w16 RAGE {WARD=3} after 100 s, health 20 low 9 taken 96
+tick 60000, 1 of 6 fights, [ENDLESS]
+endless Bot1 AVERAGE: w17 RAGE {WARD=3} after 183 s, health 20 low 6 taken 230
+tick 62400, 1 of 6 fights, [ENDLESS]
+endless Bot1 AVERAGE: w18 RAGE {WARD=3} after 126 s, health 20 low 11 taken 111
+tick 64800, 1 of 6 fights, [ENDLESS]
+tick 67200, 1 of 6 fights, [ENDLESS]
+tick 69600, 1 of 6 fights, [ENDLESS]
+endless Bot1 AVERAGE: w19 RAGE {WARD=3} after 271 s, health 20 low 0 taken 341
+ENDLESS / AVERAGE: DEAD    1662s (boss 1575s) dealt  3768 ( 2.4/s) taken   80 low  0 apples 12 | minion x1073=1535 melee x36=21 omen w10 x4=20 omen w5 x3=11 magic x15=7 onFire x29=6 omen w15 x1=4
+ENDLESS END w19 RAGE {WARD=3}
+endless Bot2 AVERAGE: w0 NONE {} after 0 s, health 20 low 99 taken 0
+endless Bot2 AVERAGE: w1 NONE {} after 3 s, health 20 low 99 taken 0
+endless Bot2 AVERAGE: w2 NONE {} after 15 s, health 20 low 20 taken 0
+endless Bot2 AVERAGE: w3 NONE {} after 17 s, health 20 low 20 taken 0
+endless Bot2 AVERAGE: w4 NONE {} after 14 s, health 20 low 19 taken 0
+tick 72000, 2 of 6 fights, [ENDLESS]
+endless Bot2 AVERAGE: w5 NONE {} after 47 s, health 20 low 16 taken 11
+endless Bot2 AVERAGE: w6 CROWD {WARD=1} after 33 s, health 20 low 15 taken 11
+tick 74400, 2 of 6 fights, [ENDLESS]
+endless Bot2 AVERAGE: w7 CROWD {WARD=1} after 52 s, health 20 low 13 taken 14
+endless Bot2 AVERAGE: w8 CROWD {WARD=1} after 111 s, health 20 low 14 taken 88
+tick 76800, 2 of 6 fights, [ENDLESS]
+endless Bot2 AVERAGE: w9 CROWD {WARD=1} after 122 s, health 20 low 9 taken 112
+tick 79200, 2 of 6 fights, [ENDLESS]
+tick 81600, 2 of 6 fights, [ENDLESS]
+endless Bot2 AVERAGE: w10 CROWD {WARD=1} after 151 s, health 20 low 9 taken 152
+endless Bot2 AVERAGE: w11 STONE {LEECH=1, WARD=1} after 54 s, health 20 low 13 taken 48
+tick 84000, 2 of 6 fights, [ENDLESS]
+endless Bot2 AVERAGE: w12 STONE {LEECH=1, WARD=1} after 130 s, health 20 low 15 taken 97
+tick 86400, 2 of 6 fights, [ENDLESS]
+endless Bot2 AVERAGE: w13 STONE {LEECH=1, WARD=1} after 116 s, health 20 low 13 taken 122
+tick 88800, 2 of 6 fights, [ENDLESS]
+tick 91200, 2 of 6 fights, [ENDLESS]
+endless Bot2 AVERAGE: w14 STONE {LEECH=1, WARD=1} after 153 s, health 20 low 10 taken 160
+tick 93600, 2 of 6 fights, [ENDLESS]
+endless Bot2 AVERAGE: w15 STONE {LEECH=1, WARD=1} after 145 s, health 20 low 11 taken 153
+tick 96000, 2 of 6 fights, [ENDLESS]
+endless Bot2 AVERAGE: w16 METEORS {LEECH=2, WARD=1} after 111 s, health 20 low 9 taken 101
+tick 98400, 2 of 6 fights, [ENDLESS]
+endless Bot2 AVERAGE: w17 METEORS {LEECH=2, WARD=1} after 169 s, health 20 low 9 taken 214
+tick 100800, 2 of 6 fights, [ENDLESS]
+tick 103200, 2 of 6 fights, [ENDLESS]
+endless Bot2 AVERAGE: w18 METEORS {LEECH=2, WARD=1} after 218 s, health 20 low 7 taken 319
+tick 105600, 2 of 6 fights, [ENDLESS]
+tick 108000, 2 of 6 fights, [ENDLESS]
+ENDLESS / AVERAGE: DEAD    1898s (boss 1801s) dealt  3729 ( 2.1/s) taken  395 low  0 apples 12 | minion x1196=1901 magic x45=37 melee x33=18 omen w15 x2=17 omen w10 x2=8 onFire x37=7 omen w18 x1=4
+ENDLESS END w18 METEORS {LEECH=2, WARD=1}
+endless Bot3 GOOD: w0 NONE {} after 0 s, health 20 low 99 taken 0
+endless Bot3 GOOD: w1 NONE {} after 3 s, health 20 low 99 taken 0
+endless Bot3 GOOD: w2 NONE {} after 12 s, health 20 low 20 taken 0
+endless Bot3 GOOD: w3 NONE {} after 19 s, health 20 low 19 taken 0
+endless Bot3 GOOD: w4 NONE {} after 17 s, health 20 low 19 taken 2
+tick 110400, 3 of 6 fights, [ENDLESS]
+endless Bot3 GOOD: w5 NONE {} after 28 s, health 20 low 17 taken 7
+endless Bot3 GOOD: w6 STONE {WARD=1} after 35 s, health 20 low 15 taken 20
+endless Bot3 GOOD: w7 STONE {WARD=1} after 37 s, health 20 low 16 taken 11
+tick 112800, 3 of 6 fights, [ENDLESS]
+endless Bot3 GOOD: w8 STONE {WARD=1} after 80 s, health 20 low 15 taken 64
+endless Bot3 GOOD: w9 STONE {WARD=1} after 79 s, health 20 low 16 taken 55
+tick 115200, 3 of 6 fights, [ENDLESS]
+endless Bot3 GOOD: w10 STONE {WARD=1} after 73 s, health 20 low 12 taken 50
+endless Bot3 GOOD: w11 CROWD {WARD=2} after 44 s, health 20 low 16 taken 11
+tick 117600, 3 of 6 fights, [ENDLESS]
+endless Bot3 GOOD: w12 CROWD {WARD=2} after 104 s, health 20 low 15 taken 58
+tick 120000, 3 of 6 fights, [ENDLESS]
+endless Bot3 GOOD: w13 CROWD {WARD=2} after 118 s, health 20 low 15 taken 64
+tick 122400, 3 of 6 fights, [ENDLESS]
+tick 124800, 3 of 6 fights, [ENDLESS]
+endless Bot3 GOOD: w14 CROWD {WARD=2} after 187 s, health 20 low 9 taken 154
+tick 127200, 3 of 6 fights, [ENDLESS]
+endless Bot3 GOOD: w15 CROWD {WARD=2} after 188 s, health 20 low 9 taken 185
+tick 129600, 3 of 6 fights, [ENDLESS]
+endless Bot3 GOOD: w16 STONE {LEECH=1, WARD=2} after 100 s, health 20 low 15 taken 40
+tick 132000, 3 of 6 fights, [ENDLESS]
+tick 134400, 3 of 6 fights, [ENDLESS]
+endless Bot3 GOOD: w17 STONE {LEECH=1, WARD=2} after 149 s, health 20 low 10 taken 158
+tick 136800, 3 of 6 fights, [ENDLESS]
+tick 139200, 3 of 6 fights, [ENDLESS]
+tick 141600, 3 of 6 fights, [ENDLESS]
+tick 144000, 3 of 6 fights, [ENDLESS]
+tick 146400, 3 of 6 fights, [ENDLESS]
+tick 148800, 3 of 6 fights, [ENDLESS]
+endless Bot3 GOOD: w18 STONE {LEECH=1, WARD=2} after 806 s, health 19 low 14 taken 105
+tick 151200, 3 of 6 fights, [ENDLESS]
+tick 153600, 3 of 6 fights, [ENDLESS]
+ENDLESS / GOOD: DEAD    2350s (boss 2269s) dealt  3293 ( 1.5/s) taken  254 low  0 apples 7 boss left 80% | minion x1245=1186 melee x92=41 omen w18 x1=4 omen w15 x1=4 omen w5 x1=4 onFire x20=3 magic x15=3
+ENDLESS END w18 STONE {LEECH=1, WARD=2}
+endless Bot4 GOOD: w0 NONE {} after 0 s, health 20 low 99 taken 0
+tick 156000, 4 of 6 fights, [ENDLESS]
+endless Bot4 GOOD: w1 NONE {} after 3 s, health 20 low 99 taken 0
+endless Bot4 GOOD: w2 NONE {} after 14 s, health 20 low 20 taken 0
+endless Bot4 GOOD: w3 NONE {} after 14 s, health 20 low 20 taken 0
+endless Bot4 GOOD: w4 NONE {} after 13 s, health 20 low 20 taken 0
+endless Bot4 GOOD: w5 NONE {} after 27 s, health 20 low 17 taken 4
+endless Bot4 GOOD: w6 MOON {LEECH=1} after 27 s, health 20 low 19 taken 9
+tick 158400, 4 of 6 fights, [ENDLESS]
+endless Bot4 GOOD: w7 MOON {LEECH=1} after 39 s, health 20 low 16 taken 9
+tick 160800, 4 of 6 fights, [ENDLESS]
+endless Bot4 GOOD: w8 MOON {LEECH=1} after 127 s, health 20 low 11 taken 122
+endless Bot4 GOOD: w9 MOON {LEECH=1} after 85 s, health 20 low 14 taken 53
+tick 163200, 4 of 6 fights, [ENDLESS]
+endless Bot4 GOOD: w10 MOON {LEECH=1} after 66 s, health 20 low 15 taken 20
+endless Bot4 GOOD: w11 CROWD {LEECH=1, WARD=1} after 61 s, health 20 low 15 taken 44
+tick 165600, 4 of 6 fights, [ENDLESS]
+endless Bot4 GOOD: w12 CROWD {LEECH=1, WARD=1} after 115 s, health 20 low 14 taken 106
+tick 168000, 4 of 6 fights, [ENDLESS]
+endless Bot4 GOOD: w13 CROWD {LEECH=1, WARD=1} after 82 s, health 20 low 12 taken 59
+tick 170400, 4 of 6 fights, [ENDLESS]
+endless Bot4 GOOD: w14 CROWD {LEECH=1, WARD=1} after 150 s, health 20 low 12 taken 149
+tick 172800, 4 of 6 fights, [ENDLESS]
+endless Bot4 GOOD: w15 CROWD {LEECH=1, WARD=1} after 103 s, health 20 low 15 taken 55
+tick 175200, 4 of 6 fights, [ENDLESS]
+endless Bot4 GOOD: w16 STONE {LEECH=1, WARD=2} after 107 s, health 20 low 12 taken 89
+tick 177600, 4 of 6 fights, [ENDLESS]
+endless Bot4 GOOD: w17 STONE {LEECH=1, WARD=2} after 156 s, health 20 low 11 taken 159
+tick 180000, 4 of 6 fights, [ENDLESS]
+tick 182400, 4 of 6 fights, [ENDLESS]
+endless Bot4 GOOD: w18 STONE {LEECH=1, WARD=2} after 133 s, health 20 low 14 taken 54
+tick 184800, 4 of 6 fights, [ENDLESS]
+tick 187200, 4 of 6 fights, [ENDLESS]
+ENDLESS / GOOD: DEAD    1664s (boss 1593s) dealt  3753 ( 2.4/s) taken  423 low  0 apples 12 | minion x1023=1314 melee x27=17 omen w10 x3=13 omen w15 x2=10 magic x26=5 onFire x15=3
+ENDLESS END w18 STONE {LEECH=1, WARD=2}
+endless Bot5 GOOD: w0 NONE {} after 0 s, health 20 low 99 taken 0
+endless Bot5 GOOD: w1 NONE {} after 3 s, health 20 low 99 taken 0
+tick 189600, 5 of 6 fights, [ENDLESS]
+endless Bot5 GOOD: w2 NONE {} after 14 s, health 20 low 20 taken 0
+endless Bot5 GOOD: w3 NONE {} after 15 s, health 20 low 20 taken 0
+endless Bot5 GOOD: w4 NONE {} after 15 s, health 20 low 20 taken 0
+endless Bot5 GOOD: w5 NONE {} after 28 s, health 20 low 19 taken 3
+endless Bot5 GOOD: w6 STONE {LEECH=1} after 29 s, health 20 low 15 taken 18
+tick 192000, 5 of 6 fights, [ENDLESS]
+endless Bot5 GOOD: w7 STONE {LEECH=1} after 29 s, health 20 low 15 taken 16
+endless Bot5 GOOD: w8 STONE {LEECH=1} after 44 s, health 20 low 16 taken 24
+tick 194400, 5 of 6 fights, [ENDLESS]
+endless Bot5 GOOD: w9 STONE {LEECH=1} after 77 s, health 20 low 15 taken 45
+endless Bot5 GOOD: w10 STONE {LEECH=1} after 85 s, health 20 low 16 taken 50
+tick 196800, 5 of 6 fights, [ENDLESS]
+endless Bot5 GOOD: w11 CROWD {LEECH=1, WARD=1} after 60 s, health 20 low 15 taken 23
+tick 199200, 5 of 6 fights, [ENDLESS]
+endless Bot5 GOOD: w12 CROWD {LEECH=1, WARD=1} after 106 s, health 20 low 11 taken 72
+endless Bot5 GOOD: w13 CROWD {LEECH=1, WARD=1} after 98 s, health 20 low 15 taken 72
+tick 201600, 5 of 6 fights, [ENDLESS]
+tick 204000, 5 of 6 fights, [ENDLESS]
+endless Bot5 GOOD: w14 CROWD {LEECH=1, WARD=1} after 138 s, health 20 low 15 taken 140
+tick 206400, 5 of 6 fights, [ENDLESS]
+endless Bot5 GOOD: w15 CROWD {LEECH=1, WARD=1} after 185 s, health 20 low 9 taken 172
+tick 208800, 5 of 6 fights, [ENDLESS]
+endless Bot5 GOOD: w16 STONE {LEECH=2, WARD=1} after 97 s, health 20 low 15 taken 50
+tick 211200, 5 of 6 fights, [ENDLESS]
+endless Bot5 GOOD: w17 STONE {LEECH=2, WARD=1} after 130 s, health 20 low 14 taken 83
+tick 213600, 5 of 6 fights, [ENDLESS]
+tick 216000, 5 of 6 fights, [ENDLESS]
+endless Bot5 GOOD: w18 STONE {LEECH=2, WARD=1} after 189 s, health 20 low 9 taken 225
+tick 218400, 5 of 6 fights, [ENDLESS]
+tick 220800, 5 of 6 fights, [ENDLESS]
+ENDLESS / GOOD: DEAD    1603s (boss 1526s) dealt  3778 ( 2.5/s) taken  327 low  0 apples 12 | minion x1019=1273 melee x33=21 omen w5 x3=12 omen w10 x2=7 omen w18 x1=4 omen w13 x1=4 magic x15=3
+ENDLESS END w18 STONE {LEECH=2, WARD=1}
 ================ RESULTS
-== MINI Rift Caller @ end / AVERAGE: 1 of 1 won
-     WIN       32s (boss   32s) dealt   880 (26.8/s) taken    1 low 20 apples 0 | minion x4=1
-== MINI Rift Caller @ end / GOOD: 1 of 1 won
-     WIN       27s (boss   27s) dealt   876 (32.2/s) taken    5 low 17 apples 0 | omen s4 x1=3 minion x8=2
-== MINI Rift Caller @ mars / AVERAGE: 1 of 1 won
-     WIN       28s (boss   28s) dealt   673 (24.1/s) taken   12 low 14 apples 0 | omen s1 x3=10 minion x8=2
-== MINI Rift Caller @ mars / GOOD: 1 of 1 won
-     WIN       18s (boss   18s) dealt   671 (36.1/s) taken    1 low 20 apples 0 | minion x6=1
-== MINI Rift Caller @ mercury / AVERAGE: 1 of 1 won
-     WIN       30s (boss   30s) dealt   767 (25.5/s) taken   20 low 13 apples 0 | omen s4 x3=10 minion x14=3 omen s1 x1=2 omen s3 x1=2 onFire x5=2
-== MINI Rift Caller @ mercury / GOOD: 1 of 1 won
-     WIN       20s (boss   20s) dealt   769 (36.9/s) taken   15 low 14 apples 0 | omen s1 x4=12 minion x6=1 onFire x3=1
-== MINI Rift Caller @ moon / AVERAGE: 1 of 1 won
-     WIN       26s (boss   26s) dealt   560 (21.0/s) taken    5 low 19 apples 0 | minion x6=2 omen s1 x1=1 omen s2 x1=1
-== MINI Rift Caller @ moon / GOOD: 1 of 1 won
-     WIN       17s (boss   17s) dealt   564 (32.1/s) taken    1 low 20 apples 0 | minion x3=1
-== MINI Rift Caller @ venus / AVERAGE: 1 of 1 won
-     WIN       30s (boss   30s) dealt   774 (25.8/s) taken   15 low 13 apples 0 | omen s1 x4=12 minion x7=2 magic x2=1
-== MINI Rift Caller @ venus / GOOD: 1 of 1 won
-     WIN       20s (boss   20s) dealt   765 (38.0/s) taken    5 low 18 apples 0 | minion x10=2 omen s1 x1=2 magic x2=1
-== MINI Rift Caller @ wilds / AVERAGE: 1 of 1 won
-     WIN       19s (boss   19s) dealt   461 (23.9/s) taken    2 low 20 apples 0 | minion x6=2
-== MINI Rift Caller @ wilds / GOOD: 1 of 1 won
-     WIN       13s (boss   13s) dealt   464 (34.9/s) taken    1 low 20 apples 0 | minion x3=1
-== SITE mars / AVERAGE: 4 of 4 won
-     WIN       95s (boss   39s) dealt   882 (22.4/s) taken   88 low  5 apples 3 | minion x36=46 omen s0 x4=22 melee x9=13 omen s3 x1=5 omen s1 x1=2
-     WIN       85s (boss   36s) dealt   882 (24.4/s) taken   57 low  9 apples 1 | minion x16=21 omen s0 x3=18 melee x6=10 omen s3 x1=5 omen s1 x1=2
-     WIN       82s (boss   36s) dealt   892 (24.7/s) taken   59 low  7 apples 2 | minion x23=31 omen s0 x4=13 omen s3 x2=11 melee x3=4
-     WIN       81s (boss   39s) dealt   882 (22.5/s) taken   60 low  8 apples 1 | minion x20=25 omen s0 x4=19 melee x5=10 omen s1 x1=4 omen s3 x1=1
-== SITE mars / GOOD: 4 of 4 won
-     WIN       68s (boss   27s) dealt   873 (31.8/s) taken   28 low 13 apples 0 | minion x17=22 melee x3=6
-     WIN       65s (boss   27s) dealt   882 (31.7/s) taken   40 low 11 apples 0 | minion x18=21 omen s0 x2=11 melee x4=8
-     WIN       80s (boss   28s) dealt   892 (31.2/s) taken   43 low 10 apples 1 | minion x27=32 melee x5=10
-     WIN       71s (boss   28s) dealt   882 (31.2/s) taken   42 low 10 apples 0 | minion x22=29 melee x6=13
-== SITE mercury / AVERAGE: 4 of 4 won
-     WIN      106s (boss   52s) dealt   983 (18.8/s) taken   65 low 11 apples 0 | minion x19=19 omen s1 x3=17 melee x10=12 omen s0 x1=6 omen s3 x1=5 omen s2 x1=4 onFire x7=3
-     WIN       88s (boss   45s) dealt   993 (21.6/s) taken   57 low  8 apples 1 | minion x14=14 omen s4 x1=12 melee x10=12 omen s0 x2=9 omen s3 x1=5 omen s2 x1=4 onFire x8=2
-     WIN       83s (boss   44s) dealt   995 (22.2/s) taken   85 low  6 apples 1 | omen s1 x5=28 omen s0 x3=15 minion x12=14 omen s4 x1=12 melee x9=8 omen s3 x1=5 onFire x12=4
-     WIN       90s (boss   46s) dealt   988 (21.4/s) taken   61 low  8 apples 1 | omen s0 x3=15 minion x11=15 omen s4 x1=12 melee x11=12 omen s1 x1=6 onFire x10=2
-== SITE mercury / GOOD: 4 of 4 won
-     WIN       81s (boss   41s) dealt   986 (23.6/s) taken   54 low  8 apples 1 | omen s4 x1=12 melee x11=11 minion x12=10 omen s0 x2=10 omen s1 x1=6 omen s3 x1=5 onFire x6=1
-     WIN       86s (boss   42s) dealt   984 (23.2/s) taken   42 low  8 apples 1 | melee x13=13 omen s4 x1=12 minion x11=10 omen s0 x1=6 onFire x8=2
-     WIN       88s (boss   43s) dealt   992 (22.8/s) taken   52 low  8 apples 1 | melee x13=14 omen s4 x1=12 omen s0 x2=10 minion x8=9 omen s1 x1=6 onFire x7=1
-     WIN       83s (boss   40s) dealt   988 (24.2/s) taken   60 low  8 apples 1 | minion x15=14 omen s4 x1=12 melee x11=12 omen s0 x2=10 omen s1 x1=6 omen s3 x1=5 onFire x9=2
-== SITE moon / AVERAGE: 4 of 4 won
-     WIN       72s (boss   36s) dealt   813 (22.3/s) taken   59 low  4 apples 1 | minion x22=24 melee x9=17 omen s3 x2=11 omen s2 x1=4 omen s1 x1=3 omen s0 x1=1
-     WIN       69s (boss   32s) dealt   807 (25.2/s) taken   48 low  8 apples 1 | melee x12=20 minion x14=19 omen s3 x1=7 omen s0 x1=2
-     WIN       77s (boss   36s) dealt   807 (22.1/s) taken   67 low  7 apples 2 | minion x27=29 melee x11=17 omen s3 x1=7 omen s0 x2=7 omen s2 x1=4 omen s1 x1=3
-     WIN       72s (boss   31s) dealt   813 (26.2/s) taken   62 low  6 apples 2 | minion x24=28 omen s0 x4=14 melee x5=8 omen s3 x1=7 omen s2 x1=4 omen s1 x1=0
-== SITE moon / GOOD: 4 of 4 won
-     WIN       63s (boss   25s) dealt   806 (31.9/s) taken   35 low 15 apples 0 | minion x16=20 melee x8=15
-     WIN       53s (boss   25s) dealt   815 (32.1/s) taken   24 low 17 apples 0 | minion x10=13 melee x6=11
-     WIN       56s (boss   25s) dealt   804 (31.4/s) taken   38 low 10 apples 0 | minion x17=21 melee x7=13 omen s0 x1=4
-     WIN       53s (boss   25s) dealt   806 (32.1/s) taken   23 low 17 apples 0 | minion x10=12 melee x6=11
-== SITE venus / AVERAGE: 4 of 4 won
-     WIN       84s (boss   33s) dealt   999 (30.0/s) taken   43 low 10 apples 1 | minion x20=22 omen s1 x3=18 melee x6=4
-     WIN       71s (boss   37s) dealt   984 (26.5/s) taken   37 low 10 apples 1 | omen s1 x3=18 minion x9=10 omen s0 x1=6 melee x6=4
-     WIN       80s (boss   33s) dealt  1006 (30.4/s) taken   53 low 11 apples 0 | minion x13=17 omen s0 x2=12 omen s2 x1=9 melee x9=9 omen s1 x1=6 magic x1=0
-     WIN       73s (boss   30s) dealt  1004 (33.2/s) taken   34 low 14 apples 0 | minion x17=16 melee x9=11 omen s1 x1=6 magic x3=1
-== SITE venus / GOOD: 4 of 4 won
-     WIN       74s (boss   29s) dealt   992 (33.7/s) taken   24 low 17 apples 0 | minion x16=14 melee x7=9 magic x2=1
-     WIN       67s (boss   28s) dealt   997 (34.9/s) taken   19 low 17 apples 0 | minion x13=11 melee x7=9
-     WIN       68s (boss   30s) dealt   993 (33.0/s) taken   24 low 17 apples 0 | minion x13=14 melee x8=10
-     WIN       72s (boss   33s) dealt  1012 (30.1/s) taken   26 low 14 apples 0 | minion x16=12 melee x7=8 omen s1 x1=6 magic x1=0
+== ENDLESS / AVERAGE: 0 of 3 won
+     DEAD    1869s (boss 1779s) dealt  3916 ( 2.2/s) taken  239 low  0 apples 12 | minion x1135=1730 magic x39=34 omen w15 x4=27 omen w10 x5=23 melee x27=18 omen w5 x4=14 onFire x34=7
+     DEAD    1662s (boss 1575s) dealt  3768 ( 2.4/s) taken   80 low  0 apples 12 | minion x1073=1535 melee x36=21 omen w10 x4=20 omen w5 x3=11 magic x15=7 onFire x29=6 omen w15 x1=4
+     DEAD    1898s (boss 1801s) dealt  3729 ( 2.1/s) taken  395 low  0 apples 12 | minion x1196=1901 magic x45=37 melee x33=18 omen w15 x2=17 omen w10 x2=8 onFire x37=7 omen w18 x1=4
+== ENDLESS / GOOD: 0 of 3 won
+     DEAD    2350s (boss 2269s) dealt  3293 ( 1.5/s) taken  254 low  0 apples 7 boss left 80% | minion x1245=1186 melee x92=41 omen w18 x1=4 omen w15 x1=4 omen w5 x1=4 onFire x20=3 magic x15=3
+     DEAD    1664s (boss 1593s) dealt  3753 ( 2.4/s) taken  423 low  0 apples 12 | minion x1023=1314 melee x27=17 omen w10 x3=13 omen w15 x2=10 magic x26=5 onFire x15=3
+     DEAD    1603s (boss 1526s) dealt  3778 ( 2.5/s) taken  327 low  0 apples 12 | minion x1019=1273 melee x33=21 omen w5 x3=12 omen w10 x2=7 omen w18 x1=4 omen w13 x1=4 magic x15=3
 CTC BOT OK
-[22:26:27] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:moon
-[22:26:27] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:moon
-[22:26:27] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
-[22:26:27] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
-[22:26:27] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:mars
-[22:26:27] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:mars
-[22:26:27] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:earth_orbit
-[22:26:27] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:earth_orbit
-[22:26:27] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:venus
-[22:26:27] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:venus
-[22:26:27] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/ctccore:sky
-[22:26:27] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/ctccore:sky
-[22:26:27] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:venus_orbit
-[22:26:27] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:venus_orbit
-[22:26:27] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:mercury
-[22:26:27] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:mercury
-[22:26:27] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
-[22:26:27] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
-[22:26:27] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:mars_orbit
-[22:26:27] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:mars_orbit
-[22:26:27] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/ctccore:creative
-[22:26:27] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/ctccore:creative
-[22:26:27] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
-[22:26:27] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury_orbit): All chunks are saved
-[22:26:27] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (moon): All chunks are saved
-[22:26:27] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[22:26:27] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars): All chunks are saved
-[22:26:27] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (earth_orbit): All chunks are saved
-[22:26:27] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus): All chunks are saved
-[22:26:27] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (sky): All chunks are saved
-[22:26:27] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus_orbit): All chunks are saved
-[22:26:27] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury): All chunks are saved
-[22:26:27] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[22:26:27] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars_orbit): All chunks are saved
-[22:26:27] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (creative): All chunks are saved
-[22:26:27] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798150890657.json
+[11:13:50] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:mercury_orbit
+[11:13:50] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:mercury_orbit
+[11:13:50] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/ctccore:creative
+[11:13:50] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/ctccore:creative
+[11:13:50] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/ctccore:sky
+[11:13:50] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/ctccore:sky
+[11:13:50] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:venus_orbit
+[11:13:50] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:venus_orbit
+[11:13:50] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:mercury
+[11:13:50] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:mercury
+[11:13:50] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[11:13:50] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[11:13:50] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:moon
+[11:13:50] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:moon
+[11:13:50] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:mars_orbit
+[11:13:50] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:mars_orbit
+[11:13:50] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:venus
+[11:13:50] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:venus
+[11:13:50] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[11:13:50] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[11:13:50] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:earth_orbit
+[11:13:50] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:earth_orbit
+[11:13:50] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[11:13:50] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars): All chunks are saved
+[11:13:50] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury_orbit): All chunks are saved
+[11:13:50] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (creative): All chunks are saved
+[11:13:50] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (sky): All chunks are saved
+[11:13:50] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus_orbit): All chunks are saved
+[11:13:50] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury): All chunks are saved
+[11:13:50] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[11:13:50] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (moon): All chunks are saved
+[11:13:50] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars_orbit): All chunks are saved
+[11:13:50] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus): All chunks are saved
+[11:13:50] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[11:13:50] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (earth_orbit): All chunks are saved
+[11:13:50] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798196748754.json
 
-BUILD SUCCESSFUL in 5m 1s
+BUILD SUCCESSFUL in 8m 5s
 7 actionable tasks: 7 executed
 STACK
