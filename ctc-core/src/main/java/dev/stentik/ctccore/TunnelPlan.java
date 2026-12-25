@@ -76,11 +76,38 @@ public class TunnelPlan extends Item {
     record Cell(BlockState state, CompoundTag nbt, List<ItemStack> cost) {
     }
 
+    /** 3.5: a curve of track between two cells {along, right, up}; the axes say which way it leaves each of them. */
+    record Rail(int[] from, net.minecraft.world.phys.Vec3 fromAxis, int[] to, net.minecraft.world.phys.Vec3 toAxis, boolean girder, String material) {
+        /** The slice after which both ends stand. */
+        int last() {
+            return Math.max(from[0], to[0]);
+        }
+
+        CompoundTag save() {
+            CompoundTag t = new CompoundTag();
+            t.putIntArray("from", from);
+            t.putIntArray("to", to);
+            t.put("fromAxis", net.createmod.catnip.math.VecHelper.writeNBT(fromAxis));
+            t.put("toAxis", net.createmod.catnip.math.VecHelper.writeNBT(toAxis));
+            t.putBoolean("girder", girder);
+            t.putString("material", material);
+            return t;
+        }
+
+        static Rail load(CompoundTag t) {
+            return new Rail(t.getIntArray("from"), net.createmod.catnip.math.VecHelper.readNBT(t.getList("fromAxis", Tag.TAG_DOUBLE)), t.getIntArray("to"),
+                    net.createmod.catnip.math.VecHelper.readNBT(t.getList("toAxis", Tag.TAG_DOUBLE)), t.getBoolean("girder"), t.getString("material"));
+        }
+    }
+
     /** a runs along the tunnel, r to the right and u up. */
     static final class Copy {
         int w, h, len;
+        /** At 45 degrees: how far to the right every slice stands from the one before. */
+        int shear;
         Direction dir = Direction.NORTH;
         final List<Cell> cells = new ArrayList<>();
+        final List<Rail> rails = new ArrayList<>();
         int[] at = new int[0];
 
         Cell cell(int a, int r, int u) {
@@ -120,6 +147,11 @@ public class TunnelPlan extends Item {
         return start.relative(dir, a).relative(dir.getClockWise(), r).above(u);
     }
 
+    /** The same with a slanted plan. */
+    static BlockPos cell(Data d, Copy c, int a, int r, int u) {
+        return cell(d.at, d.facing(), a, r + c.shear * a, u);
+    }
+
     public static final class Store extends SavedData {
         private final Map<Integer, Copy> plans = new HashMap<>();
         private int next = 1;
@@ -155,6 +187,7 @@ public class TunnelPlan extends Item {
                     for (Tag z : k.getList("cost", Tag.TAG_COMPOUND)) ItemStack.parse(reg, z).ifPresent(cost::add);
                     c.cells.add(new Cell(NbtUtils.readBlockState(blocks, k.getCompound("state")), k.contains("nbt") ? k.getCompound("nbt") : null, cost));
                 }
+                for (Tag y : t.getList("rails", Tag.TAG_COMPOUND)) c.rails.add(Rail.load((CompoundTag) y));
                 s.plans.put(t.getInt("id"), c);
             }
             s.next = Math.max(1, tag.getInt("next"));
@@ -183,6 +216,9 @@ public class TunnelPlan extends Item {
                     cells.add(o);
                 }
                 t.put("cells", cells);
+                ListTag rails = new ListTag();
+                for (Rail k : c.rails) rails.add(k.save());
+                t.put("rails", rails);
                 l.add(t);
             });
             tag.put("plans", l);
@@ -198,6 +234,10 @@ public class TunnelPlan extends Item {
 
     /** src = where the blocks are: the world itself or a schematic (BoreSchematic). */
     static Object copy(ServerLevel l, net.minecraft.world.level.BlockGetter src, BlockPos a, BlockPos b, Direction dir) {
+        return copy(l, src, a, b, dir, false);
+    }
+
+    static Object copy(ServerLevel l, net.minecraft.world.level.BlockGetter src, BlockPos a, BlockPos b, Direction dir, boolean anySize) {
         BlockPos lo = new BlockPos(Math.min(a.getX(), b.getX()), Math.min(a.getY(), b.getY()), Math.min(a.getZ(), b.getZ())),
                 hi = new BlockPos(Math.max(a.getX(), b.getX()), Math.max(a.getY(), b.getY()), Math.max(a.getZ(), b.getZ()));
         int dx = hi.getX() - lo.getX() + 1, dz = hi.getZ() - lo.getZ() + 1;
@@ -206,8 +246,8 @@ public class TunnelPlan extends Item {
         c.len = dir.getAxis() == Direction.Axis.X ? dx : dz;
         c.w = dir.getAxis() == Direction.Axis.X ? dz : dx;
         c.h = hi.getY() - lo.getY() + 1;
-        if (c.w > MAX || c.h > MAX) return "Too big: a tunnel can be up to " + MAX + " blocks wide and high (this is " + c.w + " x " + c.h + ").";
-        if (c.len > MAX_LENGTH) return "Too long: one piece can be up to " + MAX_LENGTH + " blocks long (this is " + c.len + ").";
+        if (!anySize && (c.w > MAX || c.h > MAX)) return "Too big: a tunnel can be up to " + MAX + " blocks wide and high (this is " + c.w + " x " + c.h + ").";
+        if (!anySize && c.len > MAX_LENGTH) return "Too long: one piece can be up to " + MAX_LENGTH + " blocks long (this is " + c.len + ").";
         if (c.w < 2 || c.h < 2) return "Too small: click two opposite corners of the whole tunnel piece.";
         BlockPos start = corner(lo, hi, dir);
         c.at = new int[c.w * c.h * c.len];
@@ -216,6 +256,7 @@ public class TunnelPlan extends Item {
             BlockPos p = cell(start, dir, s, r, u);
             BlockState st = src.getBlockState(p);
             BlockEntity be = src.getBlockEntity(p);
+            if (st.getBlock() instanceof com.simibubi.create.content.trains.track.FakeTrackBlock) st = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();   // where a curve runs
             if (!st.getFluidState().isEmpty() && st.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock) st = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
             CompoundTag nbt = TunnelBore.data(l, st, be);
             String key = st + "|" + nbt;
@@ -224,11 +265,36 @@ public class TunnelPlan extends Item {
                 List<ItemStack> cost = TunnelBore.cost(st, be);
                 if (cost == null) return "The bore cannot build " + st.getBlock().getName().getString() + " (at " + p.toShortString() + ").";
                 known.put(key, k = c.cells.size());
+                // the curves of a track are laid when both of its ends stand
+                if (nbt != null && be instanceof com.simibubi.create.content.trains.track.TrackBlockEntity) nbt = null;
                 c.cells.add(new Cell(st, nbt, cost));
+            }
+            if (be instanceof com.simibubi.create.content.trains.track.TrackBlockEntity track) for (var x : track.getConnections().values()) {
+                int[] to = local(start, dir, x.getKey());
+                if (!x.isPrimary() || to[0] < 0 || to[1] < 0 || to[2] < 0 || to[0] >= c.len || to[1] >= c.w || to[2] >= c.h) continue;
+                c.rails.add(new Rail(new int[] { s, r, u }, local(dir, x.axes.getFirst()), to, local(dir, x.axes.getSecond()), x.hasGirder, x.getMaterial().id.toString()));
             }
             c.at[i] = k;
         }
         return c;
+    }
+
+    /** A place in the world as {along, right, up} of a tunnel that starts at this corner: the way back of {@link #cell}. */
+    static int[] local(BlockPos start, Direction dir, BlockPos p) {
+        BlockPos d = p.subtract(start);
+        Direction right = dir.getClockWise();
+        return new int[] { d.getX() * dir.getStepX() + d.getZ() * dir.getStepZ(), d.getX() * right.getStepX() + d.getZ() * right.getStepZ(), d.getY() };
+    }
+
+    /** A direction as x = to the right, y = up, z = along the tunnel. */
+    private static net.minecraft.world.phys.Vec3 local(Direction dir, net.minecraft.world.phys.Vec3 v) {
+        Direction right = dir.getClockWise();
+        return new net.minecraft.world.phys.Vec3(v.x * right.getStepX() + v.z * right.getStepZ(), v.y, v.x * dir.getStepX() + v.z * dir.getStepZ());
+    }
+
+    static net.minecraft.world.phys.Vec3 world(Direction dir, net.minecraft.world.phys.Vec3 v) {
+        Direction right = dir.getClockWise();
+        return new net.minecraft.world.phys.Vec3(v.x * right.getStepX() + v.z * dir.getStepX(), v.y, v.x * right.getStepZ() + v.z * dir.getStepZ());
     }
 
     /** The lower left corner of the near end, looking along dir. */

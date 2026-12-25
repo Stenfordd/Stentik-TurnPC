@@ -243,7 +243,7 @@ public class ThrownAxe extends AbstractArrow implements GeoEntity {
         level.addFreshEntity(axe);
         if (!p.getAbilities().instabuild) p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         level.playSound(null, p.blockPosition(), SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 1f, 0.6f);
-        p.swing(InteractionHand.MAIN_HAND, true);
+        if (p instanceof net.minecraft.server.level.ServerPlayer sp) PlayerMoves.play(sp, PlayerMoves.Move.THROW);
     }
 
     /** Calls back all of a player's thrown axes nearby; true if there was one. */

@@ -68,10 +68,11 @@ import org.joml.Vector3f;
  */
 @EventBusSubscriber(modid = CtcCore.MODID, bus = EventBusSubscriber.Bus.GAME)
 public final class PlanetSites extends SavedData {
-    public static final int GRID = 1400, JITTER = 420, BUILD_AT = 150;
+    public static final int GRID = 1400, JITTER = 420, BUILD_AT = 150, SIGNAL = 36_000;
     /** The floor inside the structure, its half width, and how far out the fight goes. */
     static final int FLOOR = 10, HALF = 28, ARENA = 17;
     static final String TAG = "ctc_site_mob";
+    private static final org.slf4j.Logger LOG = com.mojang.logging.LogUtils.getLogger();
 
     public static final class Site {
         public int gx, gz, x, z, y;   // y = the floor block
@@ -87,6 +88,8 @@ public final class PlanetSites extends SavedData {
     }
 
     private final Map<Long, Site> built = new HashMap<>();
+    /** How often a cell had to look for another place, because somebody already lives in the first one. */
+    private final Map<Long, Integer> moved = new HashMap<>();
     private final Set<UUID> cleared = new HashSet<>(), overclocked = new HashSet<>();
     private long seed;
 
@@ -115,9 +118,11 @@ public final class PlanetSites extends SavedData {
         Site s = new Site();
         s.gx = gx;
         s.gz = gz;
-        double a = r.nextDouble() * Math.PI * 2, d = 200 + r.nextInt(JITTER - 200);   // never right where you land
-        s.x = gx * GRID + (int) Math.round(Math.cos(a) * d);
-        s.z = gz * GRID + (int) Math.round(Math.sin(a) * d);
+        for (int i = moved.getOrDefault(key(gx, gz), 0); i >= 0; i--) {
+            double a = r.nextDouble() * Math.PI * 2, d = 200 + r.nextInt(JITTER - 200);   // never right where you land
+            s.x = gx * GRID + (int) Math.round(Math.cos(a) * d);
+            s.z = gz * GRID + (int) Math.round(Math.sin(a) * d);
+        }
         return s;
     }
 
@@ -152,6 +157,10 @@ public final class PlanetSites extends SavedData {
             x.built = true;
             s.built.put(key(x.gx, x.gz), x);
         }
+        for (Tag t : tag.getList("moved", Tag.TAG_COMPOUND)) {
+            CompoundTag c = (CompoundTag) t;
+            s.moved.put(key(c.getInt("gx"), c.getInt("gz")), c.getInt("n"));
+        }
         for (Tag t : tag.getList("cleared", Tag.TAG_STRING)) s.cleared.add(UUID.fromString(t.getAsString()));
         for (Tag t : tag.getList("overclocked", Tag.TAG_STRING)) s.overclocked.add(UUID.fromString(t.getAsString()));
         return s;
@@ -159,7 +168,15 @@ public final class PlanetSites extends SavedData {
 
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider lookup) {
-        ListTag l = new ListTag(), a = new ListTag(), b = new ListTag();
+        ListTag l = new ListTag(), a = new ListTag(), b = new ListTag(), m = new ListTag();
+        moved.forEach((k, n) -> {
+            CompoundTag c = new CompoundTag();
+            c.putInt("gx", (int) (k >> 32));
+            c.putInt("gz", k.intValue());
+            c.putInt("n", n);
+            m.add(c);
+        });
+        tag.put("moved", m);
         for (Site s : built.values()) {
             CompoundTag c = new CompoundTag();
             c.putInt("gx", s.gx);
@@ -186,6 +203,37 @@ public final class PlanetSites extends SavedData {
         return WINDS[(int) Math.round(Math.toDegrees(Math.atan2(-dx, dz)) / 45) + 8 & 7];
     }
 
+    /** What Create itself puts into the ground of the planets. */
+    private static final Set<String> NATURAL = Set.of("asurine", "crimsite", "limestone", "ochrum", "scorchia", "scoria", "veridium");
+
+    /** A site, built or still to come, less than {@code d} blocks from here. */
+    static boolean close(ServerLevel l, double x, double z, double d) {
+        return planet(l) != null && dist(get(l).nearest(x, z), x, z) < d;
+    }
+
+    /**
+     * Why nothing may be built here, or null. Building levels the ground, so it stays away from bases, machines, parked rockets,
+     * anomalies, Northstar's own ruins and people. All chunks have to be loaded.
+     */
+    static String taken(ServerLevel l, Site s, int tries) {
+        for (Rifts.Rift r : Rifts.get(l).list) if (Math.hypot(r.x - s.x, r.z - s.z) < 90) return "an anomaly";
+        for (ServerPlayer p : l.players()) if (dist(s, p.getX(), p.getZ()) < HALF + 20) return "somebody stands here";
+        int out = HALF + 12, lava = 0;
+        for (int cx = s.x - out >> 4; cx <= s.x + out >> 4; cx++) for (int cz = s.z - out >> 4; cz <= s.z + out >> 4; cz++) {
+            var c = l.getChunk(cx, cz);
+            if (c.getInhabitedTime() > 24_000) return "somebody lives here";
+            for (BlockPos b : c.getBlockEntitiesPos()) if (dist(s, b.getX() + 0.5, b.getZ() + 0.5) < out && !BuiltInRegistries.BLOCK.getKey(l.getBlockState(b).getBlock()).getPath().endsWith("_plume")) return l.getBlockState(b) + " at " + b.toShortString();
+            if (tries < 8) for (int i = 0; i < 256; i += 3) {
+                BlockState top = l.getBlockState(new BlockPos(c.getPos().getBlockX(i & 15), c.getHeight(Heightmap.Types.WORLD_SURFACE, i & 15, i >> 4), c.getPos().getBlockZ(i >> 4)));
+                if (!top.getFluidState().isEmpty() && ++lava > 40) return "a lake";
+                String mod = BuiltInRegistries.BLOCK.getKey(top.getBlock()).getNamespace();
+                if (mod.equals("create") && NATURAL.contains(BuiltInRegistries.BLOCK.getKey(top.getBlock()).getPath())) continue;
+                if (!mod.equals("minecraft") && !mod.equals("northstar") && !mod.equals(CtcCore.MODID)) return "built of " + top;
+            }
+        }
+        return null;
+    }
+
     /** "The Fallen Array, 412 blocks to the north-east (120, -300)". */
     private static void signal(ServerPlayer p, ServerLevel l, String planet, PlanetSites data) {
         Site s = data.nearest(p.getX(), p.getZ());
@@ -208,7 +256,7 @@ public final class PlanetSites extends SavedData {
         Site s = data.nearest(p.getX(), p.getZ());
         double d = dist(s, p.getX(), p.getZ());
         long now = l.getGameTime();
-        if (!data.hasCleared(p.getUUID()) && d > 60 && (p.onGround() || p.isPassenger()) && now - pd.getLong("ctcSiteSignal") > 12_000) {
+        if (!data.hasCleared(p.getUUID()) && d > 60 && (p.onGround() || p.isPassenger()) && now - pd.getLong("ctcSiteSignal") > SIGNAL) {
             pd.putLong("ctcSiteSignal", now);
             signal(p, l, planet, data);
         }
@@ -222,6 +270,14 @@ public final class PlanetSites extends SavedData {
                 l.getChunkSource().addRegionTicket(TICKET, new ChunkPos(s.x >> 4, s.z >> 4), 4, new ChunkPos(s.x >> 4, s.z >> 4));
                 return;
             }
+        String no = taken(l, s, data.moved.getOrDefault(key(s.gx, s.gz), 0));
+        if (no != null) {   // the next place in the same cell, and the suit says where
+            LOG.info("the site at {} {} on {} moves: {}", s.x, s.z, planet, no);
+            data.moved.merge(key(s.gx, s.gz), 1, Integer::sum);
+            data.setDirty();
+            if (!data.hasCleared(p.getUUID())) signal(p, l, planet, data);
+            return;
+        }
         if (build(l, s, planet)) {
             data.built.put(key(s.gx, s.gz), s);
             data.setDirty();
@@ -538,7 +594,7 @@ public final class PlanetSites extends SavedData {
 
     @SubscribeEvent
     public static void arrived(PlayerEvent.PlayerChangedDimensionEvent event) {
-        event.getEntity().getPersistentData().putLong("ctcSiteSignal", event.getEntity().level().getGameTime() - 11_900);   // the signal comes 5 seconds after landing
+        event.getEntity().getPersistentData().putLong("ctcSiteSignal", event.getEntity().level().getGameTime() - SIGNAL + 100);   // the signal comes 5 seconds after landing
     }
 
     // ------------------------------------------------------------------ small things
@@ -583,6 +639,56 @@ public final class PlanetSites extends SavedData {
             var table = l.getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, CtcCore.id("chests/site_" + planet)));
             if (table == net.minecraft.world.level.storage.loot.LootTable.EMPTY) return planet + ": no loot";
         }
+        return null;
+    }
+
+    /** CI: the sites where they will really stand, on the ground Northstar makes. */
+    static String realTest(ServerLevel l) {
+        String planet = planet(l);
+        if (planet == null) return "not a planet";
+        PlanetSites data = get(l);
+        StringBuilder log = new StringBuilder();
+        for (int n = 0; n < 3; n++) {
+            Site s = data.at(n - 1, n);
+            for (int cx = s.x - 40 >> 4; cx <= s.x + 40 >> 4; cx++) for (int cz = s.z - 40 >> 4; cz <= s.z + 40 >> 4; cz++) l.getChunk(cx, cz);
+            String no = taken(l, s, 0);
+            int lo = 999, hi = -999, wet = 0;
+            Set<String> ground = new java.util.TreeSet<>();
+            for (int dx = -HALF; dx <= HALF; dx += 2) for (int dz = -HALF; dz <= HALF; dz += 2) {
+                int y = l.getHeight(Heightmap.Types.WORLD_SURFACE, s.x + dx, s.z + dz) - 1;
+                lo = Math.min(lo, y);
+                hi = Math.max(hi, y);
+                BlockState b = l.getBlockState(new BlockPos(s.x + dx, y, s.z + dz));
+                if (!b.getFluidState().isEmpty()) wet++;
+                ground.add(BuiltInRegistries.BLOCK.getKey(b.getBlock()).getPath());
+            }
+            long t = System.nanoTime();
+            if (!build(l, s, planet)) return planet + ": not built";
+            int ms = (int) ((System.nanoTime() - t) / 1_000_000), holes = 0, roof = 0, wall = 0;
+            for (int x = -ARENA; x <= ARENA; x++) for (int z = -ARENA; z <= ARENA; z++) {
+                if (x * x + z * z > 16 * 16) continue;
+                if (l.getBlockState(s.centre().offset(x, 0, z)).isAir()) holes++;
+                if (x * x + z * z < 100 && l.getHeight(Heightmap.Types.WORLD_SURFACE, s.x + x, s.z + z) > s.y + 1) roof++;
+            }
+            for (int i = 0; i < 64; i++) {   // the ground around it must not drop off or stand like a wall
+                int x = s.x + (int) Math.round(Math.cos(i * Math.PI / 32) * (HALF + 1)), z = s.z + (int) Math.round(Math.sin(i * Math.PI / 32) * (HALF + 1));
+                if (Math.abs(l.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1 - s.y) > 9) wall++;
+            }
+            log.append(String.format(" | %d %d y %d, ground %d to %d, wet %d, %s, taken: %s, %d ms, holes %d, under a roof %d, steep %d", s.x, s.z, s.y, lo, hi, wet, ground, no, ms, holes, roof, wall));
+            if (holes > 0 || roof > 60) return planet + ": holes or a roof" + log;
+        }
+        // a chest where the next one would stand: it has to go somewhere else
+        Site s = data.at(3, 3);
+        for (int cx = s.x - 40 >> 4; cx <= s.x + 40 >> 4; cx++) for (int cz = s.z - 40 >> 4; cz <= s.z + 40 >> 4; cz++) l.getChunk(cx, cz);
+        l.setBlock(new BlockPos(s.x + 5, l.getHeight(Heightmap.Types.WORLD_SURFACE, s.x + 5, s.z), s.z), Blocks.CHEST.defaultBlockState(), 2);
+        if (taken(l, s, 0) == null) return planet + ": would build over a chest";
+        data.moved.put(key(3, 3), 1);
+        Site other = data.at(3, 3);
+        PlanetSites again = load(data.save(new CompoundTag(), l.registryAccess()), l.registryAccess());
+        again.seed = data.seed;
+        if (other.x == s.x && other.z == s.z || again.at(3, 3).x != other.x) return planet + ": does not move";
+        data.moved.clear();
+        LOG.info("site on {}{}", planet, log);
         return null;
     }
 }

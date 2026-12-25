@@ -80,7 +80,7 @@ public final class BoreGhost {
             int i = 0;
             for (int a = 0; a < m.len(); a++) for (int u = 0; u < m.h(); u++) for (int r = 0; r < m.w(); r++) {
                 var s = Block.stateById(m.states()[m.at()[i++]]);
-                if (!s.isAir() && !s.is(net.minecraft.world.level.block.Blocks.STRUCTURE_VOID)) l.setBlock(TunnelPlan.cell(BlockPos.ZERO, dir, a, r, u), s.rotate(turn), 0);
+                if (!s.isAir() && !s.is(net.minecraft.world.level.block.Blocks.STRUCTURE_VOID)) l.setBlock(TunnelPlan.cell(BlockPos.ZERO, dir, a, r + m.shear() * a, u), s.rotate(turn), 0);
             }
             return new SchematicRenderer(l);
         });
@@ -100,7 +100,7 @@ public final class BoreGhost {
         ms.scale(s, -s, s);
         ms.mulPose(Axis.XP.rotationDegrees(26));
         ms.mulPose(Axis.YP.rotationDegrees(time * 0.9f));
-        ms.translate(m.w() / 2f - 1, -m.h() / 2f, -m.len() / 2f);   // going south, "right" is west: x runs from 0 down
+        ms.translate((m.w() + m.shear() * m.len()) / 2f - 1, -m.h() / 2f, -m.len() / 2f);   // going south, "right" is west: x runs from 0 down
         RenderSystem.enableDepthTest();
         var buffer = DefaultSuperRenderTypeBuffer.getInstance();
         r.render(ms, buffer);

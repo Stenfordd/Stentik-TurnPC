@@ -67,11 +67,12 @@ jobs:
           rm -rf run && mkdir -p run/mods && echo "eula=true" > run/eula.txt
           printf 'level-type=minecraft\\:flat\nmax-tick-time=-1\nonline-mode=false\nview-distance=6\nsimulation-distance=6\nmax-players=60\n' > run/server.properties
           cp libs/geckolib.jar ../ship-mods/*.jar run/mods/
-          export CTC_BOT_ONLY="$(sed -n 1p wip/bot/only.txt)" CTC_BOT_RUNS="$(sed -n 2p wip/bot/only.txt)"
-          (sleep 420; for p in $(pgrep -f 'java' ); do jstack $p 2>/dev/null | grep -A45 '"Server thread"' ; done > stack.txt) &
-          timeout ${CTC_LIMIT:-2400} gradle runServer -PbotTest=1 -PneoVersion=21.1.264 --no-daemon > bot.log 2>&1 || true
-          (grep -A3 "error:" bot.log | head -60; grep -E "balancebot|CTC BOT" bot.log | sed -E 's/^.*balancebot[^:]*: ?//' ; grep -A40 -E "unexpected exception|Reported exception|Crash Report|This crash report" bot.log | cut -c1-240 | head -120; tail -40 bot.log | cut -c1-300; echo STACK; head -120 stack.txt) > wip/bot/log.txt || true
-      - name: Commit log
+          timeout 1200 gradle runServer -PshipTest=1 -PneoVersion=21.1.264 --no-daemon > ship.log 2>&1 || true
+          grep -E "shiptest|CTC SHIP|site on" ship.log | head -80
+          grep -q "CTC SHIP OK" ship.log || (echo "::error::$(grep -E 'shiptest|IllegalState|Crash|Exception' ship.log | cut -c1-300 | tail -12 | tr '\n' '~')"; tail -60 ship.log; exit 1)
+      - name: Client test (the real game on a software screen, with pictures)
+        working-directory: ctc-core
+        continue-on-error: true
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

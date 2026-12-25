@@ -41,7 +41,11 @@ public final class Challenges {
         }
         if (p.tickCount % 100 != 0) return;
         boolean voidforged = true;
-        for (EquipmentSlot slot : Chips.ARMOR) if (!Voidforge.is(p.getItemBySlot(slot))) voidforged = false;
+        for (EquipmentSlot slot : Chips.ARMOR) {   // 3.4: the awakened VoidSteel set counts, the Cataclysm armor for voidforging is gone since 2.8
+            net.minecraft.world.item.ItemStack worn = p.getItemBySlot(slot);
+            net.minecraft.resources.ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(worn.getItem());
+            if (!Voidforge.is(worn) && !(id.getNamespace().equals(CtcCore.MODID) && id.getPath().startsWith("voidsteel_"))) voidforged = false;
+        }
         if (voidforged) award(p, "voidwalker");
         for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
             ItemStack s = p.getInventory().getItem(i);

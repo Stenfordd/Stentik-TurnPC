@@ -201,8 +201,17 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
 
         /** 3.4, without a plan: which built-in piece is next, how much of the line stands already, and what comes after it {piece, length}. */
         int piece = TunnelPlan.METRO, offset;
+        /** 3.5: where the line got to by curves and ramps: moved by bend, turned by way quarters to the right; offset runs on from there. */
+        BlockPos bend = BlockPos.ZERO;
+        int way;
+        /** -1, 1: the line runs at 45 degrees to the left or right of that way. */
+        int slant;
+        /** The length of everything that is built already. */
+        int line;
+        /** Ends where the line can go on too, behind the side way of a switch: {x, y, z of bend, way, tracks, slant}. */
+        final List<int[]> ends = new ArrayList<>();
         final List<int[]> then = new ArrayList<>();
-        static final int ROUTE = 12;
+        static final int ROUTE = 16;
 
         boolean builtIn() {
             TunnelPlan.Data d = plan.get(TunnelPlan.DATA.get());
@@ -211,45 +220,130 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
 
         /** What is built becomes a part of the line, the next piece starts right behind it. */
         private void behind() {
-            offset += done;
+            BoreSchematic.Piece p = BoreSchematic.piece(piece);
+            line += done;
+            if (!builtIn()) offset += done;
+            else if (done > 0) {
+                boolean whole = done >= limit;
+                if (whole && p.branch() != null) {
+                    if (ends.size() >= 8) ends.remove(0);
+                    ends.add(place(p.branch(), 1, 0));
+                }
+                if (whole && p.out != null) go(place(p.out, 1, p.slantOut()));
+                else if (p.shear() != 0) go(place(new int[] { done, done * p.shear(), 0, 0 }, 1, p.shear()));
+                else offset += done;
+            }
             done = dug = 0;
             part = 0;
             paid = false;
         }
 
+        private Direction dir() {
+            Direction d = getBlockState().getValue(HORIZONTAL_FACING);
+            return Direction.from2DDataValue(Math.floorMod(d.get2DDataValue() + way, 4));
+        }
+
+        private int[] place(int[] out, int tracks, int slant) {
+            Direction d = dir();
+            BlockPos b = bend.relative(d, offset + out[0]).relative(d.getClockWise(), out[1]).above(out[2]);
+            return new int[] { b.getX(), b.getY(), b.getZ(), Math.floorMod(way + out[3], 4), tracks, slant };
+        }
+
+        private void go(int[] to) {
+            bend = new BlockPos(to[0], to[1], to[2]);
+            way = to[3];
+            slant = to[5];
+            offset = 0;
+        }
+
+        /** Goes on at the next open end: behind the side way of a switch, and later back again where it was. */
+        void side() {
+            if (running || !builtIn()) return;
+            if (once && done > 0 && done < limit) {
+                say("Finish the " + BoreSchematic.piece(piece).title.toLowerCase(java.util.Locale.ROOT) + " first, half of it stands already.", true);
+                return;
+            }
+            int now = done > 0 ? BoreSchematic.piece(piece).tracksOut() : BoreSchematic.piece(piece).tracksIn();
+            behind();
+            if (ends.isEmpty()) return;
+            int[] to = ends.remove(0);
+            ends.add(place(new int[] { 0, 0, 0, 0 }, now, slant));
+            go(to);
+            then.clear();
+            take((to[4] == 2 ? BoreSchematic.Piece.DOUBLE : BoreSchematic.Piece.TUNNEL).id(), 256);
+            say("The line goes on at its other end, going " + dir().getName() + ".", false);
+        }
+
+        boolean open() {
+            BoreSchematic.Piece p = BoreSchematic.piece(piece);
+            return builtIn() && (!ends.isEmpty() || p != null && p.branch() != null && done >= limit);
+        }
+
+        /** The next piece, in the form that fits to where the line runs. */
         private void take(int id, int length) {
-            TunnelPlan.Copy c = BoreSchematic.built(id);
+            BoreSchematic.Piece p = BoreSchematic.piece(id).choice().at(slant);
+            TunnelPlan.Copy c = p == null ? null : BoreSchematic.built(p.id());
             if (c == null) return;
-            piece = id;
-            once = id != TunnelPlan.METRO;
-            limit = once ? c.len : length;
+            piece = p.id();
+            once = !p.endless();
+            limit = once ? c.len : Math.max(1, length);
             setChanged();
         }
 
         /** Another piece on the screen. */
         void piece(int id) {
-            if (running || !builtIn() || BoreSchematic.piece(id) == null || id == piece && done < limit) return;
+            if (running || !builtIn() || BoreSchematic.piece(id) == null || id == BoreSchematic.piece(piece).choice().id() && done < limit) return;
             if (once && done > 0 && done < limit) {
                 say("Finish the " + BoreSchematic.piece(piece).title.toLowerCase(java.util.Locale.ROOT) + " first, half of it stands already.", true);
                 return;
             }
-            behind();
+behind();
             take(id, 256);
+            then.clear();   // it was planned behind another piece
             say("Next: " + BoreSchematic.piece(id).title + ". Press Start.", false);
         }
 
-        /** One more piece behind everything that is planned; tunnel in steps of 64 blocks. */
-        void then(int id) {
-            if (!builtIn() || BoreSchematic.piece(id) == null) return;
-            int[] last = then.isEmpty() ? null : then.get(then.size() - 1);
-            if (id == TunnelPlan.METRO && last != null && last[0] == id) last[1] = Math.min(MAX_TUNNEL, last[1] + 64);
-            else if (then.size() < ROUTE) then.add(new int[] { id, id == TunnelPlan.METRO ? 64 : 0 });
+        /** The piece before or after this one on the screen that fits to where the line is. */
+        void browse(int by) {
+            int n = BoreSchematic.Piece.MERGE.ordinal() + 1, now = BoreSchematic.piece(piece).choice().ordinal();
+            int[] end = end(false);
+            for (int i = 1; i < n; i++) {
+                var p = BoreSchematic.Piece.values()[Math.floorMod(now + by * i, n)];
+                if (end[0] != 0 && p.tracksIn() != end[0] || p.at(end[1]) == null) continue;
+                piece(p.id());
+                return;
+            }
+        }
+
+        /** How the line ends, with everything on the list or without: {tracks (0 = nothing stands yet), slant}. */
+        private int[] end(boolean list) {
+            var p = BoreSchematic.piece(piece);
+            if (!list) return done > 0 ? new int[] { p.tracksOut(), p.slantOut() } : new int[] { line > 0 ? p.tracksIn() : 0, slant };
+            int[] end = { p.tracksOut(), p.slantOut() };
+            for (int[] x : then) {
+                p = BoreSchematic.piece(x[0]).at(end[1]);
+                if (p != null) end = new int[] { p.tracksOut(), p.slantOut() };
+            }
+            return end;
+        }
+
+        /** One more piece behind everything that is planned; length only counts for those that can have any. */
+        void then(int id, int length) {
+            BoreSchematic.Piece p = BoreSchematic.piece(id);
+            if (!builtIn() || p == null || !p.shown()) return;
+            int[] last = then.isEmpty() ? null : then.get(then.size() - 1), end = end(true);
+            length = p.endless() ? Math.max(1, Math.min(MAX_TUNNEL, length)) : 0;
+            if (p.tracksIn() != end[0]) say(end[0] == 1 ? "The line has one track there: add a Split first." : "The line has two tracks there: add a Merge first.", true);
+            else if (p.at(end[1]) == null) say("The line runs at 45 degrees there: add one more Turn 45 first.", true);
+            else if (p.endless() && last != null && last[0] == id) last[1] = Math.min(MAX_TUNNEL, last[1] + length);
+            else if (then.size() < ROUTE) then.add(new int[] { id, length });
+            else say("The list is full, " + ROUTE + " pieces.", true);
             setChanged();
         }
 
         String route() {
             StringBuilder b = new StringBuilder();
-            for (int[] x : then) b.append(b.isEmpty() ? "" : ", ").append(BoreSchematic.piece(x[0]).title).append(x[0] == TunnelPlan.METRO ? " " + x[1] : "");
+            for (int[] x : then) b.append(b.isEmpty() ? "" : ", ").append(BoreSchematic.piece(x[0]).title).append(BoreSchematic.piece(x[0]).endless() ? " " + x[1] : "");
             return b.toString();
         }
 
@@ -259,14 +353,15 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
             if (d != null && d.plan() != 0) return d;
             TunnelPlan.Copy c = level instanceof ServerLevel ? BoreSchematic.built(piece) : null;
             if (c == null) return null;
-            Direction dir = getBlockState().getValue(HORIZONTAL_FACING);
-            return new TunnelPlan.Data(piece, level.dimension().location().toString(), worldPosition.relative(dir, 1 + offset).relative(dir.getClockWise(), side - c.w / 2).above(up - 1),
-                    dir.get2DDataValue(), c.w, c.h, c.len);
+            BoreSchematic.Piece p = BoreSchematic.piece(piece);
+            Direction first = getBlockState().getValue(HORIZONTAL_FACING), dir = dir();
+            BlockPos track = worldPosition.relative(first).relative(first.getClockWise(), side).above(up - 1).offset(bend);   // under the first track of the line, or behind its last bend
+            return new TunnelPlan.Data(piece, level.dimension().location().toString(), track.relative(dir, offset).relative(dir.getClockWise(), -p.r).below(p.u), dir.get2DDataValue(), c.w, c.h, c.len);
         }
 
         /** Moves the start before anything is built. */
         void nudge(int right, int higher) {
-            if (running || done > 0 || part > 0 || offset > 0 && builtIn()) return;
+            if (running || done > 0 || part > 0 || line > 0 && builtIn()) return;
             TunnelPlan.Data d = plan.get(TunnelPlan.DATA.get());
             if (d == null || d.plan() == 0) {
                 side = Math.max(-32, Math.min(32, side + right));
@@ -278,6 +373,7 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
         void mode() {
             if (running) return;
             TunnelPlan.Data d = data();
+            if (builtIn() && !once && !BoreSchematic.piece(piece).endless()) return;
             once = !once;
             limit = once && d != null ? d.len() : 256;
             setChanged();
@@ -321,10 +417,13 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
                     behind();
                     int[] x = then.remove(0);
                     take(x[0], x[1]);
-                } else if (once) behind();
+                } else if (once) {
+                    behind();
+                    take(piece, 0);
+                }
                 d = data();
             }
-            if (done == 0 && offset == 0 && d.at().distSqr(worldPosition) > REACH * REACH) return "Too far away: the bore has to stand within " + REACH + " blocks of the start.";
+            if (done == 0 && line == 0 && d.at().distSqr(worldPosition) > REACH * REACH) return "Too far away: the bore has to stand within " + REACH + " blocks of the start.";
             if (TunnelPlan.Store.get((ServerLevel) level).plan(d.plan()) == null) return "This plan is lost, please copy the tunnel again.";
             if (once && done >= limit) return "The schematic is finished.";
             if (done >= limit) return "It has reached its length. Set a longer one to go on.";
@@ -358,10 +457,11 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
             // the machine and the head keep each other loaded
             if (l.getGameTime() % 40 == 0) {
                 ticket(l, worldPosition);
-                ticket(l, TunnelPlan.cell(d.at(), d.facing(), done, c.w / 2, 0));
+                ticket(l, TunnelPlan.cell(d, c, done, c.w / 2, 0));
+                if (c.w > 32) for (int r : new int[] { 0, c.w - 1 }) ticket(l, TunnelPlan.cell(d, c, done, r, 0));
             }
-            if (!l.isLoaded(TunnelPlan.cell(d.at(), d.facing(), done + 1, 0, 0)) || !l.isLoaded(TunnelPlan.cell(d.at(), d.facing(), done + 1, c.w - 1, 0))) {
-                ticket(l, TunnelPlan.cell(d.at(), d.facing(), done, c.w / 2, 0));
+            if (!l.isLoaded(TunnelPlan.cell(d, c, done + 1, 0, 0)) || !l.isLoaded(TunnelPlan.cell(d, c, done + 1, c.w - 1, 0))) {
+                for (int r : new int[] { 0, c.w / 2, c.w - 1 }) ticket(l, TunnelPlan.cell(d, c, done, r, 0));
                 return;
             }
             head(l, d, c);
@@ -397,8 +497,9 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
                 // quickly past what is finished already
                 boolean same = true;
                 for (int u = 0; u < c.h && same; u++) for (int r = 0; r < c.w && same; r++)
-                    same = c.cell(done, r, u).state() == TunnelPlan.KEEP || l.getBlockState(TunnelPlan.cell(d.at(), dir, done, r, u)) == c.cell(done, r, u).state().rotate(turn);
+                    same = c.cell(done, r, u).state() == TunnelPlan.KEEP || l.getBlockState(TunnelPlan.cell(d, c, done, r, u)) == c.cell(done, r, u).state().rotate(turn);
                 if (same) {
+                    rails(l, d, c, dir);
                     next(l, d);
                     return null;
                 }
@@ -407,7 +508,7 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
                 List<ItemStack> need = new ArrayList<>();
                 for (int u = 0; u < c.h; u++) for (int r = 0; r < c.w; r++) {
                     TunnelPlan.Cell k = c.cell(done, r, u);
-                    if (l.getBlockState(TunnelPlan.cell(d.at(), dir, done, r, u)) != k.state().rotate(turn)) for (ItemStack s : k.cost()) TunnelPlan.add(need, s, s.getCount());
+                    if (l.getBlockState(TunnelPlan.cell(d, c, done, r, u)) != k.state().rotate(turn)) for (ItemStack s : k.cost()) TunnelPlan.add(need, s, s.getCount());
                 }
                 String missing = missing(need);
                 if (missing != null) return missing;
@@ -422,7 +523,7 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
             int all = c.w * c.h, until = Math.min(all, (int) Math.ceil(all * Math.min(1, part * 1.15f)));
             BlockState chip = null;
             while (dug < until) {   // from the top, row by row
-                BlockPos p = TunnelPlan.cell(d.at(), dir, done, dug % c.w, c.h - 1 - dug / c.w);
+                BlockPos p = TunnelPlan.cell(d, c, done, dug % c.w, c.h - 1 - dug / c.w);
                 BlockState s = l.getBlockState(p);
                 BlockState want = c.cell(done, dug % c.w, c.h - 1 - dug / c.w).state().rotate(turn);
                 dug++;
@@ -434,7 +535,7 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
                 }
                 l.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             }
-            BlockPos mid = TunnelPlan.cell(d.at(), dir, done, c.w / 2, c.h / 2);
+            BlockPos mid = TunnelPlan.cell(d, c, done, c.w / 2, c.h / 2);
             if (l.getGameTime() % 4 == 0) {
                 if (chip != null) l.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, chip), mid.getX() + 0.5, mid.getY(), mid.getZ() + 0.5, 24, c.w * 0.25, c.h * 0.25, c.w * 0.25, 0.1);
                 l.playSound(null, mid, chip == null ? SoundEvents.GRINDSTONE_USE : chip.getSoundType().getBreakSound(), SoundSource.BLOCKS, 0.7f, 0.6f);
@@ -444,14 +545,50 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
             // build it: full blocks first, then what hangs on them
             for (int pass = 0; pass < 2; pass++) for (int u = 0; u < c.h; u++) for (int r = 0; r < c.w; r++) {
                 TunnelPlan.Cell k = c.cell(done, r, u);
-                BlockPos p = TunnelPlan.cell(d.at(), dir, done, r, u);
+                BlockPos p = TunnelPlan.cell(d, c, done, r, u);
                 BlockState want = k.state().rotate(turn);
                 if (want.isAir() || want == TunnelPlan.KEEP || l.getBlockState(p) == want || want.isCollisionShapeFullBlock(l, p) == (pass == 1)) continue;
                 BlockHelper.placeSchematicBlock(l, want, p, k.cost().isEmpty() ? ItemStack.EMPTY : k.cost().get(0).copy(), k.nbt() == null ? null : k.nbt().copy());
             }
+            if (wet()) for (int u = 0; u < c.h; u++) for (int r = 0; r < c.w; r++) {   // what ran in while it was open
+                BlockPos p = TunnelPlan.cell(d, c, done, r, u);
+                if (c.cell(done, r, u).state().isAir() && !l.getBlockState(p).getFluidState().isEmpty()) l.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+            rails(l, d, c, dir);
             l.playSound(null, mid, SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 1f, 0.7f);
             next(l, d);
             return null;
+        }
+
+        private boolean wet() {
+            return builtIn() && BoreSchematic.piece(piece).wet();
+        }
+
+        /** The curves whose second end stands since this slice. */
+        private void rails(ServerLevel l, TunnelPlan.Data d, TunnelPlan.Copy c, Direction dir) {
+            int in = done % c.len, base = done - in;
+            for (TunnelPlan.Rail k : c.rails) if (k.last() == in) join(l, TunnelPlan.cell(d, c, base + k.from()[0], k.from()[1], k.from()[2]), TunnelPlan.world(dir, k.fromAxis()),
+                    TunnelPlan.cell(d, c, base + k.to()[0], k.to()[1], k.to()[2]), TunnelPlan.world(dir, k.toAxis()), k.girder(), k.material());
+        }
+
+        private static void join(ServerLevel l, BlockPos a, Vec3 axisA, BlockPos b, Vec3 axisB, boolean girder, String material) {
+            l.getChunk(a);
+            l.getChunk(b);
+            var turn = com.simibubi.create.content.trains.track.TrackBlock.HAS_BE;
+            for (BlockPos p : new BlockPos[] { a, b }) {
+                BlockState s = l.getBlockState(p);
+                if (!(s.getBlock() instanceof com.simibubi.create.content.trains.track.ITrackBlock) || !s.hasProperty(turn)) return;
+                if (!s.getValue(turn)) l.setBlock(p, s.setValue(turn, true), Block.UPDATE_ALL);
+            }
+            if (!(l.getBlockEntity(a) instanceof com.simibubi.create.content.trains.track.TrackBlockEntity one) || !(l.getBlockEntity(b) instanceof com.simibubi.create.content.trains.track.TrackBlockEntity two)) return;
+            BlockState sa = l.getBlockState(a), sb = l.getBlockState(b);
+            var ta = (com.simibubi.create.content.trains.track.ITrackBlock) sa.getBlock();
+            var tb = (com.simibubi.create.content.trains.track.ITrackBlock) sb.getBlock();
+            var curve = new com.simibubi.create.content.trains.track.BezierConnection(net.createmod.catnip.data.Couple.create(a, b),
+                    net.createmod.catnip.data.Couple.create(ta.getCurveStart(l, a, sa, axisA), tb.getCurveStart(l, b, sb, axisB)), net.createmod.catnip.data.Couple.create(axisA.normalize(), axisB.normalize()),
+                    net.createmod.catnip.data.Couple.create(ta.getUpNormal(l, a, sa), tb.getUpNormal(l, b, sb)), true, girder, com.simibubi.create.content.trains.track.TrackMaterial.deserialize(material));
+            one.addConnection(curve);
+            two.addConnection(curve.secondary());
         }
 
         void next(ServerLevel l, TunnelPlan.Data d) {
@@ -482,7 +619,7 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
         /** Blocks the bore must not touch. */
         private String check(ServerLevel l, TunnelPlan.Data d, TunnelPlan.Copy c, Direction dir) {
             for (int u = 0; u < c.h; u++) for (int r = 0; r < c.w; r++) {
-                BlockPos p = TunnelPlan.cell(d.at(), dir, done, r, u);
+                BlockPos p = TunnelPlan.cell(d, c, done, r, u);
                 if (c.cell(done, r, u).state() == TunnelPlan.KEEP) continue;
                 if (l.isOutsideBuildHeight(p)) return "The tunnel would leave the world here.";
                 BlockState s = l.getBlockState(p);
@@ -499,10 +636,19 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
 
         /** Water and lava around the next two slices become rock before they can run in; loose sand above is held up. */
         private void fluids(ServerLevel l, TunnelPlan.Data d, TunnelPlan.Copy c, Direction dir) {
+            if (wet()) {   // glass: only what is dug next is closed, the water outside stays
+                for (int u = 0; u < c.h; u++) for (int r = 0; r < c.w; r++) {
+                    if (c.cell(done + 1, r, u).state() == TunnelPlan.KEEP) continue;
+                    BlockPos p = TunnelPlan.cell(d, c, done + 1, r, u);
+                    BlockState s = l.getBlockState(p);
+                    if (!s.getFluidState().isEmpty() && s.getCollisionShape(l, p).isEmpty()) l.setBlock(p, Blocks.COBBLESTONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+                return;
+            }
             for (int a = 0; a <= 1; a++) for (int u = -1; u <= c.h; u++) for (int r = -1; r <= c.w; r++) {
                 boolean inside = u >= 0 && u < c.h && r >= 0 && r < c.w;
                 if (a == 0 && inside && c.cell(done, r, u).state() != TunnelPlan.KEEP) continue;
-                BlockPos p = TunnelPlan.cell(d.at(), dir, done + a, r, u);
+                BlockPos p = TunnelPlan.cell(d, c, done + a, r, u);
                 BlockState s = l.getBlockState(p);
                 if (!s.getFluidState().isEmpty() && s.getCollisionShape(l, p).isEmpty() || u == c.h && s.getBlock() instanceof FallingBlock)
                     l.setBlock(p, Blocks.COBBLESTONE.defaultBlockState(), Block.UPDATE_CLIENTS);
@@ -575,18 +721,32 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
             l.getChunkSource().addRegionTicket(TICKET, c, 2, c);
         }
 
+        /** The part of this slice that is really dug: {first column, first row, width, height}. */
+        private int[] slice(TunnelPlan.Copy c) {
+            int r0 = c.w, r1 = -1, u0 = c.h, u1 = -1;
+            for (int u = 0; u < c.h; u++) for (int r = 0; r < c.w; r++) if (c.cell(done, r, u).state() != TunnelPlan.KEEP) {
+                r0 = Math.min(r0, r);
+                r1 = Math.max(r1, r);
+                u0 = Math.min(u0, u);
+                u1 = Math.max(u1, u);
+            }
+            return r1 < 0 ? new int[] { 0, 0, c.w, c.h } : new int[] { r0, u0, r1 - r0 + 1, u1 - u0 + 1 };
+        }
+
         private void head(ServerLevel l, TunnelPlan.Data d, TunnelPlan.Copy c) {
             Direction dir = d.facing();
-            Vec3 at = TunnelPlan.box(d.at(), dir, done, c.w, c.h, 1).getCenter();
-            at = new Vec3(at.x, d.at().getY(), at.z).add(dir.getStepX() * (part - 0.5), 0, dir.getStepZ() * (part - 0.5));
+            int[] now = slice(c);
+            Vec3 at = TunnelPlan.box(TunnelPlan.cell(d.at(), dir, 0, now[0] + c.shear * done, now[1]), dir, done, now[2], now[3], 1).getCenter();
+            at = new Vec3(at.x, d.at().getY() + now[1], at.z).add(dir.getStepX() * (part - 0.5), 0, dir.getStepZ() * (part - 0.5));
             if (head == null || head.isRemoved()) {
                 head = new BoreHead(CreateMachines.BORE_HEAD.get(), l);
                 head.moveTo(at.x, at.y, at.z, dir.toYRot(), 0);
-                head.setup(worldPosition, c.w, c.h, dir);
+                head.setup(worldPosition, now[2], now[3], dir);
                 l.addFreshEntity(head);
             }
             head.setPos(at);
-            head.line(builtIn() ? offset + done : done);
+            head.line(c.shear != 0 ? 0 : builtIn() ? offset + done : done);
+            head.size(now[2], now[3]);
             head.turning(running && speed() != 0 && retry == 0 ? speed() : 0);
         }
 
@@ -615,7 +775,7 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
             });
             PacketDistributor.sendToPlayer(p, new View(worldPosition, open, running, bad, done, limit, ticks(speed()), status,
                     d == null || d.plan() == 0 ? "No plan" : (d.plan() < 0 ? BoreSchematic.piece(d.plan()).title + ", " : "") + d.w() + " x " + d.h() + " x " + d.len() + ", " + d.facing().getName(), need, have, list, keep,
-                    once, d == null ? 0 : d.plan(), d == null ? worldPosition : d.at(), d == null ? 0 : d.dir(), d == null ? 0 : d.len(), offset, route()));
+                    once, d == null ? 0 : d.plan(), d == null ? worldPosition : d.at(), d == null ? 0 : d.dir(), d == null ? 0 : d.len(), line, route(), open()));
         }
 
         void act(ServerPlayer p, int action, ItemStack s, int value) {
@@ -630,9 +790,10 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
                     }
                 }
                 case Act.MODE -> mode();
-                case Act.PIECE -> piece(-value);
-                case Act.THEN -> then(-value);
+                case Act.PIECE -> browse(value == 1 ? 1 : -1);
+                case Act.THEN -> then(-(value & 255), value >> 8);
                 case Act.CLEAR -> then.clear();
+                case Act.SIDE -> side();
                 case Act.LEFT, Act.RIGHT -> nudge(action == Act.LEFT ? -1 : 1, 0);
                 case Act.UP, Act.DOWN -> nudge(0, action == Act.UP ? 1 : -1);
                 case Act.LENGTH -> {   // Tunnel Mode only, a schematic is always built whole
@@ -666,6 +827,11 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
             tag.putBoolean("once", once);
             tag.putInt("piece", piece);
             tag.putInt("offset", offset);
+            tag.putInt("line", line);
+            tag.put("bend", net.minecraft.nbt.NbtUtils.writeBlockPos(bend));
+            tag.putInt("way", way);
+            tag.putInt("slant", slant);
+            tag.putIntArray("ends", ends.stream().flatMapToInt(java.util.Arrays::stream).toArray());
             tag.putIntArray("then", then.stream().flatMapToInt(java.util.Arrays::stream).toArray());
             tag.putInt("side", side);
             tag.putInt("up", up);
@@ -697,6 +863,13 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
             once = tag.getBoolean("once");
             piece = tag.contains("piece") && BoreSchematic.piece(tag.getInt("piece")) != null ? tag.getInt("piece") : TunnelPlan.METRO;
             offset = tag.getInt("offset");
+            line = tag.contains("line") ? tag.getInt("line") : offset;
+            bend = net.minecraft.nbt.NbtUtils.readBlockPos(tag, "bend").orElse(BlockPos.ZERO);
+            way = tag.getInt("way");
+            slant = tag.getInt("slant");
+            ends.clear();
+            int[] open = tag.getIntArray("ends");
+            for (int i = 0; i + 5 < open.length; i += 6) ends.add(java.util.Arrays.copyOfRange(open, i, i + 6));
             then.clear();
             int[] list = tag.getIntArray("then");
             for (int i = 0; i + 1 < list.length; i += 2) if (BoreSchematic.piece(list[i]) != null) then.add(new int[] { list[i], list[i + 1] });
@@ -726,14 +899,14 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
 
     /** What the screen shows. need: one of every item, have: count for one piece, count in the storage, and so on. */
     public record View(BlockPos pos, boolean open, boolean running, boolean bad, int done, int limit, int ticks, String status, String plan, List<ItemStack> need, List<Integer> have,
-            List<ItemStack> voids, List<Integer> keep, boolean once, int id, BlockPos at, int dir, int len, int offset, String route) implements CustomPacketPayload {
+            List<ItemStack> voids, List<Integer> keep, boolean once, int id, BlockPos at, int dir, int len, int offset, String route, boolean ends) implements CustomPacketPayload {
         public static final Type<View> TYPE = new Type<>(CtcCore.id("bore_view"));
         public static final StreamCodec<RegistryFriendlyByteBuf, View> CODEC = new StreamCodec<>() {
             @Override
             public View decode(RegistryFriendlyByteBuf b) {
                 return new View(b.readBlockPos(), b.readBoolean(), b.readBoolean(), b.readBoolean(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readUtf(), b.readUtf(),
                         ItemStack.OPTIONAL_LIST_STREAM_CODEC.decode(b), b.readList(x -> x.readVarInt()), ItemStack.OPTIONAL_LIST_STREAM_CODEC.decode(b), b.readList(x -> x.readVarInt()),
-                        b.readBoolean(), b.readVarInt(), b.readBlockPos(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readUtf());
+                        b.readBoolean(), b.readVarInt(), b.readBlockPos(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readUtf(), b.readBoolean());
             }
 
             @Override
@@ -744,7 +917,7 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
                 b.writeCollection(v.have, (x, i) -> x.writeVarInt(i));
                 ItemStack.OPTIONAL_LIST_STREAM_CODEC.encode(b, v.voids);
                 b.writeCollection(v.keep, (x, i) -> x.writeVarInt(i));
-                b.writeBoolean(v.once).writeVarInt(v.id).writeBlockPos(v.at).writeVarInt(v.dir).writeVarInt(v.len).writeVarInt(v.offset).writeUtf(v.route);
+                b.writeBoolean(v.once).writeVarInt(v.id).writeBlockPos(v.at).writeVarInt(v.dir).writeVarInt(v.len).writeVarInt(v.offset).writeUtf(v.route).writeBoolean(v.ends);
             }
         };
 
@@ -755,7 +928,7 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
     }
 
     public record Act(BlockPos pos, int action, ItemStack item, int value) implements CustomPacketPayload {
-        public static final int STAY = 0, START = 1, VOID = 4, UNVOID = 5, MODE = 6, LENGTH = 7, LEFT = 9, RIGHT = 10, UP = 11, DOWN = 12, PIECE = 13, THEN = 14, CLEAR = 15;
+        public static final int STAY = 0, START = 1, VOID = 4, UNVOID = 5, MODE = 6, LENGTH = 7, LEFT = 9, RIGHT = 10, UP = 11, DOWN = 12, PIECE = 13, THEN = 14, CLEAR = 15, SIDE = 16;
         public static final Type<Act> TYPE = new Type<>(CtcCore.id("bore_act"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Act> CODEC = StreamCodec.composite(BlockPos.STREAM_CODEC, Act::pos, net.minecraft.network.codec.ByteBufCodecs.VAR_INT,
                 Act::action, ItemStack.OPTIONAL_STREAM_CODEC, Act::item, net.minecraft.network.codec.ByteBufCodecs.VAR_INT, Act::value, Act::new);
@@ -778,17 +951,17 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
     }
 
     /** The blocks of a plan: states = the kinds, at = which kind stands in which cell (along the tunnel, up, to the right). */
-    public record Model(int id, int w, int h, int len, int dir, int[] states, int[] at) implements CustomPacketPayload {
+    public record Model(int id, int w, int h, int len, int dir, int shear, int[] states, int[] at) implements CustomPacketPayload {
         public static final Type<Model> TYPE = new Type<>(CtcCore.id("bore_model"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Model> CODEC = new StreamCodec<>() {
             @Override
             public Model decode(RegistryFriendlyByteBuf b) {
-                return new Model(b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarIntArray(), b.readVarIntArray());
+                return new Model(b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readByte(), b.readVarIntArray(), b.readVarIntArray());
             }
 
             @Override
             public void encode(RegistryFriendlyByteBuf b, Model m) {
-                b.writeVarInt(m.id).writeVarInt(m.w).writeVarInt(m.h).writeVarInt(m.len).writeVarInt(m.dir).writeVarIntArray(m.states).writeVarIntArray(m.at);
+                b.writeVarInt(m.id).writeVarInt(m.w).writeVarInt(m.h).writeVarInt(m.len).writeVarInt(m.dir).writeByte(m.shear).writeVarIntArray(m.states).writeVarIntArray(m.at);
             }
         };
 
@@ -800,7 +973,7 @@ public class TunnelBore extends HorizontalKineticBlock implements IBE<TunnelBore
 
     static Model model(ServerLevel l, int id) {
         TunnelPlan.Copy c = TunnelPlan.Store.get(l).plan(id);
-        return c == null ? null : new Model(id, c.w, c.h, c.len, c.dir.get2DDataValue(), c.cells.stream().mapToInt(x -> Block.getId(x.state())).toArray(), c.at);
+        return c == null ? null : new Model(id, c.w, c.h, c.len, c.dir.get2DDataValue(), c.shear, c.cells.stream().mapToInt(x -> Block.getId(x.state())).toArray(), c.at);
     }
 
     static void payloads(net.neoforged.neoforge.network.registration.PayloadRegistrar r) {

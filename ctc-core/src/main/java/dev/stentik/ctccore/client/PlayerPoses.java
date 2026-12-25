@@ -93,6 +93,14 @@ public final class PlayerPoses {
         if (SWINGS.size() > 100) SWINGS.clear();
     }
 
+    /** 3.5: 0..1 through a hit with one of the pack's own weapons, or below 0. */
+    private static float own(Player p, WeaponSwings.Style y, float partial) {
+        Swing w = SWINGS.get(p.getId());
+        if (y == null || w == null || w.combo < 0 || p.isUsingItem() || w.last == 0) return -1;
+        float a = (p.level().getGameTime() - w.last + partial) / y.ticks();
+        return a < 0 || a >= 1 ? -1 : a;
+    }
+
     private static float out(float x) {   // fast at first
         x = Mth.clamp(x, 0, 1);
         return 1 - (1 - x) * (1 - x) * (1 - x);
@@ -124,6 +132,15 @@ public final class PlayerPoses {
         if (t >= 0) {
             float lean = m.body.xRot;
             move(m, NOW.get(p.getId()).move, t, main, off, mainLeg, offLeg, s);
+            hips(m, m.body.xRot - lean);
+            return true;
+        }
+        var style = WeaponSwings.of(p.getMainHandItem());
+        if (style != null) {
+            float a = own(p, style, partial);
+            if (a < 0) return false;
+            float lean = m.body.xRot;
+            twist(m, s * WeaponSwings.pose(style, SWINGS.get(p.getId()).combo, a, m, main, off, mainLeg, offLeg, s));
             hips(m, m.body.xRot - lean);
             return true;
         }
@@ -291,6 +308,15 @@ public final class PlayerPoses {
                 to(off, w, -1.3 - k * 0.7, s * 0.2, 0);
                 m.body.xRot += 0.3f * w;
             }
+            case THROW -> {   // over the shoulder
+                float k = out((t - 0.3f) * 4);
+                to(main, w, Mth.lerp(k, -3.3f, -0.9f), s * Mth.lerp(k, 0.35f, -0.45f), 0);
+                to(off, w, Mth.lerp(k, -1.5f, 0.6f), 0, -s * 0.35);
+                twist(m, s * w * Mth.lerp(k, 0.85f, -0.7f));
+                m.body.xRot += w * Mth.lerp(k, -0.18f, 0.3f);
+                to(mainLeg, w, Mth.lerp(k, 0.5f, 0.35f), 0, 0);
+                to(offLeg, w, Mth.lerp(k, -0.3f, -0.7f), 0, 0);
+            }
             case SHIVER -> {
                 float k = Mth.sin(t * 90) * 0.06f;
                 to(main, w, -0.6 + k, -s * 0.9, 0);
@@ -310,8 +336,17 @@ public final class PlayerPoses {
         pushed = false;
         Player p = e.getEntity();
         float t = progress(p, e.getPartialTick());
-        if (t < 0 || !on() || p.isPassenger() || p.isFallFlying() || p.isSleeping()) return;
+        if (!on() || p.isPassenger() || p.isFallFlying() || p.isSleeping()) return;
         PoseStack pose = e.getPoseStack();
+        if (t < 0) {
+            var style = WeaponSwings.of(p.getMainHandItem());
+            float a = own(p, style, e.getPartialTick()), spin = a < 0 ? 0 : WeaponSwings.spin(style, SWINGS.get(p.getId()).combo, a);
+            if (spin == 0) return;
+            pose.pushPose();
+            pushed = true;
+            pose.mulPose(Axis.YP.rotationDegrees((p.getMainArm() == HumanoidArm.RIGHT ? 1 : -1) * spin));
+            return;
+        }
         pose.pushPose();
         pushed = true;
         float yaw = Mth.rotLerp(e.getPartialTick(), p.yBodyRotO, p.yBodyRot), w = hold(t);
@@ -355,7 +390,7 @@ public final class PlayerPoses {
         if (t >= 0) {
             float w = hold(t);
             switch (NOW.get(p.getId()).move) {
-                case SLAM, STOMP -> {
+                case SLAM, STOMP, THROW -> {
                     float k = out((t - 0.12f) * 4);
                     pose.translate(-s * 0.25 * w, Mth.lerp(k, 0.55f, -0.25f) * w, -0.15 * w);
                     pose.mulPose(Axis.XP.rotationDegrees(w * Mth.lerp(k, 50, -55)));
@@ -389,6 +424,12 @@ public final class PlayerPoses {
             return;
         }
         Swing w = SWINGS.get(p.getId());
+        var style = WeaponSwings.of(e.getItemStack());
+        if (style != null) {
+            float n = own(p, style, e.getPartialTick());
+            if (n >= 0) WeaponSwings.hand(style, w.combo, n, pose, s);
+            return;
+        }
         if (a <= 0 || w == null || w.combo <= 0 || !weapon(e.getItemStack())) return;
         float k = Mth.sin(a * Mth.PI);
         switch (w.combo) {   // the first hit of a combo is the one everybody knows
