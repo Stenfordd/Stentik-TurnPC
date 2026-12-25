@@ -82,6 +82,9 @@ public final class BoreGhost {
                 var s = Block.stateById(m.states()[m.at()[i++]]);
                 if (!s.isAir() && !s.is(net.minecraft.world.level.block.Blocks.STRUCTURE_VOID)) l.setBlock(TunnelPlan.cell(BlockPos.ZERO, dir, a, r + m.shear() * a, u), s.rotate(turn), 0);
             }
+            boolean empty = java.util.Arrays.stream(m.states()).allMatch(x -> Block.stateById(x).isAir());   // a mine: a frame shows its size
+            if (empty) for (int u = 0; u < m.h(); u++) for (int r = 0; r < m.w(); r++) if (u == 0 || r == 0 || u == m.h() - 1 || r == m.w() - 1)
+                l.setBlock(TunnelPlan.cell(BlockPos.ZERO, dir, 0, r, u), net.minecraft.world.level.block.Blocks.ORANGE_STAINED_GLASS.defaultBlockState(), 0);
             return new SchematicRenderer(l);
         });
     }
