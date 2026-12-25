@@ -581,6 +581,10 @@ public final class EndlessArena {
         t.putInt("background", 0x70100818);
         t.putInt("line_width", 400);
         t.putFloat("view_range", 2f);
+        CompoundTag light = new CompoundTag();   // readable in the dark
+        light.putInt("sky", 15);
+        light.putInt("block", 15);
+        t.put("brightness", light);
         ListTag pos = new ListTag();
         for (double d : new double[] { at.x, at.y, at.z }) pos.add(DoubleTag.valueOf(d));
         t.put("Pos", pos);
