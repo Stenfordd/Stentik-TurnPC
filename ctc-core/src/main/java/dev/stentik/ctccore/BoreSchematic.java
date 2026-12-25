@@ -335,6 +335,8 @@ public final class BoreSchematic {
         l.setBlock(at.above(), net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState(), Block.UPDATE_ALL);
         if (!(l.getBlockEntity(at) instanceof TunnelBore.BE be) || !(l.getBlockEntity(at.above()) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity box)) return "no bore";
         be.piece(Piece.MINE.id());
+        if (be.start() == null) return "mine: no Cutter Ring needed";
+        be.cut = 2;
         if (be.once || !be.data().at().equals(at.offset(-4, 0, -1))) return "mine: " + be.once + " " + be.data();
         be.limit = 3;
         if (be.calculateStressApplied() != 32) return "mine: at rest it wants " + be.calculateStressApplied();

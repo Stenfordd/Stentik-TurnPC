@@ -1100,7 +1100,7 @@ public final class LastFight {
     private static void beam(Run r, Vec3 from, double yaw) {
         Vec3 end = from.add(dir(yaw).scale(50));
         Omen.cast(r.level, r, r.titan, Omen.Shape.LINE, from, 50, 5.6, yaw, Omen.DANGER, 26, null, p -> hit(r.titan, p, 1.1, p.position(), 0, 0.2), () -> {
-            Vec3 eyes = r.titan.position().add(0, 25.5, 4.6);
+            Vec3 eyes = r.titan.position().add(0, 28, 5.2);
             Fx.shot(r.level, Fx.Shape.BEAM, eyes, from.add(dir(yaw).scale(30)), 1.4f, VIOLET, 7);
             Fx.shot(r.level, Fx.Shape.BEAM, from.add(dir(yaw).scale(16)).add(0, 0.3, 0), end.add(0, 0.3, 0), 1.6f, PALE, 7);
             sound(r.level, from.add(dir(yaw).scale(30)), SoundEvents.WARDEN_SONIC_BOOM, 0.7f, 1.5f);
