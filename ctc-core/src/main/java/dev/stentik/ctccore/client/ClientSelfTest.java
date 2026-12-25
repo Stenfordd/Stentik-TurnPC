@@ -213,6 +213,10 @@ public final class ClientSelfTest {
             dev.stentik.ctccore.PlanetPictures.look(p, "SWITCH_RIGHT", -48, 46, 74, 24, 84, 0); }));
         SHOTS.add(new Shot("n35_41_base", 300, p -> dev.stentik.ctccore.PlanetPictures.look(p, "SWITCH_RIGHT", -44, 6, 26, 14, 14, 0)));
         SHOTS.add(new Shot("n35_42_base", 300, p -> dev.stentik.ctccore.PlanetPictures.look(p, "WORKSHOP", 80, 40, 46, -20, 10, 0)));
+        BlockPos N3 = new BlockPos(4000, -58, 0);
+        SHOTS.add(new Shot("mine_0", 200, p -> { p.setGameMode(GameType.CREATIVE); p.serverLevel().setDayTime(6000); aim(p, N3, 5.5, 3, -5, 0.5, 3, 4); dev.stentik.ctccore.PlanetPictures.mine35(p, N3, false); }));
+        SHOTS.add(new Shot("mine_1", 100, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> mc.setScreen(null)); p.setGameMode(GameType.SPECTATOR); aim(p, N3, 7.5, 6, -8, 0.5, 3, 4); }));
+        SHOTS.add(new Shot("mine_2", 200, p -> { p.setGameMode(GameType.CREATIVE); dev.stentik.ctccore.PlanetPictures.mine35(p, N3.offset(60, 0, 0), true); var mc = Minecraft.getInstance(); mc.execute(() -> mc.setScreen(null)); p.setGameMode(GameType.SPECTATOR); aim(p, N3.offset(60, 0, 0), 10.5, 9, -10, 0.5, 5, 4); }));
         SHOTS.add(new Shot("n35_30_screen", 160, p -> { p.setGameMode(GameType.CREATIVE); BlockPos b = N.offset(-40, 0, 0); p.serverLevel().setBlock(b.offset(0, -1, 3), Blocks.STONE.defaultBlockState(), 2); aim(p, b, 0.5, 1.6, 3.5, 0.5, 0.5, 0.5); dev.stentik.ctccore.PlanetPictures.screen35(p, b); }));
         for (int i = 0; i < 6; i++) {
             int n = i;

@@ -339,6 +339,19 @@ public final class PlanetPictures {
         all.get("gadget/getStacks").setStackInSlot(0, new net.minecraft.world.item.ItemStack(dev.stentik.ctccore.sky.SkyItems.CHRONO_KEY.get()));
     }
 
+    /** The bore as a miner: a wall of deepslate, dug four deep, the head in front. */
+    public static void mine35(ServerPlayer p, BlockPos at, boolean big) {
+        ServerLevel l = p.serverLevel();
+        for (BlockPos q : BlockPos.betweenClosed(at.offset(-12, -1, 1), at.offset(12, 18, 16))) l.setBlock(q, Blocks.DEEPSLATE.defaultBlockState(), 2);
+        l.setBlock(at, CreateMachines.BORE.get().defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, net.minecraft.core.Direction.SOUTH), 3);
+        if (!(l.getBlockEntity(at) instanceof TunnelBore.BE be)) return;
+        be.piece((big ? BoreSchematic.Piece.MINE_BIG : BoreSchematic.Piece.MINE).id());
+        be.voids.put(net.minecraft.world.item.Items.COBBLED_DEEPSLATE, false);
+        be.start();
+        for (int i = 0; i < 5; i++) be.step(l, be.data(), BoreSchematic.built(be.piece), 1);
+        be.picture(p);
+    }
+
     public static void screen35(ServerPlayer p, BlockPos at) {
         ServerLevel l = p.serverLevel();
         l.setBlock(at, CreateMachines.BORE.get().defaultBlockState(), 3);
