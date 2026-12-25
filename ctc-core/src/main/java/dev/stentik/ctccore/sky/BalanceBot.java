@@ -249,6 +249,39 @@ public final class BalanceBot {
         };
     }
 
+    static Job crown(ServerLevel l) {
+        return new Job() {
+            Object f;
+            long last;
+            String wave = "";
+            public String name() { return "ENDLESS"; }
+            public int kit() { return 2; }
+            public ServerLevel level() { return l; }
+            public Vec3 mid() { return Vec3.atBottomCenterOf(EndlessArena.CENTRE.above()); }
+            public double radius() { return 21; }
+            public void begin(ServerPlayer p) { f = BotAccess.crown(l, p); last = l.getGameTime(); }
+            public LivingEntity boss() { return f == null ? null : BotAccess.crownBoss(f); }
+            public List<BlockPos> seals() { return List.of(); }
+            public boolean over() { return BotAccess.crownOver(f); }
+            public String step() { return wave; }
+            public void extra(Bot b) {
+                String now = BotAccess.crownWave(f).split(" ")[0];
+                if (!now.equals(wave)) {
+                    LOG.info("endless {} {}: {} after {} s, health {} low {} taken {}", b.p.getGameProfile().getName(), b.skill, BotAccess.crownWave(f), (l.getGameTime() - last) / 20, (int) b.p.getHealth(), (int) b.low, (int) b.taken);
+                    wave = now;
+                    last = l.getGameTime();
+                    b.low = 99;
+                    b.taken = 0;
+                }
+                if (BotAccess.crownPick(f, b.p)) b.apples = 0;
+            }
+            public void clean() {
+                LOG.info("ENDLESS END {}", BotAccess.crownWave(f));
+                BotAccess.crownEnd(f);
+            }
+        };
+    }
+
     // ---------------------------------------------------------------- the brain
 
     static void think(Bot b) {
@@ -483,6 +516,7 @@ public final class BalanceBot {
                 add(() -> planet(pl, false, l), n);
                 add(() -> planet(pl, true, l), Math.max(1, n / 2));
             }
+            add(() -> crown(sky), n);
             String[] places = { "wilds", "moon", "mars", "venus", "mercury", "end" };
             int slot = 0;
             for (CtcGeoMob.Kind k : CtcGeoMob.Kind.values()) if (k.mini) for (int i = 0; i < places.length; i++) {
@@ -546,7 +580,7 @@ public final class BalanceBot {
             b.t++;
             if (b.dead) finish(b, "DEAD");
             else if (b.job.over()) finish(b, "WIN");
-            else if (b.t > LIMIT) {
+            else if (b.t > LIMIT * (b.job.name().equals("ENDLESS") ? 5 : 1)) {
                 StringBuilder sb = new StringBuilder("bot at " + b.p.position().subtract(b.job.mid()) + " eat " + b.eat + " apples " + b.apples + " spec " + b.p.isSpectator());
                 for (Mob m : b.job.level().getEntitiesOfClass(Mob.class, b.p.getBoundingBox().inflate(60))) sb.append("; ").append(m.getType()).append(m.position().subtract(b.job.mid())).append(" hp ").append(m.getHealth()).append(" noai ").append(m.isNoAi()).append(" target ").append(m.getTarget() != null).append(" sees ").append(m.hasLineOfSight(b.p));
                 LOG.info("STUCK {} {} {}", b.job.name(), sb, BotAccess.site(b.job.name()));

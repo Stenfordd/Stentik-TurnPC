@@ -210,6 +210,14 @@ public final class EndlessArena {
         return r;
     }
 
+    /** CI bot. */
+    static Run bot(ServerLevel l, ServerPlayer p) {
+        Run r = new Run(l);
+        join(r, p);
+        start(r);
+        return r;
+    }
+
     private static void join(Run r, ServerPlayer p) {
         r.party.add(p.getUUID());
         r.names.put(p.getUUID(), p.getGameProfile().getName());
@@ -356,7 +364,7 @@ public final class EndlessArena {
         sound(r.level, mid(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 2f, 1f);
     }
 
-    private static void choose(Run r, Boon b, ServerPlayer by) {
+    static void choose(Run r, Boon b, ServerPlayer by) {
         clearStones(r.level);
         r.phase = Phase.BREAK;
         r.until = r.level.getGameTime() + BREAK;

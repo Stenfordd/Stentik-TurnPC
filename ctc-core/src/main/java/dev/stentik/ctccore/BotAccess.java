@@ -99,5 +99,41 @@ public final class BotAccess {
         return sb.toString();
     }
 
+    // ---------- the Endless Crown ----------
+    public static Object crown(ServerLevel l, ServerPlayer p) {
+        dev.stentik.ctccore.sky.SkySites.ensure(l, "endless");
+        for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) l.setChunkForced((EndlessArena.CENTRE.getX() >> 4) + x, (EndlessArena.CENTRE.getZ() >> 4) + z, true);
+        return EndlessArena.bot(l, p);
+    }
+
+    public static CtcGeoMob crownBoss(Object r) {
+        for (java.util.UUID id : ((EndlessArena.Run) r).mobs) if (((EndlessArena.Run) r).level.getEntity(id) instanceof CtcGeoMob m && m.isAlive() && (m.kind.champion() || m.kind.mini)) return m;
+        return null;
+    }
+
+    public static boolean crownOver(Object r) {
+        return EndlessArena.run != r;
+    }
+
+    public static String crownWave(Object r) {
+        EndlessArena.Run x = (EndlessArena.Run) r;
+        return "w" + x.wave + " " + x.twist + " " + x.boons;
+    }
+
+    /** Picks a boon like most would; true when it did. */
+    public static boolean crownPick(Object r, ServerPlayer p) {
+        EndlessArena.Run x = (EndlessArena.Run) r;
+        if (x.phase != EndlessArena.Phase.CHOOSE) return false;
+        for (EndlessArena.Boon b : new EndlessArena.Boon[] { EndlessArena.Boon.WARD, EndlessArena.Boon.LEECH, EndlessArena.Boon.VIGOR, EndlessArena.Boon.MIGHT, EndlessArena.Boon.CALM, EndlessArena.Boon.SWIFT }) if (x.offer.contains(b)) {
+            EndlessArena.choose(x, b, p);
+            return true;
+        }
+        return false;
+    }
+
+    public static void crownEnd(Object r) {
+        if (EndlessArena.run == r) EndlessArena.end((EndlessArena.Run) r);
+    }
+
     private BotAccess() {}
 }
