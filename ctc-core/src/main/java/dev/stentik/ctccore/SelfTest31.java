@@ -46,7 +46,8 @@ public final class SelfTest31 {
         LOG.info("drill events ok");
         String levels = CombatMastery.selfTest();
         check(levels == null, "weapon and armor mastery: " + levels);
-        for (String part : new String[] { "cutter_head", "void_chamber", "placer_array", "plan_reader", "drive_unit", "bore_frame", "tunnel_bore", "cutter_ring_7", "cutter_ring_9", "cutter_ring_15", "compressed_deepslate", "quadruple_compressed_deepslate", "pentuple_compressed_deepslate", "cobbled_deepslate_from_compressed" }) {
+        for (String part : new String[] { "cutter_head", "void_chamber", "placer_array", "plan_reader", "drive_unit", "bore_frame", "tunnel_bore", "cutter_ring_7", "cutter_ring_9", "cutter_ring_15", "compressed_deepslate", "quadruple_compressed_deepslate", "pentuple_compressed_deepslate", "cobbled_deepslate_from_compressed",
+                "compressed_cobblestone", "pentuple_compressed_cobblestone", "cobblestone_from_compressed", "crushing/compressed_cobblestone", "crushing/compressed_deepslate", "crushing/pentuple_compressed_cobblestone" }) {
             try (var in = SelfTest31.class.getResourceAsStream("/data/ctccore/recipe/" + part + ".json")) {
                 String json = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).replace("createnuclear:steel_ingot", "minecraft:iron_ingot");
                 net.minecraft.world.item.crafting.Recipe.CODEC.parse(l.registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE),
@@ -55,6 +56,20 @@ public final class SelfTest31 {
                 throw new IllegalStateException(e);
             }
         }
+        // 3.5.1: every block of both kinds goes into the wheels, and a ring takes either kind
+        for (var b : CreateMachines.COMPRESSED) {
+            check(l.getServer().getRecipeManager().byKey(CtcCore.id("crushing/" + b.getId().getPath())).isPresent(), "nothing crushes " + b.getId());
+            check(l.getServer().getRecipeManager().byKey(b.getId()).isPresent(), "no recipe " + b.getId());
+        }
+        for (String[] ring : new String[][] { { "cutter_ring_7", "double_" }, { "cutter_ring_9", "quadruple_" }, { "cutter_ring_15", "pentuple_" } }) {
+            var recipe = l.getServer().getRecipeManager().byKey(CtcCore.id(ring[0]));
+            if (recipe.isEmpty()) { check(!net.neoforged.fml.ModList.get().isLoaded("createnuclear"), "no recipe " + ring[0]); continue; }   // steel is only in the whole pack
+            for (String kind : new String[] { "deepslate", "cobblestone" }) {
+                var stone = new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.get(CtcCore.id(ring[1] + "compressed_" + kind)));
+                check(recipe.get().value().getIngredients().stream().anyMatch(i -> i.test(stone)), ring[0] + " does not take " + stone);
+            }
+        }
+        LOG.info("compressed stone ok");
         LOG.info("mastery ok");
         String mobs = DrillMobs.selfTest(l, CORE.above(3));
         check(mobs == null, "drill mobs: " + mobs);

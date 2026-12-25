@@ -9,7 +9,7 @@
   ],
   "key": {
     "C": {
-      "item": "ctccore:double_compressed_deepslate"
+      "tag": "ctccore:compressed_stone/double"
     },
     "D": {
       "item": "create:mechanical_drill"

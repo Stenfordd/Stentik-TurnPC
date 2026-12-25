@@ -23,6 +23,11 @@
     "ctccore:double_compressed_deepslate",
     "ctccore:triple_compressed_deepslate",
     "ctccore:quadruple_compressed_deepslate",
-    "ctccore:pentuple_compressed_deepslate"
+    "ctccore:pentuple_compressed_deepslate",
+    "ctccore:compressed_cobblestone",
+    "ctccore:double_compressed_cobblestone",
+    "ctccore:triple_compressed_cobblestone",
+    "ctccore:quadruple_compressed_cobblestone",
+    "ctccore:pentuple_compressed_cobblestone"
   ]
 }

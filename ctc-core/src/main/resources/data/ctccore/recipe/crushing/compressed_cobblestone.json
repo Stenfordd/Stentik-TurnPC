@@ -1,0 +1,15 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "item": "ctccore:compressed_cobblestone"
+    }
+  ],
+  "processing_time": 400,
+  "results": [
+    {
+      "id": "minecraft:gravel",
+      "count": 9
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "item": "ctccore:pentuple_compressed_deepslate"
+    }
+  ],
+  "processing_time": 400,
+  "results": [
+    {
+      "id": "ctccore:quadruple_compressed_deepslate",
+      "count": 9
+    }
+  ]
+}

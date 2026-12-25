@@ -20,7 +20,7 @@
       "item": "create:precision_mechanism"
     },
     "Q": {
-      "item": "ctccore:pentuple_compressed_deepslate"
+      "tag": "ctccore:compressed_stone/pentuple"
     },
     "R": {
       "item": "ctccore:compressed_redstone"
