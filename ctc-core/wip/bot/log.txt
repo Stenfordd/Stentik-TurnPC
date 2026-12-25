@@ -1,5 +1,5 @@
 6 fights
-throne begins dev.stentik.ctccore.LastFight$Run@1c199495
+throne begins dev.stentik.ctccore.LastFight$Run@9c42c03
 throne Bot0 AVERAGE:  -> INTRO herald 1000 giant 0 copies 0 after 0 s, health 20 low 99 taken 0 apples 0
 throne Bot0 AVERAGE: INTRO herald 1000 giant 0 copies 0 -> DUEL herald 1000 giant 0 copies 0 after 7 s, health 20 low 99 taken 0 apples 0
 combo MOONWELL: 0 UNLOADED_TO_CHUNK at (-1005.1053049700145, -60.0, 1004.0576733692346)
@@ -8,138 +8,129 @@ combo MOONWELL: 2 UNLOADED_TO_CHUNK at (-1003.7749117601013, -60.0, 1005.5225766
 combo MOONWELL: 3 UNLOADED_TO_CHUNK at (-1000.9286767600736, -60.0, 1006.4852717837857)
 combo MOONWELL: 4 UNLOADED_TO_CHUNK at (-997.918701807885, -60.0, 1005.9257285023431)
 combo MOONWELL: 5 UNLOADED_TO_CHUNK at (-995.8946950299855, -60.0, 1004.0576733692346)
-combo MOONWELL: 81 on five mobs, 7 on the boss, player 10 -> 20 health, moved 0.0, 0 alive
-combo DARK_STAR: 0 UNLOADED_TO_CHUNK at (-1101.1053049700145, -60.0, 1004.0576733692346)
-combo DARK_STAR: 1 UNLOADED_TO_CHUNK at (-1101.370241777927, -60.0, 1003.4053600475509)
-combo DARK_STAR: 2 UNLOADED_TO_CHUNK at (-1099.7749117601013, -60.0, 1005.5225766982281)
-combo DARK_STAR: 3 UNLOADED_TO_CHUNK at (-1096.9286767600736, -60.0, 1006.4852717837857)
-combo DARK_STAR: 4 UNLOADED_TO_CHUNK at (-1093.9187018078849, -60.0, 1005.9257285023431)
-combo DARK_STAR: 5 UNLOADED_TO_CHUNK at (-1091.8946950299855, -60.0, 1004.0576733692346)
-combo DARK_STAR: 339 on five mobs, 72 on the boss, player 10 -> 14 health, moved 0.0, 0 alive
+combo MOONWELL: 183 on five mobs, 27 on the boss, player 10 -> 20 health, moved 0.0, 0 alive
+combo DARK_STAR: 382 on five mobs, 108 on the boss, player 10 -> 14 health, moved 0.0, 6 alive
 combo CONSTELLATION: 539 on five mobs, 145 on the boss, player 10 -> 14 health, moved 0.0, 4 alive
 combo SHOOTING_STAR: 137 on five mobs, 19 on the boss, player 10 -> 20 health, moved 0.0, 6 alive
 combo UNDERTOW: 234 on five mobs, 72 on the boss, player 10 -> 20 health, moved 0.0, 6 alive
-combo THUNDER_SEA: 533 on five mobs, 161 on the boss, player 10 -> 20 health, moved 0.0, 5 alive
+combo THUNDER_SEA: 532 on five mobs, 161 on the boss, player 10 -> 20 health, moved 0.0, 4 alive
 combo EBB_AND_FLOW: 119 on five mobs, 34 on the boss, player 10 -> 20 health, moved 0.0, 6 alive
-combo BLACK_STORM: 373 on five mobs, 67 on the boss, player 10 -> 14 health, moved 0.0, 6 alive
+combo BLACK_STORM: 431 on five mobs, 41 on the boss, player 10 -> 14 health, moved 0.0, 5 alive
 combo TWIN_SHADOW: 116 on five mobs, 64 on the boss, player 10 -> 20 health, moved 0.0, 6 alive
 combo TIME_STOP: 118 on five mobs, 14 on the boss, player 10 -> 20 health, moved 0.0, 6 alive
-throne Bot0 AVERAGE: DUEL herald 500 giant 0 copies 0 -> BROKEN herald 500 giant 0 copies 0 after 52 s, health 20 low 9 taken 66 apples 3
-throne Bot0 AVERAGE: BROKEN herald 1 giant 0 copies 0 -> MIRROR herald 1 giant 0 copies 0 after 47 s, health 20 low 8 taken 26 apples 3
-tick 2400, 0 of 6 fights, [THRONE]
-throne Bot0 AVERAGE: MIRROR herald 1 giant 0 copies 1 -> RISE herald 1 giant 0 copies 0 after 90 s, health 20 low 12 taken 100 apples 3
-throne Bot0 AVERAGE: RISE herald 1 giant 1000 copies 0 -> GIANT herald 1 giant 1000 copies 0 after 13 s, health 20 low 99 taken 0 apples 3
-tick 4800, 0 of 6 fights, [THRONE]
-tick 7200, 0 of 6 fights, [THRONE]
-throne Bot0 AVERAGE: GIANT herald 1 giant 1 copies 0 -> END herald 1 giant 1 copies 0 after 193 s, health 15 low 4 taken 127 apples 6
-THRONE / AVERAGE: WIN      414s (boss  406s) dealt  1015 ( 2.5/s) taken    0 low 99 apples 6 | minion x85=228 omen DUEL2 x4=32 omen DUEL3 x3=18 omen BROKEN5 x3=18 omen DUEL1 x4=13 omen BROKEN0 x1=5 omen BROKEN4 x1=5
-THRONE END END herald 1 giant 1 copies 0 after 10 s
-throne begins dev.stentik.ctccore.LastFight$Run@539b60f2
+THRONE / AVERAGE: DEAD      43s (boss   36s) dealt   339 ( 9.4/s) taken   74 low  0 apples 2 boss left 66% | omen DUEL2 x5=30 omen DUEL0 x5=24 omen DUEL1 x3=12 omen DUEL3 x1=8
+THRONE END DUEL herald 661 giant 0 copies 0 after 36 s
+throne begins dev.stentik.ctccore.LastFight$Run@590d0316
 throne Bot1 AVERAGE:  -> INTRO herald 1000 giant 0 copies 0 after 0 s, health 20 low 99 taken 0 apples 0
 throne Bot1 AVERAGE: INTRO herald 1000 giant 0 copies 0 -> DUEL herald 1000 giant 0 copies 0 after 7 s, health 20 low 99 taken 0 apples 0
-THRONE / AVERAGE: DEAD      44s (boss   37s) dealt   421 (11.1/s) taken   78 low  0 apples 1 boss left 58% | omen DUEL0 x7=37 omen DUEL3 x3=21 omen DUEL2 x5=21 fell off x1=0
-THRONE END DUEL herald 578 giant 0 copies 0 after 37 s
-throne begins dev.stentik.ctccore.LastFight$Run@281d13f5
+throne Bot1 AVERAGE: DUEL herald 500 giant 0 copies 0 -> BROKEN herald 500 giant 0 copies 0 after 47 s, health 20 low 1 taken 85 apples 3
+tick 2400, 1 of 6 fights, [THRONE]
+throne Bot1 AVERAGE: BROKEN herald 1 giant 0 copies 0 -> MIRROR herald 1 giant 0 copies 0 after 64 s, health 20 low 4 taken 108 apples 8
+tick 4800, 1 of 6 fights, [THRONE]
+throne Bot1 AVERAGE: MIRROR herald 1 giant 0 copies 1 -> RISE herald 1 giant 0 copies 0 after 101 s, health 20 low 13 taken 93 apples 8
+throne Bot1 AVERAGE: RISE herald 1 giant 1000 copies 0 -> GIANT herald 1 giant 1000 copies 0 after 13 s, health 20 low 99 taken 0 apples 8
+tick 7200, 1 of 6 fights, [THRONE]
+throne Bot1 AVERAGE: GIANT herald 1 giant 1 copies 0 -> END herald 1 giant 1 copies 0 after 160 s, health 20 low 6 taken 127 apples 12
+THRONE / AVERAGE: WIN      404s (boss  397s) dealt  1001 ( 2.5/s) taken    0 low 99 apples 12 | minion x72=221 omen BROKEN2 x6=55 omen DUEL3 x7=44 omen DUEL0 x8=33 omen BROKEN3 x4=22 omen BROKEN0 x5=20 omen DUEL1 x2=8
+THRONE END END herald 1 giant 1 copies 0 after 10 s
+throne begins dev.stentik.ctccore.LastFight$Run@300001e5
 throne Bot2 AVERAGE:  -> INTRO herald 1000 giant 0 copies 0 after 0 s, health 20 low 99 taken 0 apples 0
 throne Bot2 AVERAGE: INTRO herald 1000 giant 0 copies 0 -> DUEL herald 1000 giant 0 copies 0 after 7 s, health 20 low 99 taken 0 apples 0
 tick 9600, 2 of 6 fights, [THRONE]
-throne Bot2 AVERAGE: DUEL herald 500 giant 0 copies 0 -> BROKEN herald 500 giant 0 copies 0 after 46 s, health 20 low 6 taken 54 apples 2
-throne Bot2 AVERAGE: BROKEN herald 1 giant 0 copies 0 -> MIRROR herald 1 giant 0 copies 0 after 53 s, health 20 low 8 taken 54 apples 4
+throne Bot2 AVERAGE: DUEL herald 500 giant 0 copies 0 -> BROKEN herald 500 giant 0 copies 0 after 50 s, health 20 low 4 taken 58 apples 2
+throne Bot2 AVERAGE: BROKEN herald 1 giant 0 copies 0 -> MIRROR herald 1 giant 0 copies 0 after 50 s, health 20 low 5 taken 45 apples 3
 tick 12000, 2 of 6 fights, [THRONE]
-throne Bot2 AVERAGE: MIRROR herald 1 giant 0 copies 1 -> RISE herald 1 giant 0 copies 0 after 92 s, health 20 low 14 taken 101 apples 4
-throne Bot2 AVERAGE: RISE herald 1 giant 1000 copies 0 -> GIANT herald 1 giant 1000 copies 0 after 13 s, health 20 low 99 taken 0 apples 4
+throne Bot2 AVERAGE: MIRROR herald 1 giant 0 copies 1 -> RISE herald 1 giant 0 copies 0 after 95 s, health 20 low 14 taken 92 apples 3
+throne Bot2 AVERAGE: RISE herald 1 giant 1000 copies 0 -> GIANT herald 1 giant 1000 copies 0 after 13 s, health 20 low 99 taken 0 apples 3
 tick 14400, 2 of 6 fights, [THRONE]
 tick 16800, 2 of 6 fights, [THRONE]
-throne Bot2 AVERAGE: GIANT herald 1 giant 1 copies 0 -> END herald 1 giant 1 copies 0 after 199 s, health 20 low 4 taken 145 apples 9
-THRONE / AVERAGE: WIN      422s (boss  415s) dealt  1004 ( 2.4/s) taken    0 low 99 apples 9 | minion x81=247 omen DUEL0 x6=38 omen BROKEN2 x3=28 omen BROKEN3 x3=16 omen DUEL3 x4=13 omen BROKEN5 x1=7 omen BROKEN0 x1=5
-THRONE END END herald 1 giant 1 copies 0 after 10 s
-throne begins dev.stentik.ctccore.LastFight$Run@7b594fdc
+THRONE / AVERAGE: DEAD     382s (boss  375s) dealt  1004 ( 2.7/s) taken  197 low  0 apples 9 | minion x85=290 omen DUEL2 x4=31 omen DUEL0 x4=23 omen BROKEN2 x2=17 omen BROKEN3 x1=8 omen BROKEN5 x2=7 omen BROKEN-1 x1=5
+THRONE END GIANT herald 1 giant 128 copies 0 after 165 s
+throne begins dev.stentik.ctccore.LastFight$Run@1d5fe261
 throne Bot3 GOOD:  -> INTRO herald 1000 giant 0 copies 0 after 0 s, health 20 low 99 taken 0 apples 0
 throne Bot3 GOOD: INTRO herald 1000 giant 0 copies 0 -> DUEL herald 1000 giant 0 copies 0 after 7 s, health 20 low 99 taken 0 apples 0
-throne Bot3 GOOD: DUEL herald 500 giant 0 copies 0 -> BROKEN herald 500 giant 0 copies 0 after 47 s, health 20 low 7 taken 32 apples 2
+throne Bot3 GOOD: DUEL herald 500 giant 0 copies 0 -> BROKEN herald 500 giant 0 copies 0 after 47 s, health 20 low 9 taken 18 apples 1
+throne Bot3 GOOD: BROKEN herald 1 giant 0 copies 0 -> MIRROR herald 1 giant 0 copies 0 after 48 s, health 20 low 99 taken 0 apples 1
 tick 19200, 3 of 6 fights, [THRONE]
-throne Bot3 GOOD: BROKEN herald 1 giant 0 copies 0 -> MIRROR herald 1 giant 0 copies 0 after 50 s, health 20 low 13 taken 8 apples 2
-throne Bot3 GOOD: MIRROR herald 1 giant 0 copies 1 -> RISE herald 1 giant 0 copies 0 after 76 s, health 20 low 13 taken 90 apples 2
+throne Bot3 GOOD: MIRROR herald 1 giant 0 copies 1 -> RISE herald 1 giant 0 copies 0 after 82 s, health 20 low 15 taken 89 apples 1
+throne Bot3 GOOD: RISE herald 1 giant 1000 copies 0 -> GIANT herald 1 giant 1000 copies 0 after 13 s, health 20 low 99 taken 0 apples 1
 tick 21600, 3 of 6 fights, [THRONE]
-throne Bot3 GOOD: RISE herald 1 giant 1000 copies 0 -> GIANT herald 1 giant 1000 copies 0 after 13 s, health 20 low 99 taken 0 apples 2
-tick 24000, 3 of 6 fights, [THRONE]
-throne Bot3 GOOD: GIANT herald 1 giant 1 copies 0 -> END herald 1 giant 1 copies 0 after 170 s, health 20 low 0 taken 112 apples 5
-THRONE / GOOD: WIN      375s (boss  368s) dealt  1007 ( 2.7/s) taken    0 low 99 apples 5 | minion x73=203 omen DUEL2 x5=28 omen BROKEN2 x2=9 omen DUEL3 x1=4 fell off x3=0
-THRONE END END herald 1 giant 1 copies 0 after 10 s
-throne begins dev.stentik.ctccore.LastFight$Run@e65fae6
+THRONE / GOOD: DEAD     349s (boss  342s) dealt  1014 ( 3.0/s) taken  162 low  0 apples 6 | minion x80=251 omen DUEL2 x2=17 omen DUEL3 x2=1 fell off x2=0
+THRONE END GIANT herald 1 giant 100 copies 0 after 150 s
+throne begins dev.stentik.ctccore.LastFight$Run@62c689e7
 throne Bot4 GOOD:  -> INTRO herald 1000 giant 0 copies 0 after 0 s, health 20 low 99 taken 0 apples 0
+tick 24000, 4 of 6 fights, [THRONE]
 throne Bot4 GOOD: INTRO herald 1000 giant 0 copies 0 -> DUEL herald 1000 giant 0 copies 0 after 7 s, health 20 low 99 taken 0 apples 0
+throne Bot4 GOOD: DUEL herald 500 giant 0 copies 0 -> BROKEN herald 500 giant 0 copies 0 after 43 s, health 20 low 9 taken 18 apples 1
+throne Bot4 GOOD: BROKEN herald 1 giant 0 copies 0 -> MIRROR herald 1 giant 0 copies 0 after 45 s, health 20 low 12 taken 7 apples 1
 tick 26400, 4 of 6 fights, [THRONE]
-throne Bot4 GOOD: DUEL herald 500 giant 0 copies 0 -> BROKEN herald 500 giant 0 copies 0 after 45 s, health 20 low 11 taken 8 apples 0
-throne Bot4 GOOD: BROKEN herald 1 giant 0 copies 0 -> MIRROR herald 1 giant 0 copies 0 after 47 s, health 20 low 13 taken 12 apples 0
+throne Bot4 GOOD: MIRROR herald 1 giant 0 copies 1 -> RISE herald 1 giant 0 copies 0 after 78 s, health 20 low 14 taken 98 apples 1
+throne Bot4 GOOD: RISE herald 1 giant 1000 copies 0 -> GIANT herald 1 giant 1000 copies 0 after 13 s, health 20 low 99 taken 0 apples 1
 tick 28800, 4 of 6 fights, [THRONE]
-throne Bot4 GOOD: MIRROR herald 1 giant 0 copies 1 -> RISE herald 1 giant 0 copies 0 after 87 s, health 20 low 14 taken 98 apples 0
-throne Bot4 GOOD: RISE herald 1 giant 1000 copies 0 -> GIANT herald 1 giant 1000 copies 0 after 13 s, health 20 low 99 taken 0 apples 0
+throne Bot4 GOOD: GIANT herald 1 giant 1 copies 0 -> END herald 1 giant 1 copies 0 after 172 s, health 20 low 6 taken 128 apples 5
 tick 31200, 4 of 6 fights, [THRONE]
-throne Bot4 GOOD: GIANT herald 1 giant 1 copies 0 -> END herald 1 giant 1 copies 0 after 157 s, health 13 low 3 taken 126 apples 3
-THRONE / GOOD: WIN      368s (boss  361s) dealt  1006 ( 2.8/s) taken    0 low 99 apples 3 | minion x72=225 omen BROKEN2 x2=13 omen DUEL2 x2=9 fell off x5=0
+THRONE / GOOD: WIN      370s (boss  362s) dealt  1010 ( 2.8/s) taken    0 low 99 apples 5 | minion x78=227 omen DUEL2 x2=17 omen BROKEN0 x1=8 omen DUEL0 x2=1 fell off x2=0
 THRONE END END herald 1 giant 1 copies 0 after 10 s
-throne begins dev.stentik.ctccore.LastFight$Run@1614cb9b
+throne begins dev.stentik.ctccore.LastFight$Run@174029fd
 throne Bot5 GOOD:  -> INTRO herald 1000 giant 0 copies 0 after 0 s, health 20 low 99 taken 0 apples 0
 throne Bot5 GOOD: INTRO herald 1000 giant 0 copies 0 -> DUEL herald 1000 giant 0 copies 0 after 7 s, health 20 low 99 taken 0 apples 0
+throne Bot5 GOOD: DUEL herald 500 giant 0 copies 0 -> BROKEN herald 500 giant 0 copies 0 after 42 s, health 20 low 15 taken 7 apples 0
+throne Bot5 GOOD: BROKEN herald 1 giant 0 copies 0 -> MIRROR herald 1 giant 0 copies 0 after 45 s, health 20 low 10 taken 16 apples 0
 tick 33600, 5 of 6 fights, [THRONE]
-throne Bot5 GOOD: DUEL herald 500 giant 0 copies 0 -> BROKEN herald 500 giant 0 copies 0 after 41 s, health 20 low 7 taken 24 apples 1
-throne Bot5 GOOD: BROKEN herald 1 giant 0 copies 0 -> MIRROR herald 1 giant 0 copies 0 after 46 s, health 20 low 9 taken 21 apples 2
+throne Bot5 GOOD: MIRROR herald 1 giant 0 copies 1 -> RISE herald 1 giant 0 copies 0 after 76 s, health 20 low 15 taken 83 apples 0
+throne Bot5 GOOD: RISE herald 1 giant 1000 copies 0 -> GIANT herald 1 giant 1000 copies 0 after 13 s, health 20 low 99 taken 0 apples 0
 tick 36000, 5 of 6 fights, [THRONE]
-throne Bot5 GOOD: MIRROR herald 1 giant 0 copies 1 -> RISE herald 1 giant 0 copies 0 after 79 s, health 20 low 14 taken 89 apples 2
-throne Bot5 GOOD: RISE herald 1 giant 1000 copies 0 -> GIANT herald 1 giant 1000 copies 0 after 13 s, health 20 low 99 taken 0 apples 2
-tick 38400, 5 of 6 fights, [THRONE]
-throne Bot5 GOOD: GIANT herald 1 giant 1 copies 0 -> END herald 1 giant 1 copies 0 after 136 s, health 20 low 2 taken 104 apples 4
-THRONE / GOOD: WIN      334s (boss  327s) dealt  1003 ( 3.1/s) taken    0 low 99 apples 4 | minion x71=194 omen DUEL2 x4=24 omen BROKEN2 x2=17 omen BROKEN3 x1=5 fell off x2=0 omen DUEL1 x1=0
+throne Bot5 GOOD: GIANT herald 1 giant 1 copies 0 -> END herald 1 giant 1 copies 0 after 138 s, health 20 low 7 taken 115 apples 4
+THRONE / GOOD: WIN      333s (boss  325s) dealt  1008 ( 3.1/s) taken    0 low 99 apples 4 | minion x74=199 omen BROKEN0 x1=8 omen BROKEN-1 x1=5 omen BROKEN6 x1=5 omen DUEL1 x1=5 omen DUEL2 x1=3 fell off x2=0
 THRONE END END herald 1 giant 1 copies 0 after 10 s
 ================ RESULTS
-== THRONE / AVERAGE: 2 of 3 won
-     WIN      414s (boss  406s) dealt  1015 ( 2.5/s) taken    0 low 99 apples 6 | minion x85=228 omen DUEL2 x4=32 omen DUEL3 x3=18 omen BROKEN5 x3=18 omen DUEL1 x4=13 omen BROKEN0 x1=5 omen BROKEN4 x1=5
-     DEAD      44s (boss   37s) dealt   421 (11.1/s) taken   78 low  0 apples 1 boss left 58% | omen DUEL0 x7=37 omen DUEL3 x3=21 omen DUEL2 x5=21 fell off x1=0
-     WIN      422s (boss  415s) dealt  1004 ( 2.4/s) taken    0 low 99 apples 9 | minion x81=247 omen DUEL0 x6=38 omen BROKEN2 x3=28 omen BROKEN3 x3=16 omen DUEL3 x4=13 omen BROKEN5 x1=7 omen BROKEN0 x1=5
-== THRONE / GOOD: 3 of 3 won
-     WIN      375s (boss  368s) dealt  1007 ( 2.7/s) taken    0 low 99 apples 5 | minion x73=203 omen DUEL2 x5=28 omen BROKEN2 x2=9 omen DUEL3 x1=4 fell off x3=0
-     WIN      368s (boss  361s) dealt  1006 ( 2.8/s) taken    0 low 99 apples 3 | minion x72=225 omen BROKEN2 x2=13 omen DUEL2 x2=9 fell off x5=0
-     WIN      334s (boss  327s) dealt  1003 ( 3.1/s) taken    0 low 99 apples 4 | minion x71=194 omen DUEL2 x4=24 omen BROKEN2 x2=17 omen BROKEN3 x1=5 fell off x2=0 omen DUEL1 x1=0
+== THRONE / AVERAGE: 1 of 3 won
+     DEAD      43s (boss   36s) dealt   339 ( 9.4/s) taken   74 low  0 apples 2 boss left 66% | omen DUEL2 x5=30 omen DUEL0 x5=24 omen DUEL1 x3=12 omen DUEL3 x1=8
+     WIN      404s (boss  397s) dealt  1001 ( 2.5/s) taken    0 low 99 apples 12 | minion x72=221 omen BROKEN2 x6=55 omen DUEL3 x7=44 omen DUEL0 x8=33 omen BROKEN3 x4=22 omen BROKEN0 x5=20 omen DUEL1 x2=8
+     DEAD     382s (boss  375s) dealt  1004 ( 2.7/s) taken  197 low  0 apples 9 | minion x85=290 omen DUEL2 x4=31 omen DUEL0 x4=23 omen BROKEN2 x2=17 omen BROKEN3 x1=8 omen BROKEN5 x2=7 omen BROKEN-1 x1=5
+== THRONE / GOOD: 2 of 3 won
+     DEAD     349s (boss  342s) dealt  1014 ( 3.0/s) taken  162 low  0 apples 6 | minion x80=251 omen DUEL2 x2=17 omen DUEL3 x2=1 fell off x2=0
+     WIN      370s (boss  362s) dealt  1010 ( 2.8/s) taken    0 low 99 apples 5 | minion x78=227 omen DUEL2 x2=17 omen BROKEN0 x1=8 omen DUEL0 x2=1 fell off x2=0
+     WIN      333s (boss  325s) dealt  1008 ( 3.1/s) taken    0 low 99 apples 4 | minion x74=199 omen BROKEN0 x1=8 omen BROKEN-1 x1=5 omen BROKEN6 x1=5 omen DUEL1 x1=5 omen DUEL2 x1=3 fell off x2=0
 CTC BOT OK
-[14:34:01] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
-[14:34:01] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
-[14:34:01] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:earth_orbit
-[14:34:01] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:earth_orbit
-[14:34:01] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:mars
-[14:34:01] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:mars
-[14:34:01] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/ctccore:sky
-[14:34:01] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/ctccore:sky
-[14:34:01] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:venus
-[14:34:01] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:venus
-[14:34:01] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:venus_orbit
-[14:34:01] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:venus_orbit
-[14:34:01] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
-[14:34:01] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
-[14:34:01] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:mars_orbit
-[14:34:01] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:mars_orbit
-[14:34:01] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:mercury_orbit
-[14:34:01] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:mercury_orbit
-[14:34:01] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:mercury
-[14:34:01] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:mercury
-[14:34:01] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:moon
-[14:34:01] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:moon
-[14:34:01] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
-[14:34:01] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (creative): All chunks are saved
-[14:34:01] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[14:34:01] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (earth_orbit): All chunks are saved
-[14:34:01] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars): All chunks are saved
-[14:34:01] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (sky): All chunks are saved
-[14:34:01] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus): All chunks are saved
-[14:34:01] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus_orbit): All chunks are saved
-[14:34:01] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[14:34:01] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars_orbit): All chunks are saved
-[14:34:01] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury_orbit): All chunks are saved
-[14:34:01] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury): All chunks are saved
-[14:34:01] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (moon): All chunks are saved
-[14:34:01] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798209053357.json
+[15:41:03] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:mercury
+[15:41:03] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:mercury
+[15:41:03] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/ctccore:sky
+[15:41:03] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/ctccore:sky
+[15:41:03] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/ctccore:creative
+[15:41:03] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/ctccore:creative
+[15:41:03] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:mars
+[15:41:03] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:mars
+[15:41:03] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:mercury_orbit
+[15:41:03] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:mercury_orbit
+[15:41:03] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:venus
+[15:41:03] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:venus
+[15:41:03] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[15:41:03] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_nether
+[15:41:03] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:venus_orbit
+[15:41:03] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:venus_orbit
+[15:41:03] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:earth_orbit
+[15:41:03] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:earth_orbit
+[15:41:03] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/northstar:moon
+[15:41:03] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/northstar:moon
+[15:41:03] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[15:41:03] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[world]'/minecraft:the_end
+[15:41:03] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[15:41:03] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars_orbit): All chunks are saved
+[15:41:03] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury): All chunks are saved
+[15:41:03] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (sky): All chunks are saved
+[15:41:03] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (creative): All chunks are saved
+[15:41:03] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars): All chunks are saved
+[15:41:03] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury_orbit): All chunks are saved
+[15:41:03] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus): All chunks are saved
+[15:41:03] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[15:41:03] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus_orbit): All chunks are saved
+[15:41:03] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (earth_orbit): All chunks are saved
+[15:41:03] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (moon): All chunks are saved
+[15:41:03] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[15:41:03] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798212965180.json
 
-BUILD SUCCESSFUL in 3m 11s
+BUILD SUCCESSFUL in 5m 3s
 7 actionable tasks: 7 executed
 STACK
