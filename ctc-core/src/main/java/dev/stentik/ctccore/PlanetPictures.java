@@ -263,8 +263,8 @@ public final class PlanetPictures {
     public static void open(ServerPlayer p, String piece, int from) {
         var d = AT.get(piece);
         var c = BoreSchematic.built(d.plan());
-        for (int a = 0; a < c.len; a++) for (int r = 0; r < c.w; r++) for (int u = from; u < c.h; u++) if (c.cell(a, r, u).state() != TunnelPlan.KEEP)
-            p.serverLevel().setBlock(TunnelPlan.cell(d.at(), d.facing(), a, r, u), Blocks.AIR.defaultBlockState(), 18);
+        for (int a = 0; a < (c.shear != 0 ? 30 : c.len); a++) for (int r = 0; r < c.w; r++) for (int u = from; u < c.h; u++) if (c.cell(a, r, u).state() != TunnelPlan.KEEP)
+            p.serverLevel().setBlock(TunnelPlan.cell(d, c, a, r, u), Blocks.AIR.defaultBlockState(), 18);
     }
 
     public static void screen35(ServerPlayer p, BlockPos at) {
