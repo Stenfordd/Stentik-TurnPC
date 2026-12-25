@@ -13,6 +13,7 @@ import dev.stentik.ctccore.CtcCore;
 import dev.stentik.ctccore.GatherEvents;
 import dev.stentik.ctccore.Gear;
 import dev.stentik.ctccore.Mastery;
+import dev.stentik.ctccore.PlanetRelics;
 import dev.stentik.ctccore.VoidsteelGear;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
@@ -32,7 +33,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public class ChipPanelScreen extends Screen {
     private static final int W = 320, ROW = 24, SET = 16, MAIN = 4;
     private static final String[] SLOT_NAMES = { "Head", "Chest", "Legs", "Feet", "Main hand", "Off hand" };
-    private static final String[] TABS = { "gear", "mastery", "armory", "codex" };
+    private static final String[] TABS = { "gear", "worn", "mastery", "armory", "codex" };
     private static int tab;
     private static ChipType pickA, pickB;
     private static int codexLvl = 1;
@@ -110,9 +111,10 @@ public class ChipPanelScreen extends Screen {
         hits.clear();
         if (minecraft.player == null) return;
         switch (tab) {
-            case 1 -> mastery(g);
-            case 2 -> armory(g);
-            case 3 -> codex(g);
+            case 1 -> worn(g);
+            case 2 -> mastery(g);
+            case 3 -> armory(g);
+            case 4 -> codex(g);
             default -> gear(g);
         }
         for (Hit hit : hits) {
@@ -185,6 +187,61 @@ public class ChipPanelScreen extends Screen {
             y += ROW;
             if (hasSettings(s)) y = settings(g, s, i, left + 26, y);
         }
+    }
+
+    // ================================================================== 3.5 Worn tab: the relic and the two gadgets in Curios
+
+    private void worn(GuiGraphics g) {
+        var p = minecraft.player;
+        ItemStack relic = PlanetRelics.worn(p, 0);
+        List<Integer> effects = PlanetRelics.effects(relic);
+        int lines = effects.isEmpty() ? 1 : (effects.size() + 2) / 3, h = 24 + 44 + lines * 17 + 2 * 46 + 16;
+        int top = frame(g, h), left = (width - W) / 2, y = top + 24;
+        card(g, left + 2, y - 1, W - 4, 38 + lines * 17);
+        g.drawString(font, Component.translatable("ctccore.panel.worn.relic"), left + 8, y + 2, 0xFF9090A0, false);
+        CtcUi.socket(g, left + 6, y + 13, 20, relic.isEmpty() ? 0 : 0xFFC77DFF);
+        if (relic.isEmpty()) g.drawString(font, Component.translatable("ctccore.panel.worn.no_relic"), left + 32, y + 19, 0xFF707080, false);
+        else {
+            g.renderItem(relic, left + 8, y + 15);
+            itemTip(relic, left + 6, y + 13);
+            g.drawString(font, relic.getHoverName(), left + 32, y + 19, 0xFFE0C8FF, false);
+        }
+        int x = left + 8, yy = y + 36, off = PlanetRelics.off(relic), n = 0;
+        for (int e : effects) {
+            boolean on = (off & 1 << e) == 0;
+            String id = (String) PlanetRelics.EFFECTS[e][1];
+            x = button(g, x, yy, Component.translatable("ctccore.relic.effect." + id).append(on ? " ON" : " OFF"), on ? 0xFF3FB950 : 0xFFD0402F, () -> send(0, ChipPanel.WORN, e),
+                    Component.translatable("ctccore.relic.effect." + id + ".tip"), Component.translatable("ctccore.panel.click").withStyle(ChatFormatting.DARK_GRAY));
+            if (++n % 3 == 0) {
+                x = left + 8;
+                yy += 17;
+            }
+        }
+        y += 40 + lines * 17;
+        for (int i = 1; i <= 2; i++) {
+            ItemStack s = PlanetRelics.worn(p, i);
+            card(g, left + 2, y - 1, W - 4, 44);
+            g.drawString(font, Component.translatable("ctccore.panel.worn.gadget", i), left + 8, y + 2, 0xFF9090A0, false);
+            CtcUi.socket(g, left + 6, y + 13, 20, s.isEmpty() ? 0 : 0xFF7FB2FF);
+            if (s.isEmpty()) g.drawString(font, Component.translatable("ctccore.panel.worn.no_gadget"), left + 32, y + 19, 0xFF707080, false);
+            else {
+                g.renderItem(s, left + 8, y + 15);
+                g.renderItemDecorations(font, s, left + 8, y + 15);   // also how far it has charged
+                itemTip(s, left + 6, y + 13);
+                g.drawString(font, s.getHoverName(), left + 32, y + 19, 0xFFD8E8FF, false);
+                boolean on = PlanetRelics.off(s) == 0;
+                final int slot = i;
+                Component label = Component.literal(on ? "ON" : "OFF");
+                button(g, left + W - 18 - font.width(label), y + 15, label, on ? 0xFF3FB950 : 0xFFD0402F, () -> send(slot, ChipPanel.WORN, 0),
+                        Component.translatable("ctccore.panel.worn.gadget_tip"), Component.translatable("ctccore.panel.click").withStyle(ChatFormatting.DARK_GRAY));
+            }
+            y += 46;
+        }
+        g.drawCenteredString(font, Component.translatable("ctccore.panel.worn.hint"), width / 2, y + 2, 0xFF707080);
+    }
+
+    private void itemTip(ItemStack s, int x, int y) {
+        hits.add(new Hit(x, y, 20, 20, () -> {}, getTooltipFromItem(minecraft, s)));
     }
 
     /** One line of small buttons under a tool. */

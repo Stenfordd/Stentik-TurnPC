@@ -135,6 +135,9 @@ public class CtcCore {
             () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
     public static final Supplier<DataComponentType<Boolean>> CHIPS_OFF = COMPONENTS.register("chips_off",
             () -> DataComponentType.<Boolean>builder().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
+    /** 3.5: which effects of a worn relic are switched off (bits, PlanetRelics.EFFECTS); a gadget only knows 1 = off. */
+    public static final Supplier<DataComponentType<Integer>> WORN_OFF = COMPONENTS.register("worn_off",
+            () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
     /** 2.9.1: the Steel / Tungsten wide digging (1x2, 3 deep) switched off on its own in the Chip panel. */
     public static final Supplier<DataComponentType<Boolean>> WIDE_OFF = COMPONENTS.register("wide_off",
             () -> DataComponentType.<Boolean>builder().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());

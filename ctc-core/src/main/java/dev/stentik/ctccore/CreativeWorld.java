@@ -302,7 +302,7 @@ public final class CreativeWorld {
      * name (no compile dependency). Empty map without Curios or without slots; null when it can't be read safely.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static Map<String, IItemHandlerModifiable> curios(ServerPlayer p) {
+    public static Map<String, IItemHandlerModifiable> curios(net.minecraft.world.entity.player.Player p) {
         Map<String, IItemHandlerModifiable> out = new java.util.TreeMap<>();
         if (!ModList.get().isLoaded("curios")) return out;
         try {

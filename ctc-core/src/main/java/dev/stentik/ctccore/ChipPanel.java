@@ -27,7 +27,7 @@ public final class ChipPanel {
             EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND };
     public static final int TOGGLE_CHIP = 0, QUARRY_SIZE = 1, SILK = 2, GATHERING = 3;
     /** 2.7 Mastery tab: buy a perk rank (arg = perk), take the points back, switch a setting (arg = FLAGS index), Chip Focus (arg = chip, -1 none). */
-    public static final int PERK = 4, RESPEC = 5, FLAG = 6, FOCUS = 7, OVERFLOW = 8, AWAKEN = 9, PROSPECT = 10, WIDE = 11, GEAR_FOCUS = 12;
+    public static final int PERK = 4, RESPEC = 5, FLAG = 6, FOCUS = 7, OVERFLOW = 8, AWAKEN = 9, PROSPECT = 10, WIDE = 11, GEAR_FOCUS = 12, WORN = 13;
     public static final String[] FLAGS = { "heat_off", "quarry_all" };
 
     private ChipPanel() {
@@ -49,6 +49,13 @@ public final class ChipPanel {
     public static void handleAction(Action a, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
             if (!(ctx.player() instanceof ServerPlayer p) || a.slot() < 0 || a.slot() >= SLOTS.length) return;
+            if (a.action() == WORN) {   // 3.5: a relic or a gadget in Curios
+                Component worn = a.arg() < 0 || a.arg() > 30 ? null : PlanetRelics.toggle(p, a.slot(), a.arg());
+                if (worn == null) return;
+                p.displayClientMessage(worn, true);
+                p.playNotifySound(SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 0.4f, 1.1f);
+                return;
+            }
             ItemStack gear = p.getItemBySlot(SLOTS[a.slot()]);
             if (gear.isEmpty()) return;
             Component msg = switch (a.action()) {
