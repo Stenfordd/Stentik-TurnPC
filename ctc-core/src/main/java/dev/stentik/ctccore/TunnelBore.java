@@ -443,10 +443,25 @@ behind();
             return builtIn() && piece == BoreSchematic.Piece.MINE_BIG.id() ? ticks * 5 / 2 : ticks;
         }
 
+        /** 3.5: while it only digs it wants a lot more: 128 SU per RPM for the 9 x 9, 256 for the 15 x 15 (8 192 and 16 384 at 64 RPM). */
+        float impact() {
+            if (!running || !builtIn()) return (float) STRESS;
+            return piece == BoreSchematic.Piece.MINE.id() ? 128 : piece == BoreSchematic.Piece.MINE_BIG.id() ? 256 : (float) STRESS;
+        }
+
+        @Override
+        public float calculateStressApplied() {
+            return lastStressApplied = impact();
+        }
+
         @Override
         public void tick() {
             super.tick();
             if (!(level instanceof ServerLevel l)) return;
+            if (hasNetwork() && lastStressApplied != impact()) {
+                getOrCreateNetwork().updateStressFor(this, calculateStressApplied());
+                sendData();
+            }
             if (!viewers.isEmpty() && l.getGameTime() % 10 == 0) {
                 viewers.values().removeIf(t -> l.getGameTime() - t > 50);
                 for (UUID u : viewers.keySet()) if (l.getPlayerByUUID(u) instanceof ServerPlayer p) view(p, false);

@@ -134,6 +134,8 @@ public final class Omen {
 
     private static float piercing(Entity owner) {
         if (owner == null) return 0;
+        if (owner instanceof HeraldForm) return 0.5f;
+        if (owner instanceof HeraldEcho) return 0.4f;
         for (String tag : owner.getTags()) if (tag.equals("ctc_sky_boss")) return 0.38f;
         else if (tag.equals("ctc_high_boss")) return owner.getPersistentData().getInt("ctcTier") >= 3 ? 0.52f : 0.46f;
         if (owner instanceof CtcGeoMob m) return m.kind.champion() ? m.kind == CtcGeoMob.Kind.CAUSTIC_BREWER || m.kind == CtcGeoMob.Kind.HELIOS_ENGINE ? 0.44f : 0.4f

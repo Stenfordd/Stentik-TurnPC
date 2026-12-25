@@ -62,8 +62,18 @@ public final class Seismic {
     public static final DeferredItem<BlockItem> TROPHY = listed(CtcCore.ITEMS.register("rift_trophy",
             () -> new BlockItem(TROPHY_BLOCK.get(), new Item.Properties().rarity(Rarity.EPIC).stacksTo(16)) {
                 @Override
+                public Component getName(ItemStack s) {
+                    return "throne".equals(s.get(RiftTrophy.PLACE.get())) ? Component.literal("Mask of the Void Herald") : super.getName(s);
+                }
+
+                @Override
                 public void appendHoverText(ItemStack s, TooltipContext ctx, List<Component> lines, TooltipFlag f) {
                     String place = s.get(RiftTrophy.PLACE.get());
+                    if ("throne".equals(place)) {
+                        lines.add(Component.literal("From the Last Throne: the Void Herald, Awakened is beaten.").withStyle(ChatFormatting.LIGHT_PURPLE));
+                        lines.add(Component.literal("Place it on your trophy shelf.").withStyle(ChatFormatting.DARK_GRAY));
+                        return;
+                    }
                     lines.add(Component.literal("A trophy from a won Seismic Drill run" + (place == null ? "." : " (" + place.substring(0, 1).toUpperCase()
                             + place.substring(1) + ").")).withStyle(ChatFormatting.GRAY));
                     lines.add(Component.literal("Place it on your trophy shelf.").withStyle(ChatFormatting.DARK_GRAY));

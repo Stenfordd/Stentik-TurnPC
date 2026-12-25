@@ -39,6 +39,12 @@
         "ctccore:place": 0.5
       },
       "model": "ctccore:item/rift_trophy_end"
+    },
+    {
+      "predicate": {
+        "ctccore:place": 0.6
+      },
+      "model": "ctccore:item/rift_trophy_throne"
     }
   ]
 }

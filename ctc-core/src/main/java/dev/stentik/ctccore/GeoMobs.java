@@ -34,6 +34,7 @@ public final class GeoMobs {
 
     static void init(IEventBus modBus) {
         if (!Armors.GEO) return;
+        LastFight.init(modBus);
         for (CtcGeoMob.Kind k : CtcGeoMob.Kind.values()) {
             Supplier<EntityType<CtcGeoMob>> type = CtcCore.ENTITY_TYPES.register(k.id, () -> EntityType.Builder
                     .<CtcGeoMob>of((t, l) -> new CtcGeoMob(t, l, k), MobCategory.MONSTER).sized(k.width, k.height).clientTrackingRange(10).build(k.id));
