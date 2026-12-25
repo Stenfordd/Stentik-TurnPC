@@ -43,7 +43,7 @@ final class BoreSchematic {
         SPLIT("metro_split", "Split", 9, 0), DOUBLE("metro_double", "Double tunnel", 9, 0), DOUBLE_GLASS("metro_double_glass", "Double glass tunnel", 9, 0),
         DOUBLE_LEFT("metro_double_left", "Double turn 90 left", 22, 0, 22, -23, 0, -1), DOUBLE_RIGHT("metro_double_right", "Double turn 90 right", 9, 0, 22, 23, 0, 1), MERGE("metro_merge", "Merge", 9, 0),
         // nobody chooses these: what tunnel, glass and turns become while the line runs at 45 degrees
-        SLANT_LEFT("metro_slant_left", "Tunnel", 9, 0), SLANT_RIGHT("metro_slant_right", "Tunnel", 9, 0), SLANT_GLASS_LEFT("metro_slant_glass_left", "Glass tunnel", 9, 0), SLANT_GLASS_RIGHT("metro_slant_glass_right", "Glass tunnel", 9, 0),
+        SLANT_LEFT("metro_slant_left", "Tunnel", 10, 0), SLANT_RIGHT("metro_slant_right", "Tunnel", 10, 0), SLANT_GLASS_LEFT("metro_slant_glass_left", "Glass tunnel", 10, 0), SLANT_GLASS_RIGHT("metro_slant_glass_right", "Glass tunnel", 10, 0),
         IN_LEFT("metro_in_left", "Turn 45 left", 9, 0, 30, 17, 0, 0), IN_RIGHT("metro_in_right", "Turn 45 right", 23, 0, 30, -17, 0, 0),
         OUT_LEFT("metro_out_left", "Turn 45 left", 26, 0, 14, -27, 0, -1), OUT_RIGHT("metro_out_right", "Turn 45 right", 9, 0, 14, 27, 0, 1);
 
@@ -269,8 +269,8 @@ final class BoreSchematic {
         if (!be.once || be.limit != 17) return "Schematic Mode: " + be.once + " " + be.limit;
         // the pieces behind each other: a station, then more tunnel by itself
         int[][] sizes = { { 13, 8, 17 }, { 25, 12, 35 }, { 31, 13, 31 }, { 21, 32, 41 }, { 31, 11, 45 }, { 33, 8, 30 }, { 33, 8, 30 }, { 29, 8, 29 }, { 29, 8, 29 }, { 29, 8, 29 }, { 29, 8, 29 }, { 13, 18, 44 }, { 13, 18, 44 },
-                { 13, 8, 17 }, { 23, 11, 92 }, { 30, 11, 120 }, { 37, 11, 120 }, { 44, 11, 148 }, { 51, 11, 148 }, { 19, 8, 16 }, { 19, 8, 17 }, { 19, 8, 17 }, { 32, 8, 32 }, { 32, 8, 32 }, { 19, 8, 16 }, { 19, 8, 12 }, { 19, 8, 12 },
-                { 19, 8, 12 }, { 19, 8, 12 }, { 33, 8, 30 }, { 33, 8, 30 }, { 36, 8, 21 }, { 36, 8, 21 } };
+                { 13, 8, 17 }, { 23, 11, 92 }, { 30, 11, 120 }, { 37, 11, 120 }, { 44, 11, 148 }, { 51, 11, 148 }, { 19, 8, 16 }, { 19, 8, 17 }, { 19, 8, 17 }, { 32, 8, 32 }, { 32, 8, 32 }, { 19, 8, 16 }, { 21, 8, 12 }, { 21, 8, 12 },
+                { 21, 8, 12 }, { 21, 8, 12 }, { 33, 8, 30 }, { 33, 8, 30 }, { 36, 8, 21 }, { 36, 8, 21 } };
         for (Piece k : Piece.values()) {
             var x = built(k.id());
             int[] z = sizes[k.ordinal()];

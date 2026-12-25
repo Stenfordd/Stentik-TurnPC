@@ -86,6 +86,26 @@ def rail(v, p, a, q, b):
     v.set(*p, TRK(SH(a), True)); v.set(*q, TRK(SH(b), True)); v.rails.append((p, a, q, b)); return bez(p, a, q, b)
 F, B_, W_ = (0, 0, 1), (0, 0, -1), (-1, 0, 0)
 
+def backed(v, start):
+    """curves and slanted pieces: behind the stairs and slabs of the arch stand full blocks, or light falls in where they step aside"""
+    seen = {start}; q = collections.deque(seen); assert v.get(*start) is None
+    while q:
+        p = q.popleft()
+        for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
+            n = (p[0] + d[0], p[1] + d[1], p[2] + d[2])
+            if 0 <= n[0] < v.w and 0 <= n[1] < v.h and 0 <= n[2] < v.d and n not in seen and v.get(*n) is None: seen.add(n); q.append(n)
+    add = []
+    for x in range(v.w):
+        for y in range(4, v.h):
+            for z in range(v.d):
+                if v.get(x, y, z) is None and (x, y, z) not in seen and any('_slab' in (v.get(x + i, y + j, z + k) or '') or '_stairs' in (v.get(x + i, y + j, z + k) or '') for i in (-1, 0, 1) for j in (-1, 0, 1) for k in (-1, 0, 1)): add.append((x, y, z))
+    for p in add: v.set(*p, DB)
+    # the roof itself is one block thick and made of slabs: planks there
+    for x in range(v.w):
+        for z in range(v.d):
+            b = v.get(x, v.h - 1, z)
+            if b and '_slab' in b: v.set(x, v.h - 1, z, DOP if b.startswith(DOS) else DB)
+    return v
 # ---------------------------------------------------------------- the pieces
 R = 20      # the quarter turn takes 20 blocks; Create's own smallest one takes 7
 def curve(e=0, main=False):
@@ -96,7 +116,7 @@ def curve(e=0, main=False):
     for o in ((0,) if e == 0 else (-3, 3)):
         v.set(C + o, 1, 0, TRK('zo')); rail(v, (C + o, 1, 1), F, (X, 1, Z - o), W_); v.set(X + 1, 1, Z - o, TRK('xo'))
     if main: straight(v, C, 2, v.d - 1)
-    v.info = dict(at=(C, 0), out=(v.d, 0, 0, 0) if main else (Z, X + 2 - C, 0, -1), branch=(Z, X + 2 - C, 0, -1) if main else None); return v
+    backed(v, (C, 3, 0)); v.info = dict(at=(C, 0), out=(v.d, 0, 0, 0) if main else (Z, X + 2 - C, 0, -1), branch=(Z, X + 2 - C, 0, -1) if main else None); return v
 def slanted(z, glass=False):
     """row z of the tunnel that runs at 45 degrees to the left: {(columns from its middle, y): block}; comes back after 12 rows"""
     g = {}
@@ -106,16 +126,21 @@ def slanted(z, glass=False):
             if x == k: g[d, y] = turned(b, 0)
     g[0, 1] = TRK('pd'); return g
 def slant(glass=False):
-    v = Vox(19, 8, 12, 46)
-    for z in range(12):
-        for (d, y), b in slanted(z, glass).items(): v.set(9 + d, y, z, b)
-    v.info = dict(at=(9, 0), out=None, shear=1); return v
+    v = Vox(21, 8, 12, 46); o = Vox(21 + 36, 8, 36, 46)
+    for z in range(36):
+        for (d, y), b in slanted(z, glass).items(): o.set(10 + d + z, y, z, b)
+    if not glass: backed(o, (10, 3, 0))
+    for z in range(12, 24):
+        for x in range(21):
+            for y in range(8): v.set(x, y, z - 12, o.get(x + z, y, z))
+    v.info = dict(at=(10, 0), out=None, shear=1); return v
 def turn45():
     """from straight on to 45 degrees left"""
     C = 6; X, Z, N = C + 8, 20, 30; v = Vox(C + 18 + 9, 8, N, 47)
     mid = bez((C, 1, 1), F, (X, 1, Z), (-1, 0, -1)); path = np.r_[line((C + .5, 1, 0), (C + .5, 1, 2)), mid, line((X, 1, Z), (X + 34, 1, Z + 34), 900)]
     sweep(v, [path]); v.set(C, 1, 0, TRK('zo')); rail(v, (C, 1, 1), F, (X, 1, Z), (-1, 0, -1))
     for z in range(Z + 1, N): v.set(X + z - Z, 1, z, TRK('pd'))
+    backed(v, (C, 3, 0))
     v.info = dict(at=(C, 0), out=(N, X + N - Z - C, 0, 0)); return v
 def out45():
     """at 45 degrees already, and 45 more to the left"""
@@ -123,7 +148,7 @@ def out45():
     mid = bez((c + k0, 1, k0), (1, 0, 1), (X, 1, Z), W_); path = np.r_[line((c - 20, 1, -20), (c + k0 + 1, 1, k0 + 1), 900), mid, line((X, 1, Z + .5), (X + 2, 1, Z + .5))]
     sweep(v, [path])
     for z in range(k0): v.set(c + z, 1, z, TRK('pd'))
-    rail(v, (c + k0, 1, k0), (1, 0, 1), (X, 1, Z), W_); v.set(X + 1, 1, Z, TRK('xo'))
+    rail(v, (c + k0, 1, k0), (1, 0, 1), (X, 1, Z), W_); v.set(X + 1, 1, Z, TRK('xo')); backed(v, (c, 3, 0))
     v.info = dict(at=(c, 0), out=(Z, X + 2 - c, 0, -1)); return v
 def ramp():
     """10 blocks down over 40"""
@@ -289,7 +314,7 @@ if __name__ == '__main__':
             for x in range(v.w):
                 for y in range(8):
                     for z in range(48): o.set(x + (z if sh > 0 else 47 - z), y, z, v.get(x, y, z % 12))
-            o.info = dict(at=(9 + (0 if sh > 0 else 47), 0), shear=sh); seal(name, o, [Z0, Z1(o)])
+            o.info = dict(at=(10 + (0 if sh > 0 else 47), 0), shear=sh); seal(name, o, [Z0, Z1(o)])
         c = collections.Counter(b.split('[')[0] for b in (v.names[i] for i in v.g.ravel()) if b)
         i = v.info; r = lambda x: v.w - 1 - x; i['out'] = i['out'] or (0, 0, 0, 0)      # for the bore: columns count to the right
         print(f"{name:17} {v.w}x{v.h}x{v.d} in=({r(i['at'][0])},{i['at'][1]}) out=(a {i['out'][0]}, r {-i['out'][1]}, u {i['out'][2]}, turn {i['out'][3]})" + (' SHEAR ' + str(-i['shear']) if i.get('shear') else ''), 'branch', i.get('branch') and (i['branch'][0], -i['branch'][1], i['branch'][3]), sum(c.values()), 'blocks', len(v.rails), 'curves')
