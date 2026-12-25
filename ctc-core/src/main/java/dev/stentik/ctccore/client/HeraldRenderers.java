@@ -60,6 +60,12 @@ public final class HeraldRenderers {
             return false;
         }
 
+        /** The void is dark; he is not. */
+        @Override
+        protected int getBlockLightLevel(HeraldForm e, net.minecraft.core.BlockPos pos) {
+            return Math.max(e.form == HeraldForm.Form.TITAN ? 14 : 12, super.getBlockLightLevel(e, pos));
+        }
+
         /** No red flash all over the giant. */
         @Override
         public int getPackedOverlay(HeraldForm e, float u, float partial) {
