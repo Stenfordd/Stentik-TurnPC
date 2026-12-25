@@ -362,16 +362,24 @@ public final class PlanetPictures {
         be.picture(p);
     }
 
-    /** 3.5.2: the bore's screen while it only digs: with the press. */
-    public static void press35(ServerPlayer p, BlockPos at, int cut, int press) {
+    /** 3.5.2: the bore's own storage. how: 0 = a few things, 1 = locked, 2 = a lot of kinds, 3 = empty, 4 = another piece on the screen */
+    public static void press35(ServerPlayer p, BlockPos at, int cut, int how) {
         ServerLevel l = p.serverLevel();
         l.setBlock(at, CreateMachines.BORE.get().defaultBlockState(), 3);
         if (!(l.getBlockEntity(at) instanceof TunnelBore.BE be)) return;
-        be.piece(BoreSchematic.Piece.MINE_5.id());
+        be.piece((how == 4 ? BoreSchematic.Piece.TUNNEL : BoreSchematic.Piece.MINE_5).id());
         be.voids.put(net.minecraft.world.item.Items.GRAVEL, false);
         be.cut = cut;
-        be.press = press;
-        be.show = 128;
+        if (how != 3) {
+            var k = net.minecraft.world.item.Items.COBBLED_DEEPSLATE;
+            be.stock.press.put(k, true);
+            be.stock.press.put(net.minecraft.world.item.Items.RAW_IRON, true);
+            for (var i : new net.minecraft.world.item.Item[] { k, net.minecraft.world.item.Items.COBBLESTONE, net.minecraft.world.item.Items.RAW_IRON, net.minecraft.world.item.Items.TUFF, net.minecraft.world.item.Items.DIAMOND, net.minecraft.world.item.Items.REDSTONE, net.minecraft.world.item.Items.GRANITE })
+                be.stock.add(new net.minecraft.world.item.ItemStack(i), i == k ? 254321 : i == net.minecraft.world.item.Items.COBBLESTONE ? 48213 : i == net.minecraft.world.item.Items.TUFF ? 9731 : 47);
+            be.stock.squeeze(l);
+        }
+        if (how == 2) for (int n = 0; n < 40; n++) be.stock.add(new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.byId(60 + n)), 7 + n * n * 31L);
+        be.show = how == 1 ? 0 : 128;
         be.picture(p);
     }
 

@@ -251,9 +251,11 @@ public final class ClientSelfTest {
         SHOTS.add(new Shot("mine_1", 100, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> mc.setScreen(null)); p.setGameMode(GameType.SPECTATOR); aim(p, N3, 7.5, 6, -8, 0.5, 3, 4); }));
         SHOTS.add(new Shot("mine_2", 200, p -> { p.setGameMode(GameType.CREATIVE); dev.stentik.ctccore.PlanetPictures.mine35(p, N3.offset(60, 0, 0), true); var mc = Minecraft.getInstance(); mc.execute(() -> mc.setScreen(null)); p.setGameMode(GameType.SPECTATOR); aim(p, N3.offset(60, 0, 0), 10.5, 9, -10, 0.5, 5, 4); }));
         SHOTS.add(new Shot("n35_30_screen", 160, p -> { p.setGameMode(GameType.CREATIVE); BlockPos b = N.offset(-40, 0, 0); p.serverLevel().setBlock(b.offset(0, -1, 3), Blocks.STONE.defaultBlockState(), 2); aim(p, b, 0.5, 1.6, 3.5, 0.5, 0.5, 0.5); dev.stentik.ctccore.PlanetPictures.screen35(p, b); }));
-        SHOTS.add(new Shot("press_0", 160, p -> { p.setGameMode(GameType.SPECTATOR); BlockPos b = N.offset(-46, 0, 0); p.serverLevel().setBlock(b.offset(0, -1, 3), Blocks.STONE.defaultBlockState(), 2); aim(p, b, 0.5, 1.6, 3.5, 0.5, 0.5, 0.5); dev.stentik.ctccore.PlanetPictures.press35(p, b, 0, 2); }));
-        SHOTS.add(new Shot("press_1", 160, p -> { p.setGameMode(GameType.SPECTATOR); BlockPos b = N.offset(-52, 0, 0); p.serverLevel().setBlock(b.offset(0, -1, 3), Blocks.STONE.defaultBlockState(), 2); aim(p, b, 0.5, 1.6, 3.5, 0.5, 0.5, 0.5); dev.stentik.ctccore.PlanetPictures.press35(p, b, 3, 5); }));
-        SHOTS.add(new Shot("press_2", 160, p -> { p.setGameMode(GameType.SPECTATOR); BlockPos b = N.offset(-58, 0, 0); p.serverLevel().setBlock(b.offset(0, -1, 3), Blocks.STONE.defaultBlockState(), 2); aim(p, b, 0.5, 1.6, 3.5, 0.5, 0.5, 0.5); dev.stentik.ctccore.PlanetPictures.press35(p, b, 1, 0); }));
+        SHOTS.add(new Shot("press_0", 160, p -> { p.setGameMode(GameType.SPECTATOR); BlockPos b = N.offset(-46, 0, 0); p.serverLevel().setBlock(b.offset(0, -1, 3), Blocks.STONE.defaultBlockState(), 2); aim(p, b, 0.5, 1.6, 3.5, 0.5, 0.5, 0.5); dev.stentik.ctccore.PlanetPictures.press35(p, b, 0, 0); }));
+        SHOTS.add(new Shot("press_1", 160, p -> { p.setGameMode(GameType.SPECTATOR); BlockPos b = N.offset(-52, 0, 0); p.serverLevel().setBlock(b.offset(0, -1, 3), Blocks.STONE.defaultBlockState(), 2); aim(p, b, 0.5, 1.6, 3.5, 0.5, 0.5, 0.5); dev.stentik.ctccore.PlanetPictures.press35(p, b, 3, 1); }));
+        SHOTS.add(new Shot("press_2", 160, p -> { p.setGameMode(GameType.SPECTATOR); BlockPos b = N.offset(-58, 0, 0); p.serverLevel().setBlock(b.offset(0, -1, 3), Blocks.STONE.defaultBlockState(), 2); aim(p, b, 0.5, 1.6, 3.5, 0.5, 0.5, 0.5); dev.stentik.ctccore.PlanetPictures.press35(p, b, 1, 2); }));
+        SHOTS.add(new Shot("press_3", 160, p -> { p.setGameMode(GameType.SPECTATOR); BlockPos b = N.offset(-64, 0, 0); p.serverLevel().setBlock(b.offset(0, -1, 3), Blocks.STONE.defaultBlockState(), 2); aim(p, b, 0.5, 1.6, 3.5, 0.5, 0.5, 0.5); dev.stentik.ctccore.PlanetPictures.press35(p, b, 0, 3); }));
+        SHOTS.add(new Shot("press_4", 160, p -> { p.setGameMode(GameType.SPECTATOR); BlockPos b = N.offset(-70, 0, 0); p.serverLevel().setBlock(b.offset(0, -1, 3), Blocks.STONE.defaultBlockState(), 2); aim(p, b, 0.5, 1.6, 3.5, 0.5, 0.5, 0.5); dev.stentik.ctccore.PlanetPictures.press35(p, b, 2, 4); }));
         for (int i = 0; i < 6; i++) {
             int n = i;
             SHOTS.add(new Shot("ec_" + i, i < 2 ? 500 : i == 5 ? 160 : 110, p -> dev.stentik.ctccore.PlanetPictures.crown(p, n)));
@@ -576,7 +578,7 @@ public final class ClientSelfTest {
         have.add(17);
         have.add(64);
         for (String id : new String[] { "cobblestone", "cobbled_deepslate", "tuff", "gravel" }) voids.add(new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.withDefaultNamespace(id))));
-        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new dev.stentik.ctccore.TunnelBore.View(p.blockPosition(), true, true, true, 34, 256, 62, "Missing: 1x Lantern.", "13 x 8, pieces of 17, going south", need, have, voids, java.util.List.of(1, 1, 0, 0), false, -1, T.offset(12, 0, 68), 0, 17, 0, "", false, 0, 2));
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new dev.stentik.ctccore.TunnelBore.View(p.blockPosition(), true, true, true, 34, 256, 62, "Missing: 1x Lantern.", "13 x 8, pieces of 17, going south", need, have, voids, java.util.List.of(1, 1, 0, 0), false, -1, T.offset(12, 0, 68), 0, 17, 0, "", false, java.util.List.of(), java.util.List.of(), java.util.List.of(), java.util.List.of()));
     }
 
     private static dev.stentik.ctccore.CtcGeoMob geo(ServerLevel l, dev.stentik.ctccore.CtcGeoMob.Kind k, double x, double y, double z, float yaw) {
