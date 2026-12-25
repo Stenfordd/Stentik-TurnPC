@@ -24,7 +24,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
  * 3.3: any Create schematic for the Tunnel Bore. Place it as for the Schematicannon, then sneak + right-click the bore with
  * it: the bore builds it where its outline stands, the way you look, once (set a longer length and it goes on repeating it).
  */
-final class BoreSchematic {
+public final class BoreSchematic {
     private BoreSchematic() {
     }
 
