@@ -75,6 +75,10 @@ public final class LastPictures {
         LastFight.finale(r);
     }
 
+    public static void roar(boolean giant) {
+        (giant ? r.titan : r.duel).act("roar");
+    }
+
     public static void won() {
         LastFight.won(r);
     }

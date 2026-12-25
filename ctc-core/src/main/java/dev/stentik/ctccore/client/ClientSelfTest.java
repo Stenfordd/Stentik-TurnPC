@@ -240,6 +240,12 @@ public final class ClientSelfTest {
         SHOTS.add(new Shot("throne_24_end", 60, p -> { }));
         SHOTS.add(new Shot("throne_25_text", 60, p -> { dev.stentik.ctccore.LastPictures.look(p, 0, 3, 10, 0, 10, -26); dev.stentik.ctccore.LastPictures.won(); }));
         SHOTS.add(new Shot("throne_26_trophy", 60, p -> { dev.stentik.ctccore.LastPictures.look(p, 0.5, 1.6, 9.2, 0.5, .9, 6.5); dev.stentik.ctccore.LastPictures.trophies(p); }));
+        SHOTS.add(new Shot("throne_30_face", 60, p -> { dev.stentik.ctccore.LastPictures.look(p, 5, 17, -17, 0, 17.5, -31); dev.stentik.ctccore.LastPictures.start(p, "giant"); }));
+        SHOTS.add(new Shot("throne_31_roar", 36, p -> { dev.stentik.ctccore.LastPictures.roar(true); }));
+        SHOTS.add(new Shot("throne_32_side", 30, p -> { dev.stentik.ctccore.LastPictures.look(p, 17, 19, -27, 0, 17.5, -31); }));
+        SHOTS.add(new Shot("throne_33_front", 40, p -> { dev.stentik.ctccore.LastPictures.look(p, 0, 12, -14, 0, 18, -31); }));
+        SHOTS.add(new Shot("throne_34_duel", 60, p -> { dev.stentik.ctccore.LastPictures.look(p, 1.8, 6.6, 4.4, 0, 6.9, 0); dev.stentik.ctccore.LastPictures.start(p, "duel"); }));
+        SHOTS.add(new Shot("throne_35_duel_roar", 34, p -> { dev.stentik.ctccore.LastPictures.roar(false); }));
         BlockPos N3 = new BlockPos(4000, -58, 0);
         SHOTS.add(new Shot("mine_0", 200, p -> { p.setGameMode(GameType.CREATIVE); p.serverLevel().setDayTime(6000); aim(p, N3, 5.5, 3, -5, 0.5, 3, 4); dev.stentik.ctccore.PlanetPictures.mine35(p, N3, false); }));
         SHOTS.add(new Shot("mine_1", 100, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> mc.setScreen(null)); p.setGameMode(GameType.SPECTATOR); aim(p, N3, 7.5, 6, -8, 0.5, 3, 4); }));
