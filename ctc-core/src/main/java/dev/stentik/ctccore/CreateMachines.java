@@ -106,6 +106,7 @@ public final class CreateMachines {
         Materials.ALL.add(BORE_ITEM);
         Materials.ALL.add(PLAN);
         Materials.ALL.addAll(BORE_PARTS);
+        Materials.ALL.addAll(RINGS);
         TunnelPlan.init();
     }
 
