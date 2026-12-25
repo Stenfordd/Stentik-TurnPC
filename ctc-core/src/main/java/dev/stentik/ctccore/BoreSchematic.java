@@ -34,12 +34,18 @@ final class BoreSchematic {
      */
     enum Piece {
         TUNNEL("ctc_metro", "Tunnel", 6, 0), STATION("metro_station", "Station", 12, 0), CROSSING("metro_crossing", "Crossing", 15, 0), EXIT("metro_exit", "Exit", 10, 0), WORKSHOP("metro_depot", "Workshop", 15, 0),
-        CURVE_LEFT("metro_curve_left", "Curve left", 22, 0, 22, -23, 0, -1), CURVE_RIGHT("metro_curve_right", "Curve right", 6, 0, 22, 23, 0, 1),
+        TURN_LEFT("metro_turn_left", "Turn 45 left", 26, 0, 30, -18, 0, 0), TURN_RIGHT("metro_turn_right", "Turn 45 right", 6, 0, 30, 18, 0, 0),
+        CURVE_LEFT("metro_curve_left", "Turn 90 left", 22, 0, 22, -23, 0, -1), CURVE_RIGHT("metro_curve_right", "Turn 90 right", 6, 0, 22, 23, 0, 1),
         SWITCH_LEFT("metro_switch_left", "Switch left", 22, 0), SWITCH_RIGHT("metro_switch_right", "Switch right", 6, 0),
-        RAMP_DOWN("metro_ramp_down", "Ramp down", 6, 10, 44, 0, -10, 0), RAMP_UP("metro_ramp_up", "Ramp up", 6, 0, 44, 0, 10, 0),
-        GLASS("metro_glass", "Glass tunnel", 6, 0), DEPOT("metro_depot_big", "Depot", 25, 0),
+        RAMP_DOWN("metro_ramp_down", "Ramp down", 6, 10, 44, 0, -10, 0), RAMP_UP("metro_ramp_up", "Ramp up", 6, 0, 44, 0, 10, 0), GLASS("metro_glass", "Glass tunnel", 6, 0),
+        DEPOT_2("metro_depot_2", "Depot, 2 tracks", 11, 0), DEPOT_3("metro_depot_3", "Depot, 3 tracks", 18, 0), DEPOT_4("metro_depot_4", "Depot, 4 tracks", 18, 0), DEPOT_5("metro_depot_5", "Depot, 5 tracks", 25, 0),
+        DEPOT_6("metro_depot_6", "Depot, 6 tracks", 25, 0),
         SPLIT("metro_split", "Split", 9, 0), DOUBLE("metro_double", "Double tunnel", 9, 0), DOUBLE_GLASS("metro_double_glass", "Double glass tunnel", 9, 0),
-        DOUBLE_LEFT("metro_double_left", "Double curve left", 22, 0, 22, -23, 0, -1), DOUBLE_RIGHT("metro_double_right", "Double curve right", 9, 0, 22, 23, 0, 1), MERGE("metro_merge", "Merge", 9, 0);
+        DOUBLE_LEFT("metro_double_left", "Double turn 90 left", 22, 0, 22, -23, 0, -1), DOUBLE_RIGHT("metro_double_right", "Double turn 90 right", 9, 0, 22, 23, 0, 1), MERGE("metro_merge", "Merge", 9, 0),
+        // nobody chooses these: what tunnel, glass and turns become while the line runs at 45 degrees
+        SLANT_LEFT("metro_slant_left", "Tunnel", 9, 0), SLANT_RIGHT("metro_slant_right", "Tunnel", 9, 0), SLANT_GLASS_LEFT("metro_slant_glass_left", "Glass tunnel", 9, 0), SLANT_GLASS_RIGHT("metro_slant_glass_right", "Glass tunnel", 9, 0),
+        IN_LEFT("metro_in_left", "Turn 45 left", 9, 0, 30, 17, 0, 0), IN_RIGHT("metro_in_right", "Turn 45 right", 23, 0, 30, -17, 0, 0),
+        OUT_LEFT("metro_out_left", "Turn 45 left", 26, 0, 14, -27, 0, -1), OUT_RIGHT("metro_out_right", "Turn 45 right", 9, 0, 14, 27, 0, 1);
 
         final String file, title;
         final int r, u;
@@ -67,20 +73,57 @@ final class BoreSchematic {
 
         /** Any length of it can be built, the pieces repeat. */
         boolean endless() {
-            return this == TUNNEL || this == GLASS || this == DOUBLE || this == DOUBLE_GLASS;
+            return this == TUNNEL || this == GLASS || this == DOUBLE || this == DOUBLE_GLASS || shear() != 0;
         }
 
         /** Water around it stays where it is. */
         boolean wet() {
-            return this == GLASS || this == DOUBLE_GLASS;
+            return this == GLASS || this == DOUBLE_GLASS || this == SLANT_GLASS_LEFT || this == SLANT_GLASS_RIGHT;
+        }
+
+        /** At 45 degrees every slice stands one block further to the left (-1) or right (1) than the one before. */
+        int shear() {
+            return this == SLANT_LEFT || this == SLANT_GLASS_LEFT ? -1 : this == SLANT_RIGHT || this == SLANT_GLASS_RIGHT ? 1 : 0;
+        }
+
+        boolean shown() {
+            return ordinal() <= MERGE.ordinal();
         }
 
         int tracksIn() {
-            return ordinal() > SPLIT.ordinal() ? 2 : 1;
+            return shown() && ordinal() > SPLIT.ordinal() ? 2 : 1;
         }
 
         int tracksOut() {
             return this == SPLIT || tracksIn() == 2 && this != MERGE ? 2 : 1;
+        }
+
+        /** Which way the line runs behind it: 0 = along the bore, -1 and 1 = at 45 degrees to the left and right. */
+        int slantOut() {
+            return this == TURN_LEFT ? -1 : this == TURN_RIGHT ? 1 : shear();
+        }
+
+        /** The same thing for a line that runs at 45 degrees; null when there is none. */
+        Piece at(int slant) {
+            if (slant == 0) return this;
+            return switch (this) {
+                case TUNNEL -> slant < 0 ? SLANT_LEFT : SLANT_RIGHT;
+                case GLASS -> slant < 0 ? SLANT_GLASS_LEFT : SLANT_GLASS_RIGHT;
+                case TURN_LEFT -> slant < 0 ? OUT_LEFT : IN_LEFT;
+                case TURN_RIGHT -> slant < 0 ? IN_RIGHT : OUT_RIGHT;
+                default -> null;
+            };
+        }
+
+        /** The one on the screen. */
+        Piece choice() {
+            return switch (this) {
+                case SLANT_LEFT, SLANT_RIGHT -> TUNNEL;
+                case SLANT_GLASS_LEFT, SLANT_GLASS_RIGHT -> GLASS;
+                case IN_LEFT, OUT_LEFT -> TURN_LEFT;
+                case IN_RIGHT, OUT_RIGHT -> TURN_RIGHT;
+                default -> this;
+            };
         }
     }
 
@@ -98,7 +141,10 @@ final class BoreSchematic {
             p.tried = true;
             ServerLevel l = server.overworld();
             var t = l.getStructureManager().get(CtcCore.id(p.file)).orElse(null);
-            if (t != null && read(l, t, ItemStack.EMPTY, BlockPos.ZERO, Direction.SOUTH, new BlockPos[2], true) instanceof TunnelPlan.Copy c) p.copy = hollow(c, p.r, p.u + 2);
+            if (t != null && read(l, t, ItemStack.EMPTY, BlockPos.ZERO, Direction.SOUTH, new BlockPos[2], true) instanceof TunnelPlan.Copy c) {
+                c.shear = p.shear();
+                p.copy = hollow(c, p.r, p.u + 2);
+            }
         }
         return p.copy;
     }
@@ -120,7 +166,7 @@ final class BoreSchematic {
         while (!todo.isEmpty()) {
             int[] p = todo.poll();
             for (int[] w : ways) {
-                int a = p[0] + w[0], r = p[1] + w[1], u = p[2] + w[2];
+                int a = p[0] + w[0], r = p[1] + w[1] - w[0] * c.shear, u = p[2] + w[2];
                 if (a < 0 || r < 0 || u < 0 || a >= c.len || r >= c.w || u >= c.h) continue;
                 int i = (a * c.h + u) * c.w + r;
                 if (in[i] || !c.cells.get(c.at[i]).state().isAir()) continue;
@@ -222,8 +268,9 @@ final class BoreSchematic {
         be.mode();
         if (!be.once || be.limit != 17) return "Schematic Mode: " + be.once + " " + be.limit;
         // the pieces behind each other: a station, then more tunnel by itself
-        int[][] sizes = { { 13, 8, 17 }, { 25, 12, 35 }, { 31, 13, 31 }, { 21, 32, 41 }, { 31, 11, 45 }, { 29, 8, 29 }, { 29, 8, 29 }, { 29, 8, 29 }, { 29, 8, 29 }, { 13, 18, 44 }, { 13, 18, 44 }, { 13, 8, 17 }, { 51, 11, 148 },
-                { 19, 8, 16 }, { 19, 8, 17 }, { 19, 8, 17 }, { 32, 8, 32 }, { 32, 8, 32 }, { 19, 8, 16 } };
+        int[][] sizes = { { 13, 8, 17 }, { 25, 12, 35 }, { 31, 13, 31 }, { 21, 32, 41 }, { 31, 11, 45 }, { 33, 8, 30 }, { 33, 8, 30 }, { 29, 8, 29 }, { 29, 8, 29 }, { 29, 8, 29 }, { 29, 8, 29 }, { 13, 18, 44 }, { 13, 18, 44 },
+                { 13, 8, 17 }, { 23, 11, 92 }, { 30, 11, 120 }, { 37, 11, 120 }, { 44, 11, 148 }, { 51, 11, 148 }, { 19, 8, 16 }, { 19, 8, 17 }, { 19, 8, 17 }, { 32, 8, 32 }, { 32, 8, 32 }, { 19, 8, 16 }, { 19, 8, 12 }, { 19, 8, 12 },
+                { 19, 8, 12 }, { 19, 8, 12 }, { 33, 8, 30 }, { 33, 8, 30 }, { 36, 8, 21 }, { 36, 8, 21 } };
         for (Piece k : Piece.values()) {
             var x = built(k.id());
             int[] z = sizes[k.ordinal()];
@@ -241,9 +288,9 @@ final class BoreSchematic {
         if (ring.cell(0, 0, 0).state() != TunnelPlan.KEEP || !ring.cell(1, 3, 3).state().isAir()) return "hollow: " + ring.cell(0, 0, 0).state() + " outside, " + ring.cell(1, 3, 3).state() + " inside";
         be.piece(Piece.STATION.id());
         if (!be.once || be.limit != 35 || !be.data().at().equals(o.offset(-11, 0, 19))) return "station: " + be.once + " " + be.limit + " " + be.data();
-        be.then(Piece.TUNNEL.id());
-        be.then(Piece.TUNNEL.id());
-        be.then(Piece.EXIT.id());
+        be.then(Piece.TUNNEL.id(), 64);
+        be.then(Piece.TUNNEL.id(), 64);
+        be.then(Piece.EXIT.id(), 0);
         if (!be.route().equals("Tunnel 128, Exit")) return "route: " + be.route();
         be.running = true;
         be.done = 34;
@@ -287,19 +334,48 @@ final class BoreSchematic {
         be.side();
         if (be.data().facing() != Direction.WEST || !be.data().at().equals(next.offset(-29, 0, 6))) return "straight on again: " + be.data();
         be.browse(-1);
-        if (be.piece != Piece.DEPOT.id() && be.piece != Piece.SPLIT.id()) return "browsing back to " + piece(be.piece);
+        if (be.piece != Piece.SPLIT.id()) return "browsing back to " + piece(be.piece);
         be.browse(1);
         if (be.piece != Piece.TUNNEL.id()) return "browsing on to " + piece(be.piece);
-        be.then(Piece.DOUBLE.id());
+        be.then(Piece.DOUBLE.id(), 0);
         if (!be.then.isEmpty()) return "two tracks behind one";
-        be.then(Piece.SPLIT.id());
-        be.then(Piece.DOUBLE.id());
-        be.then(Piece.DEPOT.id());
-        if (!be.route().equals("Split, Double tunnel 64")) return "one and two tracks: " + be.route();
+        // 45 degrees: 20 on, half a turn to the right, 10 at an angle, half a turn back; and the same with another half turn on top
+        BlockPos from = next.offset(-29, 0, 0);
+        be.limit = 20;
+        be.then(Piece.TURN_RIGHT.id(), 0);
+        be.then(Piece.STATION.id(), 0);
+        be.then(Piece.TUNNEL.id(), 10);
+        be.then(Piece.TURN_LEFT.id(), 0);
+        be.then(Piece.TUNNEL.id(), 5);
+        be.then(Piece.TURN_LEFT.id(), 0);
+        be.then(Piece.TUNNEL.id(), 7);
+        be.then(Piece.TURN_LEFT.id(), 0);
+        be.then(Piece.TUNNEL.id(), 3);
+        if (!be.route().equals("Turn 45 right, Tunnel 10, Turn 45 left, Tunnel 5, Turn 45 left, Tunnel 7, Turn 45 left, Tunnel 3")) return "a route with turns: " + be.route();
+        be.running = true;
+        String[] want = { "TURN_RIGHT", "SLANT_RIGHT", "IN_LEFT", "TUNNEL", "TURN_LEFT", "SLANT_LEFT", "OUT_LEFT", "TUNNEL" };
+        // going west: right is north. along (x-) and right (z-) of the first track of each of them
+        int[][] at45 = { { 20, 0 }, { 50, 18 }, { 60, 28 }, { 90, 45 }, { 95, 45 }, { 125, 27 }, { 132, 20 }, { 146, -7 } };
+        for (int i = 0; i < want.length; i++) {
+            be.done = be.limit - 1;
+            be.next(l, be.data());
+            Piece k = piece(be.piece);
+            BlockPos track = TunnelPlan.cell(be.data().at(), be.data().facing(), 0, k.r, 0), hope = from.offset(-at45[i][0], 0, -at45[i][1]);
+            if (!k.name().equals(want[i]) || !track.equals(hope)) return "turn " + i + ": " + k + " " + track.subtract(from) + " instead of " + want[i] + " " + hope.subtract(from);
+        }
+        if (be.data().facing() != Direction.SOUTH) return "the last turn goes " + be.data().facing();
+        be.stop(null);
+        be.done = 0;
+        be.piece(Piece.TUNNEL.id());
+        be.then.clear();
+        be.then(Piece.SPLIT.id(), 0);
+        be.then(Piece.DOUBLE.id(), 100);
+        be.then(Piece.DEPOT_6.id(), 0);
+        if (!be.route().equals("Split, Double tunnel 100")) return "one and two tracks: " + be.route();
         CompoundTag t = be.saveWithoutMetadata(l.registryAccess());
         BlockPos was = be.data().at();
         be.loadWithComponents(t, l.registryAccess());
-        if (!be.data().at().equals(was) || be.data().facing() != Direction.WEST) return "it forgets where the line is: " + be.data();
+        if (!be.data().at().equals(was) || be.data().facing() != Direction.SOUTH) return "it forgets where the line is: " + be.data();
         return null;
     }
 
