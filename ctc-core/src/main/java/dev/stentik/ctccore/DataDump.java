@@ -32,6 +32,28 @@ public final class DataDump {
         reg.registryOrThrow(Registries.BIOME).entrySet().forEach(e -> put(biomes, e.getKey().location().toString(), net.minecraft.world.level.biome.Biome.DIRECT_CODEC.encodeStart(ops, e.getValue())));
         reg.registryOrThrow(Registries.PLACED_FEATURE).entrySet().forEach(e -> put(placed, e.getKey().location().toString(), net.minecraft.world.level.levelgen.placement.PlacedFeature.DIRECT_CODEC.encodeStart(ops, e.getValue())));
         reg.registryOrThrow(Registries.CONFIGURED_FEATURE).entrySet().forEach(e -> put(configured, e.getKey().location().toString(), net.minecraft.world.level.levelgen.feature.ConfiguredFeature.DIRECT_CODEC.encodeStart(ops, e.getValue())));
+        reg.registryOrThrow(Registries.BIOME).entrySet().forEach(e -> {   // with everything other mods put into it
+            if (!(biomes.get(e.getKey().location().toString()) instanceof JsonObject b)) return;
+            JsonArray fs = new JsonArray();
+            e.getValue().getGenerationSettings().features().forEach(step -> {
+                JsonArray a = new JsonArray();
+                step.forEach(h -> h.unwrapKey().ifPresent(k -> a.add(k.location().toString())));
+                fs.add(a);
+            });
+            b.add("features", fs);
+            JsonObject sp = new JsonObject();
+            for (var cat : net.minecraft.world.entity.MobCategory.values()) {
+                JsonArray a = new JsonArray();
+                e.getValue().getMobSettings().getMobs(cat).unwrap().forEach(m -> {
+                    JsonObject x = new JsonObject();
+                    x.addProperty("type", BuiltInRegistries.ENTITY_TYPE.getKey(m.type).toString());
+                    x.addProperty("weight", m.getWeight().asInt());
+                    a.add(x);
+                });
+                sp.add(cat.getName(), a);
+            }
+            b.add("spawners", sp);
+        });
         o.add("biomes", biomes);
         write(dir, "biomes", biomes);
         o.add("placed", placed);
