@@ -42,6 +42,8 @@ final class BoreSchematic {
         DEPOT_6("metro_depot_6", "Depot, 6 tracks", 25, 0),
         SPLIT("metro_split", "Split", 9, 0), DOUBLE("metro_double", "Double tunnel", 9, 0), DOUBLE_GLASS("metro_double_glass", "Double glass tunnel", 9, 0),
         DOUBLE_LEFT("metro_double_left", "Double turn 90 left", 22, 0, 22, -23, 0, -1), DOUBLE_RIGHT("metro_double_right", "Double turn 90 right", 9, 0, 22, 23, 0, 1), MERGE("metro_merge", "Merge", 9, 0),
+        // only digs: a small quarry for stone, from the floor the bore stands on
+        MINE("", "Mine 9 x 9", 4, -1), MINE_BIG("", "Mine 15 x 15", 7, -1),
         // nobody chooses these: what tunnel, glass and turns become while the line runs at 45 degrees
         SLANT_LEFT("metro_slant_left", "Tunnel", 10, 0), SLANT_RIGHT("metro_slant_right", "Tunnel", 10, 0), SLANT_GLASS_LEFT("metro_slant_glass_left", "Glass tunnel", 10, 0), SLANT_GLASS_RIGHT("metro_slant_glass_right", "Glass tunnel", 10, 0),
         IN_LEFT("metro_in_left", "Turn 45 left", 9, 0, 30, 17, 0, 0), IN_RIGHT("metro_in_right", "Turn 45 right", 23, 0, 30, -17, 0, 0),
@@ -73,7 +75,12 @@ final class BoreSchematic {
 
         /** Any length of it can be built, the pieces repeat. */
         boolean endless() {
-            return this == TUNNEL || this == GLASS || this == DOUBLE || this == DOUBLE_GLASS || shear() != 0;
+            return this == TUNNEL || this == GLASS || this == DOUBLE || this == DOUBLE_GLASS || mine() || shear() != 0;
+        }
+
+        /** Takes the rock out and builds nothing. */
+        boolean mine() {
+            return this == MINE || this == MINE_BIG;
         }
 
         /** Water around it stays where it is. */
@@ -87,11 +94,11 @@ final class BoreSchematic {
         }
 
         boolean shown() {
-            return ordinal() <= MERGE.ordinal();
+            return ordinal() <= MINE_BIG.ordinal();
         }
 
         int tracksIn() {
-            return shown() && ordinal() > SPLIT.ordinal() ? 2 : 1;
+            return ordinal() > SPLIT.ordinal() && ordinal() <= MERGE.ordinal() ? 2 : 1;
         }
 
         int tracksOut() {
@@ -137,6 +144,15 @@ final class BoreSchematic {
         Piece p = piece(id);
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (p == null || server == null) return null;
+        if (p.mine() && p.copy == null) {
+            TunnelPlan.Copy c = new TunnelPlan.Copy();
+            c.w = c.h = p.r * 2 + 1;
+            c.len = 1;
+            c.cells.add(new TunnelPlan.Cell(net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), null, java.util.List.of()));
+            c.at = new int[c.w * c.h];
+            p.copy = c;
+        }
+        if (p.mine()) return p.copy;
         if (!p.tried) {
             p.tried = true;
             ServerLevel l = server.overworld();
@@ -269,7 +285,7 @@ final class BoreSchematic {
         if (!be.once || be.limit != 17) return "Schematic Mode: " + be.once + " " + be.limit;
         // the pieces behind each other: a station, then more tunnel by itself
         int[][] sizes = { { 13, 8, 17 }, { 25, 12, 35 }, { 31, 13, 31 }, { 21, 32, 41 }, { 31, 11, 45 }, { 33, 8, 30 }, { 33, 8, 30 }, { 29, 8, 29 }, { 29, 8, 29 }, { 29, 8, 29 }, { 29, 8, 29 }, { 13, 18, 44 }, { 13, 18, 44 },
-                { 13, 8, 17 }, { 23, 11, 92 }, { 30, 11, 120 }, { 37, 11, 120 }, { 44, 11, 148 }, { 51, 11, 148 }, { 19, 8, 16 }, { 19, 8, 17 }, { 19, 8, 17 }, { 32, 8, 32 }, { 32, 8, 32 }, { 19, 8, 16 }, { 21, 8, 12 }, { 21, 8, 12 },
+                { 13, 8, 17 }, { 23, 11, 92 }, { 30, 11, 120 }, { 37, 11, 120 }, { 44, 11, 148 }, { 51, 11, 148 }, { 19, 8, 16 }, { 19, 8, 17 }, { 19, 8, 17 }, { 32, 8, 32 }, { 32, 8, 32 }, { 19, 8, 16 }, { 9, 9, 1 }, { 15, 15, 1 }, { 21, 8, 12 }, { 21, 8, 12 },
                 { 21, 8, 12 }, { 21, 8, 12 }, { 33, 8, 30 }, { 33, 8, 30 }, { 36, 8, 21 }, { 36, 8, 21 } };
         for (Piece k : Piece.values()) {
             var x = built(k.id());
@@ -299,7 +315,33 @@ final class BoreSchematic {
         be.stop(null);
         String line = line(l, be, o.offset(0, 0, 20));
         l.removeBlock(o.offset(0, 0, 20), false);
+        if (line != null) return line;
+        line = mine(l, o.offset(0, 0, 20));
         return line == null ? rails(l, o.offset(48, 0, 0)) : line;
+    }
+
+    /** 3.5: only digging: everything lands in the storage and nothing is built. */
+    private static String mine(ServerLevel l, BlockPos at) {
+        var stone = net.minecraft.world.level.block.Blocks.DEEPSLATE.defaultBlockState();
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(-6, -1, -6), at.offset(6, 10, -1))) l.setBlock(p, stone, Block.UPDATE_CLIENTS);
+        l.removeBlock(at, false);
+        l.setBlock(at, CreateMachines.BORE.get().defaultBlockState(), Block.UPDATE_ALL);   // looks north
+        l.setBlock(at.above(), net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState(), Block.UPDATE_ALL);
+        if (!(l.getBlockEntity(at) instanceof TunnelBore.BE be) || !(l.getBlockEntity(at.above()) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity box)) return "no bore";
+        be.piece(Piece.MINE.id());
+        if (be.once || !be.data().at().equals(at.offset(-4, 0, -1))) return "mine: " + be.once + " " + be.data();
+        be.limit = 3;
+        String no = be.start();
+        for (int i = 0; i < 20 && no == null && be.running; i++) no = be.step(l, be.data(), built(be.piece), 0.5f);
+        if (no != null || be.running) return "mine: " + no + " at " + be.done;
+        int n = box.countItem(net.minecraft.world.item.Items.COBBLED_DEEPSLATE);
+        boolean clean = true;
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(-4, 0, -3), at.offset(4, 8, -1))) clean &= l.getBlockState(p).isAir();
+        if (n != 9 * 9 * 3 || !clean || !l.getBlockState(at.offset(0, -1, -2)).is(net.minecraft.world.level.block.Blocks.DEEPSLATE)) return "mine: " + n + " deepslate, empty " + clean;
+        box.clearContent();
+        l.removeBlock(at.above(), false);
+        l.removeBlock(at, false);
+        return null;
     }
 
     private static void finish(TunnelBore.BE be) {
@@ -334,7 +376,7 @@ final class BoreSchematic {
         be.side();
         if (be.data().facing() != Direction.WEST || !be.data().at().equals(next.offset(-29, 0, 6))) return "straight on again: " + be.data();
         be.browse(-1);
-        if (be.piece != Piece.SPLIT.id()) return "browsing back to " + piece(be.piece);
+        if (be.piece != Piece.MINE_BIG.id()) return "browsing back to " + piece(be.piece);
         be.browse(1);
         if (be.piece != Piece.TUNNEL.id()) return "browsing on to " + piece(be.piece);
         be.then(Piece.DOUBLE.id(), 0);
