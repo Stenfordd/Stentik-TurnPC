@@ -33,8 +33,11 @@ public final class DataDump {
         reg.registryOrThrow(Registries.PLACED_FEATURE).entrySet().forEach(e -> put(placed, e.getKey().location().toString(), net.minecraft.world.level.levelgen.placement.PlacedFeature.DIRECT_CODEC.encodeStart(ops, e.getValue())));
         reg.registryOrThrow(Registries.CONFIGURED_FEATURE).entrySet().forEach(e -> put(configured, e.getKey().location().toString(), net.minecraft.world.level.levelgen.feature.ConfiguredFeature.DIRECT_CODEC.encodeStart(ops, e.getValue())));
         o.add("biomes", biomes);
+        write(dir, "biomes", biomes);
         o.add("placed", placed);
+        write(dir, "placed", placed);
         o.add("configured", configured);
+        write(dir, "configured", configured);
         JsonObject tags = new JsonObject();
         for (var key : java.util.List.of(Registries.BIOME, Registries.ITEM, Registries.BLOCK, Registries.ENTITY_TYPE)) {
             JsonObject t = new JsonObject();
@@ -46,6 +49,7 @@ public final class DataDump {
             tags.add(key.location().getPath(), t);
         }
         o.add("tags", tags);
+        write(dir, "tags", tags);
         JsonObject mobs = new JsonObject();
         for (var type : BuiltInRegistries.ENTITY_TYPE) {
             var id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
@@ -61,7 +65,7 @@ public final class DataDump {
                 m.addProperty("name", type.getDescription().getString());
                 var table = l.getServer().reloadableRegistries().getLootTable(x.getType().getDefaultLootTable());
                 m.add("loot", net.minecraft.world.level.storage.loot.LootTable.DIRECT_CODEC.encodeStart(ops, table).result().orElse(new JsonObject()));
-                if (x instanceof net.minecraft.world.entity.animal.Animal an) {
+                if (x instanceof net.minecraft.world.entity.animal.Animal an) {   // food
                     JsonArray food = new JsonArray();
                     for (var it : BuiltInRegistries.ITEM) if (an.isFood(new net.minecraft.world.item.ItemStack(it))) food.add(BuiltInRegistries.ITEM.getKey(it).toString());
                     m.add("food", food);
@@ -73,6 +77,7 @@ public final class DataDump {
             }
         }
         o.add("mobs", mobs);
+        write(dir, "mobs", mobs);
         JsonObject blocks = new JsonObject();
         for (var b : BuiltInRegistries.BLOCK) {
             var id = BuiltInRegistries.BLOCK.getKey(b).toString();
@@ -80,6 +85,7 @@ public final class DataDump {
             put(blocks, id, net.minecraft.world.level.storage.loot.LootTable.DIRECT_CODEC.encodeStart(ops, l.getServer().reloadableRegistries().getLootTable(b.getLootTable())));
         }
         o.add("blocks", blocks);
+        write(dir, "blocks", blocks);
         JsonObject recipes = new JsonObject();
         for (var r : l.getServer().getRecipeManager().getRecipes()) {
             try {
@@ -89,14 +95,17 @@ public final class DataDump {
             }
         }
         o.add("recipes", recipes);
+        write(dir, "recipes", recipes);
         JsonArray items = new JsonArray();
         for (var i : BuiltInRegistries.ITEM) items.add(BuiltInRegistries.ITEM.getKey(i).toString());
         o.add("items", items);
+        write(dir, "items", items);
         JsonObject names = new JsonObject();
         Language.getInstance().getLanguageData().forEach((k, v) -> {
             if (k.matches("(biome|item|block|entity|structure)\\..*")) names.addProperty(k, v);
         });
         o.add("names", names);
+        write(dir, "names", names);
         JsonObject structures = new JsonObject();
         reg.registryOrThrow(Registries.STRUCTURE).entrySet().forEach(e -> {
             JsonArray a = new JsonArray();
@@ -104,13 +113,19 @@ public final class DataDump {
             structures.add(e.getKey().location().toString(), a);
         });
         o.add("structures", structures);
+        write(dir, "structures", structures);
         JsonArray mods = new JsonArray();
         net.neoforged.fml.ModList.get().getMods().forEach(m -> mods.add(m.getModId() + " " + m.getVersion()));
         o.add("mods", mods);
+        write(dir, "mods", mods);
+    }
+
+    private static void write(Path dir, String name, JsonElement what) throws Exception {
         Files.createDirectories(dir);
-        try (var w = new OutputStreamWriter(new GZIPOutputStream(Files.newOutputStream(dir.resolve("dump.json.gz"))), StandardCharsets.UTF_8)) {
-            new com.google.gson.Gson().toJson(o, w);
+        try (var w = new OutputStreamWriter(new GZIPOutputStream(Files.newOutputStream(dir.resolve("dump_" + name + ".json.gz"))), StandardCharsets.UTF_8)) {
+            new com.google.gson.Gson().toJson(what, w);
         }
+        org.slf4j.LoggerFactory.getLogger("ctccore/clienttest").info("clienttest dumped {}", name);
     }
 
     private static void put(JsonObject o, String key, com.mojang.serialization.DataResult<JsonElement> r) {

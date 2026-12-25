@@ -1,15 +1,45 @@
 Corgilib-NeoForge-1.21.1-5.0.0.10.jar
+DungeonsArise-1.21.1-2.1.68-release.jar
+FarmersDelight-1.21.1-1.3.4.jar
+Incendium_1.21.x_v5.4.4.jar
+L_Ender's Cataclysm 1.21.1-3.33.jar
 Northstar-0.6.6+1.21.1.jar
+Nullscape_1.21.x_v1.2.14.jar
 Oh-The-Biomes-Weve-Gone-NeoForge-2.6.3.jar
 Oh-The-Trees-Youll-Grow-neoforge-1.21.1-5.3.6.jar
 TerraBlender-neoforge-1.21.1-4.1.0.8.jar
+Terralith_1.21.1_v2.6.2_Neoforge.jar
+YungsApi-1.21.1-NeoForge-5.1.9.jar
+YungsBetterDesertTemples-1.21.1-NeoForge-4.1.5.jar
+YungsBetterDungeons-1.21.1-NeoForge-5.1.4.jar
+YungsBetterEndIsland-1.21.1-NeoForge-3.1.2.jar
+YungsBetterJungleTemples-1.21.1-NeoForge-3.1.2.jar
+YungsBetterMineshafts-1.21.1-NeoForge-5.1.1.jar
+YungsBetterNetherFortresses-1.21.1-NeoForge-3.1.5.jar
+YungsBetterOceanMonuments-1.21.1-NeoForge-4.1.2.jar
+YungsBetterStrongholds-1.21.1-NeoForge-5.1.3.jar
+YungsBetterWitchHuts-1.21.1-NeoForge-4.1.1.jar
+appliedenergistics2-19.2.18.jar
 athena-neoforge-1.21.1-4.0.6.jar
 chipped-neoforge-1.21.1-4.0.2.jar
+cloth-config-15.0.140-neoforge.jar
 create-1.21.1-6.0.10.jar
+createaddition-1.6.0.jar
+createdeco-2.1.3.jar
+createdieselgenerators-1.21.1-1.3.15.jar
+createnuclear-2.0.0-neoforge.jar
+createoreexcavation-1.21-1.6.8.jar
+cristellib-neoforge-1.21.1-3.1.7.jar
+curios-neoforge-9.5.1+1.21.1.jar
 geckolib-neoforge-1.21.1-4.9.3.jar
+guideme-21.1.19.jar
+lionfishapi-3.1.jar
+lithostitched-1.8.1-neoforge-21.1.jar
 punchy-moves-1.1-neoforge-1.21.1.jar
 railways.jar
+regions-unexplored-0.6.3-neoforge-21.1.jar
 resourcefullib-neoforge-1.21-3.0.12.jar
+t_and_t-fabric-neoforge-1.13.11.jar
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
 ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
@@ -25,60 +55,23 @@ ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
 ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
 ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
-[10:47:03] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
-java.lang.IllegalStateException: Failed to open OpenAL device
-[10:47:06] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.TitleScreen
-[10:47:15] [Server thread/INFO] [ctccore/clienttest/]: clienttest METRO35 TUNNEL 0 curves, wrong 0; SWITCH_LEFT 1 curves, wrong 0; TURN_RIGHT 1 curves, wrong 0; TUNNEL 0 curves, wrong 0; TURN_LEFT 1 curves, wrong 0; RAMP_DOWN 1 curves, wrong 0;  GLASS at 0: Barrier is in the way and cannot be broken (1139, 30, 181).
-[10:47:38] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_00 at BlockPos{x=1200, y=68, z=0} in minecraft:overworld
-[10:47:38] [Server thread/INFO] [ctccore/clienttest/]: clienttest CHECK35 networks 46 [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [9 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [5 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes] [2 nodes], wet cells in the glass 1715
-[10:47:50] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_01_switch_in at BlockPos{x=1200, y=41, z=20} in minecraft:overworld
-[10:48:02] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_02_curve_in at BlockPos{x=1201, y=41, z=48} in minecraft:overworld
-[10:48:24] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_02b_slant at BlockPos{x=1182, y=41, z=78} in minecraft:overworld
-[10:48:48] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_03_ramp_in at BlockPos{x=1135, y=41, z=138} in minecraft:overworld
-[10:49:00] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_04_glass_in at BlockPos{x=1136, y=31, z=184} in minecraft:overworld
-[10:49:12] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_05_glass_out at BlockPos{x=1149, y=36, z=187} in minecraft:overworld
-[10:49:12] [Server thread/ERROR] [ctccore/clienttest/]: clienttest FAILED n35_06_split_in
-[10:49:24] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_06_split_in at BlockPos{x=1149, y=36, z=187} in minecraft:overworld
-[10:49:24] [Server thread/ERROR] [ctccore/clienttest/]: clienttest FAILED n35_07_double_in
-[10:49:36] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_07_double_in at BlockPos{x=1149, y=36, z=187} in minecraft:overworld
-[10:49:37] [Server thread/ERROR] [ctccore/clienttest/]: clienttest FAILED n35_08_double_curve
-[10:49:49] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_08_double_curve at BlockPos{x=1149, y=36, z=187} in minecraft:overworld
-[10:49:49] [Server thread/ERROR] [ctccore/clienttest/]: clienttest FAILED n35_09_depot_fan
-[10:50:01] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_09_depot_fan at BlockPos{x=1149, y=36, z=187} in minecraft:overworld
-[10:50:01] [Server thread/ERROR] [ctccore/clienttest/]: clienttest FAILED n35_10_depot_in
-[10:50:13] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_10_depot_in at BlockPos{x=1149, y=36, z=187} in minecraft:overworld
-[10:50:14] [Server thread/ERROR] [ctccore/clienttest/]: clienttest FAILED n35_11_depot_back
-[10:50:25] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_11_depot_back at BlockPos{x=1149, y=36, z=187} in minecraft:overworld
-[10:50:41] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_20_switch at BlockPos{x=1188, y=63, z=8} in minecraft:overworld
-[10:50:56] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_21_curve at BlockPos{x=1170, y=63, z=39} in minecraft:overworld
-[10:51:11] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_21b_slant at BlockPos{x=1183, y=71, z=55} in minecraft:overworld
-[10:51:12] [Server thread/ERROR] [ctccore/clienttest/]: clienttest FAILED n35_22_double
-[10:51:26] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_22_double at BlockPos{x=1183, y=71, z=55} in minecraft:overworld
-[10:51:27] [Server thread/ERROR] [ctccore/clienttest/]: clienttest FAILED n35_23_depot
-[10:51:42] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_23_depot at BlockPos{x=1183, y=71, z=55} in minecraft:overworld
-[10:51:42] [Server thread/ERROR] [ctccore/clienttest/]: clienttest FAILED n35_24_depot2
-[10:51:57] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_24_depot2 at BlockPos{x=1183, y=71, z=55} in minecraft:overworld
-[10:52:05] [Render thread/INFO] [ctccore/clienttest/]: clienttest n35_30_screen at BlockPos{x=1162, y=39, z=2} in minecraft:overworld
-[10:52:06] [Server thread/INFO] [ctccore/clienttest/]: clienttest punchy moves true packs [vanilla, mod_resources, file/ff.zip]
-[10:52:15] [Render thread/INFO] [ctccore/clienttest/]: clienttest weap_000 at BlockPos{x=200, y=-60, z=402} in minecraft:overworld
-[10:52:16] [Server thread/INFO] [ctccore/clienttest/]: clienttest no item steel_saber
-[10:52:16] [Render thread/INFO] [ctccore/clienttest/]: clienttest weap_11a at BlockPos{x=200, y=-60, z=402} in minecraft:overworld
-[10:52:16] [Render thread/INFO] [ctccore/clienttest/]: clienttest weap_11b at BlockPos{x=200, y=-60, z=402} in minecraft:overworld
-[10:52:17] [Render thread/INFO] [ctccore/clienttest/]: clienttest weap_12a at BlockPos{x=200, y=-60, z=402} in minecraft:overworld
-[10:52:17] [Render thread/INFO] [ctccore/clienttest/]: clienttest weap_12b at BlockPos{x=200, y=-60, z=402} in minecraft:overworld
-[10:52:17] [Render thread/INFO] [ctccore/clienttest/]: clienttest weap_13a at BlockPos{x=200, y=-60, z=402} in minecraft:overworld
-[10:52:38] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus): All chunks are saved
-[10:52:38] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (sky): All chunks are saved
-[10:52:38] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[10:52:38] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[10:52:38] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (moon): All chunks are saved
-[10:52:38] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury): All chunks are saved
-[10:52:38] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus_orbit): All chunks are saved
-[10:52:38] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (creative): All chunks are saved
-[10:52:38] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (earth_orbit): All chunks are saved
-[10:52:38] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars_orbit): All chunks are saved
-[10:52:38] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_8-1798195594315.json
+[11:01:36] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 4096x4096x4 minecraft:textures/atlas/blocks.png-atlas
+[11:01:36] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x512x4 minecraft:textures/atlas/signs.png-atlas
+[11:01:39] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.TitleScreen
+[11:02:18] [Render thread/INFO] [ctccore/clienttest/]: clienttest dump_1 at BlockPos{x=6, y=-49, z=6} in minecraft:overworld
+[11:02:18] [Render thread/INFO] [ctccore/clienttest/]: CTC CLIENT OK (1 pictures)
+[11:02:19] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[11:02:19] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (moon): All chunks are saved
+[11:02:19] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury): All chunks are saved
+[11:02:19] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (creative): All chunks are saved
+[11:02:19] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury_orbit): All chunks are saved
+[11:02:19] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus_orbit): All chunks are saved
+[11:02:19] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (earth_orbit): All chunks are saved
+[11:02:19] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus): All chunks are saved
+[11:02:19] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[11:02:19] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (spatial_storage): All chunks are saved
+[11:02:19] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798196418154.json
 
-BUILD SUCCESSFUL in 6m 7s
-7 actionable tasks: 3 executed, 4 up-to-date
+BUILD SUCCESSFUL in 2m 4s
+7 actionable tasks: 6 executed, 1 up-to-date

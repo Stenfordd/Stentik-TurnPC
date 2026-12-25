@@ -192,7 +192,7 @@ public final class ClientSelfTest {
         BlockPos R = new BlockPos(800, -40, 0);
         SHOTS.add(new Shot("met_8", 700, p -> { p.setGameMode(GameType.SPECTATOR); LOG.info("clienttest LINE {}", dev.stentik.ctccore.PlanetPictures.line(p, R)); aim(p, R, 4.5, 4, 32, 0.5, 2.6, 60); }));
         SHOTS.add(new Shot("met_9", 100, p -> aim(p, R, 5.5, 3.6, 135, 9, 8, 146)));
-        SHOTS.add(new Shot("dump_1", 600, p -> {
+        SHOTS.add(new Shot("dump_1", 3600, p -> {
             dev.stentik.ctccore.DataDump.run(p.serverLevel(), Minecraft.getInstance().gameDirectory.toPath().resolve("screenshots"));
             LOG.info("clienttest dumped");
         }));
