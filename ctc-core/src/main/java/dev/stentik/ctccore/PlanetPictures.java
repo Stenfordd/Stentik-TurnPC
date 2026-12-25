@@ -157,6 +157,19 @@ public final class PlanetPictures {
 
     /** A real bore builds the line into the air: down a switch, a ramp, glass in the sea, two tracks, a depot, and the side way. */
     public static String metro35(ServerPlayer p, BlockPos at) {
+        Object[][] route = { { BoreSchematic.Piece.TUNNEL, 17 }, { BoreSchematic.Piece.SWITCH_LEFT, 0 }, { BoreSchematic.Piece.TURN_RIGHT, 0 }, { BoreSchematic.Piece.TUNNEL, 30 }, { BoreSchematic.Piece.TURN_LEFT, 0 }, { BoreSchematic.Piece.RAMP_DOWN, 0 }, { BoreSchematic.Piece.GLASS, 51 }, { BoreSchematic.Piece.SPLIT, 0 },
+                { BoreSchematic.Piece.DOUBLE, 34 }, { BoreSchematic.Piece.DOUBLE_RIGHT, 0 }, { BoreSchematic.Piece.MERGE, 0 }, { BoreSchematic.Piece.DEPOT_6, 0 }, null, { BoreSchematic.Piece.CURVE_RIGHT, 0 }, { BoreSchematic.Piece.RAMP_UP, 0 }, { BoreSchematic.Piece.WORKSHOP, 0 } };
+        return dig(p, at, route);
+    }
+
+    /** A station at a base, its switch, a small depot and the workshop. */
+    public static String base35(ServerPlayer p, BlockPos at) {
+        String s = dig(p, at, new Object[][] { { BoreSchematic.Piece.STATION, 0 }, { BoreSchematic.Piece.SWITCH_RIGHT, 0 }, { BoreSchematic.Piece.TUNNEL, 34 }, null, { BoreSchematic.Piece.DEPOT_3, 0 }, { BoreSchematic.Piece.WORKSHOP, 0 } });
+        for (var q : new Object[][] { { "STATION", 7 }, { "SWITCH_RIGHT", 5 }, { "DEPOT_3", 7 }, { "WORKSHOP", 8 } }) if (AT.containsKey((String) q[0])) open(p, (String) q[0], (int) q[1]);
+        return s;
+    }
+
+    private static String dig(ServerPlayer p, BlockPos at, Object[][] route) {
         ServerLevel l = p.serverLevel();
         l.getServer().getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, l.getServer());
         chunks(l, at, 40);
@@ -166,8 +179,6 @@ public final class PlanetPictures {
         be.voids.put(net.minecraft.world.item.Items.COBBLESTONE, false);
         be.voids.put(net.minecraft.world.item.Items.SAND, false);
         StringBuilder out = new StringBuilder();
-        Object[][] route = { { BoreSchematic.Piece.TUNNEL, 17 }, { BoreSchematic.Piece.SWITCH_LEFT, 0 }, { BoreSchematic.Piece.TURN_RIGHT, 0 }, { BoreSchematic.Piece.TUNNEL, 30 }, { BoreSchematic.Piece.TURN_LEFT, 0 }, { BoreSchematic.Piece.RAMP_DOWN, 0 }, { BoreSchematic.Piece.GLASS, 51 }, { BoreSchematic.Piece.SPLIT, 0 },
-                { BoreSchematic.Piece.DOUBLE, 34 }, { BoreSchematic.Piece.DOUBLE_RIGHT, 0 }, { BoreSchematic.Piece.MERGE, 0 }, { BoreSchematic.Piece.DEPOT_6, 0 }, null, { BoreSchematic.Piece.CURVE_RIGHT, 0 }, { BoreSchematic.Piece.RAMP_UP, 0 }, { BoreSchematic.Piece.WORKSHOP, 0 } };
         for (Object[] q : route) {
             if (q == null) {
                 be.side();

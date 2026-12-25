@@ -207,6 +207,11 @@ public final class ClientSelfTest {
         Object[][] w35 = { { "20_switch", "SWITCH_LEFT", 5, -10, 34, 26, 14, 8, 1 }, { "21_curve", "TURN_RIGHT", 5, -8, 36, 26, 15, 12, 1 }, { "21b_slant", "SLANT_RIGHT", 5, -22, 8, 34, 14, 22, 1 }, { "22_double", "DOUBLE_RIGHT", 5, -8, 40, 26, 15, 16, 1 }, { "23_depot", "DEPOT_6", 7, -26, 60, 62, 72, 24, 0 }, { "24_depot2", "DEPOT_6", 7, 20, -22, 40, 78, 26, 0 } };
         for (Object[] a : w35) SHOTS.add(new Shot("n35_" + a[0], 300, p -> { dev.stentik.ctccore.PlanetPictures.open(p, (String) a[1], (int) a[2]);
             dev.stentik.ctccore.PlanetPictures.look(p, (String) a[1], (int) a[3], (int) a[4], (int) a[5], (int) a[6], (int) a[7], (int) a[8]); }));
+        BlockPos N2 = new BlockPos(3000, 40, 0);
+        SHOTS.add(new Shot("n35_40_base", 700, p -> { p.setGameMode(GameType.SPECTATOR); p.serverLevel().setDayTime(6000); LOG.info("clienttest BASE35 {}", dev.stentik.ctccore.PlanetPictures.base35(p, N2));
+            dev.stentik.ctccore.PlanetPictures.look(p, "SWITCH_RIGHT", -62, 30, 78, 22, 78, 0); }));
+        SHOTS.add(new Shot("n35_41_base", 300, p -> dev.stentik.ctccore.PlanetPictures.look(p, "SWITCH_RIGHT", -70, 4, 34, 10, 30, 0)));
+        SHOTS.add(new Shot("n35_42_base", 300, p -> dev.stentik.ctccore.PlanetPictures.look(p, "WORKSHOP", 70, -24, 40, -10, 20, 0)));
         SHOTS.add(new Shot("n35_30_screen", 160, p -> { p.setGameMode(GameType.CREATIVE); BlockPos b = N.offset(-40, 0, 0); p.serverLevel().setBlock(b.offset(0, -1, 3), Blocks.STONE.defaultBlockState(), 2); aim(p, b, 0.5, 1.6, 3.5, 0.5, 0.5, 0.5); dev.stentik.ctccore.PlanetPictures.screen35(p, b); }));
         for (int i = 0; i < 6; i++) {
             int n = i;
@@ -284,6 +289,7 @@ public final class ClientSelfTest {
         mc.options.hideGui = !DrillHud.hold;
         var server = mc.getSingleplayerServer();
         if (server == null) return;
+        SHOTS.removeIf(q -> !q.name.matches(System.getenv("CTC_SHOTS")));
         if (t == 0) {
             if (shot >= SHOTS.size()) {
                 LOG.info("CTC CLIENT OK ({} pictures)", shot);
@@ -299,7 +305,6 @@ public final class ClientSelfTest {
                 }
             });
         }
-        SHOTS.removeIf(q -> !q.name.matches(System.getenv("CTC_SHOTS")));
         int wait = SHOTS.get(shot).ticks;
         if (++t == wait) {
             LOG.info("clienttest {} at {} in {}", SHOTS.get(shot).name, mc.player.blockPosition(), mc.level.dimension().location());
