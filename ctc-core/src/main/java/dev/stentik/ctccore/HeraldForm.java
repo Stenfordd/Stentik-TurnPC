@@ -84,7 +84,7 @@ public class HeraldForm extends Monster implements GeoEntity {
 
     static AttributeSupplier.Builder attributes() {
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 1000).add(Attributes.ARMOR, 12).add(Attributes.ARMOR_TOUGHNESS, 6)
-                .add(Attributes.ATTACK_DAMAGE, 13).add(Attributes.KNOCKBACK_RESISTANCE, 1).add(Attributes.FOLLOW_RANGE, 64);
+                .add(Attributes.ATTACK_DAMAGE, 15).add(Attributes.KNOCKBACK_RESISTANCE, 1).add(Attributes.FOLLOW_RANGE, 64);
     }
 
     @Override
