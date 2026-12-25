@@ -36,7 +36,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * 2.3 electricity. Gear can hold Forge Energy (FE): titanium gear has a built-in battery, the Energy Chip adds one to
  * any gear (bigger per level). Charge it like any FE item, e.g. on a Depot under a Tesla Coil.
  * Charged weapons deal +2 damage, charged armor with an Energy Chip gives +1 armor.
- * Charged titanium armor is Power Armor (+2 armor, +1 toughness per piece; full set: no fall damage up to 10 blocks,
+ * Charged titanium armor is Power Armor (+0.5 armor and toughness per piece, 3.5: always below Tungsten and VoidSteel; full set: no fall damage up to 10 blocks,
  * +20% mining and a 4 HP shield that recharges). 2.8: tungsten armor is Power Armor gen. 2 (250k FE, 6 HP shield). Any charged tool overclocks (+50% mining). A critical hit with a charged
  * Titanium Blade chains lightning to 3 more enemies. The Jetpack Chip (chestplate) flies on the chestplate's charge.
  */
@@ -191,8 +191,8 @@ public final class Energy {
         if (!powerArmor(s)) return;
         EquipmentSlotGroup group = EquipmentSlotGroup.bySlot(((ArmorItem) s.getItem()).getEquipmentSlot());
         String piece = ((ArmorItem) s.getItem()).getType().getName();
-        event.addModifier(Attributes.ARMOR, new AttributeModifier(CtcCore.id("power_armor_" + piece), 2, AttributeModifier.Operation.ADD_VALUE), group);
-        event.addModifier(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(CtcCore.id("power_tough_" + piece), 1, AttributeModifier.Operation.ADD_VALUE), group);
+        event.addModifier(Attributes.ARMOR, new AttributeModifier(CtcCore.id("power_armor_" + piece), 0.5, AttributeModifier.Operation.ADD_VALUE), group);
+        event.addModifier(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(CtcCore.id("power_tough_" + piece), 0.5, AttributeModifier.Operation.ADD_VALUE), group);
     }
 
     @SubscribeEvent

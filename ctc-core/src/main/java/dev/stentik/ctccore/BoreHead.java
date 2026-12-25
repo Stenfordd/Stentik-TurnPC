@@ -40,6 +40,11 @@ public class BoreHead extends Entity {
         setYRot(dir.toYRot());
     }
 
+    /** 3.5: in a curve or a hall every slice has its own width. */
+    public void size(int w, int h) {
+        if (entityData.get(SIZE) != (w | h << 8)) entityData.set(SIZE, w | h << 8);
+    }
+
     public void turning(float rpm) {
         if (Math.abs(entityData.get(SPEED) - rpm) > 0.5f) entityData.set(SPEED, rpm);
     }

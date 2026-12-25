@@ -7,6 +7,7 @@ import net.createmod.catnip.levelWrappers.SchematicLevel;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,21 +28,59 @@ final class BoreSchematic {
     private BoreSchematic() {
     }
 
-    /** What the bore builds without any plan, id = -1 - index: the group's own metro. All of them have the same ends and fit behind each other. */
+    /**
+     * What the bore builds without any plan, id = -1 - index (new ones go to the end, the numbers are saved): the group's own
+     * metro, made by tools/sky/metro.py and metro2.py. r, u = the cell of the track's floor where the piece begins.
+     */
     enum Piece {
-        TUNNEL("ctc_metro", "Tunnel"), STATION("metro_station", "Station"), CROSSING("metro_crossing", "Crossing"), EXIT("metro_exit", "Exit"), DEPOT("metro_depot", "Depot");
+        TUNNEL("ctc_metro", "Tunnel", 6, 0), STATION("metro_station", "Station", 12, 0), CROSSING("metro_crossing", "Crossing", 15, 0), EXIT("metro_exit", "Exit", 10, 0), WORKSHOP("metro_depot", "Workshop", 15, 0),
+        CURVE_LEFT("metro_curve_left", "Curve left", 22, 0, 22, -23, 0, -1), CURVE_RIGHT("metro_curve_right", "Curve right", 6, 0, 22, 23, 0, 1),
+        SWITCH_LEFT("metro_switch_left", "Switch left", 22, 0), SWITCH_RIGHT("metro_switch_right", "Switch right", 6, 0),
+        RAMP_DOWN("metro_ramp_down", "Ramp down", 6, 10, 44, 0, -10, 0), RAMP_UP("metro_ramp_up", "Ramp up", 6, 0, 44, 0, 10, 0),
+        GLASS("metro_glass", "Glass tunnel", 6, 0), DEPOT("metro_depot_big", "Depot", 25, 0),
+        SPLIT("metro_split", "Split", 9, 0), DOUBLE("metro_double", "Double tunnel", 9, 0), DOUBLE_GLASS("metro_double_glass", "Double glass tunnel", 9, 0),
+        DOUBLE_LEFT("metro_double_left", "Double curve left", 22, 0, 22, -23, 0, -1), DOUBLE_RIGHT("metro_double_right", "Double curve right", 9, 0, 22, 23, 0, 1), MERGE("metro_merge", "Merge", 9, 0);
 
         final String file, title;
+        final int r, u;
+        /** Where the line goes on: {along, right, up, quarter turns to the right}, null = straight behind it. */
+        final int[] out;
         private TunnelPlan.Copy copy;
         private boolean tried;
 
-        Piece(String file, String title) {
+        Piece(String file, String title, int r, int u, int... out) {
             this.file = file;
             this.title = title;
+            this.r = r;
+            this.u = u;
+            this.out = out.length == 0 ? null : out;
         }
 
         int id() {
             return TunnelPlan.METRO - ordinal();
+        }
+
+        /** The side way of a switch, like out. */
+        int[] branch() {
+            return this == SWITCH_LEFT ? CURVE_LEFT.out : this == SWITCH_RIGHT ? CURVE_RIGHT.out : null;
+        }
+
+        /** Any length of it can be built, the pieces repeat. */
+        boolean endless() {
+            return this == TUNNEL || this == GLASS || this == DOUBLE || this == DOUBLE_GLASS;
+        }
+
+        /** Water around it stays where it is. */
+        boolean wet() {
+            return this == GLASS || this == DOUBLE_GLASS;
+        }
+
+        int tracksIn() {
+            return ordinal() > SPLIT.ordinal() ? 2 : 1;
+        }
+
+        int tracksOut() {
+            return this == SPLIT || tracksIn() == 2 && this != MERGE ? 2 : 1;
         }
     }
 
@@ -59,7 +98,7 @@ final class BoreSchematic {
             p.tried = true;
             ServerLevel l = server.overworld();
             var t = l.getStructureManager().get(CtcCore.id(p.file)).orElse(null);
-            if (t != null && read(l, t, ItemStack.EMPTY, BlockPos.ZERO, Direction.SOUTH, new BlockPos[2]) instanceof TunnelPlan.Copy c) p.copy = hollow(c);
+            if (t != null && read(l, t, ItemStack.EMPTY, BlockPos.ZERO, Direction.SOUTH, new BlockPos[2], true) instanceof TunnelPlan.Copy c) p.copy = hollow(c, p.r, p.u + 2);
         }
         return p.copy;
     }
@@ -69,12 +108,12 @@ final class BoreSchematic {
     }
 
     /** 3.4: the air that is not joined to the inside of the tunnel stays what it is: rock around the arch, not a pocket. */
-    static TunnelPlan.Copy hollow(TunnelPlan.Copy c) {
+    static TunnelPlan.Copy hollow(TunnelPlan.Copy c, int r0, int u0) {
         boolean[] in = new boolean[c.at.length];
         java.util.ArrayDeque<int[]> todo = new java.util.ArrayDeque<>();
-        for (int u = c.h / 2 - 1; u < c.h; u++) if (c.cell(0, c.w / 2, u).state().isAir()) {
-            todo.add(new int[] { 0, c.w / 2, u });
-            in[(u * c.w) + c.w / 2] = true;
+        for (int u = u0; u < c.h; u++) if (c.cell(0, r0, u).state().isAir()) {
+            todo.add(new int[] { 0, r0, u });
+            in[(u * c.w) + r0] = true;
             break;
         }
         int[][] ways = { { 1, 0, 0 }, { -1, 0, 0 }, { 0, 1, 0 }, { 0, -1, 0 }, { 0, 0, 1 }, { 0, 0, -1 } };
@@ -121,7 +160,7 @@ final class BoreSchematic {
         BlockPos anchor = s.get(AllDataComponents.SCHEMATIC_ANCHOR);
         Direction dir = p.getDirection();
         BlockPos[] box = new BlockPos[2];
-        Object made = read(l, t, s, anchor, dir, box);
+        Object made = read(l, t, s, anchor, dir, box, false);
         if (!(made instanceof TunnelPlan.Copy c)) return (String) made;
         BlockPos start = TunnelPlan.corner(box[0], box[1], dir);
         if (TunnelPlan.box(start, dir, 0, c.w, c.h, c.len).contains(be.getBlockPos().getCenter())) return "The bore stands in the way of the schematic: put it outside.";
@@ -144,7 +183,7 @@ final class BoreSchematic {
     }
 
     /** The blocks of a schematic as a plan; box gets its two corners in the world. */
-    static Object read(ServerLevel l, StructureTemplate t, ItemStack s, BlockPos anchor, Direction dir, BlockPos[] box) {
+    static Object read(ServerLevel l, StructureTemplate t, ItemStack s, BlockPos anchor, Direction dir, BlockPos[] box, boolean anySize) {
         if (t.getSize().getX() == 0) return "This schematic could not be read. Upload it again at the Schematic Table.";
         var settings = SchematicItem.getSettings(s, false);
         var level = new SchematicLevel(anchor, l);
@@ -152,7 +191,7 @@ final class BoreSchematic {
         BlockPos end = anchor.offset(StructureTemplate.calculateRelativePosition(settings, new BlockPos(t.getSize()).offset(-1, -1, -1)));
         box[0] = new BlockPos(Math.min(anchor.getX(), end.getX()), Math.min(anchor.getY(), end.getY()), Math.min(anchor.getZ(), end.getZ()));
         box[1] = new BlockPos(Math.max(anchor.getX(), end.getX()), Math.max(anchor.getY(), end.getY()), Math.max(anchor.getZ(), end.getZ()));
-        return TunnelPlan.copy(l, level, box[0], box[1], dir);
+        return TunnelPlan.copy(l, level, box[0], box[1], dir, anySize);
     }
 
     /** CI: a small house as a schematic, turned by a quarter, comes out with its door and its size. */
@@ -168,7 +207,7 @@ final class BoreSchematic {
         ItemStack s = new ItemStack(net.minecraft.world.item.Items.PAPER);
         s.set(AllDataComponents.SCHEMATIC_ROTATION, net.minecraft.world.level.block.Rotation.CLOCKWISE_90);
         BlockPos[] box = new BlockPos[2];
-        Object made = read(l, t, s, o.offset(20, 0, 0), Direction.EAST, box);
+        Object made = read(l, t, s, o.offset(20, 0, 0), Direction.EAST, box, false);
         if (!(made instanceof TunnelPlan.Copy c)) return "schematic: " + made;
         if (c.w != 5 || c.h != 4 || c.len != 7) return "schematic size " + c.w + " " + c.h + " " + c.len;
         if (!c.cell(3, 2, 1).state().is(net.minecraft.world.level.block.Blocks.CRAFTING_TABLE) || !c.cell(0, 0, 0).state().is(net.minecraft.world.level.block.Blocks.STONE_BRICKS) || !c.cell(2, 2, 1).state().isAir()) return "schematic blocks are wrong";
@@ -183,7 +222,8 @@ final class BoreSchematic {
         be.mode();
         if (!be.once || be.limit != 17) return "Schematic Mode: " + be.once + " " + be.limit;
         // the pieces behind each other: a station, then more tunnel by itself
-        int[][] sizes = { { 13, 8, 17 }, { 25, 12, 35 }, { 31, 13, 31 }, { 21, 32, 41 }, { 31, 11, 45 } };
+        int[][] sizes = { { 13, 8, 17 }, { 25, 12, 35 }, { 31, 13, 31 }, { 21, 32, 41 }, { 31, 11, 45 }, { 29, 8, 29 }, { 29, 8, 29 }, { 29, 8, 29 }, { 29, 8, 29 }, { 13, 18, 44 }, { 13, 18, 44 }, { 13, 8, 17 }, { 51, 11, 148 },
+                { 19, 8, 16 }, { 19, 8, 17 }, { 19, 8, 17 }, { 32, 8, 32 }, { 32, 8, 32 }, { 19, 8, 16 } };
         for (Piece k : Piece.values()) {
             var x = built(k.id());
             int[] z = sizes[k.ordinal()];
@@ -197,7 +237,7 @@ final class BoreSchematic {
         ring.at = new int[7 * 7 * 2];
         for (int i = 0; i < ring.at.length; i++) ring.at[i] = Math.max(Math.abs(i % 7 - 3), Math.abs(i / 7 % 7 - 3)) == 2 ? 1 : 0;
         ring.at[3] = 1;   // something under the middle, the search starts above it
-        hollow(ring);
+        hollow(ring, 3, 0);
         if (ring.cell(0, 0, 0).state() != TunnelPlan.KEEP || !ring.cell(1, 3, 3).state().isAir()) return "hollow: " + ring.cell(0, 0, 0).state() + " outside, " + ring.cell(1, 3, 3).state() + " inside";
         be.piece(Piece.STATION.id());
         if (!be.once || be.limit != 35 || !be.data().at().equals(o.offset(-11, 0, 19))) return "station: " + be.once + " " + be.limit + " " + be.data();
@@ -210,7 +250,109 @@ final class BoreSchematic {
         be.next(l, be.data());
         if (!be.running || be.once || be.limit != 128 || be.done != 0 || !be.data().at().equals(o.offset(-5, 0, 19 - 35)) || !be.route().equals("Exit")) return "after the station: " + be.limit + " " + be.data() + " " + be.route();
         be.stop(null);
+        String line = line(l, be, o.offset(0, 0, 20));
         l.removeBlock(o.offset(0, 0, 20), false);
+        return line == null ? rails(l, o.offset(48, 0, 0)) : line;
+    }
+
+    private static void finish(TunnelBore.BE be) {
+        be.done = be.limit;
+    }
+
+    /** 3.5: round corners, down, the side way of a switch and one or two tracks. */
+    private static String line(ServerLevel l, TunnelBore.BE old, BlockPos at) {
+        l.removeBlock(at, false);
+        l.setBlock(at, CreateMachines.BORE.get().defaultBlockState(), Block.UPDATE_ALL);   // looks north
+        if (!(l.getBlockEntity(at) instanceof TunnelBore.BE be)) return "no bore";
+        BlockPos floor = at.offset(0, -1, -1);   // under the first track
+        be.piece(Piece.CURVE_LEFT.id());
+        if (!be.once || be.limit != 29 || !be.data().at().equals(floor.offset(-22, 0, 0))) return "curve: " + be.limit + " " + be.data();
+        finish(be);
+        be.piece(Piece.TUNNEL.id());
+        // north, 22 on and 23 to the left: now it goes west
+        BlockPos next = floor.offset(-23, 0, -22);
+        if (be.data().facing() != Direction.WEST || !be.data().at().equals(next.offset(0, 0, 6))) return "behind the curve: " + be.data() + " not " + next;
+        be.done = 40;
+        be.piece(Piece.RAMP_DOWN.id());
+        next = next.offset(-40, 0, 0);
+        if (!be.data().at().equals(next.offset(0, -10, 6))) return "ramp: " + be.data() + " not " + next;
+        finish(be);
+        be.piece(Piece.SWITCH_RIGHT.id());
+        next = next.offset(-44, -10, 0);
+        if (!be.data().at().equals(next.offset(0, 0, 6))) return "switch: " + be.data() + " not " + next;
+        finish(be);
+        be.side();
+        // going west, right is north
+        if (be.data().facing() != Direction.NORTH || !be.data().at().equals(next.offset(-22 - 6, 0, -23))) return "side way: " + be.data() + " of " + next;
+        be.side();
+        if (be.data().facing() != Direction.WEST || !be.data().at().equals(next.offset(-29, 0, 6))) return "straight on again: " + be.data();
+        be.browse(-1);
+        if (be.piece != Piece.DEPOT.id() && be.piece != Piece.SPLIT.id()) return "browsing back to " + piece(be.piece);
+        be.browse(1);
+        if (be.piece != Piece.TUNNEL.id()) return "browsing on to " + piece(be.piece);
+        be.then(Piece.DOUBLE.id());
+        if (!be.then.isEmpty()) return "two tracks behind one";
+        be.then(Piece.SPLIT.id());
+        be.then(Piece.DOUBLE.id());
+        be.then(Piece.DEPOT.id());
+        if (!be.route().equals("Split, Double tunnel 64")) return "one and two tracks: " + be.route();
+        CompoundTag t = be.saveWithoutMetadata(l.registryAccess());
+        BlockPos was = be.data().at();
+        be.loadWithComponents(t, l.registryAccess());
+        if (!be.data().at().equals(was) || be.data().facing() != Direction.WEST) return "it forgets where the line is: " + be.data();
+        return null;
+    }
+
+    /** 3.5: a quarter turn and a slope of Create track, built by the bore out of a plan, going east and going north. */
+    private static String rails(ServerLevel l, BlockPos o) {
+        var track = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("create:track")).defaultBlockState();
+        var shape = com.simibubi.create.content.trains.track.TrackBlock.SHAPE;
+        var turn = com.simibubi.create.content.trains.track.TrackBlock.HAS_BE;
+        var zo = track.setValue(shape, com.simibubi.create.content.trains.track.TrackShape.ZO);
+        var xo = track.setValue(shape, com.simibubi.create.content.trains.track.TrackShape.XO);
+        TunnelPlan.Copy c = new TunnelPlan.Copy();   // south, 12 wide, 3 high, 12 long
+        c.dir = Direction.SOUTH;
+        c.w = 12;
+        c.h = 3;
+        c.len = 12;
+        for (var s : new net.minecraft.world.level.block.state.BlockState[] { net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState(), zo.setValue(turn, true), xo.setValue(turn, true) })
+            c.cells.add(new TunnelPlan.Cell(s, null, java.util.List.of()));
+        c.at = new int[12 * 3 * 12];
+        for (int a = 0; a < 12; a++) for (int r = 0; r < 12; r++) c.at[a * 36 + r] = 1;
+        c.at[12 + 1] = 2;                    // slice 0, column 1, one up
+        c.at[9 * 36 + 12 + 10] = 3;          // slice 9, column 10
+        c.rails.add(new TunnelPlan.Rail(new int[] { 0, 1, 1 }, new net.minecraft.world.phys.Vec3(0, 0, 1), new int[] { 9, 10, 1 }, new net.minecraft.world.phys.Vec3(-1, 0, 0), false, "create:andesite"));
+        TunnelPlan.Store store = TunnelPlan.Store.get(l);
+        int id = store.put(c);
+        if (TunnelPlan.Store.load(store.save(new CompoundTag(), l.registryAccess()), l.registryAccess()).plan(id).rails.size() != 1) return "rails: not saved";
+        for (Direction dir : new Direction[] { Direction.EAST, Direction.NORTH }) {
+            BlockPos start = o.offset(dir == Direction.EAST ? 0 : 20, 0, dir == Direction.EAST ? 0 : 40), at = start.relative(dir, -3).above();
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) l.getChunk((start.getX() >> 4) + x, (start.getZ() >> 4) + z);
+            l.setBlock(at, CreateMachines.BORE.get().defaultBlockState(), Block.UPDATE_ALL);
+            if (!(l.getBlockEntity(at) instanceof TunnelBore.BE be)) return "rails: no bore";
+            ItemStack plan = new ItemStack(CreateMachines.PLAN.get());
+            plan.set(TunnelPlan.DATA.get(), new TunnelPlan.Data(id, l.dimension().location().toString(), start, dir.get2DDataValue(), 12, 3, 12));
+            be.setPlan(plan);
+            be.limit = 12;
+            String no = be.start();
+            for (int i = 0; i < 60 && be.running && no == null; i++) no = be.step(l, be.data(), c, 0.6f);
+            if (no != null) return "rails: " + no;
+            BlockPos p = TunnelPlan.cell(start, dir, 0, 1, 1), q = TunnelPlan.cell(start, dir, 9, 10, 1);
+            if (!(l.getBlockEntity(p) instanceof com.simibubi.create.content.trains.track.TrackBlockEntity a) || !(l.getBlockEntity(q) instanceof com.simibubi.create.content.trains.track.TrackBlockEntity b)) return "rails: no tracks going " + dir + ": " + l.getBlockState(p) + " " + l.getBlockState(q);
+            var k = a.getConnections().get(q);
+            if (k == null || !k.isPrimary() || !b.getConnections().containsKey(p) || b.getConnections().get(p).isPrimary()) return "rails: not joined going " + dir;
+            a.validateConnections();
+            b.validateConnections();
+            if (a.getConnections().size() != 1 || b.getConnections().size() != 1) return "rails: Create does not like them going " + dir;
+            // like a hand-laid quarter turn: a quarter circle with a radius of 8.5 to 9
+            if (k.getLength() < 12.5 || k.getLength() > 15) return "rails: " + k.getLength() + " long going " + dir;
+            // and back from the world into a plan
+            if (!(TunnelPlan.copy(l, start, TunnelPlan.cell(start, dir, 11, 11, 2), dir) instanceof TunnelPlan.Copy again) || again.rails.size() != 1) return "rails: not copied";
+            var x = again.rails.get(0);
+            if (!java.util.Arrays.equals(x.from(), new int[] { 0, 1, 1 }) || !java.util.Arrays.equals(x.to(), new int[] { 9, 10, 1 }) || x.fromAxis().distanceTo(new net.minecraft.world.phys.Vec3(0, 0, 1)) > 0.01
+                    || x.toAxis().distanceTo(new net.minecraft.world.phys.Vec3(-1, 0, 0)) > 0.01) return "rails: copied as " + java.util.Arrays.toString(x.to()) + " " + x.toAxis();
+            l.removeBlock(at, false);
+        }
         return null;
     }
 }

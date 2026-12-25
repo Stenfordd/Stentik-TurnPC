@@ -16,7 +16,7 @@ COL = {  # rough colours for the offline picture (r, g, b); g* glows
 ROT = {'north': 'east', 'east': 'south', 'south': 'west', 'west': 'north'}
 
 class Vox:
-    def __init__(s, w, h, d, seed=1): s.w, s.h, s.d = w, h, d; s.g = np.zeros((w, h, d), np.int32); s.names = [None]; s.ix = {}; s.r = random.Random(seed)
+    def __init__(s, w, h, d, seed=1): s.w, s.h, s.d = w, h, d; s.g = np.zeros((w, h, d), np.int32); s.names = [None]; s.ix = {}; s.rails = []; s.r = random.Random(seed)
     def id(s, b):
         if b is None: return 0
         if b not in s.ix: s.ix[b] = len(s.names); s.names.append(b)
@@ -101,6 +101,35 @@ class Vox:
                 new.append(b)
             s.names = new; s.ix = {b: i for i, b in enumerate(new) if b}
         return s
+    def flip(s, ax):
+        """mirrored: ax 0 = east and west change places, 2 = north and south"""
+        sw = {'east': 'west', 'west': 'east'} if ax == 0 else {'north': 'south', 'south': 'north'}
+        s.g = np.flip(s.g, ax).copy(); new = []
+        for b in s.names:
+            if b and '[' in b:
+                nm, p = b[:-1].split('['); kv = dict(q.split('=') for q in p.split(','))
+                if 'facing' in kv: kv['facing'] = sw.get(kv['facing'], kv['facing'])
+                kv = {sw.get(k, k): v for k, v in kv.items()}; b = nm + '[' + ','.join(f'{k}={v}' for k, v in sorted(kv.items())) + ']'
+            new.append(b)
+        s.names = new; s.ix = {b: i for i, b in enumerate(new) if b}
+        n = (s.w, 0, s.d)[ax] - 1
+        def P(p): p = list(p); p[ax] = n - p[ax]; return tuple(p)
+        def A(a): a = list(a); a[ax] = -a[ax] + 0; return tuple(a)
+        s.rails = [(P(p), A(a), P(q), A(b)) for p, a, q, b in s.rails]; return s
+    def _curves(s, at, material):
+        """the Create curves that start or end in the track at this block, as the data of its block entity"""
+        st = lambda t: struct.pack('>H', len(t.encode())) + t.encode(); out = []
+        for p, a, q, b in s.rails:
+            for first, (p0, a0, p1, a1) in ((1, (p, a, q, b)), (0, (q, b, p, a))):
+                if p0 != at: continue
+                rel = lambda k: [k[i] - at[i] for i in range(3)]
+                start = lambda k, ax: [rel(k)[0] + .5 + ax[0] * .5, rel(k)[1] + 0.0, rel(k)[2] + .5 + ax[2] * .5]
+                vec = lambda name, vs: b'\x09' + st(name) + b'\x0a' + struct.pack('>i', 2) + b''.join(b'\x09' + st('V') + b'\x06' + struct.pack('>i3d', 3, *map(float, v)) + b'\x00' for v in vs)
+                o = b'\x01' + st('Girder') + b'\x00' + b'\x01' + st('Primary') + bytes([first]) + b'\x08' + st('Material') + st(material)
+                o += b'\x09' + st('Positions') + b'\x0a' + struct.pack('>i', 2) + b''.join(b'\x0b' + st('Pos') + struct.pack('>i3i', 3, *rel(k)) + b'\x00' for k in (p0, p1))
+                out.append(o + vec('Starts', (start(p0, a0), start(p1, a1))) + vec('Axes', (a0, a1)) + vec('Normals', ((0, 1, 0), (0, 1, 0))) + b'\x00')
+        if not out: return b''
+        return b'\x0a' + st('nbt') + b'\x08' + st('id') + st('create:track') + b'\x09' + st('Connections') + b'\x0a' + struct.pack('>i', len(out)) + b''.join(out) + b'\x00'
     # ------------------------------------------------------------ nbt
     def save(s, path):
         out = io.BytesIO(); w = out.write
@@ -121,7 +150,7 @@ class Vox:
         P = np.argwhere(s.g > 0); P = P[np.lexsort((P[:, 0], P[:, 2], P[:, 1]))]
         w(b'\x09' + st('blocks') + b'\x0a' + struct.pack('>i', len(P)))
         a, b = b'\x09' + st('pos') + b'\x03' + struct.pack('>i', 3), b'\x03' + st('state')
-        for x, y, z in P: w(a + struct.pack('>3i', x, y, z) + b + struct.pack('>i', pal[s.g[x, y, z]]) + b'\x00')
+        for x, y, z in P: w(a + struct.pack('>3i', x, y, z) + b + struct.pack('>i', pal[s.g[x, y, z]]) + (s._curves((int(x), int(y), int(z)), 'railways:dark_oak') if s.rails and 'turn=true' in s.names[s.g[x, y, z]] else b'') + b'\x00')
         w(b'\x09' + st('entities') + b'\x0a' + struct.pack('>i', 0) + b'\x00')
         open(path, 'wb').write(gzip.compress(out.getvalue(), 9)); print(path.split('/')[-1], (s.w, s.h, s.d), len(P), 'blocks', len(used), 'states')
     # ------------------------------------------------------------ picture
