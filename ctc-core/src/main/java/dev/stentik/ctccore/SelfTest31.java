@@ -62,13 +62,21 @@ public final class SelfTest31 {
             check(l.getServer().getRecipeManager().byKey(b.getId()).isPresent(), "no recipe " + b.getId());
         }
         for (String[] ring : new String[][] { { "cutter_ring_7", "double_" }, { "cutter_ring_9", "quadruple_" }, { "cutter_ring_15", "pentuple_" } }) {
-            var recipe = l.getServer().getRecipeManager().byKey(CtcCore.id(ring[0]));
-            if (recipe.isEmpty()) { check(!net.neoforged.fml.ModList.get().isLoaded("createnuclear"), "no recipe " + ring[0]); continue; }   // steel is only in the whole pack
-            for (String kind : new String[] { "deepslate", "cobblestone" }) {
-                var stone = new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.get(CtcCore.id(ring[1] + "compressed_" + kind)));
-                check(recipe.get().value().getIngredients().stream().anyMatch(i -> i.test(stone)), ring[0] + " does not take " + stone);
+            // steel is only in the whole pack: iron stands in for it here
+            try (var in = SelfTest31.class.getResourceAsStream("/data/ctccore/recipe/" + ring[0] + ".json")) {
+                String json = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).replace("createnuclear:steel_ingot", "minecraft:iron_ingot");
+                var recipe = net.minecraft.world.item.crafting.Recipe.CODEC.parse(l.registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE),
+                        com.google.gson.JsonParser.parseString(json)).getOrThrow(e -> new IllegalStateException(ring[0] + ": " + e));
+                for (var b : CreateMachines.COMPRESSED) {
+                    var stone = new net.minecraft.world.item.ItemStack(b.get());
+                    boolean right = b.getId().getPath().startsWith(ring[1]);
+                    check(recipe.getIngredients().stream().anyMatch(i -> i.test(stone)) == right, ring[0] + (right ? " does not take " : " takes ") + b.getId());
+                }
+            } catch (java.io.IOException e) {
+                throw new IllegalStateException(e);
             }
         }
+        LOG.info("rings take both kinds");
         LOG.info("compressed stone ok");
         LOG.info("mastery ok");
         String mobs = DrillMobs.selfTest(l, CORE.above(3));
