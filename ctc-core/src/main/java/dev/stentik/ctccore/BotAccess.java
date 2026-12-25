@@ -135,5 +135,26 @@ public final class BotAccess {
         if (EndlessArena.run == r) EndlessArena.end((EndlessArena.Run) r);
     }
 
+    // ---------- the Last Throne ----------
+    public static net.minecraft.world.phys.Vec3 throneMid() { Routes.get(net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer()).endStable = true; LastFight.build(net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer().getLevel(net.minecraft.world.level.Level.END)); return LastFight.mid(); }
+    public static Object throne(ServerLevel l) {
+        for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) l.setChunkForced((LastFight.CENTRE.getX() >> 4) + x, (LastFight.CENTRE.getZ() >> 4) + z, true);
+        return LastFight.begin(l);
+    }
+    public static net.minecraft.world.entity.LivingEntity throneBoss(Object f) {
+        LastFight.Run r = (LastFight.Run) f;
+        if (r.titan != null && r.titan.open) return r.titan;
+        if (r.titan != null) return null;
+        return r.duel != null && r.duel.open ? r.duel : null;
+    }
+    public static boolean throneOver(Object f) { return LastFight.run != f; }
+    public static boolean throneHole(Object f, net.minecraft.world.phys.Vec3 q) { return f != null && Math.hypot(q.x - LastFight.mid().x, q.z - LastFight.mid().z) < 27 && !LastFight.floor((LastFight.Run) f, q); }
+    public static String throneStep(Object f) { return ((LastFight.Run) f).stage + "" + ((LastFight.Run) f).last; }
+    public static String throneStage(Object f) {
+        LastFight.Run r = (LastFight.Run) f;
+        return r.stage + " herald " + (r.duel == null ? 0 : (int) r.duel.getHealth()) + " giant " + (r.titan == null ? 0 : (int) r.titan.getHealth()) + " copies " + r.echoes.size();
+    }
+    public static void throneEnd(Object f) { if (LastFight.run == f && f != null) LastFight.end((LastFight.Run) f); }
+
     private BotAccess() {}
 }

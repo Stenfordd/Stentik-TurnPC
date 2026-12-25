@@ -69,6 +69,7 @@ public final class BalanceBot {
         List<BlockPos> seals();   // to be broken now
         boolean over();
         default void extra(Bot b) {}
+        default boolean hole(Vec3 q) { return false; }
         default String step() { return "?"; }
         default boolean safeRing() { return false; }
         default Double side() { return null; }  // -1 / 1: the half (z) to stand on
@@ -249,6 +250,38 @@ public final class BalanceBot {
         };
     }
 
+    static Job throne(ServerLevel l) {
+        return new Job() {
+            Object f;
+            long last;
+            String stage = "";
+            public String name() { return "THRONE"; }
+            public int kit() { return 2; }
+            public ServerLevel level() { return l; }
+            public Vec3 mid() { return BotAccess.throneMid(); }
+            public double radius() { return stage.startsWith("GIANT") ? 14.4 : 25; }
+            public boolean hole(Vec3 q) { return BotAccess.throneHole(f, q); }
+            public void begin(ServerPlayer p) { f = BotAccess.throne(l); last = l.getGameTime(); LOG.info("throne begins {}", f); }
+            public LivingEntity boss() { return f == null ? null : BotAccess.throneBoss(f); }
+            public List<BlockPos> seals() { return List.of(); }
+            public boolean over() { return f == null || BotAccess.throneOver(f); }
+            public String step() { return BotAccess.throneStep(f); }
+            public void extra(Bot b) {
+                String now = BotAccess.throneStage(f);
+                if (now.split(" ")[0].equals(stage.split(" ")[0])) { stage = now; return; }
+                LOG.info("throne {} {}: {} -> {} after {} s, health {} low {} taken {} apples {}", b.p.getGameProfile().getName(), b.skill, stage, now, (l.getGameTime() - last) / 20, (int) b.p.getHealth(), (int) b.low, (int) b.taken, b.apples);
+                stage = now;
+                last = l.getGameTime();
+                b.low = 99;
+                b.taken = 0;
+            }
+            public void clean() {
+                LOG.info("THRONE END {} after {} s", stage, (l.getGameTime() - last) / 20);
+                BotAccess.throneEnd(f);
+            }
+        };
+    }
+
     static Job crown(ServerLevel l) {
         return new Job() {
             Object f;
@@ -369,6 +402,7 @@ public final class BalanceBot {
             Vec3 q = at.add(Math.cos(a) * r, 0, Math.sin(a) * r);
             double c = r * 0.12;
             double out = Math.hypot(q.x - mid.x, q.z - mid.z);
+            if (j.hole(q)) c += 55;
             if (out > j.radius()) c += (out - j.radius()) * 20 + 10;
             double dw = Math.hypot(q.x - want.x, q.z - want.z);
             c += Math.abs(dw - keep) * (dw < keep ? 0.15 : 0.5);
@@ -517,6 +551,7 @@ public final class BalanceBot {
                 add(() -> planet(pl, true, l), Math.max(1, n / 2));
             }
             add(() -> crown(sky), n);
+            add(() -> throne(l.getServer().getLevel(net.minecraft.world.level.Level.END)), n);
             String[] places = { "wilds", "moon", "mars", "venus", "mercury", "end" };
             int slot = 0;
             for (CtcGeoMob.Kind k : CtcGeoMob.Kind.values()) if (k.mini) for (int i = 0; i < places.length; i++) {
@@ -580,7 +615,7 @@ public final class BalanceBot {
             b.t++;
             if (b.dead) finish(b, "DEAD");
             else if (b.job.over()) finish(b, "WIN");
-            else if (b.t > LIMIT * (b.job.name().equals("ENDLESS") ? 5 : 1)) {
+            else if (b.t > LIMIT * (b.job.name().equals("ENDLESS") ? 5 : b.job.name().equals("THRONE") ? 2 : 1)) {
                 StringBuilder sb = new StringBuilder("bot at " + b.p.position().subtract(b.job.mid()) + " eat " + b.eat + " apples " + b.apples + " spec " + b.p.isSpectator());
                 for (Mob m : b.job.level().getEntitiesOfClass(Mob.class, b.p.getBoundingBox().inflate(60))) sb.append("; ").append(m.getType()).append(m.position().subtract(b.job.mid())).append(" hp ").append(m.getHealth()).append(" noai ").append(m.isNoAi()).append(" target ").append(m.getTarget() != null).append(" sees ").append(m.hasLineOfSight(b.p));
                 LOG.info("STUCK {} {} {}", b.job.name(), sb, BotAccess.site(b.job.name()));
