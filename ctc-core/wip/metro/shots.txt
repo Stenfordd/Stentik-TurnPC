@@ -1,1 +1,1 @@
-mine_.*
+throne_.*
