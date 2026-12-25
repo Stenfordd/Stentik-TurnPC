@@ -23,7 +23,7 @@
       "item": "ctccore:quadruple_compressed_deepslate"
     },
     "R": {
-      "item": "ctccore:double_compressed_redstone"
+      "item": "ctccore:compressed_redstone"
     },
     "S": {
       "item": "createnuclear:steel_ingot"
