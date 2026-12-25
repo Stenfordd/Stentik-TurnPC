@@ -103,6 +103,8 @@ public class TunnelPlan extends Item {
     /** a runs along the tunnel, r to the right and u up. */
     static final class Copy {
         int w, h, len;
+        /** At 45 degrees: how far to the right every slice stands from the one before. */
+        int shear;
         Direction dir = Direction.NORTH;
         final List<Cell> cells = new ArrayList<>();
         final List<Rail> rails = new ArrayList<>();
@@ -143,6 +145,11 @@ public class TunnelPlan extends Item {
     /** The cell (a slices ahead, r to the right, u up) of a tunnel that starts at this lower left corner. */
     public static BlockPos cell(BlockPos start, Direction dir, int a, int r, int u) {
         return start.relative(dir, a).relative(dir.getClockWise(), r).above(u);
+    }
+
+    /** The same with a slanted plan. */
+    static BlockPos cell(Data d, Copy c, int a, int r, int u) {
+        return cell(d.at, d.facing(), a, r + c.shear * a, u);
     }
 
     public static final class Store extends SavedData {
@@ -249,6 +256,7 @@ public class TunnelPlan extends Item {
             BlockPos p = cell(start, dir, s, r, u);
             BlockState st = src.getBlockState(p);
             BlockEntity be = src.getBlockEntity(p);
+            if (st.getBlock() instanceof com.simibubi.create.content.trains.track.FakeTrackBlock) st = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();   // where a curve runs
             if (!st.getFluidState().isEmpty() && st.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock) st = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
             CompoundTag nbt = TunnelBore.data(l, st, be);
             String key = st + "|" + nbt;

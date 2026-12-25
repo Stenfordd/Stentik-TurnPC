@@ -22,16 +22,21 @@ public class BoreScreen extends Screen {
     private boolean filling;
     private SteamButton go, shorter, longer, mode, ghost, before, after, clear;
     /** 3.4: the built-in pieces, id = -1 - index (BoreSchematic.Piece). */
-    private static final String[] PIECES = { "Tunnel", "Station", "Crossing", "Exit", "Workshop", "Curve left", "Curve right", "Switch left", "Switch right", "Ramp down", "Ramp up", "Glass tunnel", "Depot", "Split", "Double tunnel",
-            "Double glass", "Double left", "Double right", "Merge" };
-    private static final String[] TIPS = { "Plain tunnel, every click 64 blocks more", "Two platforms, 35 blocks long", "A round hall, ways out on all four sides", "Stairs to the surface, 27 blocks up on the left",
-            "A hall to build trains in: two side tracks, a pit and tools", "A wide quarter turn, the line goes on to the left", "A wide quarter turn, the line goes on to the right",
-            "Straight on, and a second way to the left", "Straight on, and a second way to the right", "10 blocks down over 40 blocks", "10 blocks up over 40 blocks", "For the sea: the water stays outside, every click 64 blocks more",
-            "Straight on, and six tracks to park on, 60 to 116 blocks each", "One track becomes two", "Two tracks side by side, every click 64 blocks more", "Two tracks under glass, every click 64 blocks more",
-            "A quarter turn to the left with two tracks", "A quarter turn to the right with two tracks", "Two tracks become one" };
+    private static final String[] PIECES = { "Tunnel", "Station", "Crossing", "Exit", "Workshop", "Turn 45\u00b0 left", "Turn 45\u00b0 right", "Turn 90\u00b0 left", "Turn 90\u00b0 right", "Switch left", "Switch right", "Ramp down", "Ramp up",
+            "Glass tunnel", "Depot, 2 tracks", "Depot, 3 tracks", "Depot, 4 tracks", "Depot, 5 tracks", "Depot, 6 tracks", "Split", "Double tunnel", "Double glass", "Double turn left", "Double turn right", "Merge",
+            "Tunnel at 45\u00b0", "Tunnel at 45\u00b0", "Glass at 45\u00b0", "Glass at 45\u00b0", "Turn 45\u00b0 left", "Turn 45\u00b0 right", "Turn 45\u00b0 left", "Turn 45\u00b0 right" };
+    private static final String DEPOT = "Straight on in the middle, and tracks to park whole trains on";
+    private static final String[] TIPS = { "Plain tunnel, as long as you want", "Two platforms, 35 blocks long", "A round hall, ways out on all four sides", "Stairs to the surface, 27 blocks up on the left",
+            "A hall to build trains in: two side tracks, a pit and tools", "The line goes on at an angle; turn again for 90\u00b0", "The line goes on at an angle; turn again for 90\u00b0", "A wide quarter turn to the left", "A wide quarter turn to the right",
+            "Straight on, and a second way to the left", "Straight on, and a second way to the right", "10 blocks down over 40 blocks", "10 blocks up over 40 blocks", "For the sea: the water stays outside",
+            DEPOT, DEPOT, DEPOT, DEPOT, DEPOT, "One track becomes two", "Two tracks side by side", "Two tracks under glass", "A quarter turn to the left with two tracks", "A quarter turn to the right with two tracks", "Two tracks become one",
+            "Plain tunnel, as long as you want", "Plain tunnel, as long as you want", "The water stays outside", "The water stays outside", "And one more half turn", "And one more half turn", "And one more half turn", "And one more half turn" };
+    private static final int CHOICE = 25, ROWS = H + 18;   // how many can be chosen; the panel on the right is a little higher
+    private EditBox amount;   // how long the piece on the list gets
+    private static String many = "64";
     private SteamButton back, on, add, side;
     private static int pick;   // the piece the + adds to the route
-    private static final java.util.Set<Integer> ENDLESS = java.util.Set.of(0, 11, 14, 15);
+    private static final java.util.Set<Integer> ENDLESS = java.util.Set.of(0, 13, 20, 21, 25, 26, 27, 28);
     private final List<SteamButton> move = new ArrayList<>();
 
     private BoreScreen(TunnelBore.View v) {
@@ -54,7 +59,8 @@ public class BoreScreen extends Screen {
     /** The next piece: behind what is built already, in Schematic Mode always the whole thing. */
     private BoreGhost.Spot spot() {
         var dir = net.minecraft.core.Direction.from2DDataValue(v.dir());
-        return new BoreGhost.Spot(v.id(), v.at().relative(dir, v.once() || v.len() == 0 ? 0 : v.done() / v.len() * v.len()), dir);
+        int on = v.once() || v.len() == 0 ? 0 : v.done() / v.len() * v.len(), shear = v.id() == -26 || v.id() == -28 ? -1 : v.id() == -27 || v.id() == -29 ? 1 : 0;
+        return new BoreGhost.Spot(v.id(), v.at().relative(dir, on).relative(dir.getClockWise(), on * shear), dir);
     }
 
     private static int step() {
@@ -76,7 +82,7 @@ public class BoreScreen extends Screen {
     @Override
     protected void init() {
         x = (width - W - SIDE - 4) / 2;
-        y = (height - H) / 2;
+        y = (height - ROWS) / 2;
         go = addRenderableWidget(new SteamButton(x + W - 70, y + 20, 60, 20, Component.empty(), b -> send(TunnelBore.Act.START, ItemStack.EMPTY)));
         shorter = addRenderableWidget(new SteamButton(x + W - 70, y + 44, 18, 16, Component.literal("-"), b -> length(-step())));
         longer = addRenderableWidget(new SteamButton(x + W - 28, y + 44, 18, 16, Component.literal("+"), b -> length(step())));
@@ -91,11 +97,18 @@ public class BoreScreen extends Screen {
         int px = x + W + 4;
         before = addRenderableWidget(new SteamButton(px + 6, y + 3, 16, 14, Component.literal("<"), b -> piece(-1)));
         after = addRenderableWidget(new SteamButton(px + SIDE - 22, y + 3, 16, 14, Component.literal(">"), b -> piece(1)));
-        back = addRenderableWidget(new SteamButton(px + 6, y + 201, 12, 14, Component.literal("<"), b -> pick = Math.floorMod(pick - 1, PIECES.length)));
-        on = addRenderableWidget(new SteamButton(px + 72, y + 201, 12, 14, Component.literal(">"), b -> pick = (pick + 1) % PIECES.length));
-        add = addRenderableWidget(new SteamButton(px + 85, y + 201, 13, 14, Component.literal("+"), b -> send(TunnelBore.Act.THEN, ItemStack.EMPTY, pick + 1)));
+        back = addRenderableWidget(new SteamButton(px + 6, y + 201, 14, 14, Component.literal("<"), b -> choose(-1)));
+        on = addRenderableWidget(new SteamButton(px + SIDE - 20, y + 201, 14, 14, Component.literal(">"), b -> choose(1)));
+        add = addRenderableWidget(new SteamButton(px + 46, y + 219, 48, 14, Component.literal("Add"), b -> send(TunnelBore.Act.THEN, ItemStack.EMPTY, pick + 1 | (many.isEmpty() ? 64 : Integer.parseInt(many)) << 8)));
+        amount = addRenderableWidget(new EditBox(font, px + 9, y + 222, 32, 10, Component.literal("Blocks")));
+        amount.setMaxLength(4);
+        amount.setBordered(false);
+        amount.setTextColor(0xFFD27A);
+        amount.setFilter(t -> t.matches("[0-9]*"));
+        amount.setValue(many);
+        amount.setResponder(t -> many = t);
         side = addRenderableWidget(new SteamButton(px + 6, y + 164, SIDE - 12, 14, Component.literal("Go on at the other end"), b -> send(TunnelBore.Act.SIDE, ItemStack.EMPTY)));
-        clear = addRenderableWidget(new SteamButton(px + 99, y + 201, 13, 14, Component.literal("x"), b -> send(TunnelBore.Act.CLEAR, ItemStack.EMPTY)));
+        clear = addRenderableWidget(new SteamButton(px + SIDE - 20, y + 219, 14, 14, Component.literal("x"), b -> send(TunnelBore.Act.CLEAR, ItemStack.EMPTY)));
         mode = addRenderableWidget(new SteamButton(px + 6, y + 112, SIDE - 12, 18, Component.empty(), b -> send(TunnelBore.Act.MODE, ItemStack.EMPTY)));
         ghost = addRenderableWidget(new SteamButton(px + 6, y + 132, SIDE - 12, 18, Component.empty(), b -> {
             BoreGhost.show(v.pos(), BoreGhost.shown(v.pos()) ? null : spot());
@@ -111,6 +124,11 @@ public class BoreScreen extends Screen {
         label();
     }
 
+    private void choose(int by) {
+        pick = Math.floorMod(pick + by, CHOICE);
+        label();
+    }
+
     /** The piece before or after this one. */
     private void piece(int by) {
         if (v.id() < 0) send(TunnelBore.Act.PIECE, ItemStack.EMPTY, by == 1 ? 1 : 0);
@@ -122,6 +140,7 @@ public class BoreScreen extends Screen {
         before.visible = after.visible = clear.visible = back.visible = on.visible = add.visible = ours;
         before.active = after.active = !v.running();
         clear.active = !v.route().isEmpty();
+        amount.visible = ours && ENDLESS.contains(pick);
         side.visible = ours && v.ends();
         side.active = !v.running();
         go.setMessage(Component.literal(v.running() ? "Stop" : "Start"));
@@ -158,7 +177,8 @@ public class BoreScreen extends Screen {
         super.renderBackground(g, mx, my, partial);
         CtcUi.panel(g, x, y, W, H);
         int px = x + W + 4;
-        CtcUi.panel(g, px, y, SIDE, H);
+        CtcUi.panel(g, px, y, SIDE, ROWS);
+        if (v.id() < 0 && ENDLESS.contains(pick)) CtcUi.inset(g, px + 6, y + 219, 37, 14);
         CtcUi.inset(g, px + 6, y + 19, SIDE - 12, 90);
         CtcUi.inset(g, x + 6, y + 5, W - 12, 12);
         CtcUi.inset(g, x + 8, y + 64, W - 16, 24);
@@ -183,9 +203,9 @@ public class BoreScreen extends Screen {
             var rows = font.split(Component.literal(next), SIDE - 14);
             for (int i = 0; i < Math.min(2, rows.size()); i++) g.drawString(font, rows.get(i), px + 7, y + 181 + i * 9, v.route().isEmpty() ? 0xFF8C837B : 0xFFF2F0E6, false);
             String name = PIECES[pick];
-            float k = Math.min(1, 50f / font.width(name));
+            float k = Math.min(1, 76f / font.width(name));
             g.pose().pushPose();
-            g.pose().translate(px + 45, y + 208 - 4 * k, 0);
+            g.pose().translate(px + SIDE / 2f, y + 208 - 4 * k, 0);
             g.pose().scale(k, k, 1);
             g.drawCenteredString(font, name, 0, 0, 0xFFFFD27A);
             g.pose().popPose();
@@ -226,8 +246,8 @@ public class BoreScreen extends Screen {
             tip = List.of(Component.literal("How long the tunnel gets, 1 to 2048 blocks"), Component.literal("Type it, or - and +: 1, with Shift 16, with Ctrl 128").withStyle(ChatFormatting.GRAY),
                     Component.literal("It may end in the middle of a piece").withStyle(ChatFormatting.DARK_GRAY));
         if (v.id() < 0) {
-            if (mx >= px + 6 && mx < px + 98 && my >= y + 201 && my < y + 215)
-                tip = List.of(Component.literal("Then: " + PIECES[pick]), Component.literal(TIPS[pick]).withStyle(ChatFormatting.GRAY), Component.literal("+ puts it behind the rest, the bore goes on by itself").withStyle(ChatFormatting.DARK_GRAY));
+            if (mx >= px + 6 && mx < px + SIDE - 20 && my >= y + 201 && my < y + 235)
+                tip = List.of(Component.literal("Then: " + PIECES[pick]), Component.literal(TIPS[pick]).withStyle(ChatFormatting.GRAY), Component.literal(ENDLESS.contains(pick) ? "Type how many blocks, then Add" : "Add puts it behind the rest").withStyle(ChatFormatting.DARK_GRAY));
             if (side.visible && mx >= px + 6 && mx < px + SIDE - 6 && my >= y + 164 && my < y + 178)
                 tip = List.of(Component.literal("Behind a switch the line has two ends"), Component.literal("The bore goes on at the other one, click again to come back").withStyle(ChatFormatting.GRAY));
             if (mx >= px + 22 && mx < px + SIDE - 22 && my >= y + 3 && my < y + 17) tip = List.of(Component.literal(PIECES[-v.id() - 1]), Component.literal(TIPS[-v.id() - 1]).withStyle(ChatFormatting.GRAY));
@@ -262,7 +282,7 @@ public class BoreScreen extends Screen {
 
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
-        if (number.isFocused() && (key == 257 || key == 335)) {
+        if ((number.isFocused() || amount.isFocused()) && (key == 257 || key == 335)) {
             setFocused(null);
             label();
             return true;
