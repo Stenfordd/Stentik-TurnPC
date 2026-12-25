@@ -114,6 +114,24 @@ public final class DataDump {
         });
         o.add("structures", structures);
         write(dir, "structures", structures);
+        JsonObject dims = new JsonObject();
+        for (ServerLevel d : l.getServer().getAllLevels()) {
+            JsonArray a = new JsonArray();
+            d.getChunkSource().getGenerator().getBiomeSource().possibleBiomes().forEach(h -> h.unwrapKey().ifPresent(k -> a.add(k.location().toString())));
+            dims.add(d.dimension().location().toString(), a);
+            JsonObject st = new JsonObject();
+            for (int i = 0; i < 40000; i++) {   // what is really there: 200 x 200 points, 400 blocks apart, three heights
+                int x = (i % 200 - 100) * 400, z = (i / 200 - 100) * 400;
+                for (int y : new int[] { 70, 10, -40 }) {
+                    var h = d.getChunkSource().getGenerator().getBiomeSource().getNoiseBiome(x >> 2, y >> 2, z >> 2, d.getChunkSource().randomState().sampler());
+                    String k = h.unwrapKey().map(q -> q.location().toString()).orElse("?");
+                    st.addProperty(k, (st.has(k) ? st.get(k).getAsInt() : 0) + 1);
+                }
+                if (i > 8000 && !d.dimension().equals(net.minecraft.world.level.Level.OVERWORLD)) break;
+            }
+            dims.add("sample " + d.dimension().location(), st);
+        }
+        write(dir, "dims", dims);
         JsonArray mods = new JsonArray();
         net.neoforged.fml.ModList.get().getMods().forEach(m -> mods.add(m.getModId() + " " + m.getVersion()));
         o.add("mods", mods);
