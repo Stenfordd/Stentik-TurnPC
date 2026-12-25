@@ -284,6 +284,7 @@ public final class ClientSelfTest {
         mc.options.hideGui = !DrillHud.hold;
         var server = mc.getSingleplayerServer();
         if (server == null) return;
+        SHOTS.removeIf(q -> !q.name.matches(System.getenv("CTC_SHOTS")));
         if (t == 0) {
             if (shot >= SHOTS.size()) {
                 LOG.info("CTC CLIENT OK ({} pictures)", shot);
@@ -299,7 +300,6 @@ public final class ClientSelfTest {
                 }
             });
         }
-        SHOTS.removeIf(q -> !q.name.matches(System.getenv("CTC_SHOTS")));
         int wait = SHOTS.get(shot).ticks;
         if (++t == wait) {
             LOG.info("clienttest {} at {} in {}", SHOTS.get(shot).name, mc.player.blockPosition(), mc.level.dimension().location());
