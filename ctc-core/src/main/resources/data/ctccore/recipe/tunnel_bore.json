@@ -89,6 +89,22 @@
           "id": "ctccore:incomplete_tunnel_bore"
         }
       ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "ctccore:incomplete_tunnel_bore"
+        },
+        {
+          "item": "ctccore:seismic_core"
+        }
+      ],
+      "results": [
+        {
+          "id": "ctccore:incomplete_tunnel_bore"
+        }
+      ]
     }
   ],
   "transitional_item": {

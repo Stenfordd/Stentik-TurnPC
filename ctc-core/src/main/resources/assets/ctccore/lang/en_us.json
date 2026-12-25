@@ -890,7 +890,7 @@
   "item.ctccore.placer_array.desc": "Tunnel Bore part: three hands that build the walls",
   "item.ctccore.plan_reader.desc": "Tunnel Bore part: reads the Tunnel Plan",
   "item.ctccore.drive_unit.desc": "Tunnel Bore part: moves the head forward",
-  "item.ctccore.bore_frame.desc": "Deployers set the five parts into it: Cutter Head, Void Chamber, Placer Array, Plan Reader, Drive Unit",
+  "item.ctccore.bore_frame.desc": "Deployers set the five parts into it: Cutter Head, Void Chamber, Placer Array, Plan Reader, Drive Unit, and a Seismic Core last",
   "ctccore.sky.gadget.duo": "Two worn: hold %s for both at once and their combo (Shift: list)",
   "ctccore.sky.gadget.need_two": "Wear two gadgets in Curios to use them together",
   "ctccore.sky.gadget.same": "Two of the same gadget make no combo",
