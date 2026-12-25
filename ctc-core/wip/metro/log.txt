@@ -18,7 +18,9 @@ ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
 ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
 ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
-ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+[18:26:47] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
+java.lang.IllegalStateException: Failed to open OpenAL device
+--
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
 ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
@@ -26,40 +28,25 @@ ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
 ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
 ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
-[15:27:55] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
-java.lang.IllegalStateException: Failed to open OpenAL device
-[15:27:59] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.TitleScreen
-[15:28:12] [Render thread/INFO] [ctccore/clienttest/]: clienttest throne_02_duel at BlockPos{x=2, y=-60, z=2} in minecraft:overworld
-[15:28:16] [Render thread/INFO] [ctccore/clienttest/]: clienttest throne_12_mirror at BlockPos{x=5, y=178, z=-511} in minecraft:the_end
-[15:28:26] [Render thread/INFO] [ctccore/clienttest/]: clienttest throne_14_rise at BlockPos{x=0, y=178, z=-507} in minecraft:the_end
-[15:28:30] [Render thread/INFO] [ctccore/clienttest/]: clienttest throne_15_giant at BlockPos{x=0, y=177, z=-507} in minecraft:the_end
-[15:28:31] [Render thread/INFO] [ctccore/clienttest/]: clienttest throne_16_side at BlockPos{x=26, y=191, z=-506} in minecraft:the_end
-[15:28:34] [Render thread/INFO] [ctccore/clienttest/]: clienttest throne_17_palm at BlockPos{x=6, y=184, z=-500} in minecraft:the_end
-[15:28:36] [Render thread/INFO] [ctccore/clienttest/]: clienttest throne_18_sweep at BlockPos{x=0, y=187, z=-498} in minecraft:the_end
-[15:28:38] [Render thread/INFO] [ctccore/clienttest/]: clienttest throne_19_clap at BlockPos{x=0, y=184, z=-499} in minecraft:the_end
-[15:28:41] [Render thread/INFO] [ctccore/clienttest/]: clienttest throne_20_gaze at BlockPos{x=0, y=187, z=-498} in minecraft:the_end
-[15:28:44] [Render thread/INFO] [ctccore/clienttest/]: clienttest throne_21_heart at BlockPos{x=3, y=177, z=-519} in minecraft:the_end
-[15:28:46] [Render thread/INFO] [ctccore/clienttest/]: clienttest throne_22_heart at BlockPos{x=24, y=182, z=-520} in minecraft:the_end
-[15:28:51] [Render thread/INFO] [ctccore/clienttest/]: clienttest throne_23_end at BlockPos{x=0, y=181, z=-500} in minecraft:the_end
-[15:28:54] [Render thread/INFO] [ctccore/clienttest/]: clienttest throne_30_face at BlockPos{x=7, y=189, z=-533} in minecraft:the_end
-[15:28:56] [Render thread/INFO] [ctccore/clienttest/]: clienttest throne_31_roar at BlockPos{x=7, y=189, z=-533} in minecraft:the_end
-[15:28:58] [Render thread/INFO] [ctccore/clienttest/]: clienttest throne_32_side at BlockPos{x=17, y=194, z=-547} in minecraft:the_end
-[15:29:00] [Render thread/INFO] [ctccore/clienttest/]: clienttest throne_33_front at BlockPos{x=3, y=177, z=-516} in minecraft:the_end
-[15:29:03] [Render thread/INFO] [ctccore/clienttest/]: clienttest throne_34_duel at BlockPos{x=2, y=181, z=-516} in minecraft:the_end
-[15:29:05] [Render thread/INFO] [ctccore/clienttest/]: clienttest throne_35_duel_roar at BlockPos{x=2, y=181, z=-516} in minecraft:the_end
-[15:29:06] [Render thread/INFO] [ctccore/clienttest/]: CTC CLIENT OK (18 pictures)
-[15:29:07] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (moon): All chunks are saved
-[15:29:07] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (creative): All chunks are saved
-[15:29:07] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (earth_orbit): All chunks are saved
-[15:29:07] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus): All chunks are saved
-[15:29:07] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars_orbit): All chunks are saved
-[15:29:07] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[15:29:07] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury): All chunks are saved
-[15:29:07] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars): All chunks are saved
-[15:29:07] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (sky): All chunks are saved
-[15:29:07] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus_orbit): All chunks are saved
-[15:29:07] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798212361904.json
+[18:26:47] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 4096x4096x4 minecraft:textures/atlas/blocks.png-atlas
+[18:26:48] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x4 minecraft:textures/atlas/signs.png-atlas
+[18:26:51] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.TitleScreen
+[18:27:05] [Render thread/INFO] [ctccore/clienttest/]: clienttest press_0 at BlockPos{x=1154, y=-60, z=3} in minecraft:overworld
+[18:27:13] [Render thread/INFO] [ctccore/clienttest/]: clienttest press_1 at BlockPos{x=1150, y=-60, z=2} in minecraft:overworld
+[18:27:21] [Render thread/INFO] [ctccore/clienttest/]: clienttest press_2 at BlockPos{x=1144, y=-60, z=2} in minecraft:overworld
+[18:27:22] [Render thread/INFO] [ctccore/clienttest/]: CTC CLIENT OK (3 pictures)
+[18:27:23] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (creative): All chunks are saved
+[18:27:23] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus): All chunks are saved
+[18:27:23] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus_orbit): All chunks are saved
+[18:27:23] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (sky): All chunks are saved
+[18:27:23] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (moon): All chunks are saved
+[18:27:23] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury): All chunks are saved
+[18:27:23] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars): All chunks are saved
+[18:27:23] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (earth_orbit): All chunks are saved
+[18:27:23] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[18:27:23] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury_orbit): All chunks are saved
+[18:27:23] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798223128399.json
 
-BUILD SUCCESSFUL in 3m 9s
+BUILD SUCCESSFUL in 1m 58s
 7 actionable tasks: 6 executed, 1 up-to-date
