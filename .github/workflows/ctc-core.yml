@@ -88,10 +88,11 @@ jobs:
           # Steam 'n' Rails: the same file the launcher takes
           curl -fsSL -A "ctc-core-ci" "https://www.curseforge.com/api/v1/mods/1414670/files/8243336/download" -o runclient/mods/railways.jar || rm -f runclient/mods/railways.jar
           ls -la runclient/mods
-          mkdir -p run && mv runclient/mods run/mods && echo "eula=true" > run/eula.txt
+          mkdir -p run && mv runclient/mods run/mods && rm -f run/mods/punchy* && echo "eula=true" > run/eula.txt
           printf 'level-type=minecraft\\:normal\nmax-tick-time=-1\nlevel-seed=20261225\n' > run/server.properties
-          CTC_OVER=$PWD/wip/metro timeout 1500 gradle runServer -PneoVersion=21.1.264 --no-daemon > client.log 2>&1 || true
-          (grep -E "clienttest|CTC |Missing or unsupported|requires|Crash" client.log | head -40; tail -25 client.log) > wip/metro/over.txt
+          (while sleep 15; do grep -q "Crash report saved\|Failed to start the minecraft server\|crash-reports" client.log 2>/dev/null && sleep 8 && pkill -f runServer && pkill java; done) &
+          CTC_OVER=$PWD/wip/metro timeout 900 gradle runServer -PneoVersion=21.1.264 --no-daemon > client.log 2>&1 || true
+          (grep -E "clienttest|CTC |Missing or unsupported|requires|Failure message|Caused by|Exception|ERROR|FATAL" client.log | cut -c1-300 | head -60; tail -25 client.log) > wip/metro/over.txt
           rm -rf runclient
       - name: Commit pictures
         run: |
