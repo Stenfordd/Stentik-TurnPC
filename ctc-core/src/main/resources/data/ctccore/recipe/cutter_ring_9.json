@@ -20,10 +20,10 @@
       "item": "create:precision_mechanism"
     },
     "Q": {
-      "item": "ctccore:quadruple_compressed_deepslate"
+      "tag": "ctccore:compressed_stone/quadruple"
     },
     "R": {
-      "item": "ctccore:double_compressed_redstone"
+      "item": "ctccore:compressed_redstone"
     },
     "S": {
       "item": "createnuclear:steel_ingot"

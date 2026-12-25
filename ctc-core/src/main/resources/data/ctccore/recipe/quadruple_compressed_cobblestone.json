@@ -1,6 +1,6 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
+  "category": "building",
   "pattern": [
     "###",
     "###",
@@ -8,11 +8,11 @@
   ],
   "key": {
     "#": {
-      "item": "ctccore:compressed_redstone"
+      "item": "ctccore:triple_compressed_cobblestone"
     }
   },
   "result": {
-    "id": "ctccore:double_compressed_redstone",
+    "id": "ctccore:quadruple_compressed_cobblestone",
     "count": 1
   }
 }

@@ -60,14 +60,18 @@ public final class CreateMachines {
             .map(CreateMachines::part).toList();
     /** 3.5: one of them in a bore lets it dig 7 x 7, 9 x 9 or 15 x 15 and everything smaller; each one is made of the one before. */
     public static final java.util.List<DeferredItem<Item>> RINGS = java.util.stream.Stream.of("cutter_ring_7", "cutter_ring_9", "cutter_ring_15").map(CreateMachines::part).toList();
-    /** 3.5: 9, 81, 729, 6 561 and 59 049 Cobbled Deepslate in one block: what the Cutter Rings are made of. */
-    public static final java.util.List<DeferredBlock<net.minecraft.world.level.block.Block>> COMPRESSED = java.util.stream.Stream.of("compressed_deepslate", "double_compressed_deepslate", "triple_compressed_deepslate", "quadruple_compressed_deepslate", "pentuple_compressed_deepslate")
-            .map(id -> {
-                var b = CtcCore.BLOCKS.registerSimpleBlock(id, net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.DEEPSLATE).requiresCorrectToolForDrops()
-                        .strength(5f, 12f).sound(net.minecraft.world.level.block.SoundType.DEEPSLATE));
-                Materials.ALL.add(CtcCore.ITEMS.registerSimpleBlockItem(b));
-                return b;
-            }).toList();
+    /** 3.5: 9, 81, 729, 6 561 and 59 049 stones in one block: what the Cutter Rings are made of. 3.5.1: also out of Cobblestone (tools/blocks/compressed.py). */
+    public static final java.util.List<DeferredBlock<net.minecraft.world.level.block.Block>> COMPRESSED = java.util.stream.Stream.of("deepslate", "cobblestone")
+            .flatMap(kind -> java.util.stream.Stream.of("", "double_", "triple_", "quadruple_", "pentuple_").map(tier -> compressed(tier + "compressed_" + kind, kind.equals("deepslate")))).toList();
+
+    private static DeferredBlock<net.minecraft.world.level.block.Block> compressed(String id, boolean deep) {
+        var b = CtcCore.BLOCKS.registerSimpleBlock(id, net.minecraft.world.level.block.state.BlockBehaviour.Properties.of()
+                .mapColor(deep ? net.minecraft.world.level.material.MapColor.DEEPSLATE : net.minecraft.world.level.material.MapColor.STONE).requiresCorrectToolForDrops()
+                .strength(5f, 12f).sound(deep ? net.minecraft.world.level.block.SoundType.DEEPSLATE : net.minecraft.world.level.block.SoundType.STONE));
+        Materials.ALL.add(CtcCore.ITEMS.registerSimpleBlockItem(b));
+        return b;
+    }
+
     public static final DeferredItem<Item> INCOMPLETE_BORE = CtcCore.ITEMS.register("incomplete_tunnel_bore",
             () -> new com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem(new Item.Properties()));
 

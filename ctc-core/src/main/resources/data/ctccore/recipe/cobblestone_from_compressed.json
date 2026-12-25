@@ -1,13 +1,13 @@
 {
   "type": "minecraft:crafting_shapeless",
-  "category": "misc",
+  "category": "building",
   "ingredients": [
     {
-      "item": "ctccore:double_compressed_redstone"
+      "item": "ctccore:compressed_cobblestone"
     }
   ],
   "result": {
-    "id": "ctccore:compressed_redstone",
+    "id": "minecraft:cobblestone",
     "count": 9
   }
 }

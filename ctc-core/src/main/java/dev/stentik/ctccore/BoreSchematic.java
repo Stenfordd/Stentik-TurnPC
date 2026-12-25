@@ -348,9 +348,53 @@ public final class BoreSchematic {
         boolean clean = true;
         for (BlockPos p : BlockPos.betweenClosed(at.offset(-4, 0, -3), at.offset(4, 8, -1))) clean &= l.getBlockState(p).isAir();
         if (n != 9 * 9 * 3 || !clean || !l.getBlockState(at.offset(0, -1, -2)).is(net.minecraft.world.level.block.Blocks.DEEPSLATE)) return "mine: " + n + " deepslate, empty " + clean;
+        String pressed = press(be, box);
+        if (pressed != null) return pressed;
         box.clearContent();
         l.removeBlock(at.above(), false);
         l.removeBlock(at, false);
+        return null;
+    }
+
+    /** 3.5.2: the bore presses its stones; nothing gets lost, whatever ring is in it and whatever is on the void list. */
+    private static String press(TunnelBore.BE be, net.minecraft.world.level.block.entity.ChestBlockEntity box) {
+        var cobble = net.minecraft.world.item.Items.COBBLESTONE;
+        int was = be.cut;
+        for (int kind = 0; kind < 2; kind++) for (int cut = 0; cut <= 3; cut++) {
+            var raw = kind == 0 ? net.minecraft.world.item.Items.COBBLED_DEEPSLATE : cobble;
+            box.clearContent();
+            be.cut = cut;
+            be.press = 5;
+            int stones = 26 * 64 + 5;
+            for (int i = 0; i < 26; i++) box.setItem(i, new net.minecraft.world.item.ItemStack(raw, 64));
+            box.setItem(26, new net.minecraft.world.item.ItemStack(raw, 5));
+            // a full chest: with the big ones in it already the pentuple comes out too
+            if (cut == 3) {
+                box.setItem(25, new net.minecraft.world.item.ItemStack(CreateMachines.COMPRESSED.get(kind * 5 + 3).get(), 8));
+                box.setItem(24, new net.minecraft.world.item.ItemStack(CreateMachines.COMPRESSED.get(kind * 5 + 2).get(), 8));
+                stones += 8 * 6561 + 8 * 729 - 128;
+            }
+            be.squeeze();
+            int sum = box.countItem(raw), each = 1, top = -1;
+            for (int t = 0; t < 5; t++) {
+                int n = box.countItem(CreateMachines.COMPRESSED.get(kind * 5 + t).get().asItem());
+                sum += n * (each *= 9);
+                if (n > 0) top = t;
+                if (t < cut + 1 && n > 8) return "press: " + n + " of step " + t + " left with ring " + cut;
+            }
+            if (sum != stones || !be.hold.isEmpty()) return "press: " + stones + " stones became " + sum + " with ring " + cut + ", waiting " + be.hold;
+            if (top != (cut == 0 ? 1 : cut == 3 ? 4 : 2)) return "press: ring " + cut + " came to step " + top;
+        }
+        box.clearContent();
+        be.voids.put(cobble, true);
+        box.setItem(0, new net.minecraft.world.item.ItemStack(cobble, 64));
+        be.squeeze();
+        if (box.countItem(cobble) != 64) return "press: it took what the void list keeps";
+        be.voids.remove(cobble);
+        be.press = 0;
+        be.squeeze();
+        if (box.countItem(cobble) != 64) return "press: it is off and works";
+        be.cut = was;
         return null;
     }
 

@@ -20,7 +20,8 @@ public class BoreScreen extends Screen {
     private int x, y, age;
     private EditBox number;
     private boolean filling;
-    private SteamButton go, shorter, longer, mode, ghost, before, after, clear;
+    private SteamButton go, shorter, longer, mode, ghost, before, after, clear, press;
+    private static final String[] PRESS = { "off", "Compressed", "Double", "Triple", "Quadruple", "Pentuple" };
     /** 3.4: the built-in pieces, id = -1 - index (BoreSchematic.Piece). */
     private static final String[] PIECES = { "Tunnel", "Station", "Crossing", "Exit", "Workshop", "Turn 45\u00b0 left", "Turn 45\u00b0 right", "Turn 90\u00b0 left", "Turn 90\u00b0 right", "Switch left", "Switch right", "Ramp down", "Ramp up",
             "Glass tunnel", "Depot, 2 tracks", "Depot, 3 tracks", "Depot, 4 tracks", "Depot, 5 tracks", "Depot, 6 tracks", "Split", "Double tunnel", "Double glass", "Double turn left", "Double turn right", "Merge", "Mine 5 x 5", "Mine 7 x 7", "Mine 9 x 9", "Mine 15 x 15",
@@ -114,6 +115,7 @@ public class BoreScreen extends Screen {
             BoreGhost.show(v.pos(), BoreGhost.shown(v.pos()) ? null : spot());
             label();
         }));
+        press = addRenderableWidget(new SteamButton(x + 8, y + 101, 114, 18, Component.empty(), b -> send(TunnelBore.Act.PRESS, ItemStack.EMPTY)));
         move.clear();
         String[] names = { "<", ">", "^", "v" };
         int[] acts = { TunnelBore.Act.LEFT, TunnelBore.Act.RIGHT, TunnelBore.Act.UP, TunnelBore.Act.DOWN };
@@ -127,6 +129,11 @@ public class BoreScreen extends Screen {
     private void choose(int by) {
         pick = Math.floorMod(pick + by, CHOICE);
         label();
+    }
+
+    /** It only digs: there is nothing it needs, so the press stands in that place. */
+    private boolean digs() {
+        return v.id() <= -26 && v.id() >= -29;
     }
 
     /** The piece before or after this one. */
@@ -143,6 +150,8 @@ public class BoreScreen extends Screen {
         amount.visible = ours && ENDLESS.contains(pick);
         side.visible = ours && v.ends();
         side.active = !v.running();
+        press.visible = digs();
+        press.setMessage(Component.literal(v.press() == 0 ? "Press: off" : "Press: up to " + PRESS[v.press()]));
         go.setMessage(Component.literal(v.running() ? "Stop" : "Start"));
         mode.setMessage(Component.literal(v.once() ? "Schematic Mode" : "Tunnel Mode"));
         mode.active = !v.running();
@@ -182,7 +191,7 @@ public class BoreScreen extends Screen {
         CtcUi.inset(g, px + 6, y + 19, SIDE - 12, 90);
         CtcUi.inset(g, x + 6, y + 5, W - 12, 12);
         CtcUi.inset(g, x + 8, y + 64, W - 16, 24);
-        for (int i = 0; i < 18; i++) CtcUi.inset(g, x + 8 + i % 6 * 19, y + 101 + i / 6 * 19, 18, 18);
+        if (!digs()) for (int i = 0; i < 18; i++) CtcUi.inset(g, x + 8 + i % 6 * 19, y + 101 + i / 6 * 19, 18, 18);
         for (int i = 0; i < TunnelBore.VOIDS; i++) CtcUi.inset(g, x + 130 + i % 6 * 19, y + 101 + i / 6 * 19, 18, 18);
     }
 
@@ -215,9 +224,17 @@ public class BoreScreen extends Screen {
         CtcUi.bar(g, x + 84, y + 48, 86, 8, Math.min(1, v.done() / (float) Math.max(1, v.limit())), 0xFFE0A040);
         var lines = font.split(Component.literal(v.status()), W - 24);
         for (int i = 0; i < Math.min(2, lines.size()); i++) g.drawString(font, lines.get(i), x + 12, y + (lines.size() == 1 ? 72 : 67) + i * 10, v.bad() ? 0xFFFF8A6A : 0xFF9BE07A, false);
-        g.drawString(font, "One piece needs", x + 9, y + 91, 0xFFC9A860, false);
+        g.drawString(font, digs() ? "Compressed blocks" : "One piece needs", x + 9, y + 91, 0xFFC9A860, false);
+        if (digs()) {
+            var text = font.split(Component.literal(v.press() == 0 ? "Presses the stones it digs, nine into one." : v.pressMax() < 5 ? "A bigger Cutter Ring presses further." : "Nine of each become the next one."), 112);
+            for (int i = 0; i < Math.min(3, text.size()); i++) g.drawString(font, text.get(i), x + 9, y + 124 + i * 10, 0xFF8C837B, false);
+        }
         g.drawString(font, "Void these", x + 131, y + 91, 0xFFC9A860, false);
         List<Component> tip = null;
+        if (digs() && mx >= x + 8 && mx < x + 122 && my >= y + 101 && my < y + 119)
+            tip = List.of(Component.literal("Presses Cobblestone and Cobbled Deepslate in the storage"), Component.literal("This bore can go up to " + PRESS[v.pressMax()]).withStyle(ChatFormatting.GRAY),
+                    Component.literal("No ring: Double, 7 x 7: Triple, 9 x 9: Quadruple, 15 x 15: Pentuple").withStyle(ChatFormatting.DARK_GRAY),
+                    Component.literal("What is on the void list is left alone").withStyle(ChatFormatting.DARK_GRAY));
         for (int i = 0; i < v.need().size() && i < 18; i++) {
             int sx = x + 9 + i % 6 * 19, sy = y + 102 + i / 6 * 19, need = v.have().get(i * 2), have = v.have().get(i * 2 + 1);
             ItemStack s = v.need().get(i);
