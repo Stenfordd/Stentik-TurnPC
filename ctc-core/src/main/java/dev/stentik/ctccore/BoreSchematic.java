@@ -331,7 +331,9 @@ final class BoreSchematic {
         be.piece(Piece.MINE.id());
         if (be.once || !be.data().at().equals(at.offset(-4, 0, -1))) return "mine: " + be.once + " " + be.data();
         be.limit = 3;
+        if (be.calculateStressApplied() != 32) return "mine: at rest it wants " + be.calculateStressApplied();
         String no = be.start();
+        if (be.calculateStressApplied() != 128) return "mine: it only wants " + be.calculateStressApplied();
         for (int i = 0; i < 20 && no == null && be.running; i++) no = be.step(l, be.data(), built(be.piece), 0.5f);
         if (no != null || be.running) return "mine: " + no + " at " + be.done;
         int n = box.countItem(net.minecraft.world.item.Items.COBBLED_DEEPSLATE);
