@@ -151,7 +151,7 @@ public class BoreScreen extends Screen {
         side.visible = ours && v.ends();
         side.active = !v.running();
         press.visible = digs();
-        press.setMessage(Component.literal(v.press() == 0 ? "Press: off" : "Press: up to " + PRESS[v.press()]));
+        press.setMessage(Component.literal(v.press() == 0 ? "Press: off" : "Up to " + PRESS[v.press()]));
         go.setMessage(Component.literal(v.running() ? "Stop" : "Start"));
         mode.setMessage(Component.literal(v.once() ? "Schematic Mode" : "Tunnel Mode"));
         mode.active = !v.running();
