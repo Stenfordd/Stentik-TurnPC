@@ -362,6 +362,19 @@ public final class PlanetPictures {
         be.picture(p);
     }
 
+    /** 3.5.2: the bore's screen while it only digs: with the press. */
+    public static void press35(ServerPlayer p, BlockPos at, int cut, int press) {
+        ServerLevel l = p.serverLevel();
+        l.setBlock(at, CreateMachines.BORE.get().defaultBlockState(), 3);
+        if (!(l.getBlockEntity(at) instanceof TunnelBore.BE be)) return;
+        be.piece(BoreSchematic.Piece.MINE_5.id());
+        be.voids.put(net.minecraft.world.item.Items.GRAVEL, false);
+        be.cut = cut;
+        be.press = press;
+        be.show = 128;
+        be.picture(p);
+    }
+
     private PlanetPictures() {
     }
 }
