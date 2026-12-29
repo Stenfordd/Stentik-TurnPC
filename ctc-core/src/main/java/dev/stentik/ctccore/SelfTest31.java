@@ -133,6 +133,9 @@ public final class SelfTest31 {
         LOG.info("compressed stone ok");
         unloads();
         LOG.info("mastery ok");
+        String foundry = FoundryTest.run(l, CORE.offset(-200, 0, 0));
+        check(foundry == null, "foundry: " + foundry);
+        LOG.info("foundry ok");
         String mobs = DrillMobs.selfTest(l, CORE.above(3));
         check(mobs == null, "drill mobs: " + mobs);
         String kinds = Rifts.selfTest(l, CORE);
@@ -233,6 +236,11 @@ public final class SelfTest31 {
             check(waves == null, "drill waves: " + waves);
             LOG.info("drill waves ok");
             Rifts.used(l, Rifts.at(l, CORE));
+        }
+        if (t == 5 || t == 60) {
+            String turns = FoundryTest.turns(l, CORE.offset(-200, 0, 0));
+            check(turns == null, "foundry shaft: " + turns);
+            if (t == 60) LOG.info("foundry shaft ok");
         }
         if (t == 80) {
             check(l.getBlockEntity(drill) instanceof SeismicDrill.DrillBE d && d.stage == DeepDrill.STAGE, "no Deep Drill");

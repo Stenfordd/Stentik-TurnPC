@@ -24,7 +24,9 @@ public class FoundryScreen extends AbstractContainerScreen<FoundryMenu> {
     private static final int TEXT = 0xE8C860, DIM = 0xC9A860, GOOD = 0x6FE39B, BAD = 0xFF8A80;
     private static final int TANK_X = 10, TANK_Y = 28, TANK_H = 56, ROW_X = 9, NAME_X = 31, CAST_X = 142, AUTO_X = 171, COLS = 12, CELL = 20;
     /** The place whose list is open, -1 = none. */
-    int pick = -1;
+    int pick = next;
+    /** Pictures: the next screen opens with this list. */
+    static int next = -1;
 
     public FoundryScreen(FoundryMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);

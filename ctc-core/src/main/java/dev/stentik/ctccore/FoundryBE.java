@@ -70,7 +70,9 @@ public class FoundryBE extends BlockEntity implements MenuProvider {
     public float melt, speed;
     boolean recheck = true;
     private boolean dirty, known;
-    private int hint;
+    private int hint, clock = (int) (Math.random() * 40);
+    /** Self test: rotation without a machine at the shaft. */
+    float turned;
 
     /** Client: when a floor came down (game time), for its animation; and a clock that goes on between two packets. */
     public final long[] landed = { -1000, -1000, -1000, -1000 };
@@ -334,7 +336,7 @@ public class FoundryBE extends BlockEntity implements MenuProvider {
 
     void tick() {
         if (hint > 0 && --hint == 0) dirty = true;
-        long now = level.getGameTime() + worldPosition.asLong() % 40;
+        long now = clock++;
         if ((recheck || now % 40 == 0) && loaded()) {
             recheck = false;
             check();
@@ -375,7 +377,7 @@ public class FoundryBE extends BlockEntity implements MenuProvider {
 
     private void melt() {
         float was = speed;
-        speed = !Seismic.CREATE ? 1 : Math.min(4, Math.max(Math.abs(FoundryDrive.speed(level, at(-2, 1, 0))), Math.abs(FoundryDrive.speed(level, at(2, 1, 0)))) / 64f);
+        speed = !Seismic.CREATE || turned > 0 ? Math.max(1, turned) : Math.min(4, Math.max(Math.abs(FoundryDrive.speed(level, at(-2, 1, 0))), Math.abs(FoundryDrive.speed(level, at(2, 1, 0)))) / 64f);
         if (was != speed) dirty = true;
         int before = status, slot = -1;
         Melting r = null;
