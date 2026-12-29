@@ -90,7 +90,7 @@ public class FoundryRenderer implements BlockEntityRenderer<FoundryBE> {
             sky = Math.max(sky, l >> 16 & 0xFFFF);
         }
         if (ponder) block = sky = 240;
-        draw(pose, buffers, List.of(walls, moving), block, sky, cam);
+        draw(pose, buffers, List.of(walls, moving), block, sky, cam, ponder ? -1 : 1);
         for (int i = 0; i < 3; i++) {
             ItemStack s = be.items.getStackInSlot(FoundryBE.OUT + i);
             if (s.isEmpty() || cam.lengthSqr() > 48 * 48) continue;
@@ -114,8 +114,9 @@ public class FoundryRenderer implements BlockEntityRenderer<FoundryBE> {
 
     private record Clear(String key, float[] d, int i, double far) {}
 
-    /** Solid things, then what glows, then glass and smoke from the far side to the near one. */
-    static void draw(PoseStack pose, MultiBufferSource buffers, List<Mesh> meshes, int block, int sky, Vec3 cam) {
+    /** up = where the game's light comes from (a Ponder scene has it upside down); the shading is in the mesh already.
+     * Solid things, then what glows, then glass and smoke from the far side to the near one. */
+    static void draw(PoseStack pose, MultiBufferSource buffers, List<Mesh> meshes, int block, int sky, Vec3 cam, float up) {
         List<Clear> clear = new ArrayList<>();
         for (char mode : new char[] { 'o', 'a' }) for (Mesh m : meshes) for (var l : m.out.entrySet()) {
             float[] d = l.getValue().d;
@@ -123,7 +124,7 @@ public class FoundryRenderer implements BlockEntityRenderer<FoundryBE> {
             char is = l.getKey().charAt(0);
             if (is == mode) {
                 VertexConsumer v = buffers.getBuffer(type(l.getKey()));
-                for (int i = 0; i < n; i += Mesh.Layer.QUAD) quad(v, pose.last(), d, i, block, sky);
+                for (int i = 0; i < n; i += Mesh.Layer.QUAD) quad(v, pose.last(), d, i, block, sky, up);
             } else if (is == 't' && mode == 'o') for (int i = 0; i < n; i += Mesh.Layer.QUAD) {
                 double x = 0, y = 0, z = 0;
                 for (int c = 0; c < Mesh.Layer.QUAD; c += Mesh.Layer.V) { x += d[i + c] / 4; y += d[i + c + 1] / 4; z += d[i + c + 2] / 4; }
@@ -131,13 +132,13 @@ public class FoundryRenderer implements BlockEntityRenderer<FoundryBE> {
             }
         }
         clear.sort((a, b) -> Double.compare(b.far, a.far));
-        for (Clear c : clear) quad(buffers.getBuffer(type(c.key)), pose.last(), c.d, c.i, block, sky);
+        for (Clear c : clear) quad(buffers.getBuffer(type(c.key)), pose.last(), c.d, c.i, block, sky, up);
     }
 
-    private static void quad(VertexConsumer v, PoseStack.Pose m, float[] d, int i, int block, int sky) {
+    private static void quad(VertexConsumer v, PoseStack.Pose m, float[] d, int i, int block, int sky, float up) {
         for (int c = 0; c < 4; c++, i += Mesh.Layer.V)
             v.addVertex(m, d[i], d[i + 1], d[i + 2]).setColor(d[i + 5], d[i + 6], d[i + 7], d[i + 8]).setUv(d[i + 3], d[i + 4]).setOverlay(OverlayTexture.NO_OVERLAY)
-                    .setLight(Math.max(block, (int) (d[i + 9] * 16)) | sky << 16).setNormal(0, 1, 0);
+                    .setLight(Math.max(block, (int) (d[i + 9] * 16)) | sky << 16).setNormal(0, up, 0);
     }
 
     /** The picture of an item out of the atlas, for the glowing cast in the mold. */

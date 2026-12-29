@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "ctccore:foundry_core",
+    "ctccore:foundry_casing",
+    "ctccore:foundry_glass",
+    "ctccore:casting_table",
+    "ctccore:titanium_casing",
+    "ctccore:arc_core",
+    "ctccore:void_casing",
+    "ctccore:void_claw",
+    "ctccore:rift_core",
+    {
+      "id": "ctccore:foundry_drive",
+      "required": false
+    }
+  ]
+}
