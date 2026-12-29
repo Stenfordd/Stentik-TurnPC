@@ -29,7 +29,7 @@ neoForge {
         client {
             client()
             environment 'CTC_CI_CLIENT', '1'
-            programArguments.addAll('--width', '1280', '--height', '720')
+            programArguments.addAll('--width', '1920', '--height', '1080')
             gameDirectory = file('runclient')
         }
     }

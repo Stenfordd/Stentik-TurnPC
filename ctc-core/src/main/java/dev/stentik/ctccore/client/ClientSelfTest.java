@@ -246,6 +246,18 @@ public final class ClientSelfTest {
         SHOTS.add(new Shot("throne_33_front", 40, p -> { dev.stentik.ctccore.LastPictures.look(p, 3, 1.7, 4, 0, 13, -32); }));
         SHOTS.add(new Shot("throne_34_duel", 60, p -> { dev.stentik.ctccore.LastPictures.look(p, 1.8, 6.6, 4.4, 0, 6.9, 0); dev.stentik.ctccore.LastPictures.start(p, "duel"); }));
         SHOTS.add(new Shot("throne_35_duel_roar", 34, p -> { dev.stentik.ctccore.LastPictures.roar(false); }));
+        double[][] con = {   // scene, moment, camera, look at
+            { 0, 3.5, 5.6, 3.4, 8.6, 0, 2.5, 1.2 }, { 0, 5.9, 9.0, 5.2, 11.2, 0, 3.0, 0 }, { 0, 10.4, -8.6, 7.6, 12.4, 0, 4.9, 0 }, { 0, 16.1, 9.2, 8.6, 13.6, 0, 6.6, 0 }, { 0, 17.2, 4.6, 13.6, 6.4, 0, 11.0, 0 },
+            { 1, 4.4, 5.6, 5.8, 12.6, 0, 3.6, 0 }, { 1, 8.6, -2.6, 3.0, 8.0, 0, 2.6, 0 }, { 1, 14.8, 3.6, 4.6, 12.2, 0, 3.8, 0 },
+            { 2, 2.0, 7.2, 3.6, 8.4, 0, 2.6, 0 }, { 2, 3.05, 5.0, 2.6, 8.2, 0, 2.5, 0 }, { 2, 7.4, .9, 2.7, 5.2, 0, 2.5, 0 }, { 2, 13, -6.6, 5.8, 7.8, 0, 2.4, 0 } };
+        for (int i = 0; i < con.length; i++) {
+            double[] c = con[i];
+            SHOTS.add(new Shot("con_" + (char) ('a' + (int) c[0]) + i, i == 0 || con[i - 1][0] != c[0] ? 400 : 30, p -> ConceptView.still(p, c)));
+        }
+        for (int i = 0; i < 3; i++) {
+            int n = i;
+            SHOTS.add(new Shot("film_" + "abc".charAt(i), 200, p -> ConceptView.film(p, n, "film_" + "abc".charAt(n))));
+        }
         BlockPos N3 = new BlockPos(4000, -58, 0);
         SHOTS.add(new Shot("mine_0", 200, p -> { p.setGameMode(GameType.CREATIVE); p.serverLevel().setDayTime(6000); aim(p, N3, 5.5, 3, -5, 0.5, 3, 4); dev.stentik.ctccore.PlanetPictures.mine35(p, N3, false); }));
         SHOTS.add(new Shot("mine_1", 100, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> mc.setScreen(null)); p.setGameMode(GameType.SPECTATOR); aim(p, N3, 7.5, 6, -8, 0.5, 3, 4); }));
@@ -340,7 +352,7 @@ public final class ClientSelfTest {
         if (mc.screen != null && !(mc.screen instanceof BoreScreen || mc.screen instanceof ChipPanelScreen || mc.screen instanceof net.createmod.ponder.foundation.ui.PonderUI)) mc.setScreen(null);
         mc.options.hideGui = !DrillHud.hold && !hand;
         var server = mc.getSingleplayerServer();
-        if (server == null) return;
+        if (server == null || ConceptView.filming()) return;
         SHOTS.removeIf(q -> !q.name.matches(System.getenv("CTC_SHOTS")));
         if (t == 0) {
             if (shot >= SHOTS.size()) {
@@ -359,6 +371,7 @@ public final class ClientSelfTest {
         }
         int wait = SHOTS.get(shot).ticks;
         if (++t == wait) {
+            ConceptView.roll();
             LOG.info("clienttest {} at {} in {}", SHOTS.get(shot).name, mc.player.blockPosition(), mc.level.dimension().location());
             Screenshot.grab(mc.gameDirectory, SHOTS.get(shot).name + ".png", mc.getMainRenderTarget(), c -> { });
         }
