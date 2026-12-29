@@ -25,6 +25,9 @@ public class CtcJeiPlugin implements IModPlugin {
         // 3.1: platinum does not grow in the world, and the creative thrusters are not for survival
         for (String id : new String[] { "platinum_ore", "deepslate_platinum_ore", "creative_thruster", "creative_vector_thruster" })
             net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(ResourceLocation.fromNamespaceAndPath("createpropulsion", id)).ifPresent(i -> gone.add(new ItemStack(i)));
+        // 3.6: the Foundry casts them whole, there is no unfinished VoidSteel gear any more
+        for (String id : new String[] { "voidsteel_sword", "voidsteel_battle_axe", "cracked_voidsteel_helmet", "cracked_voidsteel_chestplate", "cracked_voidsteel_leggings", "cracked_voidsteel_boots" })
+            net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(ResourceLocation.fromNamespaceAndPath("ctc", "unfinished_" + id)).ifPresent(i -> gone.add(new ItemStack(i)));
         if (!gone.isEmpty()) rt.getIngredientManager().removeIngredientsAtRuntime(mezz.jei.api.constants.VanillaTypes.ITEM_STACK, gone);
         // item finder: the ingredient under the mouse in the JEI list, bookmarks or an open recipe
         dev.stentik.ctccore.ItemFinderClient.jeiHovered = () -> {

@@ -18,13 +18,14 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 
 /** CI only: builds a Foundry floor by floor with exactly the blocks the quests and tooltips name, melts, casts, and takes it down again. */
 final class FoundryTest {
+    private static final java.util.List<ItemStack> DROPS = new java.util.ArrayList<>();
+
     private FoundryTest() {
     }
 
@@ -48,9 +49,18 @@ final class FoundryTest {
 
     static String run(ServerLevel l, BlockPos at) {
         for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) l.setChunkForced((at.getX() >> 4) + x, (at.getZ() >> 4) + z, true);
-        for (Direction front : Direction.Plane.HORIZONTAL) {
-            String no = one(l, at, front, front == Direction.WEST);
-            if (no != null) return front + ": " + no;
+        // the chunks do not hand out entities yet: write down what is dropped as it appears
+        java.util.function.Consumer<net.neoforged.neoforge.event.entity.EntityJoinLevelEvent> ear = e -> {
+            if (e.getEntity() instanceof ItemEntity i) { DROPS.add(i.getItem().copy()); e.setCanceled(true); }
+        };
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent.class, ear);
+        try {
+            for (Direction front : Direction.Plane.HORIZONTAL) {
+                String no = one(l, at, front, front == Direction.WEST);
+                if (no != null) return front + ": " + no;
+            }
+        } finally {
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(ear);
         }
         return null;
     }
@@ -146,17 +156,18 @@ final class FoundryTest {
         run(be, 1);
         if (be.floors != 0) return "stands with a hole";
         for (BlockPos q : BlockPos.betweenClosed(at.offset(-6, 0, -6), at.offset(6, 14, 6))) if (l.getBlockState(q).is(CreateMachines.FOUNDRY_DRIVE.get())) return "a shaft block is left";
+        DROPS.clear();
         l.destroyBlock(at, true);
         int molds = 0, drops = 0;
-        for (ItemEntity e : l.getEntitiesOfClass(ItemEntity.class, new AABB(at).inflate(8, 16, 8))) {
-            drops += e.getItem().getCount();
-            if (e.getItem().getItem() instanceof Foundry.MoldItem) molds++;
-            e.discard();
+        for (ItemStack s : DROPS) {
+            drops += s.getCount();
+            if (s.getItem() instanceof Foundry.MoldItem) molds++;
         }
+        DROPS.clear();
         if (molds != 2 || drops < 10) return "what was in it is gone: " + molds + " molds, " + drops + " items";
         l.destroyBlock(at.relative(front), true);   // the table goes as one
         int tables = 0;
-        for (ItemEntity e : l.getEntitiesOfClass(ItemEntity.class, new AABB(at).inflate(8, 16, 8))) { if (e.getItem().is(Foundry.TABLE.get().asItem())) tables += e.getItem().getCount(); e.discard(); }
+        for (ItemStack s : DROPS) if (s.is(Foundry.TABLE.get().asItem())) tables += s.getCount();
         for (BlockPos q : BlockPos.betweenClosed(at.offset(-8, 0, -8), at.offset(8, 14, 8))) {
             if (l.getBlockState(q).is(Foundry.TABLE.get())) return "a piece of the table is left";
             l.setBlock(q, Blocks.AIR.defaultBlockState(), 2);
