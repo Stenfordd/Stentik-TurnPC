@@ -254,6 +254,26 @@ public final class ClientSelfTest {
             double[] c = con[i];
             SHOTS.add(new Shot("con_" + (char) ('a' + (int) c[0]) + i, i == 0 || con[i - 1][0] != c[0] ? 400 : 30, p -> ConceptView.still(p, c)));
         }
+        String R1 = "raw:northstar:raw_titanium_ore", R2 = "raw:northstar:raw_tungsten_ore", R3 = "raw:ctc:raw_voidsteel";
+        Object[][] fnd = {   // which one, wait, what, camera, look at
+            { 0, 400, "some hint", 6.0, 4.0, 8.5, 0, 1.6, 0 }, { 0, 90, "build:1", 6.0, 3.8, 8.5, 0, 2.0, 0 },
+            { 1, 200, "build:1 molds fill shaft turn " + R1 + " cast:0:titanium_pickaxe cast:1:titanium_helmet cast:2:titanium_plate", 5.4, 3.2, 7.6, 0, 1.9, .6 }, { 1, 60, "", 2.2, 2.6, 5.6, 0, 1.2, 1.6 }, { 1, 200, "", -3.2, 2.4, 6.0, 0, 1.2, 1.6 },
+            { 2, 24, "build:1 molds fill shaft turn", 9.0, 6.0, 13, 0, 5, 0 }, { 2, 12, "build:2", 9.0, 6.0, 13, 0, 5, 0 }, { 2, 160, R2 + " cast:0:tungsten_axe cast:2:tungsten_boots", 8, 6.5, 12.5, 0, 4.6, 0 },
+            { 3, 200, "build:3 molds fill shaft turn " + R3 + " raw:northstar:raw_tungsten_ore cast:1:tungsten_pickaxe", 6, 8.4, 17.5, 0, 6.4, 0 }, { 3, 60, "", 2, 13.4, 7.4, 0, 11.3, -2 },
+            { 1, 60, "take pick:0:titanium_pickaxe:a pick:1:titanium_helmet pick:2:tungsten_axe open", 5.4, 3.2, 7.6, 0, 1.9, .6 }, { 1, 30, "pickopen open", 5.4, 3.2, 7.6, 0, 1.9, .6 }, { 1, 60, "hold:ctccore:titanium_casing", 7, 5.2, 11, 0, 4, 0 } };
+        for (int i = 0; i < fnd.length; i++) {
+            Object[] a = fnd[i];
+            boolean list = ((String) a[2]).startsWith("pickopen"), gui = ((String) a[2]).endsWith("open");
+            SHOTS.add(new Shot("fnd_" + (char) ('a' + i), (int) a[1], p -> {
+                p.serverLevel().setDayTime(6000);
+                dev.stentik.ctccore.FoundryPictures.go(p, (int) a[0], (String) a[2]);
+                double[] v = new double[6];
+                for (int k = 0; k < 6; k++) v[k] = ((Number) a[k + 3]).doubleValue();
+                if (!gui) p.setGameMode(GameType.SPECTATOR);
+                aim(p, dev.stentik.ctccore.FoundryPictures.at((int) a[0]), v[0] + .5, v[1], v[2] - 1.5, v[3] + .5, v[4], v[5] - 1.5);
+                if (list) Minecraft.getInstance().tell(() -> FoundryScreen.next = 0);
+            }));
+        }
         for (int i = 0; i < 3; i++) {
             int n = i;
             SHOTS.add(new Shot("film_" + "abc".charAt(i), 200, p -> ConceptView.film(p, n, "film_" + "abc".charAt(n))));
@@ -349,7 +369,7 @@ public final class ClientSelfTest {
             }
             return;
         }
-        if (mc.screen != null && !(mc.screen instanceof BoreScreen || mc.screen instanceof ChipPanelScreen || mc.screen instanceof net.createmod.ponder.foundation.ui.PonderUI)) mc.setScreen(null);
+        if (mc.screen != null && !(mc.screen instanceof BoreScreen || mc.screen instanceof FoundryScreen || mc.screen instanceof ChipPanelScreen || mc.screen instanceof net.createmod.ponder.foundation.ui.PonderUI)) mc.setScreen(null);
         mc.options.hideGui = !DrillHud.hold && !hand;
         var server = mc.getSingleplayerServer();
         if (server == null || ConceptView.filming()) return;
