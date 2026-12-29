@@ -1,0 +1,38 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "ctc:titanium_blade"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "create:precision_mechanism"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "create:shaft"
+    }
+  ],
+  "type": "ctccore:foundry_casting",
+  "mold": "blade",
+  "metal": "titanium",
+  "amount": 200,
+  "parts": [
+    {
+      "ingredient": {
+        "item": "create:precision_mechanism"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "create:shaft"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "ctc:titanium_blade",
+    "count": 1
+  }
+}

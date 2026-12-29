@@ -1,0 +1,14 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "northstar:titanium_block"
+    }
+  ],
+  "type": "ctccore:foundry_melting",
+  "ingredient": {
+    "item": "northstar:titanium_block"
+  },
+  "metal": "titanium",
+  "amount": 900
+}

@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "northstar:titanium_sheet"
+    }
+  ],
+  "type": "ctccore:foundry_casting",
+  "mold": "plate",
+  "metal": "titanium",
+  "amount": 100,
+  "parts": [],
+  "result": {
+    "id": "northstar:titanium_sheet",
+    "count": 1
+  }
+}

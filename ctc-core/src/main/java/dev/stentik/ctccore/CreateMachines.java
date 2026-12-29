@@ -99,6 +99,11 @@ public final class CreateMachines {
     public static final DeferredItem<TunnelPlan> PLAN = CtcCore.ITEMS.register("tunnel_plan", () -> new TunnelPlan(new Item.Properties().stacksTo(1)));
     public static final Supplier<BlockEntityType<TunnelBore.BE>> BORE_BE = CtcCore.BLOCK_ENTITIES.register("tunnel_bore",
             () -> BlockEntityType.Builder.of((pos, state) -> new TunnelBore.BE(CreateMachines.BORE_BE.get(), pos, state), BORE.get()).build(null));
+    /** 3.6: where the shaft goes into the Foundry. */
+    public static final DeferredBlock<FoundryDrive> FOUNDRY_DRIVE = CtcCore.BLOCKS.register("foundry_drive",
+            () -> new FoundryDrive(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5f, 1200f).requiresCorrectToolForDrops().sound(SoundType.METAL).noOcclusion()));
+    public static final Supplier<BlockEntityType<FoundryDrive.BE>> FOUNDRY_DRIVE_BE = CtcCore.BLOCK_ENTITIES.register("foundry_drive",
+            () -> BlockEntityType.Builder.of((pos, state) -> new FoundryDrive.BE(CreateMachines.FOUNDRY_DRIVE_BE.get(), pos, state), FOUNDRY_DRIVE.get()).build(null));
     public static final Supplier<net.minecraft.world.entity.EntityType<BoreHead>> BORE_HEAD = CtcCore.ENTITY_TYPES.register("bore_head",
             () -> net.minecraft.world.entity.EntityType.Builder.<BoreHead>of(BoreHead::new, net.minecraft.world.entity.MobCategory.MISC).sized(1, 1).clientTrackingRange(12).updateInterval(2)
                     .fireImmune().noSave().noSummon().build("bore_head"));

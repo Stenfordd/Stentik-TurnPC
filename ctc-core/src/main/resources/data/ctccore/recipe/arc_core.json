@@ -1,0 +1,39 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "pattern": [
+    "TQPQT",
+    "LRORL",
+    " ULU ",
+    "TQPQT"
+  ],
+  "key": {
+    "T": {
+      "tag": "c:ingots/titanium"
+    },
+    "Q": {
+      "item": "createaddition:capacitor"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    },
+    "L": {
+      "item": "ctccore:selenite"
+    },
+    "R": {
+      "item": "ctccore:rubrium_ingot"
+    },
+    "O": {
+      "item": "ctccore:solarite"
+    },
+    "U": {
+      "item": "ctccore:sulfurite"
+    }
+  },
+  "result": {
+    "id": "ctccore:arc_core",
+    "count": 1
+  },
+  "show_notification": true
+}

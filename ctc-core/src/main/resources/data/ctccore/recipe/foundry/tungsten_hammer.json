@@ -1,0 +1,28 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "ctc:tungsten_hammer"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "create:shaft"
+    }
+  ],
+  "type": "ctccore:foundry_casting",
+  "mold": "hammer",
+  "metal": "tungsten",
+  "amount": 500,
+  "parts": [
+    {
+      "ingredient": {
+        "item": "create:shaft"
+      },
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "ctc:tungsten_hammer",
+    "count": 1
+  }
+}

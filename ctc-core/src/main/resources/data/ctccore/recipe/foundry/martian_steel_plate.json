@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "northstar:martian_steel_sheet"
+    }
+  ],
+  "type": "ctccore:foundry_casting",
+  "mold": "plate",
+  "metal": "martian_steel",
+  "amount": 100,
+  "parts": [],
+  "result": {
+    "id": "northstar:martian_steel_sheet",
+    "count": 1
+  }
+}

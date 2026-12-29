@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "northstar:titanium_ingot"
+    }
+  ],
+  "type": "ctccore:foundry_casting",
+  "mold": "ingot",
+  "metal": "titanium",
+  "amount": 100,
+  "parts": [],
+  "result": {
+    "id": "northstar:titanium_ingot",
+    "count": 1
+  }
+}

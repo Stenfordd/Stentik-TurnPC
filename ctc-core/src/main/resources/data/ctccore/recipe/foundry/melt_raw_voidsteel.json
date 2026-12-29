@@ -1,0 +1,14 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "ctc:raw_voidsteel"
+    }
+  ],
+  "type": "ctccore:foundry_melting",
+  "ingredient": {
+    "item": "ctc:raw_voidsteel"
+  },
+  "metal": "voidsteel",
+  "amount": 200
+}

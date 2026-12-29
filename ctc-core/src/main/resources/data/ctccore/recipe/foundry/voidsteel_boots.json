@@ -1,0 +1,18 @@
+{
+  "type": "ctccore:foundry_casting",
+  "mold": "boots",
+  "metal": "voidsteel",
+  "amount": 600,
+  "parts": [
+    {
+      "ingredient": {
+        "item": "ctccore:infernal_rivet"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "ctccore:cracked_voidsteel_boots",
+    "count": 1
+  }
+}

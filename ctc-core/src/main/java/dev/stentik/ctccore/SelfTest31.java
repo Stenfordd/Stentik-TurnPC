@@ -26,6 +26,59 @@ public final class SelfTest31 {
     private SelfTest31() {
     }
 
+    /** 3.5.4: the crash of 20 and 29 December: while chunks unload, more of them land on the same list. */
+    private static void unloads() {
+        var stored = new java.util.ArrayList<Long>();
+        var self = new net.minecraft.world.level.entity.PersistentEntitySectionManager[1];
+        var storage = new net.minecraft.world.level.entity.EntityPersistentStorage<net.minecraft.world.entity.Entity>() {
+            @Override
+            public java.util.concurrent.CompletableFuture<net.minecraft.world.level.entity.ChunkEntities<net.minecraft.world.entity.Entity>> loadEntities(net.minecraft.world.level.ChunkPos pos) {
+                return java.util.concurrent.CompletableFuture.completedFuture(new net.minecraft.world.level.entity.ChunkEntities<>(pos, java.util.List.of()));
+            }
+
+            @Override
+            public void storeEntities(net.minecraft.world.level.entity.ChunkEntities<net.minecraft.world.entity.Entity> e) {
+                stored.add(e.getPos().toLong());
+                if (e.getPos().x < 1000) for (int i = 0; i < 40; i++)
+                    self[0].updateChunkStatus(new net.minecraft.world.level.ChunkPos(1000 + i * 7, e.getPos().x * 13 + e.getPos().z), net.minecraft.world.level.entity.Visibility.HIDDEN);
+            }
+
+            @Override
+            public void flush(boolean sync) {}
+        };
+        var nothing = new net.minecraft.world.level.entity.LevelCallback<net.minecraft.world.entity.Entity>() {
+            @Override public void onCreated(net.minecraft.world.entity.Entity e) {}
+            @Override public void onDestroyed(net.minecraft.world.entity.Entity e) {}
+            @Override public void onTickingStart(net.minecraft.world.entity.Entity e) {}
+            @Override public void onTickingEnd(net.minecraft.world.entity.Entity e) {}
+            @Override public void onTrackingStart(net.minecraft.world.entity.Entity e) {}
+            @Override public void onTrackingEnd(net.minecraft.world.entity.Entity e) {}
+            @Override public void onSectionChange(net.minecraft.world.entity.Entity e) {}
+        };
+        var m = new net.minecraft.world.level.entity.PersistentEntitySectionManager<net.minecraft.world.entity.Entity>(net.minecraft.world.entity.Entity.class, nothing, storage);
+        self[0] = m;
+        int n = 24;
+        for (int x = 0; x < n; x++) for (int z = 0; z < n; z++) m.updateChunkStatus(new net.minecraft.world.level.ChunkPos(x, z), net.minecraft.world.level.entity.Visibility.TICKING);
+        m.tick();
+        for (int x = 0; x < n; x++) for (int z = 0; z < n; z++) m.updateChunkStatus(new net.minecraft.world.level.ChunkPos(x, z), net.minecraft.world.level.entity.Visibility.HIDDEN);
+        for (int i = 0; i < 4; i++) m.tick();
+        check(stored.size() == n * n && new java.util.HashSet<>(stored).size() == n * n, "unloads: " + stored.size() + " of " + n * n + " chunks stored");
+        // the same the way the game does it without the fix, only to see it in the log
+        try {
+            var set = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
+            for (int x = 0; x < n; x++) for (int z = 0; z < n; z++) set.add(net.minecraft.world.level.ChunkPos.asLong(x, z));
+            int[] k = { 0 };
+            set.removeIf((it.unimi.dsi.fastutil.longs.LongPredicate) l -> {
+                if (k[0] < 23040) for (int i = 0; i < 40; i++) set.add(net.minecraft.world.level.ChunkPos.asLong(1000 + i * 7, k[0]++));
+                return true;
+            });
+            LOG.info("unloads ok (the old way went through this time)");
+        } catch (RuntimeException e) {
+            LOG.info("unloads ok (the old way: {})", e.toString());
+        }
+        check(ServerExit.alive(java.util.List.of("main")) && ServerExit.alive(java.util.List.of("x", "Server thread")) && !ServerExit.alive(java.util.List.of("DestroyJavaVM", "RenderManager-0-0")), "exit watch");
+    }
+
     private static void check(boolean ok, String what) {
         if (!ok) throw new IllegalStateException(what);
     }
@@ -78,7 +131,11 @@ public final class SelfTest31 {
         }
         LOG.info("rings take both kinds");
         LOG.info("compressed stone ok");
+        unloads();
         LOG.info("mastery ok");
+        String foundry = FoundryTest.run(l, CORE.offset(-200, 0, 0));
+        check(foundry == null, "foundry: " + foundry);
+        LOG.info("foundry ok");
         String mobs = DrillMobs.selfTest(l, CORE.above(3));
         check(mobs == null, "drill mobs: " + mobs);
         String kinds = Rifts.selfTest(l, CORE);
@@ -179,6 +236,11 @@ public final class SelfTest31 {
             check(waves == null, "drill waves: " + waves);
             LOG.info("drill waves ok");
             Rifts.used(l, Rifts.at(l, CORE));
+        }
+        if (t == 5 || t == 60) {
+            String turns = FoundryTest.turns(l, CORE.offset(-200, 0, 0));
+            check(turns == null, "foundry shaft: " + turns);
+            if (t == 60) LOG.info("foundry shaft ok");
         }
         if (t == 80) {
             check(l.getBlockEntity(drill) instanceof SeismicDrill.DrillBE d && d.stage == DeepDrill.STAGE, "no Deep Drill");

@@ -1,0 +1,11 @@
+{
+  "type": "ctccore:foundry_casting",
+  "mold": "chestplate",
+  "metal": "voidsteel",
+  "amount": 1000,
+  "parts": [],
+  "result": {
+    "id": "ctccore:cracked_voidsteel_chestplate",
+    "count": 1
+  }
+}

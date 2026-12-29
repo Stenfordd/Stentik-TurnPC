@@ -1,0 +1,14 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "northstar:tungsten_sheet"
+    }
+  ],
+  "type": "ctccore:foundry_melting",
+  "ingredient": {
+    "item": "northstar:tungsten_sheet"
+  },
+  "metal": "tungsten",
+  "amount": 100
+}

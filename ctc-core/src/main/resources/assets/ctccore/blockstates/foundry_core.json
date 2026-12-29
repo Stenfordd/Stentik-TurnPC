@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "ctccore:block/foundry_core",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "ctccore:block/foundry_core",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "ctccore:block/foundry_core",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "ctccore:block/foundry_core",
+      "y": 270
+    }
+  }
+}

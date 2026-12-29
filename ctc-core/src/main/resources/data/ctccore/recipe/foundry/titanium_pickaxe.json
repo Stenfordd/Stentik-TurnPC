@@ -1,0 +1,44 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "create:brass_block"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "create:precision_mechanism"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "createaddition:brass_rod"
+    }
+  ],
+  "type": "ctccore:foundry_casting",
+  "mold": "pickaxe",
+  "metal": "titanium",
+  "amount": 400,
+  "parts": [
+    {
+      "ingredient": {
+        "item": "create:brass_block"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "create:precision_mechanism"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "createaddition:brass_rod"
+      },
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "ctccore:titanium_pickaxe",
+    "count": 1
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "northstar:tungsten_sheet"
+    }
+  ],
+  "type": "ctccore:foundry_casting",
+  "mold": "plate",
+  "metal": "tungsten",
+  "amount": 100,
+  "parts": [],
+  "result": {
+    "id": "northstar:tungsten_sheet",
+    "count": 1
+  }
+}

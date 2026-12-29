@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "northstar:tungsten_ingot"
+    }
+  ],
+  "type": "ctccore:foundry_casting",
+  "mold": "ingot",
+  "metal": "tungsten",
+  "amount": 100,
+  "parts": [],
+  "result": {
+    "id": "northstar:tungsten_ingot",
+    "count": 1
+  }
+}

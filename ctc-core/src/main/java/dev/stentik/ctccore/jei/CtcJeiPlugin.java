@@ -44,16 +44,19 @@ public class CtcJeiPlugin implements IModPlugin {
 
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
-        registration.addRecipeCategories(new WhereCategory(registration.getJeiHelpers().getGuiHelper()));
+        var gui = registration.getJeiHelpers().getGuiHelper();
+        registration.addRecipeCategories(new WhereCategory(gui), new FoundryCategories.Melt(gui), new FoundryCategories.Cast(gui));
     }
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
         registration.addRecipes(WhereCategory.TYPE, WhereEntry.load());
+        FoundryCategories.recipes(registration);
     }
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalyst(new ItemStack(Items.FILLED_MAP), WhereCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(dev.stentik.ctccore.Foundry.CORE.get()), FoundryCategories.CASTING, FoundryCategories.MELTING);
     }
 }

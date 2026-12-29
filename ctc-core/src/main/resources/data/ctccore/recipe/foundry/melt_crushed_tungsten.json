@@ -1,0 +1,14 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "northstar:crushed_raw_tungsten"
+    }
+  ],
+  "type": "ctccore:foundry_melting",
+  "ingredient": {
+    "item": "northstar:crushed_raw_tungsten"
+  },
+  "metal": "tungsten",
+  "amount": 200
+}

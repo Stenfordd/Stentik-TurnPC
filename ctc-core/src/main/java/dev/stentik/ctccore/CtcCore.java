@@ -227,6 +227,7 @@ public class CtcCore {
         Seismic.init();
         WallWorks.init();
         WallBreach.init();
+        Foundry.init();   // 3.6
         if (Seismic.CREATE) CreateMachines.init();
     }
 
@@ -252,6 +253,7 @@ public class CtcCore {
             }).build());
 
     public CtcCore(IEventBus modBus) {
+        ServerExit.watch();
         BLOCKS.register(modBus);
         GeoMobs.init(modBus);
         ITEMS.register(modBus);
@@ -261,6 +263,7 @@ public class CtcCore {
         COMPONENTS.register(modBus);
         TABS.register(modBus);
         SERIALIZERS.register(modBus);
+        FoundryRecipes.TYPES.register(modBus);
         ENTITY_TYPES.register(modBus);
         NoTemplateLoot.SERIALIZERS.register(modBus);
         Vfx.TYPES.register(modBus);
@@ -275,7 +278,7 @@ public class CtcCore {
         dev.stentik.ctccore.sky.SkyItems.init();
         PlanetRelics.init();   // 3.4
         if (System.getenv("CTC_CI_SHIP") != null) dev.stentik.ctccore.sky.ShipSelfTest.start();
-        modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e) -> e.enqueueWork(() -> { if (Seismic.CREATE) { CreateMachines.stress(); GateWinch.stress(); TunnelBore.stress(); SchematicNbt.register(); } }));
+        modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e) -> e.enqueueWork(() -> { if (Seismic.CREATE) { CreateMachines.stress(); GateWinch.stress(); TunnelBore.stress(); FoundryDrive.stress(); SchematicNbt.register(); } }));
         modBus.addListener(CtcCore::registerPayloads);
         modBus.addListener(CtcCore::registerCapabilities);
         if (net.neoforged.fml.ModList.get().isLoaded("bluemap") && net.neoforged.fml.loading.FMLEnvironment.dist.isDedicatedServer())
@@ -343,6 +346,7 @@ public class CtcCore {
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, STATION_BE.get(), (be, side) -> be.energy);
         Energy.registerItems(event);
         SpoutFlask.capabilities(event);
+        Foundry.capabilities(event);
         if (Seismic.CREATE) DeepDrill.capabilities(event);
         if (Seismic.CREATE) event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CreateMachines.BORE_BE.get(), (be, side) -> be.stock);
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, FLOODLIGHT_BE.get(), (be, side) -> be.energy);

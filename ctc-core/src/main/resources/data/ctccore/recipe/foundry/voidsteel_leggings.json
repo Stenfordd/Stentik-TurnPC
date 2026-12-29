@@ -1,0 +1,11 @@
+{
+  "type": "ctccore:foundry_casting",
+  "mold": "leggings",
+  "metal": "voidsteel",
+  "amount": 900,
+  "parts": [],
+  "result": {
+    "id": "ctccore:cracked_voidsteel_leggings",
+    "count": 1
+  }
+}

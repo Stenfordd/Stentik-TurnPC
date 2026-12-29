@@ -19,6 +19,7 @@ public class ClientSetup {
         @SubscribeEvent
         public static void screens(RegisterMenuScreensEvent event) {
             event.register(CtcCore.STATION_MENU.get(), StationScreen::new);
+            event.register(Foundry.MENU.get(), dev.stentik.ctccore.client.FoundryScreen::new);
             event.register(CtcCore.CHIP_TOOL_MENU.get(), dev.stentik.ctccore.client.ChipToolScreen::new);
         }
 
@@ -87,6 +88,7 @@ public class ClientSetup {
                 CtcGeoMob.Kind kind = en.getKey();
                 event.registerEntityRenderer(en.getValue().get(), ctx -> dev.stentik.ctccore.client.GeoMobRenderer.mob(ctx, kind));
             }
+            event.registerBlockEntityRenderer(Foundry.BE.get(), dev.stentik.ctccore.client.FoundryRenderer::new);
             event.registerBlockEntityRenderer(Seismic.CORE_BE.get(), dev.stentik.ctccore.client.AnomalyBeamRenderer::new);
             event.registerBlockEntityRenderer(dev.stentik.ctccore.sky.SkyItems.SKY_BEACON_BE.get(), dev.stentik.ctccore.client.SkyBeaconRenderer::new);
             event.registerBlockEntityRenderer(Seismic.TROPHY_BE.get(), dev.stentik.ctccore.client.TrophyRenderer::new);
