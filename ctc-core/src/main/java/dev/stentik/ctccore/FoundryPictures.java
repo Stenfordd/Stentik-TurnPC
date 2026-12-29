@@ -53,5 +53,13 @@ public final class FoundryPictures {
             default -> { }
         }
         be.changed();
+        if (what.contains("hint")) {
+            var all = FoundryRecipes.castings(l);
+            var log = org.slf4j.LoggerFactory.getLogger("ctccore/clienttest");
+            log.info("clienttest castings {} meltings {}: {}", all.size(), l.getRecipeManager().getAllRecipesFor(FoundryRecipes.MELTING.get()).size(), all.stream().map(r -> r.id().getPath().substring(8)).toList());
+            java.util.List<String> no = new java.util.ArrayList<>();
+            for (String id : new String[] { "foundry_casing", "foundry_glass", "foundry_core", "casting_table", "titanium_casing", "arc_core", "void_casing", "void_claw", "rift_core", "blank_mold", "foundry/mold_bow" }) if (l.getRecipeManager().byKey(CtcCore.id(id)).isEmpty()) no.add(id);
+            log.info("clienttest no recipe for {}", no);
+        }
     }
 }

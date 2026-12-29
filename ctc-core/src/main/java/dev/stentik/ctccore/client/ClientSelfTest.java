@@ -249,23 +249,27 @@ public final class ClientSelfTest {
         double[][] con = {   // scene, moment, camera, look at
             { 0, 3.5, 5.6, 3.4, 8.6, 0, 2.5, 1.2 }, { 0, 5.9, 9.0, 5.2, 11.2, 0, 3.0, 0 }, { 0, 10.4, -8.6, 7.6, 12.4, 0, 4.9, 0 }, { 0, 15.9, 5.0, 8.4, 17.6, 0, 6.5, 0 }, { 0, 17.2, 1.4, 13.4, 7.6, 0, 11.3, 0 },
             { 1, 4.4, 5.6, 5.8, 12.6, 0, 3.6, 0 }, { 1, 8.6, -2.6, 3.0, 8.0, 0, 2.6, 0 }, { 1, 14.8, 3.6, 4.6, 12.2, 0, 3.8, 0 },
-            { 2, 2.0, 7.2, 3.6, 8.4, 0, 2.6, 0 }, { 2, 3.05, 5.0, 2.6, 8.2, 0, 2.5, 0 }, { 2, 5.5, .0, 2.6, 5.4, 0, 2.5, 0 }, { 2, 13, -6.6, 5.8, 7.8, 0, 2.4, 0 } };
+            { 3, 5.2, 4.6, 5.2, 12.2, 0, 3.2, 0 }, { 3, 12, 2.6, 4.2, 10.6, 0, 3.0, 0 }, { 2, 2.0, 7.2, 3.6, 8.4, 0, 2.6, 0 }, { 2, 3.05, 5.0, 2.6, 8.2, 0, 2.5, 0 }, { 2, 5.5, .0, 2.6, 5.4, 0, 2.5, 0 }, { 2, 13, -6.6, 5.8, 7.8, 0, 2.4, 0 } };
         for (int i = 0; i < con.length; i++) {
             double[] c = con[i];
             SHOTS.add(new Shot("con_" + (char) ('a' + (int) c[0]) + i, i == 0 || con[i - 1][0] != c[0] ? 400 : 30, p -> ConceptView.still(p, c)));
         }
+        SHOTS.add(new Shot("fpon_1", 100, p -> { p.setGameMode(GameType.SPECTATOR); ponder("foundry_core", 0); }));
+        for (int i = 2; i <= 9; i++) SHOTS.add(new Shot("fpon_" + i, 105, p -> { }));
+        SHOTS.add(new Shot("fpoo_1", 140, p -> ponder("blank_mold", 0)));
+        for (int i = 2; i <= 9; i++) SHOTS.add(new Shot("fpoo_" + i, 105, p -> { }));
         String R1 = "raw:northstar:raw_titanium_ore", R2 = "raw:northstar:raw_tungsten_ore", R3 = "raw:ctc:raw_voidsteel";
         Object[][] fnd = {   // which one, wait, what, camera, look at
             { 0, 400, "some hint", 6.0, 4.0, 8.5, 0, 1.6, 0 }, { 0, 90, "build:1", 6.0, 3.8, 8.5, 0, 2.0, 0 },
-            { 1, 200, "build:1 molds fill shaft turn " + R1 + " cast:0:titanium_pickaxe cast:1:titanium_helmet cast:2:titanium_plate", 5.4, 3.2, 7.6, 0, 1.9, .6 }, { 1, 60, "", 2.2, 2.6, 5.6, 0, 1.2, 1.6 }, { 1, 200, "", -3.2, 2.4, 6.0, 0, 1.2, 1.6 },
-            { 2, 24, "build:1 molds fill shaft turn", 9.0, 6.0, 13, 0, 5, 0 }, { 2, 12, "build:2", 9.0, 6.0, 13, 0, 5, 0 }, { 2, 160, R2 + " cast:0:tungsten_axe cast:2:tungsten_boots", 8, 6.5, 12.5, 0, 4.6, 0 },
-            { 3, 200, "build:3 molds fill shaft turn " + R3 + " raw:northstar:raw_tungsten_ore cast:1:tungsten_pickaxe", 6, 8.4, 17.5, 0, 6.4, 0 }, { 3, 60, "", 2, 13.4, 7.4, 0, 11.3, -2 },
+            { 1, 200, "build:1 molds fill shaft turn " + R1 + " cast:0:titanium_pickaxe cast:1:titanium_helmet cast:2:titanium_plate", 5.4, 3.2, 7.6, 0, 1.9, .6 }, { 1, 40, "take cast:0:titanium_pickaxe cast:1:titanium_blade cast:2:titanium_plate", 2.2, 2.8, 6.4, 0, 1.4, 1.6 }, { 1, 90, "", -3.2, 2.6, 6.4, 0, 1.4, 1.6 },
+            { 2, 24, "build:1 molds fill shaft turn", 9.0, 6.0, 13, 0, 5, 0 }, { 2, 12, "build:2", 9.0, 6.0, 13, 0, 5, 0 }, { 2, 160, R2 + " night cast:0:tungsten_axe cast:2:tungsten_boots", 8, 6.5, 12.5, 0, 4.6, 0 },
+            { 3, 100, "build:3 molds fill shaft turn " + R3 + " night cast:1:voidsteel_blade cast:0:voidsteel_chestplate", 6, 8.4, 17.5, 0, 6.4, 0 }, { 3, 60, "night", 2, 13.4, 7.4, 0, 11.3, -2 },
             { 1, 60, "take pick:0:titanium_pickaxe:a pick:1:titanium_helmet pick:2:tungsten_axe open", 5.4, 3.2, 7.6, 0, 1.9, .6 }, { 1, 30, "pickopen open", 5.4, 3.2, 7.6, 0, 1.9, .6 }, { 1, 60, "hold:ctccore:titanium_casing", 7, 5.2, 11, 0, 4, 0 } };
         for (int i = 0; i < fnd.length; i++) {
             Object[] a = fnd[i];
             boolean list = ((String) a[2]).startsWith("pickopen"), gui = ((String) a[2]).endsWith("open");
             SHOTS.add(new Shot("fnd_" + (char) ('a' + i), (int) a[1], p -> {
-                p.serverLevel().setDayTime(6000);
+                p.serverLevel().setDayTime(((String) a[2]).contains("night") ? 18000 : 6000);
                 dev.stentik.ctccore.FoundryPictures.go(p, (int) a[0], (String) a[2]);
                 double[] v = new double[6];
                 for (int k = 0; k < 6; k++) v[k] = ((Number) a[k + 3]).doubleValue();
@@ -274,9 +278,9 @@ public final class ClientSelfTest {
                 if (list) Minecraft.getInstance().tell(() -> FoundryScreen.next = 0);
             }));
         }
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 4; i++) {
             int n = i;
-            SHOTS.add(new Shot("film_" + "abc".charAt(i), 200, p -> ConceptView.film(p, n, "film_" + "abc".charAt(n))));
+            SHOTS.add(new Shot("film_" + "abcd".charAt(i), 200, p -> ConceptView.film(p, n, "film_" + "abcd".charAt(n))));
         }
         BlockPos N3 = new BlockPos(4000, -58, 0);
         SHOTS.add(new Shot("mine_0", 200, p -> { p.setGameMode(GameType.CREATIVE); p.serverLevel().setDayTime(6000); aim(p, N3, 5.5, 3, -5, 0.5, 3, 4); dev.stentik.ctccore.PlanetPictures.mine35(p, N3, false); }));

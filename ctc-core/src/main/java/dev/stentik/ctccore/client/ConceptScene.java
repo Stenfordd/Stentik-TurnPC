@@ -35,14 +35,18 @@ public final class ConceptScene {
     private String mode = "o";
     private double T;
 
-    public ConceptScene(Function<String, Pic> pics, String drill) {
+    private final List<String[]> bore = new ArrayList<>();
+    private boolean mole;
+
+    public ConceptScene(Function<String, Pic> pics, String drill, String mole) {
+        for (String l : mole.split("\n")) if (!l.isBlank()) bore.add(l.trim().split(" "));
         this.pics = pics;
         this.drill = new ArrayList<>();
         for (String l : drill.split("\n")) if (!l.isBlank()) this.drill.add(l.trim().split(" "));
     }
 
     public static double length(int scene) {
-        return new double[] { 19, 15.5, 14 }[scene];
+        return new double[] { 19, 15.5, 14, 12.5 }[scene];
     }
 
     public void build(int scene, double t) {
@@ -54,7 +58,8 @@ public final class ConceptScene {
         T = t;
         switch (scene) {
             case 0 -> foundry(t);
-            case 1 -> bay(t);
+            case 1 -> { mole = false; bay(t); }
+            case 3 -> { mole = true; bay(t); }
             default -> station(t);
         }
     }
@@ -573,7 +578,7 @@ public final class ConceptScene {
 
     // ------------------------------------------------------------------ 2: the Assembly Bay
 
-    private static final double PART = .36, FIRST = 1.0;
+    private static final double FIRST = 1.0;
 
     /** Where a drill part goes: its middle and half size. */
     private double[] part(String[] a) {
@@ -583,7 +588,7 @@ public final class ConceptScene {
     }
     private void drawPart(String[] a, String tex) {
         Layer l = layer(tex);
-        boolean own = tex.equals("block/seismic_drill_stage1");
+        boolean own = tex.contains("/");
         for (int q = 1; q + 19 < a.length; q += 20) {
             double[][] p = new double[4][5];
             for (int c = 0; c < 4; c++) for (int k = 0; k < 5; k++) p[c][k] = Double.parseDouble(a[q + c * 5 + k]);
@@ -599,13 +604,15 @@ public final class ConceptScene {
         if (still != null) look(still[0], still[1], still[2], still[3], still[4], still[5]);
         ambient = .95; ar = 1; ag = .98; ab = .94;
         List<String[]> parts = new ArrayList<>();
-        for (String b : new String[] { "base", "pistons", "drill_head", "shaft_left", "shaft_right", "exhaust", "lamps" }) {
+        if (mole) parts.addAll(bore);
+        else for (String b : new String[] { "base", "pistons", "drill_head", "shaft_left", "shaft_right", "exhaust", "lamps" }) {
             List<String[]> q = new ArrayList<>();
             for (String[] a : drill) if (a[0].equals(b)) q.add(a);
             q.sort(java.util.Comparator.comparingDouble(a -> part(a)[1]));
             parts.addAll(q);
         }
         int n = parts.size();
+        double PART = mole ? .46 : .36;
         double end = FIRST + n * PART + 1.4, done = step(end, end + .7, t);
         double base = .62;
         light(0, 7.2, 0, .55, .52, .46, 9);
@@ -637,25 +644,27 @@ public final class ConceptScene {
         int armNo = 0;
         for (int i = 0; i < n; i++) {
             String[] a = parts.get(i);
+            String skin = mole ? a[0].substring(a[0].indexOf('@') + 1) : "block/seismic_drill_stage1";
             double[] p = part(a);
             double at = FIRST + i * PART, x = t - at;
-            boolean big = p[3] * p[4] * p[5] * 8 > .9 || p[1] > 3.1;
+            boolean big = mole ? a[0].startsWith("h0") || a[0].startsWith("b04") : p[3] * p[4] * p[5] * 8 > .9 || p[1] > 3.1;
             int who = armNo % 4;
             if (!big) armNo++;
             double tx = p[0], ty = p[1] + base, tz = p[2];
             if (x > 1.05) {   // it is in
                 push(); move(0, base, 0); if (a[0].equals("drill_head") && t > end + .3) ry(-(t - end - .3) * (t - end - .3) * 1.6);
-                drawPart(a, "block/seismic_drill_stage1"); if (done > 0) { mode = "a"; shine(done, done, done); drawPart(a, "block/seismic_drill_stage1_glowmask"); plain(); }
+                drawPart(a, skin); if (done > 0 && !mole) { mode = "a"; shine(done, done, done); drawPart(a, "block/seismic_drill_stage1_glowmask"); plain(); }
+                else if (done > 0 && a[0].startsWith("h")) { mode = "a"; shine(done, done, done); drawPart(a, "entity/bore_head_glowmask"); plain(); }
                 pop();
                 double f = 1 - (x - 1.05) / .35;
                 if (f > 0 && !big) { halo(tx + Math.signum(arm[who][0]) * p[3], ty, tz, .8 * f + .3, .9 * f, .75 * f, .45 * f); sparks(tx + Math.signum(arm[who][0]) * p[3], ty, tz, at + 1.05, at + 1.35, 90, 2.2, 2.6, 100 + i, 1, .85, .5); }
                 if (f > 0 && big) { double[] hh = { tx, ty - p[4], tz }; for (int k = 0; k < 4; k++) sparks(hh[0] + (k % 2 == 0 ? p[3] : -p[3]), hh[1] + .05, hh[2] + (k < 2 ? p[5] : -p[5]), at + 1.05, at + 1.3, 60, 1.6, 2, 200 + i * 4 + k, 1, .85, .5); }
             } else {
-                push(); move(0, base, 0); mode = "a"; double g = x > 0 ? .8 : 1, u = .55 + .45 * Math.sin(p[1] * 5 - t * 5); shine(.02 * g + .03 * u, .085 * g + .085 * u, .12 * g + .12 * u); drawPart(a, "white"); plain(); pop();
+                push(); move(0, base, 0); mode = "a"; double g = (x > 0 ? .8 : 1) * (mole && a[0].startsWith("h") ? .22 : 1), u = .55 + .45 * Math.sin(p[1] * 5 - t * 5); shine(.02 * g + .03 * u * g, .085 * g + .085 * u * g, .12 * g + .12 * u * g); drawPart(a, "white"); plain(); pop();
                 if (x > 0) {
                     double k = step(.18, 1.0, x), sx = big ? 0 : arm[who][0] * 1.02, sy = big ? 6.2 : 1.1, sz = big ? -3.2 : arm[who][1] * 1.42;
                     double X = lerp(sx, tx, big ? k : k), Z = lerp(sz, tz, k), Y = big ? lerp(sy, ty, step(.55, 1.05, x)) : lerp(sy, ty, k) + Math.sin(k * Math.PI) * .8;
-                    push(); move(X - p[0], Y - p[1], Z - p[2]); size(1); drawPart(a, "block/seismic_drill_stage1"); pop();
+                    push(); move(X - p[0], Y - p[1], Z - p[2]); size(1); drawPart(a, skin); pop();
                     if (big) { crane = new double[] { X, Y + p[4], Z, 1 }; cw = Math.max(p[3], .4); }
                     else hand[who] = new double[] { X + Math.signum(arm[who][0]) * (p[3] + .22), Y + .1, Z + Math.signum(arm[who][1]) * p[5] * .4 };
                 }
@@ -677,16 +686,16 @@ public final class ConceptScene {
         for (int i = 0; i < 4; i++) {
             double ax = arm[i][0], az = arm[i][1];
             double[] h = hand[i] != null ? hand[i] : new double[] { ax * .82, 2.6 + .1 * Math.sin(t * 1.5 + i), az * .55 };
-            box("dark", ax - .5, .4, az - .5, ax + .5, .62, az + .5); box("brass", ax - .38, .62, az - .38, ax + .38, 1.0, az + .38);
+            box("dark", ax - .66, .4, az - .66, ax + .66, .66, az + .66); box("brass", ax - .52, .66, az - .52, ax + .52, 1.0, az + .52);
             double sy = 1.15, dx = h[0] - ax, dy = h[1] - sy, dz = h[2] - az, d = Math.min(4.55, Math.sqrt(dx * dx + dy * dy + dz * dz)), L = 2.3, fl = Math.max(1e-4, Math.hypot(dx, dz));
             double lift = Math.atan2(dy, fl), bend = Math.acos(clamp(d / 2 / L)), up = lift + bend;
             double ex = ax + dx / fl * Math.cos(up) * L, ey = sy + Math.sin(up) * L, ez = az + dz / fl * Math.cos(up) * L;
-            beam("copper", ax, sy, az, ex, ey, ez, .34, .34); beam("dark", ax, sy + .05, az, ex, ey + .05, ez, .4, .12);
-            beam("brass", ex, ey, ez, h[0], h[1], h[2], .24, .24);
-            cube("dark", ax, sy, az, .3); cube("dark", ex, ey, ez, .26); cube("brass", ex, ey, ez, .285 * .8 + .02);
-            cube("dark", h[0], h[1], h[2], .17);
+            beam("steel_s", ax, sy, az, ex, ey, ez, .5, .5); beam("copper", ax, sy + .02, az, ex, ey + .02, ez, .62, .22);
+            beam("brass", ex, ey, ez, h[0], h[1], h[2], .42, .42); beam("dark", ex, ey, ez, h[0], h[1], h[2], .5, .16);
+            cube("dark", ax, sy, az, .46); cube("dark", ex, ey, ez, .4); box("brass", ex - .46, ey - .2, ez - .2, ex + .46, ey + .2, ez + .2, true, 63); box("brass", ex - .2, ey - .2, ez - .46, ex + .2, ey + .2, ez + .46, true, 63);
+            cube("dark", h[0], h[1], h[2], .27);
             double q = Math.atan2(-Math.signum(ax), 0);
-            push(); move(h[0], h[1], h[2]); ry(q); for (int s = -1; s <= 1; s += 2) box("steel_s", s * .14 - .04, -.05, 0, s * .14 + .04, .05, .32, true, 63); pop();
+            push(); move(h[0], h[1], h[2]); ry(q); for (int s = -1; s <= 1; s += 2) box("steel_s", s * .2 - .07, -.1, 0, s * .2 + .07, .1, .46, true, 63); pop();
             // its rack with the next parts
             box("dark", ax * 1.02 - .45, .4, az * 1.42 - .28, ax * 1.02 + .45, .85, az * 1.42 + .28); box("copper", ax * 1.02 - .5, .85, az * 1.42 - .33, ax * 1.02 + .5, .93, az * 1.42 + .33);
         }
@@ -694,7 +703,7 @@ public final class ConceptScene {
         push(); move(0, .4, 3.75); box("dark", -.8, 0, -.3, .8, .75, .3); box("brass", -.85, .75, -.35, .85, .85, .35); move(0, .85, 0); rx(-.5); box("dark", -.72, 0, -.06, .72, .72, .04); shine(1, 1, 1); box("screen", -.66, .05, .045, .66, .67, .046, true, 8); plain(); pop();
         double f = clamp((t - end + .1) / .15) * (1 - step(end + .1, end + .8, t));
         halo(0, 3, 0, 5, .5 * f, .42 * f, .25 * f);
-        if (done > 0) { halo(0, 3.9, 1.5, 1.3, .35 * done, .2 * done, .06 * done); smoke(0, base + 4.2, 0, end + .2, 99, 5, 1.2, 1.6, .5, .75, .5, 300); }
+        if (done > 0) { if (!mole) halo(0, 3.9, 1.5, 1.3, .35 * done, .2 * done, .06 * done); if (!mole) smoke(0, base + 4.2, 0, end + .2, 99, 5, 1.2, 1.6, .5, .75, .5, 300); }
     }
 
     // ------------------------------------------------------------------ 3: the Research Station, 5 x 5 and closed

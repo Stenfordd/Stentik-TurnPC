@@ -47,8 +47,8 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 public final class ConceptView {
     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("ctccore/clienttest");
     private static final Map<String, ConceptScene.Pic> PICS = new HashMap<>();
-    private static final boolean[] BUILT = new boolean[3];
-    private static final double[][] MAN = { { -4.1, 3.9, -125 }, { 5.7, 1.6, 90 }, { 3.75, 2.7, 125 } };   // someone next to it, for the size
+    private static final boolean[] BUILT = new boolean[4];
+    private static final double[][] MAN = { { -4.1, 3.9, -125 }, { 5.7, 1.6, 90 }, { 3.75, 2.7, 125 }, { 5.7, 1.6, 90 } };   // someone next to it, for the size
     private static volatile int scene = -1;
     private static double time;
     private static double[] still;
@@ -158,7 +158,7 @@ public final class ConceptView {
         Minecraft mc = Minecraft.getInstance();
         if (scene < 0 || mc.player == null || mc.level == null) return;
         try {
-            if (model == null) try (var in = mc.getResourceManager().open(CtcCore.id("concept/drill.txt"))) { model = new ConceptScene(ConceptView::pic, new String(in.readAllBytes(), StandardCharsets.UTF_8)); }
+            if (model == null) try (var in = mc.getResourceManager().open(CtcCore.id("concept/drill.txt"))) { String drill = new String(in.readAllBytes(), StandardCharsets.UTF_8); try (var two = mc.getResourceManager().open(CtcCore.id("concept/bore.txt"))) { model = new ConceptScene(ConceptView::pic, drill, new String(two.readAllBytes(), StandardCharsets.UTF_8)); } }
             if (rolling) time = frame / 30.0;
             model.still = still;
             model.build(scene, time);
