@@ -29,9 +29,11 @@ function calc() {
   let lum = 0;
   for (let i = 0; i < LN; i++) for (const s of S.sl[i]) { if (!s) continue; const k = chipK(s[1]); switch (s[0]) {
     case 'copper': c.s[i] /= 1 + .5 * k; break; case 'iron': c.x[i] += .5 * k; break; case 'quarry': c.q[i] += 1.5 * k; break; case 'lumber': lum += .06 * k; break; case 'ember': c.em[i] += 1.2 * k; break;
-    case 'kinetic': c.x[i] += 1.4 * k; c.s[i] *= 1.8; break; case 'vein': c.vein[i] += k; break; case 'terra': c.x[i] += .012 * k * S.lv[i]; break; case 'harvest': c.x[i] += .14 * k * n; break; case 'acid': c.ch[i] /= 1 + .35 * k; break;
+    case 'kinetic': c.x[i] += 1.4 * k; c.s[i] *= 1.8; break; case 'vein': c.vein[i] += k; break; case 'terra': c.x[i] += .005 * k * S.lv[i]; break; case 'harvest': c.x[i] += .14 * k * n; break; case 'acid': c.ch[i] /= 1 + .35 * k; break;
     case 'mercury': c.x[i] += 3.5 * k; c.noit = c.noit || {}; c.noit[i] = 1; break; case 'void': c.x[i] += 7 * k; break } }
-  const nb = arr(LN, 1); for (let i = 0; i < LN; i++) for (const s of S.sl[i]) { if (!s) continue; const k = chipK(s[1]); if (s[0] === 'lunar') for (let j = i + 1; j < LN; j++) nb[j] *= 1 + .35 * k; if (s[0] === 'martian') for (const j of [i - 1, i + 1]) if (nb[j]) nb[j] *= 1 + 1.1 * k; } for (let i = 0; i < LN; i++) if (S.sl[i].some(s => s && s[0] === 'void')) for (const j of [i - 1, i + 1]) if (nb[j]) nb[j] *= .75; // jen jednou za patro
+  // bonusy od jiných pater se sčítají, teprve pak násobí – jinak by jeden druh čipu přebil celou hru
+  const nb = arr(LN, 1); for (let i = 0; i < LN; i++) for (const s of S.sl[i]) { if (!s) continue; const k = chipK(s[1]); if (s[0] === 'lunar') for (let j = i + 1; j < LN; j++) nb[j] += .35 * k; if (s[0] === 'martian') for (const j of [i - 1, i + 1]) if (nb[j]) nb[j] += 1.1 * k }
+  for (let i = 0; i < LN; i++) if (S.sl[i].some(s => s && s[0] === 'void')) for (const j of [i - 1, i + 1]) if (nb[j]) nb[j] *= .75;
   c.tro = Object.keys(S.tro).length;
   c.glob = (1 + .03 * S.bpT) * 1.6 ** perk('out') * (1 + .03 * c.tro) * 8 ** S.stars * 5 ** S.wheel * (has('rem') ? 1.5 : 1) * (has('cert') ? 2 : 1) * (has('smart') ? 3 : 1) * (has('regol') ? 4 : 1) * (has('rubl') ? 3 : 1) * (has('atmo') ? 5 : 1) * (has('dyson') ? 5 : 1) * (has('prazd') ? 10 : 1);
   c.pow = POWERS.map((p, i) => S.pw[i] * p.su * 1.5 ** pwMile(S.pw[i]));

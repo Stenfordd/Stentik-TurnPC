@@ -6,12 +6,12 @@ const LINES = [ // c cena prvního stroje, v výdělek/s, su odběr, m stroj, bg
   { n: ['Mosaz', 'Brass'], k: ['Slévárna', 'Foundry'], m: 'burner', c: 7.1e8, g: 1.128, su: 14, bg: 1, build: [[1, 140], [2, 100]] },
   { n: ['Ocel', 'Steel'], k: ['Vysoká pec', 'Blast Furnace'], m: 'furnace', c: 1.9e13, g: 1.130, su: 40, bg: 1, build: [[2, 400], [3, 250]] },
   { n: ['Přesný mechanismus', 'Precision Mechanism'], k: ['Montážní rameno', 'Deployer Line'], m: 'deploy', c: 6.3e13, g: 1.133, su: 120, bg: 1, build: [[3, 900], [4, 600]] },
-  { n: ['Titan', 'Titanium'], k: ['Vrt v Divočině', 'Wilds Drill'], m: 'drill', c: 1.6e23, g: 1.135, su: 400, bg: 2, alt: 10, build: [[4, 2e3], [5, 1e3]] },
-  { n: ['Selenit', 'Selenite'], k: ['Měsíční vrt', 'Moon Drill'], m: 'moon', c: 3e34, g: 1.138, su: 1600, bg: 3, alt: 384, build: [[5, 4e3], [6, 3e3]] },
-  { n: ['Rubrium', 'Rubrium'], k: ['Marsovské vozítko', 'Mars Rover'], m: 'mars', c: 4.3e48, g: 1.140, su: 9e3, bg: 4, alt: 2e3, build: [[6, 9e3], [7, 7e3]] },
-  { n: ['Sulfurit', 'Sulfurite'], k: ['Destilace na Venuši', 'Venus Still'], m: 'venus', c: 9.2e64, g: 1.143, su: 6e4, bg: 5, alt: 8e3, build: [[7, 2.2e4], [8, 1.6e4]] },
-  { n: ['Solarit', 'Solarite'], k: ['Sluneční sběrač', 'Solar Collector'], m: 'merc', c: 1e81, g: 1.145, su: 5e5, bg: 6, alt: 3.2e4, build: [[8, 5e4], [9, 4e4]] },
-  { n: ['Voidsteel', 'Voidsteel'], k: ['Voidforge', 'Voidforge'], m: 'void', c: 1.1e97, g: 1.148, su: 5e6, bg: 7, alt: 1.5e5, build: [[9, 1.2e5], [10, 1e5]] },
+  { n: ['Titan', 'Titanium'], k: ['Vrt v Divočině', 'Wilds Drill'], m: 'drill', c: 3e23, g: 1.135, su: 400, bg: 2, alt: 10, build: [[4, 2e3], [5, 1e3]] },
+  { n: ['Selenit', 'Selenite'], k: ['Měsíční vrt', 'Moon Drill'], m: 'moon', c: 4.9e33, g: 1.138, su: 1600, bg: 3, alt: 384, build: [[5, 4e3], [6, 3e3]] },
+  { n: ['Rubrium', 'Rubrium'], k: ['Marsovské vozítko', 'Mars Rover'], m: 'mars', c: 3.2e47, g: 1.140, su: 9e3, bg: 4, alt: 2e3, build: [[6, 9e3], [7, 7e3]] },
+  { n: ['Sulfurit', 'Sulfurite'], k: ['Destilace na Venuši', 'Venus Still'], m: 'venus', c: 2.9e62, g: 1.143, su: 6e4, bg: 5, alt: 8e3, build: [[7, 2.2e4], [8, 1.6e4]] },
+  { n: ['Solarit', 'Solarite'], k: ['Sluneční sběrač', 'Solar Collector'], m: 'merc', c: 6.2e78, g: 1.145, su: 5e5, bg: 6, alt: 3.2e4, build: [[8, 5e4], [9, 4e4]] },
+  { n: ['Voidsteel', 'Voidsteel'], k: ['Voidforge', 'Voidforge'], m: 'void', c: 5e95, g: 1.148, su: 5e6, bg: 7, alt: 1.5e5, build: [[9, 1.2e5], [10, 1e5]] },
 ];
 const LN = LINES.length;
 const PAY = [20, 60, 200, 700, 2500, 9e3, 3e4, 1e5, 3.5e5, 1.2e6, 4e6, 1.4e7]; // za kolik sekund se zaplatí první stroj bez násobičů
@@ -39,7 +39,7 @@ const CHIPS = {
   ember: { r: 0, n: ['Uhlíkový čip', 'Ember Chip'], d: k => [`Setrvačník tu působí o ${pct(1.2 * k)} víc.`, `The flywheel boosts this floor ${pct(1.2 * k)} more.`] },
   kinetic: { r: 1, n: ['Kinetický čip', 'Kinetic Chip'], d: k => [`Výdělek +${pct(1.4 * k)}, ale bere o 80 % víc rotace.`, `Income +${pct(1.4 * k)}, but uses 80% more stress.`] },
   vein: { r: 1, n: ['Žilný čip', 'Vein Chip'], d: k => [`Občas narazí na žílu: 30 s výdělku najednou, síla ×${num(k)}.`, `Sometimes hits a vein: 30 s of income at once, power ×${num(k)}.`] },
-  terra: { r: 1, n: ['Zemský čip', 'Terra Chip'], d: k => [`Výdělek +${pct(.012 * k)} za každou úroveň patra.`, `Income +${pct(.012 * k)} per level of the floor.`] },
+  terra: { r: 1, n: ['Zemský čip', 'Terra Chip'], d: k => [`Výdělek +${pct(.005 * k)} za každou úroveň patra.`, `Income +${pct(.005 * k)} per level of the floor.`] },
   harvest: { r: 1, n: ['Sklizňový čip', 'Harvest Chip'], d: k => [`Výdělek +${pct(.14 * k)} za každé postavené patro.`, `Income +${pct(.14 * k)} per floor you own.`] },
   acid: { r: 1, n: ['Kyselinový čip', 'Acid Chip'], d: k => [`Stroje v patře jsou o ${pct(1 - 1 / (1 + .35 * k))} levnější.`, `Machines on this floor cost ${pct(1 - 1 / (1 + .35 * k))} less.`] },
   lunar: { r: 2, alt: 384, n: ['Měsíční čip', 'Lunar Chip'], d: k => [`Všechna patra NAD ním: výdělek +${pct(.35 * k)}.`, `All floors ABOVE it: income +${pct(.35 * k)}.`] },
@@ -92,6 +92,6 @@ const SHIP = { // lvl -> [cogs, [surovina, kusů], [surovina, kusů]]
   cargo: { n: ['Nákladový prostor', 'Cargo Hold'], max: 7 },
 };
 const WHEEL = [ // Kosmické kolo – závěrečný projekt
-  { n: ['Osa', 'Axle'], c: 1e15, it: [[11, 1e5], [4, 1e5]] }, { n: ['Paprsky', 'Spokes'], c: 1e18, it: [[11, 2e5], [7, 2e5], [5, 2e5]] },
-  { n: ['Zuby', 'Teeth'], c: 1.5e19, it: [[11, 4e5], [8, 4e5], [6, 4e5]] }, { n: ['Jádro', 'Core'], c: 2.5e19, it: [[11, 8e5], [9, 8e5], [10, 8e5]] },
-  { n: ['První otočka', 'First Turn'], c: 6e19, it: [[11, 2e6], [10, 2e6], [0, 2e6]] }];
+  { n: ['Osa', 'Axle'], c: 1e16, it: [[11, 1e5], [4, 1e5]] }, { n: ['Paprsky', 'Spokes'], c: 4e18, it: [[11, 2e5], [7, 2e5], [5, 2e5]] },
+  { n: ['Zuby', 'Teeth'], c: 5e19, it: [[11, 4e5], [8, 4e5], [6, 4e5]] }, { n: ['Jádro', 'Core'], c: 3e20, it: [[11, 8e5], [9, 8e5], [10, 8e5]] },
+  { n: ['První otočka', 'First Turn'], c: 2e21, it: [[11, 2e6], [10, 2e6], [0, 2e6]] }];

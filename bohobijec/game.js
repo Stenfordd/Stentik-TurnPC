@@ -8,7 +8,7 @@ const luck = p => { if (p <= 0) return false; for (let i = 0; i <= has('ctyrlist
 const combo = k => has(COMBOS[k].a) > 0 && has(COMBOS[k].b) > 0;
 
 // ---------- ukládání ----------
-const SAVE0 = { v: 1, un: {}, found: {}, gods: {}, combos: {}, hero: 'panda', mode: 1, best: 0, bestT: 0, wins: 0, runs: 0, seen: {}, set: { en: 0, card: 1, swap: 0, snd: 1, mus: 1, shake: 1, map: 1 }, run: null };
+const SAVE0 = { v: 1, un: {}, found: {}, gods: {}, combos: {}, hero: 'panda', mode: 1, best: 0, bestT: 0, wins: 0, runs: 0, pt: 0, bm: [0, 0, 0], wm: [0, 0, 0], fall: null, seen: {}, set: { en: 0, card: 1, swap: 0, snd: 1, mus: 1, shake: 1, map: 1 }, run: null };
 let S = (() => { try { const j = JSON.parse(localStorage.getItem('bohobijec1')); if (j && j.v) return { ...SAVE0, ...j, set: { ...SAVE0.set, ...j.set } } } catch (e) { } return JSON.parse(JSON.stringify(SAVE0)) })();
 let cloud = null, cloudT = 0;
 function save() { if (G.fast) return; try { localStorage.setItem('bohobijec1', JSON.stringify(S)) } catch (e) { } if (cloud) { clearTimeout(cloudT); cloudT = setTimeout(() => cloud.set({ json: JSON.stringify(S) }).catch(() => { }), 1500) } }
@@ -49,7 +49,7 @@ function ravens() { AL = AL.filter(a => a.k !== 'havran'); for (let i = 0; i < 2
 function startMap() {
   resetLists(); G.inArena = false; const b = biomeOf(R.stage); W = makeMap(R.seed + R.stage * 7717, b); SND.world = BIOMES[b].sc; SND.heat = 0; if (P) { P.hp = max(P.hp, 1) } R.t0 = R.t; R.peach = has('g_broskev'); R.cost = dm() ** 1.2;
   spawnP(W.start.x, W.start.y); G.dir = { cr: 10, t: 6, hord: 95 }; NAV = W.nav(P.x, P.y); G.navT = 0; G.time = 0; CAM.x = P.x; CAM.y = P.y; if (R.angry) G.champ = { t: 50, g: R.angry }; else G.champ = null; for (const o of W.objs) if (o.k === 'kotel') { const r = seeded(o.seed), kk = r() < .7 ? 0 : r() < .8 ? 1 : 2; o.item = pick(pool(kk), r) }
-  if (!G.demo) { R.hp = P.hp; S.run = JSON.parse(JSON.stringify(R)); S.best = max(S.best, R.stage + 1); save(); G.st = 'play'; UI.play(); UI.boss(null); const gs = W.objs.filter(o => o.k === 'oltar').map(o => GODS[o.god].n); UI.banner(BIOMES[b].n, `${L('Mapa', 'Map')} ${R.stage + 1}${loopN() ? L(', smyčka ', ', loop ') + loopN() : ''}`, L('Oltáře: ', 'Altars: ') + gs.join(L(' a ', ' and '))) }
+  if (!G.demo) { R.hp = P.hp; S.run = JSON.parse(JSON.stringify(R)); S.best = max(S.best, R.stage + 1); S.bm[R.mode] = max(S.bm[R.mode], R.stage + 1); if (typeof graves === 'function') graves(); save(); G.st = 'play'; UI.play(); UI.boss(null); const gs = W.objs.filter(o => o.k === 'oltar').map(o => GODS[o.god].n); UI.banner(BIOMES[b].n, `${L('Mapa', 'Map')} ${R.stage + 1}${loopN() ? L(', smyčka ', ', loop ') + loopN() : ''}`, L('Oltáře: ', 'Altars: ') + gs.join(L(' a ', ' and '))) }
 }
 function enterArena(god, other) {
   if (!G.demo && !G.fast && R.t - R.t0 < 150) feat('fast');
@@ -374,7 +374,7 @@ function stepDrops(dt) {
 }
 
 // ---------- konec a výzvy ----------
-function endRun(win) { S.run = null; if (win) { S.wins++; feat('win'); S.bestT = S.bestT ? min(S.bestT, R.t) : R.t } S.best = max(S.best, R.stage + 1); save(); UI.end(win) }
+function endRun(win) { S.run = null; S.bm[R.mode] = max(S.bm[R.mode], R.stage + 1); if (!win) S.fall = { m: R.stage + 1, k: R.last || '', o: R.mode, h: R.hero }; if (win) { S.wins++; S.wm[R.mode]++; feat('win'); S.bestT = S.bestT ? min(S.bestT, R.t) : R.t } S.best = max(S.best, R.stage + 1); save(); UI.end(win); if (!G.fast) Net.push() }
 function feat(k) { if (G.demo || G.fast || S.un[k]) return; S.un[k] = 1; save(); const it = Object.keys(ITEMS).find(i => ITEMS[i].un === k), h = Object.keys(HEROES).find(i => HEROES[i].un === k); UI.toast(FEATS[k].n + (it ? L('. Odemčeno: ', '. Unlocked: ') + ITEMS[it].n : h ? L('. Odemčeno: ', '. Unlocked: ') + HEROES[h].n : ''), it || 'd_boss') }
 
 // ---------- krok ----------

@@ -1,5 +1,5 @@
 // Hra jde hrát i bez internetu. S internetem se vždy bere nejnovější verze, jinak uložená kopie.
-const C = 'bohobijec', F = ['./', 'atlas.js', 'atlas.png', 'data.js', 'lang.js', 'kit.js', 'world.js', 'game.js', 'gods.js', 'draw.js', 'ui.js', 'icon.png', 'jersey.woff2', 'jersey-ext.woff2', 'manifest.webmanifest'];
+const C = 'bohobijec', F = ['./', 'atlas.js', 'atlas.png', 'data.js', 'lang.js', 'kit.js', 'world.js', 'game.js', 'gods.js', 'draw.js', 'ui.js', 'net.js', 'friends.js', 'icon.png', 'jersey.woff2', 'jersey-ext.woff2', 'manifest.webmanifest'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(F))) });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {

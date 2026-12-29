@@ -8,7 +8,7 @@ const UI = {
   show(h, cls = '') { uiEl.className = cls; uiEl.innerHTML = h; uiEl.hidden = !h; uiEl.scrollTop = 0; this.at = performance.now(); hudEl.hidden = G.st !== 'play' && G.st !== 'pause' && G.st !== 'card'; if (G.st !== 'play') $('#act').hidden = true; if (h) { $('#hint').className = ''; $('#note').className = ''; $('#banner').className = '' } },
   play() { this.show('') },
   title() {
-    G.st = 'title'; if (!G.demo || !R) startDemo(); this.show(`<div class="t">${L('<h1 aria-label="Bohobijec">Boho<br>bijec</h1>', '<h1 aria-label="Godslayer">God<br>slayer</h1>')}<nav>${S.run ? btn('cont', `${L('Pokračovat', 'Continue')}<small>${BIOMES[(R1 => { const o = R; R = R1; const b = biomeOf(R1.stage); R = o; return b })(S.run)].n}, ${L('mapa', 'map')} ${S.run.stage + 1}, ${L('úroveň', 'level')} ${S.run.lvl}</small>`, 'big') + btn('hero', L('Nová hra', 'New game')) : btn('hero', L('Hrát', 'Play'), 'big')}<div class="row">${btn('coll', L('Kniha bohů', 'Book of gods'))}${btn('set', L('Nastavení', 'Settings'))}</div>${btn('lang', L('English', 'Čeština'), 'q')}</nav>${S.best ? `<p class="rec">${L(`Nejdál: ${S.best}. mapa`, `Best: map ${S.best}`)}${S.wins ? L(`, výhry: ${S.wins}, nejrychleji `, `, wins: ${S.wins}, fastest `) + fmtT(S.bestT) : ''}</p>` : ''}</div>`, 'title');
+    G.st = 'title'; if (!G.demo || !R) startDemo(); this.show(`<div class="t">${L('<h1 aria-label="Bohobijec">Boho<br>bijec</h1>', '<h1 aria-label="Godslayer">God<br>slayer</h1>')}<nav>${S.run ? btn('cont', `${L('Pokračovat', 'Continue')}<small>${BIOMES[(R1 => { const o = R; R = R1; const b = biomeOf(R1.stage); R = o; return b })(S.run)].n}, ${L('mapa', 'map')} ${S.run.stage + 1}, ${L('úroveň', 'level')} ${S.run.lvl}</small>`, 'big') + btn('hero', L('Nová hra', 'New game')) : btn('hero', L('Hrát', 'Play'), 'big')}<div class="row">${btn('coll', L('Kniha bohů', 'Book of gods'))}${btn('set', L('Nastavení', 'Settings'))}</div>${btn('friends', L('Kámoši a žebříček', 'Friends and leaderboard'))}${btn('lang', L('English', 'Čeština'), 'q')}</nav>${S.best ? `<p class="rec">${L(`Nejdál: ${S.best}. mapa`, `Best: map ${S.best}`)}${S.wins ? L(`, výhry: ${S.wins}, nejrychleji `, `, wins: ${S.wins}, fastest `) + fmtT(S.bestT) : ''}</p>` : ''}</div>`, 'title');
   },
   hero() {
     G.st = 'menu'; const c = Object.entries(HEROES).map(([k, h]) => { const u = !h.un || S.un[h.un]; return `<button class="card ${selH === k ? 'on' : ''}" data-a="pick:${k}" ${u ? '' : 'disabled'}>${sprEl(k + '_s', 0, 1.7, u ? '' : 'dark')}<span><b>${u ? h.n : L('Zamčeno', 'Locked')}</b>${u ? h.p : esc(FEATS[h.un].d)}</span></button>` }).join('');
@@ -83,7 +83,7 @@ let last = 0, acc = 0; const H = 1 / 60;
 function frame(t) {
   requestAnimationFrame(frame); const rdt = min(.05, (t - last) / 1000 || 0); last = t; const run = G.st === 'play' || ((G.st === 'title' || G.st === 'menu') && G.demo);
   if (run && P) { let ts = 1; if (G.slow > 0) { G.slow -= rdt; ts = .32 } if (G.stop > 0) { G.stop -= rdt; ts = 0 } if (G.demo) { bot(rdt); G.portT = 1 } acc += rdt * ts; let n = 0; while (acc >= H && n++ < 4) { step(H); acc -= H; if (G.st !== 'play' && !G.demo) break } if (n >= 4) acc = 0; fxStep(rdt * max(ts, .3)); UI.hud() }
-  SND.music(); draw(rdt);
+  netStep(rdt); SND.music(); draw(rdt);
 }
 IMG.onload = () => { WHITE = tinted('#ffffff'); GOLD = tinted('#ffcb3f'); ICE = tinted('#9fd8ff'); TR = tinted('#ff6a3a'); TB = tinted('#5fb4f0'); TP = tinted('#5fd6b8'); applySet(); layout(); UI.title(); document.body.classList.add('ready'); requestAnimationFrame(frame) };
 IMG.src = 'atlas.png';

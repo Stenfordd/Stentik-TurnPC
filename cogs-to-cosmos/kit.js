@@ -22,6 +22,7 @@ const SND = {
       case 'buy': this.tone(330 + random() * 30, .07, 'square', .14, 520); this.noise(.05, 1800, .2); break;
       case 'no': this.tone(150, .1, 'square', .12, 110); break;
       case 'ui': this.tone(620, .045, 'square', .1, 820); break;
+      case 'build': this.noise(.05, 1500, .55, 700); this.tone(190, .06, 'square', .13, 120); this.noise(.05, 1700, .55, 800, .17); this.tone(215, .06, 'square', .13, 130, .17); this.noise(.12, 500, .7, 160, .5); break;
       case 'mile': up([523, 659, 784, 1047]); this.tone(262, .3, 'triangle', .25); break;
       case 'floor': up([262, 330, 392, 523, 659, 784], 'triangle', .3, .08); this.noise(.5, 200, .7, 500); break;
       case 'res': up([392, 587, 784, 1175], 'triangle', .28, .07); break;
