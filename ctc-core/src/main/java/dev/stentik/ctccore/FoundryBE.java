@@ -74,8 +74,8 @@ public class FoundryBE extends BlockEntity implements MenuProvider {
     /** Self test: rotation without a machine at the shaft. */
     float turned;
 
-    /** Client: when a floor came down (game time), for its animation; and a clock that goes on between two packets. */
-    public final long[] landed = { -1000, -1000, -1000, -1000 };
+    /** Client: when a floor came down (milliseconds), for its animation; and a clock that goes on between two packets. */
+    public final long[] landed = { -100000, -100000, -100000, -100000 };
     public float angle, lastAngle;
     public long hintUntil;
 
@@ -608,7 +608,7 @@ public class FoundryBE extends BlockEntity implements MenuProvider {
         speed = t.getFloat("speed");
         if (level != null && level.isClientSide) {
             hintUntil = t.getInt("hint") > 0 ? level.getGameTime() + t.getInt("hint") : 0;
-            if (known) for (int f = was + 1; f <= floors; f++) landed[f] = level.getGameTime();
+            if (known) for (int f = was + 1; f <= floors; f++) landed[f] = net.minecraft.Util.getMillis();
             if (!known || was != floors) register(floors);
             known = true;
         }

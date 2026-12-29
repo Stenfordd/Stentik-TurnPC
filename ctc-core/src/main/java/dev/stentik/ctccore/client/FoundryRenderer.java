@@ -63,7 +63,7 @@ public class FoundryRenderer implements BlockEntityRenderer<FoundryBE> {
         double[] age = new double[4];
         boolean landing = false;
         for (int f = 1; f < 4; f++) {
-            age[f] = (game - be.landed[f] + partial) / 20.0;
+            age[f] = (net.minecraft.Util.getMillis() - be.landed[f]) / 1000.0;
             if (f <= be.floors && age[f] < 3) landing = true;
             else age[f] = 1e6;
         }
@@ -80,7 +80,8 @@ public class FoundryRenderer implements BlockEntityRenderer<FoundryBE> {
         int key = be.floors * 8 + look * 2 + (hot ? 1 : 0);
         Mesh walls = landing ? new FoundryModel(look, hot).walls(be.floors, age) : WALLS.computeIfAbsent(key, k -> new FoundryModel(look, hot).walls(be.floors, age));
         double full = all <= 0 ? 0 : Math.min(1, 0.1 + 0.9 * Math.min(1, sum / (double) FoundryBE.TANK / 1.5));
-        double time = clock >= 0 ? clock : (game % 72000 + partial) / 20.0;
+        boolean ponder = be.getLevel() != mc.level;   // a Ponder scene: its clock stands still and it has no light of its own
+        double time = clock >= 0 ? clock : ponder ? net.minecraft.Util.getMillis() % 3600000 / 1000.0 : (game % 72000 + partial) / 20.0;
         Mesh moving = new FoundryModel(look, hot).moving(be.floors, age, time, full, work, work && be.shown.floor >= 2, be.lastAngle + (be.angle - be.lastAngle) * partial, casts, near, cam.x, cam.y, cam.z);
         int sky = 0, block = 0;
         for (double[] q : new double[][] { { 0, 1, 6 }, { 5, 1, 0 }, { -5, 1, 0 }, { 0, Foundry.TOP[be.floors] + 1, 0 } }) {
@@ -88,6 +89,7 @@ public class FoundryRenderer implements BlockEntityRenderer<FoundryBE> {
             block = Math.max(block, l & 0xFFFF);
             sky = Math.max(sky, l >> 16 & 0xFFFF);
         }
+        if (ponder) block = sky = 240;
         draw(pose, buffers, List.of(walls, moving), block, sky, cam);
         for (int i = 0; i < 3; i++) {
             ItemStack s = be.items.getStackInSlot(FoundryBE.OUT + i);

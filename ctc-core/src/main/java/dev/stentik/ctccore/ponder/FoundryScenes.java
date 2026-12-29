@@ -44,8 +44,8 @@ public final class FoundryScenes {
     private static void start(SceneBuilder scene, String id, String title) {
         scene.title(id, title);
         scene.configureBasePlate(0, 0, 9);
-        scene.scaleSceneView(0.62f);
-        scene.setSceneOffsetY(-2);
+        scene.scaleSceneView(0.52f);
+        scene.setSceneOffsetY(-3.5f);
         scene.showBasePlate();
         scene.idle(10);
     }
