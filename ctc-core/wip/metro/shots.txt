@@ -1,1 +1,1 @@
-(fnd|film_d|con_d|fpon|fpoo).*
+(fnd|fpon|fpoo).*
