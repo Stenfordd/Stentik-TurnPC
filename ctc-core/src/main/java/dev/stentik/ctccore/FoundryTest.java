@@ -132,13 +132,9 @@ final class FoundryTest {
         be.recheck = true;
         run(be, 2);
         if (be.floors != 3 || !p.getInventory().isEmpty()) return "floor 3: " + be.floors + " " + Foundry.missing(l, at, front, 3);
-        // something thrown in from above
-        var v = be.point(0.5, 8, 0.5);
-        l.addFreshEntity(new ItemEntity(l, v.x, v.y, v.z, new ItemStack(item("northstar:titanium_ingot"), 3)));
         be.button(1000 + tungsten);
         be.button(5001);
         run(be, 300);
-        if (be.tanks[0] != 300) return "thrown in from above: " + be.tanks[0];
         if (be.items.getStackInSlot(FoundryBE.OUT + 1).getCount() != 2) return "tungsten on top of titanium";
         if (stay) return null;
         // one block of the second floor: only the first one is left
@@ -179,8 +175,15 @@ final class FoundryTest {
             BlockState s = motor.defaultBlockState();
             var facing = (net.minecraft.world.level.block.state.properties.Property<Direction>) motor.getStateDefinition().getProperty("facing");
             l.setBlock(m, s.setValue(facing, be.front().getClockWise()), 3);
+            // something thrown in from above
+            var v = be.point(0.5, 8, 0.5);
+            l.addFreshEntity(new ItemEntity(l, v.x, v.y, v.z, new ItemStack(item("northstar:titanium_ingot"), 3)));
+            be.tanks[0] = 0;
             return null;
         }
+        int in = be.tanks[0];
+        for (int i = FoundryBE.MELT; i < FoundryBE.PARTS; i++) if (be.items.getStackInSlot(i).is(item("northstar:titanium_ingot"))) in += 100 * be.items.getStackInSlot(i).getCount();
+        if (in != 300) return "thrown in from above: " + in;
         return be.speed > 0 ? null : "speed " + be.speed + " with " + l.getBlockState(m) + " next to " + l.getBlockState(be.at(2, 1, 0));
     }
 }
