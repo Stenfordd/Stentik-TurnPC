@@ -68,7 +68,7 @@ public final class SelfTest31 {
             var set = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
             for (int x = 0; x < n; x++) for (int z = 0; z < n; z++) set.add(net.minecraft.world.level.ChunkPos.asLong(x, z));
             int[] k = { 0 };
-            set.removeIf((long l) -> {
+            set.removeIf((it.unimi.dsi.fastutil.longs.LongPredicate) l -> {
                 if (k[0] < 23040) for (int i = 0; i < 40; i++) set.add(net.minecraft.world.level.ChunkPos.asLong(1000 + i * 7, k[0]++));
                 return true;
             });

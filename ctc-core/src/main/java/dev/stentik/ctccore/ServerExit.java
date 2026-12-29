@@ -28,7 +28,7 @@ final class ServerExit {
             for (int gone = 0; !stopped; Thread.sleep(1000)) {
                 gone = alive(Thread.getAllStackTraces().keySet().stream().map(Thread::getName).toList()) ? 0 : gone + 1;
                 if (gone < SECONDS) continue;
-                CtcCore.LOGGER.error("[CtC] The server is gone but its process is still running. Ending it, so the next start works.");
+                org.slf4j.LoggerFactory.getLogger(CtcCore.MODID).error("[CtC] The server is gone but its process is still running. Ending it, so the next start works.");
                 Thread end = new Thread(() -> System.exit(1), "CtC exit");
                 end.setDaemon(true);
                 end.start();
