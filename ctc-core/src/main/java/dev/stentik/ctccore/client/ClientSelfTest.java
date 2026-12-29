@@ -254,10 +254,6 @@ public final class ClientSelfTest {
             double[] c = con[i];
             SHOTS.add(new Shot("con_" + (char) ('a' + (int) c[0]) + i, i == 0 || con[i - 1][0] != c[0] ? 400 : 30, p -> ConceptView.still(p, c)));
         }
-        SHOTS.add(new Shot("fpon_1", 100, p -> { p.setGameMode(GameType.SPECTATOR); ponder("foundry_core", 0); }));
-        for (int i = 2; i <= 9; i++) SHOTS.add(new Shot("fpon_" + i, 105, p -> { }));
-        SHOTS.add(new Shot("fpoo_1", 140, p -> ponder("blank_mold", 0)));
-        for (int i = 2; i <= 9; i++) SHOTS.add(new Shot("fpoo_" + i, 105, p -> { }));
         String R1 = "raw:northstar:raw_titanium_ore", R2 = "raw:northstar:raw_tungsten_ore", R3 = "raw:ctc:raw_voidsteel";
         Object[][] fnd = {   // which one, wait, what, camera, look at
             { 0, 400, "some hint", 6.0, 4.0, 8.5, 0, 1.6, 0 }, { 0, 90, "build:1", 6.0, 3.8, 8.5, 0, 2.0, 0 },
@@ -273,7 +269,7 @@ public final class ClientSelfTest {
                 dev.stentik.ctccore.FoundryPictures.go(p, (int) a[0], (String) a[2]);
                 double[] v = new double[6];
                 for (int k = 0; k < 6; k++) v[k] = ((Number) a[k + 3]).doubleValue();
-                if (!gui) p.setGameMode(GameType.SPECTATOR);
+                if (!gui) { p.setGameMode(GameType.SPECTATOR); Minecraft.getInstance().execute(() -> Minecraft.getInstance().setScreen(null)); }
                 aim(p, dev.stentik.ctccore.FoundryPictures.at((int) a[0]), v[0] + .5, v[1], v[2] - 1.5, v[3] + .5, v[4], v[5] - 1.5);
                 if (list) Minecraft.getInstance().tell(() -> FoundryScreen.next = 0);
             }));
@@ -282,6 +278,10 @@ public final class ClientSelfTest {
             int n = i;
             SHOTS.add(new Shot("film_" + "abcd".charAt(i), 200, p -> ConceptView.film(p, n, "film_" + "abcd".charAt(n))));
         }
+        SHOTS.add(new Shot("fpon_1", 100, p -> { p.setGameMode(GameType.SPECTATOR); ponder("foundry_core", 0); }));
+        for (int i = 2; i <= 9; i++) SHOTS.add(new Shot("fpon_" + i, 105, p -> { }));
+        SHOTS.add(new Shot("fpoo_1", 140, p -> ponder("blank_mold", 0)));
+        for (int i = 2; i <= 9; i++) SHOTS.add(new Shot("fpoo_" + i, 105, p -> { }));
         BlockPos N3 = new BlockPos(4000, -58, 0);
         SHOTS.add(new Shot("mine_0", 200, p -> { p.setGameMode(GameType.CREATIVE); p.serverLevel().setDayTime(6000); aim(p, N3, 5.5, 3, -5, 0.5, 3, 4); dev.stentik.ctccore.PlanetPictures.mine35(p, N3, false); }));
         SHOTS.add(new Shot("mine_1", 100, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> mc.setScreen(null)); p.setGameMode(GameType.SPECTATOR); aim(p, N3, 7.5, 6, -8, 0.5, 3, 4); }));

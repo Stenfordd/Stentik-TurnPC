@@ -33,3 +33,21 @@ if 'dump' in open('wip/metro/shots.txt').read():
     for p in ('terralith','regions-unexplored','incendium','nullscape','l_enders-cataclysm','createnuclear','create-diesel-generators','towns-and-towers','when-dungeons-arise','yungs-better-mineshafts','yungs-better-dungeons','yungs-better-strongholds','yungs-better-witch-huts','yungs-better-desert-temples','yungs-better-jungle-temples','yungs-better-ocean-monuments','yungs-better-nether-fortresses','yungs-better-end-island','farmers-delight','create-ore-excavation','createaddition','ae2','create-deco','lithostitched'):
         try: mod(p)
         except Exception as e: print('FAILED',p,e)
+
+# 3.6: the Foundry with everything its recipes need, KubeJS with stand-ins for the pack's own items
+if 'fnd' in open('wip/metro/shots.txt').read():
+    for p in ('kubejs','createaddition','createnuclear','l_enders-cataclysm','jei'):
+        try: mod(p)
+        except Exception as e: print('FAILED',p,e)
+    d=out+'/../kubejs/startup_scripts'; os.makedirs(d,exist_ok=True)
+    open(d+'/ctc.js','w').write("""StartupEvents.registry('item', event => {
+  ;['raw_voidsteel','crushed_voidsteel','voidsteel_ingot','titanium_blade','voidsteel_sword','voidsteel_battle_axe','martian_glaive','tungsten_hammer','witherite_cleaver'].forEach(n => event.create('ctc:' + n).texture('minecraft:item/netherite_ingot'))
+})
+StartupEvents.registry('fluid', event => { event.create('ctc:molten_voidsteel') })
+""")
+    d=out+'/../kubejs/server_scripts'; os.makedirs(d,exist_ok=True)
+    open(d+'/ctc.js','w').write("""ServerEvents.recipes(event => {
+  event.remove({ id: 'northstar:smelting/tungsten_ingot_from_raw' })
+  event.replaceInput({ input: 'minecraft:crafting_table' }, 'minecraft:crafting_table', '#c:player_workstations/crafting_tables')
+})
+""")
