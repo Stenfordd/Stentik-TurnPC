@@ -260,13 +260,26 @@ public final class Foundry {
 
     static InteractionResult use(Level l, BlockPos pos, Player p, BlockHitResult hit) {
         FoundryBE be = at(l, pos);
-        if (be == null) return InteractionResult.PASS;
+        if (be == null) {
+            lost(l, pos);
+            return InteractionResult.PASS;
+        }
         if (!l.isClientSide) {
             BlockState s = l.getBlockState(pos);
             if (s.is(TABLE.get()) && be.take(p, hit.getLocation())) return InteractionResult.SUCCESS;
             p.openMenu(be, be.getBlockPos());
         }
         return InteractionResult.sidedSuccess(l.isClientSide);
+    }
+
+    /** Walls that lost their Core without a word (another mod carried it away) can be seen again. */
+    private static void lost(Level l, BlockPos pos) {
+        BlockState me = l.getBlockState(pos);
+        if (l.isClientSide || !me.hasProperty(FORMED) || !me.getValue(FORMED)) return;
+        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-6, -13, -6), pos.offset(6, 13, 6))) {
+            BlockState s = l.getBlockState(p);
+            if (s.getBlock() instanceof Part && s.getValue(FORMED) && at(l, p) == null) l.setBlock(p, s.setValue(FORMED, false), 2);
+        }
     }
 
     static ItemInteractionResult useItem(ItemStack held, Level l, BlockPos pos, Player p) {

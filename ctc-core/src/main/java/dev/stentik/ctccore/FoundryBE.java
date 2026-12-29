@@ -195,7 +195,7 @@ public class FoundryBE extends BlockEntity implements MenuProvider {
         @Override
         public int receiveEnergy(int max, boolean simulate) {
             int n = super.receiveEnergy(max, simulate);
-            if (n > 0 && !simulate) setChanged();
+            if (n > 0 && !simulate) changed();
             return n;
         }
 
