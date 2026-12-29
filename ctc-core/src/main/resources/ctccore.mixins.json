@@ -9,7 +9,8 @@
     "LivingEntityMixin",
     "ItemStackMixin",
     "FurnaceAccessor",
-    "FurnaceMixin"
+    "FurnaceMixin",
+    "EntityUnloadMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -252,6 +252,7 @@ public class CtcCore {
             }).build());
 
     public CtcCore(IEventBus modBus) {
+        ServerExit.watch();
         BLOCKS.register(modBus);
         GeoMobs.init(modBus);
         ITEMS.register(modBus);
