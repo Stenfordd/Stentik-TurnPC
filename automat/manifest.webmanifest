@@ -1,0 +1,1 @@
+{ "name": "Prokletý automat", "short_name": "Automat", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait", "background_color": "#190a14", "theme_color": "#190a14", "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }] }

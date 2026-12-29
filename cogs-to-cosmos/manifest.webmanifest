@@ -1,0 +1,1 @@
+{ "name": "Cogs to Cosmos: Idle", "short_name": "Cogs to Cosmos", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait", "background_color": "#1d1512", "theme_color": "#1d1512", "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }] }

@@ -1,0 +1,12 @@
+{
+  "name": "Odraz",
+  "short_name": "Odraz",
+  "lang": "cs",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1b1036",
+  "theme_color": "#1b1036",
+  "icons": [{ "src": "icon.png", "sizes": "200x200", "type": "image/png" }]
+}
