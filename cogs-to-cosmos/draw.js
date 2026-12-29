@@ -80,7 +80,7 @@ function drawPower(cx, now) {
   X = cx; const w = VW, rows = pwRows(), H = rows.length * PRH; X.drawImage(bg('p', w, H), 0, 0); vShaft(9, H - 26); const st = (w - 58) / 3;
   rows.forEach((q, r) => { const y0 = r * PRH, l = S.pw[q], old = shownP[q] || 0; if (l > old) PCOP.forEach((c, k) => { if (c > old && c <= l) { born['p' + q + '_' + k] = now + k * .16; delete born['p' + q + '_' + k + 's'] } }); shownP[q] = l; hShaft(y0 + 37, w); cogAt(9, y0 + 37, 7, shaft * .1); px(0, y0 + PRH - 6, w, 6, '#554338'); px(0, y0 + PRH - 6, w, 1, '#7a6350');
     let g = 0; PCOP.forEach((c, k) => { const x = 22 + st * (k + .5); if (l >= c) piece('p' + q + '_' + k, 'p_' + POWERS[q].m, floor(phase * 8 + k * 3) % 8, x, y0 + PRH - 3, now); else if (!g++) { ghost('p_' + POWERS[q].m, x, y0 + PRH - 3, now); ptext(lvTxt(c), x, y0 + 22, '#bfe6ff') } }) });
-  const t = floor(now * 5) % 3, tx = w - 18; spr('panda', S.fw > .05 ? t : 0, tx, H - 4); if (S.fw > .5) ptext(pct(C.fly).replace(' ', ''), tx, H - 44, '#ffe07a');
+  const t = floor(now * 5) % 3, tx = w - 18; spr('panda', S.fw > .05 ? t : 0, tx, H - 4);
 }
 // sklad: regály rostou s úrovní, bedny ukazují, kolik čeho máš
 const ITC = ['#808a88', '#cc6a3c', '#e39bb0', '#c9942f', '#8f9aa8', '#ecc458', '#84a5bd', '#c0d4ee', '#d23246', '#e4cb32', '#f58a1c', '#8250d0'], vRows = () => min(9, 3 + S.vault), vaultH = () => 26 + vRows() * 7;
