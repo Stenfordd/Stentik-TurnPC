@@ -1,1 +1,1 @@
-{"version": "3.5.3", "sha256": "3625f40a0d92377f80bda87ba5b9ad119faab0705a01df49b864f2c4a1559eed", "size": 27650588, "notes": "Fixed: the buttons to power on David's PC show up again"}
+{"version": "3.5.4", "sha256": "a1430a46a8a0e3e16401cdd1e12a7948fef555f943a8503beb68ddde3c7ecfd4", "size": 27657756, "notes": "Fixed: server crash when leaving the creative world, and a server that could not start after a crash"}
