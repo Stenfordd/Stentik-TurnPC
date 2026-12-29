@@ -48,7 +48,7 @@ public final class ConceptView {
     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("ctccore/clienttest");
     private static final Map<String, ConceptScene.Pic> PICS = new HashMap<>();
     private static final boolean[] BUILT = new boolean[3];
-    private static final double[][] MAN = { { 3.75, 4.3, 115 }, { 1.75, 5.35, 168 }, { -3.5, 3.55, -135 } };   // someone next to it, for the size
+    private static final double[][] MAN = { { -4.1, 3.9, -125 }, { 5.7, 1.6, 90 }, { 3.75, 2.7, 125 } };   // someone next to it, for the size
     private static volatile int scene = -1;
     private static double time;
     private static double[] still;
@@ -94,7 +94,7 @@ public final class ConceptView {
 
     private static void go(ServerPlayer p, int s) {
         p.setGameMode(GameType.SPECTATOR);
-        p.serverLevel().setDayTime(12700);
+        p.serverLevel().setDayTime(12400);
         p.server.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, p.server);
         BlockPos o = at(s);
         p.teleportTo(p.serverLevel(), o.getX() + 8, o.getY() + 5, o.getZ() + 10, 140, 10);
@@ -110,8 +110,8 @@ public final class ConceptView {
 
     /** A plain factory hall around it. */
     private static void hall(ServerLevel l, BlockPos o, int high) {
-        int R = 16;
-        BlockState wall = Blocks.DEEPSLATE_BRICKS.defaultBlockState(), post = Blocks.POLISHED_DEEPSLATE.defaultBlockState(), iron = block("create:industrial_iron_block", Blocks.POLISHED_BLACKSTONE), glass = block("create:industrial_iron_window", Blocks.GRAY_STAINED_GLASS);
+        int R = high > 14 ? 20 : 16;
+        BlockState wall = Blocks.DEEPSLATE_BRICKS.defaultBlockState(), post = Blocks.POLISHED_DEEPSLATE.defaultBlockState(), iron = block("create:industrial_iron_block", Blocks.POLISHED_BLACKSTONE), glass = Blocks.LIGHT_GRAY_STAINED_GLASS.defaultBlockState();
         BlockState tile = Blocks.POLISHED_TUFF.defaultBlockState(), line = Blocks.TUFF_BRICKS.defaultBlockState(), roof = Blocks.DEEPSLATE_TILES.defaultBlockState(), light = Blocks.LIGHT.defaultBlockState();
         for (int x = -R; x <= R; x++) for (int z = -R; z <= R; z++) {
             boolean edge = Math.max(Math.abs(x), Math.abs(z)) == R;
@@ -126,13 +126,13 @@ public final class ConceptView {
                 } else if (!l.getBlockState(b).isAir()) l.setBlock(b, Blocks.AIR.defaultBlockState(), 2);
             }
         }
-        for (int x = -12; x <= 12; x += 6) for (int z = -12; z <= 12; z += 6) for (int y = 2; y < high; y += 5) l.setBlock(o.offset(x, y, z), light.setValue(LightBlock.LEVEL, 10), 2);
+        for (int x = -12; x <= 12; x += 6) for (int z = -12; z <= 12; z += 6) for (int y = 2; y < high; y += 5) l.setBlock(o.offset(x, y, z), light.setValue(LightBlock.LEVEL, 13), 2);
         // lamps on chains and a few things a factory has
         for (int x = -8; x <= 8; x += 16) for (int z = -8; z <= 8; z += 8) {
             for (int y = high - 1; y > high - 4; y--) l.setBlock(o.offset(x, y, z), Blocks.CHAIN.defaultBlockState(), 2);
             l.setBlock(o.offset(x, high - 4, z), Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true), 2);
         }
-        BlockState vault = block("create:andesite_casing", Blocks.IRON_BLOCK), brass = block("create:brass_casing", Blocks.GOLD_BLOCK), copper = block("create:copper_casing", Blocks.COPPER_BLOCK), crate = block("ctccore:supply_crate", Blocks.BARREL);
+        BlockState vault = block("create:andesite_casing", Blocks.IRON_BLOCK), brass = block("create:brass_casing", Blocks.GOLD_BLOCK), copper = block("create:copper_casing", Blocks.COPPER_BLOCK), crate = Blocks.BARREL.defaultBlockState();
         int[][] pile = { { -14, 0, -13 }, { -13, 0, -14 }, { -14, 1, -14 }, { -14, 0, -14 }, { 13, 0, -14 }, { 14, 0, -14 }, { 14, 0, -13 }, { 14, 1, -14 }, { 12, 0, -14 }, { -14, 0, -4 }, { -14, 0, -5 }, { 14, 0, 4 } };
         for (int i = 0; i < pile.length; i++) l.setBlock(o.offset(pile[i][0], pile[i][1], pile[i][2]), new BlockState[] { vault, copper, crate, brass }[i % 4], 2);
     }
@@ -267,7 +267,7 @@ public final class ConceptView {
             if (enc == null) {
                 LOG.info("clienttest film {} {}x{}", film, w, h);
                 enc = new ProcessBuilder("ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", w + "x" + h, "-r", "30", "-i", "-",
-                        "-c:v", "libx264", "-crf", "19", "-preset", "medium", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "screenshots/" + film + ".mp4")
+                        "-c:v", "libx264", "-crf", "22", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "screenshots/" + film + ".mp4")
                         .directory(mc.gameDirectory).redirectErrorStream(true).redirectOutput(new java.io.File(mc.gameDirectory, "ffmpeg.log")).start();
                 pipe = new java.io.BufferedOutputStream(enc.getOutputStream(), 1 << 20);
             }

@@ -157,12 +157,12 @@ public final class ConceptScene {
     }
     private void halo(double x, double y, double z, double r, double cr, double cg, double cb) {
         if (cr + cg + cb < 0.02) return;
-        mode = "a"; shine(cr, cg, cb); sprite("glow", x, y, z, r); plain();
+        mode = "a"; shine(cr * 1.9, cg * 1.9, cb * 1.9); sprite("glow", x, y, z, r); plain();
     }
     /** Light on the floor. */
     private void pool(double x, double z, double r, double cr, double cg, double cb) {
         if (cr + cg + cb < 0.02) return;
-        mode = "a"; shine(cr, cg, cb); box("glow", x - r, 0, z - r, x + r, 0.012, z + r, true, 1); plain();
+        mode = "a"; shine(cr * 2, cg * 2, cb * 2); box("glow", x - r, 0, z - r, x + r, 0.012, z + r, true, 1); plain();
     }
     private void shadow(double w, double d) { mode = "t"; shine(1, 1, 1); box("shadow", -w, 0, -d, w, 0.008, d, true, 1); plain(); }
 
@@ -320,7 +320,7 @@ public final class ConceptScene {
     }
 
     private void foundry(double t) {
-        camera(new double[][] { { 0, 9.5, 5.2, 11.5, 0, 3.2, 0 }, { 2.6, 5.2, 3.6, 8.8, 0, 2.6, 2 }, { 5.6, -3.4, 3.4, 8.2, 0, 1.7, 2.6 }, { 7.4, -9.5, 6.5, 11, 0, 4.6, 0 }, { 10.4, -3.0, 4.6, 9.6, 0, 3.0, 2 }, { 12.8, 7.5, 5.5, 13, 0, 7.2, 0 }, { 15.4, 4.6, 3.8, 8.6, 0, 3.2, 1.4 }, { 19, 9.4, 9.0, 13.4, 0, 6.6, 0 } });
+        camera(new double[][] { { 0, 9.5, 5.2, 11.5, 0, 3.2, 0 }, { 2.6, 5.2, 3.6, 8.8, 0, 2.6, 2 }, { 5.6, -3.4, 3.4, 8.2, 0, 1.7, 2.6 }, { 7.4, -9.5, 6.5, 11, 0, 4.6, 0 }, { 10.4, -3.0, 4.6, 9.6, 0, 3.0, 2 }, { 12.8, 7.5, 5.5, 13, 0, 7.2, 0 }, { 15.4, 4.6, 3.8, 8.6, 0, 3.2, 1.4 }, { 19, 5.0, 8.4, 17.6, 0, 6.5, 0 } });
         if (still != null) look(still[0], still[1], still[2], still[3], still[4], still[5]);
         double kb = step(B_AT + 1.6, B_AT + 2.4, t), kc = step(C_AT + 2.0, C_AT + 2.9, t);
         melt = new double[] { 1 - kb, kb * (1 - kc), kc };
@@ -346,7 +346,7 @@ public final class ConceptScene {
         for (int s = 0; s < 4; s++) {
             push();
             ry(Math.PI / 2 * s);
-            box("brick", -2.5, .25, 1.6, -.95, 1.6, 2.5); box("brick", .95, .25, 1.6, 2.5, 1.6, 2.5); box("brick", -.95, 1.2, 1.6, .95, 1.6, 2.5);
+            box("brick", -2.5, .25, 1.6, -.95, 1.6, 2.5); box("brick", .95, .25, 1.6, 1.6, 1.6, 2.5); box("brick", -.95, 1.2, 1.6, .95, 1.6, 2.5);
             shine(1, .55 * fl, .16); box("white", -.95, .25, 1.7, .95, 1.2, 1.7, true, 8); plain();
             for (int i = 0; i < 12; i++) { double h = .25 + .6 * noise(i * 1.7, t * 3, s); shine(1, .75 * fl, .3); box("white", -.95 + i * .158, .25, 1.75, -.95 + (i + 1) * .158, .25 + h, 1.75, true, 8); plain(); }
             for (int i = 0; i < 6; i++) box("dark", -.86 + i * .32, .25, 2.36, -.74 + i * .32, 1.2, 2.46);
@@ -370,7 +370,7 @@ public final class ConceptScene {
         meltSides(2, 2, level);
         meltTop(-2, -2, 2, 2, level);
         double top = 5;
-        for (int s = 0; s < 4; s++) { push(); ry(Math.PI / 2 * s); box("brass", -2.65, 5, 1.95, 2.65, 5.25, 2.65); pop(); }
+        for (int s = 0; s < 4; s++) { push(); ry(Math.PI / 2 * s); box("brass", -2.65, 5, 1.95, 1.95, 5.25, 2.65); pop(); }
         for (int i = 0; i < 4; i++) { double[] g = warm(.16); halo(new double[] { 2.6, -2.6, 0, 0 }[i], 3.3, new double[] { 0, 0, 2.6, -2.6 }[i], 2.4, g[0], g[1], g[2]); }
         // cogs that keep it running, one on each side
         for (int s = -1; s <= 1; s += 2) {
@@ -479,7 +479,7 @@ public final class ConceptScene {
             shine(lerp(.12, .45, pulse), lerp(.16, .8, pulse), lerp(.2, 1, pulse)); box("white", 2.02, 6.0, 2.5, 2.28, 7.7, 2.53, true, 63); plain();
             pop();
             push(); move(0, drop(B_AT + .8 + s * .04, 8), 0); ry(Math.PI / 2 * s);
-            box("tung_trim", -2.65, 8.6, 1.95, 2.65, 8.9, 2.65);
+            box("tung_trim", -2.65, 8.6, 1.95, 1.95, 8.9, 2.65);
             for (double y : new double[] { 5.95, 6.6, 7.25 }) { box("copper", -1.95, y, 1.65, 1.95, y + .26, 1.92); if (on > 0) { double q = clamp(Math.sin(t * 6 - y * 2)) * on; mode = "a"; shine(.25 * q, .4 * q, .6 * q); box("white", -1.97, y - .02, 1.93, 1.97, y + .28, 1.94, true, 8); plain(); } }
             pop();
         }
@@ -520,7 +520,7 @@ public final class ConceptScene {
         light(0, 11.6, 0, .95 * p, .45 * p, 1.5 * p, 6.5);
         for (int s = 0; s < 4; s++) {
             push(); move(0, drop(C_AT + s * .08, 9), 0); ry(Math.PI / 2 * s);
-            box("void", -2.7, y0, 1.7, 2.7, y0 + .7, 2.7); box("brass", -2.75, y0 + .7, 1.95, 2.75, y0 + .84, 2.75);
+            box("void", -2.7, y0, 1.7, 1.7, y0 + .7, 2.7); box("brass", -2.75, y0 + .7, 1.95, 1.95, y0 + .84, 2.75);
             shine(lerp(.10, .72, p), lerp(.05, .36, p), lerp(.18, 1, p)); box("white", -1.9, y0 + .28, 2.7, 1.9, y0 + .4, 2.72, true, 63); plain();
             pop();
             // a planet on every side: something from every world is in this floor
@@ -613,7 +613,7 @@ public final class ConceptScene {
         shadow(6.6, 6.6);
         // the floor of the bay
         box("dark", -4.6, 0, -4.6, 4.6, .32, 4.6); box("tread", -4.5, .32, -4.5, 4.5, .4, 4.5, false, 1);
-        for (int s = 0; s < 4; s++) { push(); ry(Math.PI / 2 * s); box("hazard", -4.62, .3, 4.3, 4.62, .42, 4.62);
+        for (int s = 0; s < 4; s++) { push(); ry(Math.PI / 2 * s); box("hazard", -4.62, .3, 4.3, 4.3, .42, 4.62);
             boolean lit = done > .5 || (int) (t * 3 + s) % 2 == 0; shine(lit ? 1 : .35, lit ? .72 : .22, lit ? .25 : .08); for (double x : new double[] { -2.6, 0, 2.6 }) box("white", x - .35, .12, 4.6, x + .35, .22, 4.63, true, 63); plain(); pop(); }
         // the turning plate in the middle
         for (int i = 0; i < 16; i++) { push(); ry(Math.PI * i / 8); double r = 2.15, h = r * Math.tan(Math.PI / 16); box("brass", -h, .4, r - .22, h, .6, r); pop(); }
@@ -651,7 +651,7 @@ public final class ConceptScene {
                 if (f > 0 && !big) { halo(tx + Math.signum(arm[who][0]) * p[3], ty, tz, .8 * f + .3, .9 * f, .75 * f, .45 * f); sparks(tx + Math.signum(arm[who][0]) * p[3], ty, tz, at + 1.05, at + 1.35, 90, 2.2, 2.6, 100 + i, 1, .85, .5); }
                 if (f > 0 && big) { double[] hh = { tx, ty - p[4], tz }; for (int k = 0; k < 4; k++) sparks(hh[0] + (k % 2 == 0 ? p[3] : -p[3]), hh[1] + .05, hh[2] + (k < 2 ? p[5] : -p[5]), at + 1.05, at + 1.3, 60, 1.6, 2, 200 + i * 4 + k, 1, .85, .5); }
             } else {
-                push(); move(0, base, 0); mode = "a"; double g = x > 0 ? .8 : 1, u = .55 + .45 * Math.sin(p[1] * 5 - t * 5); shine(.012 * g + .02 * u, .05 * g + .05 * u, .07 * g + .07 * u); drawPart(a, "white"); plain(); pop();
+                push(); move(0, base, 0); mode = "a"; double g = x > 0 ? .8 : 1, u = .55 + .45 * Math.sin(p[1] * 5 - t * 5); shine(.02 * g + .03 * u, .085 * g + .085 * u, .12 * g + .12 * u); drawPart(a, "white"); plain(); pop();
                 if (x > 0) {
                     double k = step(.18, 1.0, x), sx = big ? 0 : arm[who][0] * 1.02, sy = big ? 6.2 : 1.1, sz = big ? -3.2 : arm[who][1] * 1.42;
                     double X = lerp(sx, tx, big ? k : k), Z = lerp(sz, tz, k), Y = big ? lerp(sy, ty, step(.55, 1.05, x)) : lerp(sy, ty, k) + Math.sin(k * Math.PI) * .8;
@@ -718,7 +718,7 @@ public final class ConceptScene {
         for (int s = 0; s < 4; s++) {
             push(); ry(Math.PI / 2 * s);
             // the closed lower part with a light line and the sill
-            box("navy", -2.5, .3, 1.9, 2.5, 1.05, 2.5); box("brass", -2.56, 1.05, 1.95, 2.56, 1.2, 2.56);
+            box("navy", -2.5, .3, 1.9, 1.9, 1.05, 2.5); box("brass", -2.56, 1.05, 1.95, 1.95, 1.2, 2.56);
             strip(-1.55, .62, 2.5, 1.55, .72, 2.53, p, t, s);
             // corners
             box("navy", 1.62, 1.2, 1.62, 2.5, 4.05, 2.5); box("brass", 1.56, 1.9, 1.56, 2.55, 2.02, 2.55); box("brass", 1.56, 3.3, 1.56, 2.55, 3.42, 2.55);
@@ -728,7 +728,7 @@ public final class ConceptScene {
             for (int q = -1; q <= 1; q += 2) { for (int i = 0; i < 3; i++) { double c = .5 - i * .17; box("navy_s", q > 0 ? 1.62 - c : -1.62, 1.2 + i * .17, 2.08, q > 0 ? 1.62 : -1.62 + c, 1.2 + (i + 1) * .17, 2.32); box("navy_s", q > 0 ? 1.62 - c : -1.62, 4.05 - (i + 1) * .17, 2.08, q > 0 ? 1.62 : -1.62 + c, 4.05 - i * .17, 2.32); }
                 tint(.80, .58, .24); box("white", q * .56 - .03, 1.2, 2.15, q * .56 + .03, 4.05, 2.27, true, 63); plain(); }
             // the roof, stepped, with glass in the slope
-            box("brass", -2.56, 4.05, 1.95, 2.56, 4.2, 2.56); box("navy", -2.5, 4.2, 1.75, 2.5, 4.6, 2.5); box("navy_s", -2.0, 4.6, 1.35, 2.0, 4.85, 2.0); box("brass", -1.45, 4.85, 1.2, 1.45, 4.97, 1.45);
+            box("brass", -2.56, 4.05, 1.95, 1.95, 4.2, 2.56); box("navy", -2.5, 4.2, 1.75, 1.75, 4.6, 2.5); box("navy_s", -2.0, 4.6, 1.35, 1.35, 4.85, 2.0); box("brass", -1.45, 4.85, 1.2, 1.2, 4.97, 1.45);
             strip(-1.2, 4.36, 2.5, 1.2, 4.44, 2.53, p, t, s + 1);
             box("navy_s", -1.98, 4.0, 1.2, 1.98, 4.05, 1.98, false, 2);
             pop();
