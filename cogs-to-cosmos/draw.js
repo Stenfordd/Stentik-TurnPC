@@ -90,12 +90,13 @@ const DOCK = [[1, 'S'], [2, 'stozar', .97], [4, 'cisterna', .8], [6, 'vlajka', .
 const asc = s => s.normalize('NFD').replace(/[^\x20-\x7e]/g, '').slice(0, 11);
 function drawRoof(cx, now, h) {
   X = cx; const w = VW, l = shipSum(), gy = h - 6; drawSky(w, h, C.n, now); if (l > shownD) DOCK.forEach((p, k) => { if (p[0] > shownD && p[0] <= l) { born['d' + k] = now + .1; delete born['d' + k + 's'] } }); shownD = l;
-  (Net.friends('ctc') || []).slice(0, 4).forEach((f, k) => { const x = w * ((.17 + k * .27 + now * .006 * (k % 2 ? 1 : -1)) % 1 + 1) % w, y = 34 + (k % 2) * 17 + sin(now + k * 2) * 2; if (y > h - 44) return; const s = clamp(floor(+f.look || 0), 0, 4); X.globalAlpha = .95; spr('ship' + s, floor(now * 8 + k) % 4, x, y, .5); X.globalAlpha = 1; ptext(asc(f.name), clamp(x, 20, w - 20), y - 29, '#ffffff'); ptext(num(+f.alt || 0) + ' KM', clamp(x, 20, w - 20), y + 4, '#ffe07a') });
+  // kámoši letí za sebou v jedné řadě nahoře, popisek mají nad lodí a nikdy se nepotkají
+  const fr = (Net.friends('ctc') || []).slice(0, 12), lap = max(w + 80, fr.length * 92); if (h >= 84) fr.forEach((f, k) => { const x = ((now * 5 + 60 + k * lap / fr.length) % lap) - 40; if (x > w + 40) return; const a = asc(f.name), b = num(+f.alt || 0) + ' KM', W = (a.length + b.length + 1) * 4; spr('ship' + clamp(floor(+f.look || 0), 0, 4), floor(now * 8 + k) % 4, x, 40 + sin(now + k * 2) * 1.5, .5); ptext(a, x - W / 2 + a.length * 2, 7, '#ffffff'); ptext(b, x + W / 2 - b.length * 2, 7, '#ffe07a') });
   const o = S.ship.engine > 0, X0 = p => 12 + p[2] * (w - 24), nx = DOCK.find(p => p[0] > l); DOCK.forEach((p, k) => { if (p[0] <= l && p[2] !== undefined && ['hangar', 'vez', 'vysilac', 'antena'].includes(p[1])) piece('d' + k, 'x_' + p[1], 0, X0(p), gy + 2, now) });
   px(0, gy, w, 6, '#6b4a30'); px(0, gy, w, 1, '#a87a4c'); for (let x = 4; x < w; x += 12) px(x, gy + 1, 1, 5, '#4a3020');
   if (o) { const fl = S.cd <= Date.now() || !S.st.fly; piece('d0', 'ship' + shipLook(), floor(now * (fl ? 8 : 2)) % 4, w * .48, fl ? gy - 3 + sin(now * 1.4) * 1.5 : gy + 2, now) } else if (shipOpen()) { ghost('ship0', w * .48, gy, now) }
   DOCK.forEach((p, k) => { if (p[0] <= l && p[2] !== undefined && !['hangar', 'vez', 'vysilac', 'antena'].includes(p[1])) piece('d' + k, 'x_' + p[1], 0, X0(p), gy + 3, now) });
-  if (o && nx) { ghost('x_' + nx[1], X0(nx), gy + 2, now); ptext((EN() ? 'SHIP ' : 'LOD ') + nx[0], clamp(X0(nx), 18, w - 18), gy - ATLAS['x_' + nx[1]][1] - 2, '#bfe6ff') }
+  if (o && nx) { ghost('x_' + nx[1], X0(nx), gy + 2, now); ptext((EN() ? 'SHIP LV ' : 'LOD UR ') + nx[0], clamp(X0(nx), 22, w - 22), gy - min(20, ATLAS['x_' + nx[1]][1] / 2), '#bfe6ff') }
   for (let k = 0; k < min(12, S.worlds); k++) { const x = 6 + k * 7; px(x, gy - 9, 1, 9, '#5b6365'); px(x + 1, gy - 9 + (floor(now * 3 + k) % 2 ? 0 : 1), 4, 3, ['#d23246', '#ecc458', '#5aa7e0', '#a5e07a'][k % 4]) }
   if (S.crates) for (let k = 0; k < min(4, S.crates); k++)spr('bedna', 0, w * .3 + (k % 2) * 15 + (k > 1 ? 7 : 0), gy + 3 - (k > 1 ? 11 : 0), .85);
 }
