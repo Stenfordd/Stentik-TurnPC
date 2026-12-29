@@ -1,6 +1,6 @@
 // Společný cloud pro hry na tomhle webu: uložená hra podle kódu hráče + kámoši v žebříčku a přímo ve hře.
 // Adresa není tajná. Návod a kód serveru: cogs-to-cosmos/cloud/README.md. Stejný soubor používá Cogs to Cosmos i Bohobijec.
-const CLOUD_URL = '';
+const CLOUD_URL = 'https://script.google.com/macros/s/AKfycbySr46F8qRrAFl2BtZ0pfMl-crlkIwNyPdwFbtc2Ylpi0_XZGHqIQoUsvsDIzVXy7hV/exec';
 const Net = {
   on: !!CLOUD_URL, g: '', me: { code: '', name: '' }, list: {}, st: '', at: 0, busy: 0, hooks: null,
   get(k) { try { return JSON.parse(localStorage.getItem(k)) } catch (e) { return null } }, put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } },
