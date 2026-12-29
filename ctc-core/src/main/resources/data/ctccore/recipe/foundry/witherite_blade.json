@@ -1,0 +1,28 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "ctc:witherite_cleaver"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "create:shaft"
+    }
+  ],
+  "type": "ctccore:foundry_casting",
+  "mold": "blade",
+  "metal": "witherite",
+  "amount": 300,
+  "parts": [
+    {
+      "ingredient": {
+        "item": "create:shaft"
+      },
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "ctc:witherite_cleaver",
+    "count": 1
+  }
+}

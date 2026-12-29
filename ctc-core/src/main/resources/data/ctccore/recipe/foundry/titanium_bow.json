@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "create:precision_mechanism"
+    }
+  ],
+  "type": "ctccore:foundry_casting",
+  "mold": "bow",
+  "metal": "titanium",
+  "amount": 200,
+  "parts": [
+    {
+      "ingredient": {
+        "item": "create:precision_mechanism"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:string"
+      },
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "ctccore:titanium_bow",
+    "count": 1
+  }
+}

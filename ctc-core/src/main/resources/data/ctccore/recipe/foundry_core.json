@@ -1,0 +1,29 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "pattern": [
+    "SPS",
+    "CFC",
+    "SPS"
+  ],
+  "key": {
+    "S": {
+      "item": "createnuclear:steel_ingot"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    },
+    "C": {
+      "item": "create:copper_casing"
+    },
+    "F": {
+      "item": "minecraft:blast_furnace"
+    }
+  },
+  "result": {
+    "id": "ctccore:foundry_core",
+    "count": 1
+  },
+  "show_notification": true
+}

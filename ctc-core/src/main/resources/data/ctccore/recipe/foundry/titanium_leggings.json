@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "create:precision_mechanism"
+    }
+  ],
+  "type": "ctccore:foundry_casting",
+  "mold": "leggings",
+  "metal": "titanium",
+  "amount": 1100,
+  "parts": [
+    {
+      "ingredient": {
+        "item": "create:precision_mechanism"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "ctccore:titanium_leggings",
+    "count": 1
+  }
+}

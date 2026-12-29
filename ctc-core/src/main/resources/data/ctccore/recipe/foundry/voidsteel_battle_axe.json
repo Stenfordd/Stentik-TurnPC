@@ -1,0 +1,34 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "ctc:voidsteel_battle_axe"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "cataclysm:void_core"
+    }
+  ],
+  "type": "ctccore:foundry_casting",
+  "mold": "battle_axe",
+  "metal": "voidsteel",
+  "amount": 500,
+  "parts": [
+    {
+      "ingredient": {
+        "item": "cataclysm:void_core"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:breeze_rod"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "ctc:voidsteel_battle_axe",
+    "count": 1
+  }
+}

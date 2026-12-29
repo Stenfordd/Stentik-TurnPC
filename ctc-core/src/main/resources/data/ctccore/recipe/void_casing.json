@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TO",
+    "OT"
+  ],
+  "key": {
+    "T": {
+      "item": "northstar:tungsten_ingot"
+    },
+    "O": {
+      "item": "minecraft:crying_obsidian"
+    }
+  },
+  "result": {
+    "id": "ctccore:void_casing",
+    "count": 4
+  }
+}

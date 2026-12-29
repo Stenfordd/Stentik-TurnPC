@@ -1,0 +1,26 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "pattern": [
+    "NNN",
+    "SBS",
+    "SBS"
+  ],
+  "key": {
+    "N": {
+      "item": "create:basin"
+    },
+    "S": {
+      "item": "createnuclear:steel_ingot"
+    },
+    "B": {
+      "item": "create:brass_casing"
+    }
+  },
+  "result": {
+    "id": "ctccore:casting_table",
+    "count": 1
+  },
+  "show_notification": true
+}

@@ -1,0 +1,28 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "ctc:martian_glaive"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "create:shaft"
+    }
+  ],
+  "type": "ctccore:foundry_casting",
+  "mold": "blade",
+  "metal": "martian_steel",
+  "amount": 300,
+  "parts": [
+    {
+      "ingredient": {
+        "item": "create:shaft"
+      },
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "ctc:martian_glaive",
+    "count": 1
+  }
+}

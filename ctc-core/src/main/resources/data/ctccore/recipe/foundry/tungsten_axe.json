@@ -1,0 +1,40 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "create:precision_mechanism"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "createaddition:electrum_rod"
+    }
+  ],
+  "type": "ctccore:foundry_casting",
+  "mold": "axe",
+  "metal": "tungsten",
+  "amount": 200,
+  "parts": [
+    {
+      "ingredient": {
+        "item": "minecraft:gold_block"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "create:precision_mechanism"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "createaddition:electrum_rod"
+      },
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "ctccore:tungsten_axe",
+    "count": 1
+  }
+}

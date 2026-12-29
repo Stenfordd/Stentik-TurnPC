@@ -1,0 +1,14 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "northstar:moon_titanium_ore"
+    }
+  ],
+  "type": "ctccore:foundry_melting",
+  "ingredient": {
+    "item": "northstar:moon_titanium_ore"
+  },
+  "metal": "titanium",
+  "amount": 200
+}

@@ -1,0 +1,14 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "cataclysm:witherite_ingot"
+    }
+  ],
+  "type": "ctccore:foundry_melting",
+  "ingredient": {
+    "item": "cataclysm:witherite_ingot"
+  },
+  "metal": "witherite",
+  "amount": 100
+}

@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "cataclysm:witherite_ingot"
+    }
+  ],
+  "type": "ctccore:foundry_casting",
+  "mold": "ingot",
+  "metal": "witherite",
+  "amount": 100,
+  "parts": [],
+  "result": {
+    "id": "cataclysm:witherite_ingot",
+    "count": 1
+  }
+}

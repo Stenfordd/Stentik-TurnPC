@@ -1,0 +1,11 @@
+{
+  "type": "ctccore:foundry_casting",
+  "mold": "helmet",
+  "metal": "voidsteel",
+  "amount": 700,
+  "parts": [],
+  "result": {
+    "id": "ctccore:cracked_voidsteel_helmet",
+    "count": 1
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "ctc:voidsteel_ingot"
+    }
+  ],
+  "type": "ctccore:foundry_casting",
+  "mold": "ingot",
+  "metal": "voidsteel",
+  "amount": 100,
+  "parts": [],
+  "result": {
+    "id": "ctc:voidsteel_ingot",
+    "count": 1
+  }
+}

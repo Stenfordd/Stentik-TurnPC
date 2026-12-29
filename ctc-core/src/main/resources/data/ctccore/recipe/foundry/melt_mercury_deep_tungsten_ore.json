@@ -1,0 +1,14 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "northstar:mercury_deep_tungsten_ore"
+    }
+  ],
+  "type": "ctccore:foundry_melting",
+  "ingredient": {
+    "item": "northstar:mercury_deep_tungsten_ore"
+  },
+  "metal": "tungsten",
+  "amount": 200
+}

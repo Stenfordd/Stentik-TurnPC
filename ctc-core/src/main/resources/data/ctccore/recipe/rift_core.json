@@ -1,0 +1,29 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "pattern": [
+    " RER ",
+    "EPVPE",
+    " RER "
+  ],
+  "key": {
+    "R": {
+      "item": "ctc:raw_voidsteel"
+    },
+    "E": {
+      "item": "minecraft:ender_eye"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    },
+    "V": {
+      "item": "cataclysm:void_core"
+    }
+  },
+  "result": {
+    "id": "ctccore:rift_core",
+    "count": 1
+  },
+  "show_notification": true
+}

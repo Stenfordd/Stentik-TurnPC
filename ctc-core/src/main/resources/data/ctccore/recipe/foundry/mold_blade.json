@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "ctccore:blank_mold"
+  },
+  "result": {
+    "id": "ctccore:blade_mold",
+    "count": 1
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "northstar:martian_steel_ingot"
+    }
+  ],
+  "type": "ctccore:foundry_melting",
+  "ingredient": {
+    "item": "northstar:martian_steel_ingot"
+  },
+  "metal": "martian_steel",
+  "amount": 100
+}

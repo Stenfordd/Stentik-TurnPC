@@ -1,0 +1,8 @@
+{
+  "type": "ctccore:foundry_melting",
+  "ingredient": {
+    "tag": "c:ingots/titanium"
+  },
+  "metal": "titanium",
+  "amount": 100
+}
