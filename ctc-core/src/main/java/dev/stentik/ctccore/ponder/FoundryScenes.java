@@ -57,7 +57,8 @@ public final class FoundryScenes {
         set(scene, util, f -> f.putInt("floors", floors));
     }
 
-    public static void building(SceneBuilder scene, SceneBuildingUtil util) {
+    public static void building(SceneBuilder builder, SceneBuildingUtil util) {
+        var scene = new com.simibubi.create.foundation.ponder.CreateSceneBuilder(builder);
         start(scene, "foundry_building", "Building a Foundry");
         scene.world().showSection(util.select().position(CORE), Direction.DOWN);
         scene.idle(15);
@@ -109,7 +110,8 @@ public final class FoundryScenes {
         scene.markAsFinished();
     }
 
-    public static void casting(SceneBuilder scene, SceneBuildingUtil util) {
+    public static void casting(SceneBuilder builder, SceneBuildingUtil util) {
+        var scene = new com.simibubi.create.foundation.ponder.CreateSceneBuilder(builder);
         start(scene, "foundry_casting", "Casting in the Foundry");
         stand(scene, util, 1);
         scene.world().showSection(util.select().position(CORE), Direction.DOWN);
