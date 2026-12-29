@@ -41,12 +41,12 @@ const UI = {
     if (!$('#crank')) { N.innerHTML = h.join('') + '<span id="crb" hidden></span>'; crankInit() } else { const k = [...N.children]; h.forEach((q, i) => { if (i !== 2 && k[i]._h !== q) { const d = document.createElement('div'); d.innerHTML = q; const e = d.firstElementChild; if (DOWN) return; k[i].replaceWith(e); e._h = q } }) }
   },
   quest() { const q = quest(), e = $('#quest'); if (!q) { e.hidden = true; return } e.hidden = false; const [a, b] = q.p(), d = a >= b; e.classList.toggle('done', d); set(e.children[0], T(q.n)); set(e.children[1], d ? L('Vyzvednout', 'Claim') : b > 1 ? num(min(a, b)) + '/' + num(b) : ''); e.children[2].style.width = d ? 0 : min(100, a / b * 100) + '%' },
-  all() { this.tower(); this.vals(); this.quest(); this.nav(); this.panel() },
+  all() { if (DOWN && (!DOWN.isConnected || (tap && !held && performance.now() - tap.t > 5e3))) unDown(); this.tower(); this.vals(); this.quest(); this.nav(); this.panel() },
   toast(h, t = 2.2) { const e = $('#toast'); e.innerHTML = h; e.classList.add('go'); clearTimeout(this.tt); this.tt = setTimeout(() => e.classList.remove('go'), t * 1000) },
   modal(h) { modal.classList.remove('nick'); modal.firstElementChild.innerHTML = h; modal.hidden = false; const e = modal.firstElementChild; e.style.animation = 'none'; void e.offsetWidth; e.style.animation = '' },
   flight(r, top) { this.modal(`<h2>${r.places.length ? L('Nové místo: ', 'New place: ') + T(r.places[r.places.length - 1][1]) : r.rec ? L('Nový rekord!', 'New record!') : L('Zpátky doma', 'Back home')}</h2><div class="big">${num(r.alt)} km</div><p>${r.places.length ? placeTxt(r.places[r.places.length - 1]) : top ? L('Letěl jsi, dokud pohon stačil. Výš se dostaneš s lepším pohonem.', 'You flew as high as the engine allows. A better engine takes you higher.') : L('Víc výšky dá lepší pohon a čistý let bez nárazů.', 'A better engine and a clean flight take you higher.')}</p><div class="need" style="justify-content:center"><span>${icH('bedna', 26)}${L('Bedny', 'Crates')}: ${r.crates}</span>${r.cogs ? `<span>${icH('i_cog', 24)}${num(r.cogs)}</span>` : ''}</div><button class="gold" data-a="ok">${L('Hotovo', 'Done')}</button>`); SND.play(r.places.length ? 'world' : 'mile'); this.all() },
 };
-const set = (e, t) => { if (e._t !== t) { e._t = t; e.textContent = t } }, html = (e, h, f) => { if (e._h0 !== h || f) { if (DOWN && !f && e.contains(DOWN)) return; e._h0 = h; e.innerHTML = h } };
+const set = (e, t) => { if (e._t !== t) { e._t = t; e.textContent = t } }, html = (e, h, f) => { if (e._h0 !== h || f) { if (DOWN && !f && (e.contains(DOWN) || DOWN.contains(e))) return; e._h0 = h; e.innerHTML = h } };
 const nextState = () => shipOpen() ? 1 : 0;
 const placeTxt = p => { const i = LINES.findIndex(l => l.alt === p[0]); return i < 0 ? L('Odtud už je vidět, že je Země kulatá.', 'From here you can see that the Earth is round.') : L(`Teď tu můžeš postavit patro ${LINES[i].k[0]} a těžit ${LINES[i].n[0].toLowerCase()}.`, `You can now build the ${LINES[i].k[1]} floor and mine ${LINES[i].n[1].toLowerCase()}.`) };
 function bestPow() { let b = 0, v = 0; for (let i = 0; i < POWERS.length; i++) { if (i && C.n <= POWERS[i].need) continue; const q = POWERS[i].su * 1.5 ** pwMile(S.pw[i]) / powBuy(i, 1)[1]; if (q > v) { v = q; b = i } } return b }
@@ -126,11 +126,24 @@ const ACT = {
 };
 let PEND = null, PENDC = null;
 const run = a => { const [k, ...r] = a.split(':'); if (!ACT[k]) return; const v = ACT[k](...r); calc(); UI.all(); return v };
-let hold = 0, held = false;
-addEventListener('pointerdown', e => { SND.unlock(); const b = e.target.closest('[data-a]'); DOWN = b || null; held = false; clearTimeout(hold); if (b && b.dataset.hold) { const a = b.dataset.a, rep = () => { held = true; const v = run(a); if (v && v !== 'floor') hold = setTimeout(rep, 110) }; hold = setTimeout(rep, 420) } }, true);
-for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { clearTimeout(hold); setTimeout(() => DOWN = null, 30) }, true);
-document.addEventListener('scroll', () => clearTimeout(hold), true);
-document.addEventListener('click', e => { SND.unlock(); const b = e.target.closest('[data-a]'); if (!b) return; if (held) { held = false; return } DOWN = null; run(b.dataset.a) });
+// ťukání: na dotyku se akce spustí hned při zvednutí prstu. Na „click“ se nečeká, protože Safari ho zahodí, když se mezitím něco překreslí.
+let hold = 0, held = false, tap = null, tapT = -1e9, scrT = -1e9; const CLICKY = /^(copycode|export)$/; // kopírování potřebuje opravdový click
+const unDown = () => { clearTimeout(hold); if (DOWN) DOWN.classList.remove('dn'); DOWN = null; tap = null };
+addEventListener('pointerdown', e => {
+  SND.unlock(); const b = e.target.closest && e.target.closest('[data-a]'); if (!b) return; unDown(); held = false; DOWN = b; // druhý prst nevadí: jedním točíš klikou, druhým kupuješ
+  const go = performance.now() - scrT > 90; if (go) b.classList.add('dn');
+  tap = { id: e.pointerId, x: e.clientX, y: e.clientY, b, t: performance.now(), go, a: b.dataset.a };
+  if (b.dataset.hold && go) { const a = b.dataset.a, rep = () => { if (!b.isConnected) return unDown(); held = true; const v = run(a); if (v && v !== 'floor') hold = setTimeout(rep, 110) }; hold = setTimeout(rep, 380) }
+}, true);
+addEventListener('pointermove', e => { if (tap && e.pointerId === tap.id && hypot(e.clientX - tap.x, e.clientY - tap.y) > 16) unDown() }, true);
+addEventListener('pointerup', e => {
+  const q = tap; if (!q || e.pointerId !== q.id) return; clearTimeout(hold); q.b.classList.remove('dn'); tap = null;
+  if (e.pointerType === 'mouse' || CLICKY.test(q.a)) { setTimeout(() => { if (!tap) DOWN = null }, 60); return }
+  DOWN = null; tapT = performance.now(); if (!held && q.go) run(q.a); held = false;
+}, true);
+addEventListener('pointercancel', unDown, true); document.addEventListener('scroll', () => { scrT = performance.now(); if (!held) unDown() }, true);
+document.addEventListener('touchend', e => { if (performance.now() - tapT < 80 && e.cancelable) e.preventDefault() }, { passive: false }); // ať po ťuknutí nepřijde ještě „click“ na to, co se mezitím otevřelo
+document.addEventListener('click', e => { SND.unlock(); if (performance.now() - tapT < 600) return; const b = e.target.closest('[data-a]'); if (!b) return; if (held) { held = false; return } DOWN = null; run(b.dataset.a) });
 document.addEventListener('change', e => { if (e.target.id === 'nm') Net.setName(e.target.value) }); document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('contextmenu', e => { if (!/INPUT|TEXTAREA/.test(e.target.tagName) && !e.target.classList.contains('code')) e.preventDefault() });
 addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'nick') return ACT.nick(); if (e.key === 'Escape') { if (!modal.hidden) modal.hidden = true; else UI.close() } });
 // ---- klika ----
