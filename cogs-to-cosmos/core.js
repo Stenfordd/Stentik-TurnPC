@@ -16,7 +16,7 @@ const arr = (n, f) => Array.from({ length: n }, (_, i) => typeof f === 'function
 const NEW = () => ({
   v: 1, t: Date.now(), pt: 0, cogs: 0, life: 0, total: 0, lv: arr(LN, 0), cs: arr(LN, 0), it: arr(LN, 0), pw: arr(POWERS.length, 0), fw: 0, hot: 0, vault: 0,
   res: {}, inv: {}, sl: arr(LN, () => []), scrap: 0, ship: { engine: 0, hull: 0, cargo: 0 }, alt: 0, cd: 0, crates: 0, crT: 0, ord: [], ordT: 0, q: 0, bp: 0, bpT: 0, perk: {}, worlds: 0, wheel: 0, stars: 0, tro: {},
-  st: { turns: 0, fly: 0, ord: 0, chips: 0, best: 0, boxes: 0, hits: 0, merge: 0 }, name: '', code: '', set: { en: 0, snd: 1, mus: 1, buy: 1, float: 1 },
+  st: { turns: 0, fly: 0, ord: 0, chips: 0, best: 0, boxes: 0, hits: 0, merge: 0 }, name: '', code: '', set: { e2: 1, en: 0, snd: 1, mus: 1, buy: 1, float: 1 },
 });
 const own = i => S.lv[i] > 0, floors = () => { let n = 0; while (n < LN && S.lv[n] > 0) n++; return n }, has = id => !!S.res[id], perk = id => S.perk[id] || 0;
 const MILES = [10, 25, 50, 100]; const miles = l => { let n = 0; for (const m of MILES) if (l >= m) n++; return n + (l > 100 ? floor((l - 100) / 50) : 0) };

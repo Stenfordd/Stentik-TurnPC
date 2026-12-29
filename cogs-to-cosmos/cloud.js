@@ -2,7 +2,7 @@
 const KEYN = 'ctc-idle1';
 function save() { if (!S) return; S.t = Date.now(); try { localStorage.setItem(KEYN, JSON.stringify(S)) } catch (e) { } }
 function fix(o) { // doplní chybějící pole, aby šly načíst i starší uložené hry
-  const n = NEW(); if (!o || !Array.isArray(o.lv) || !(o.v >= 1)) return null; for (const k in n) if (o[k] === undefined || o[k] === null) o[k] = n[k]; for (const k of ['st', 'set', 'ship']) o[k] = { ...n[k], ...o[k] };
+  const n = NEW(); if (!o || !Array.isArray(o.lv) || !(o.v >= 1)) return null; if (!(o.set && o.set.e2)) o.up = 1; for (const k in n) if (o[k] === undefined || o[k] === null) o[k] = n[k]; for (const k of ['st', 'set', 'ship']) o[k] = { ...n[k], ...o[k] };
   for (const k of ['lv', 'cs', 'it', 'pw', 'sl']) n[k].forEach((d, i) => { if (o[k][i] == null) o[k][i] = d }); for (const k of ['cogs', 'life', 'total', 'alt', 'scrap', 'crates']) if (!isFinite(o[k])) o[k] = 0; return o;
 }
 function loadLocal() { try { return fix(JSON.parse(localStorage.getItem(KEYN))) } catch (e) { return null } }
