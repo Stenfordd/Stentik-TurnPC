@@ -23,78 +23,6 @@ public class VoidsteelScenes {
     }
 
     /**
-     * voidsteel_processing.nbt (9 x 6 x 7)
-     * crushing wheels 1,2,3 + 3,2,3 (axis z), depot 2,1,3
-     * heated mixer: burner 5,1,3 (kindled), basin 5,2,3, mixer 5,4,3, motor 5,5,3
-     * superheated: burner 7,1,3 (seething), basin 7,2,3, mixer 7,4,3, motor 7,5,3
-     */
-    public static void processing(SceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("voidsteel_processing", "Processing Voidsteel");
-        scene.configureBasePlate(0, 0, 9);
-        scene.scaleSceneView(0.75f);
-        scene.showBasePlate();
-        scene.idle(10);
-
-        scene.world().showSection(util.select().fromTo(1, 1, 3, 3, 2, 3), Direction.DOWN);
-        scene.idle(15);
-        scene.overlay().showText(80)
-                .text("Raw Voidsteel goes through Crushing Wheels: one piece becomes two Crushed Voidsteel")
-                .pointAt(util.vector().topOf(2, 2, 3)).placeNearTarget().attachKeyFrame();
-        drop(scene, util, 2, 4, 3, "ctc:raw_voidsteel");
-        scene.idle(50);
-        drop(scene, util, 2, 1, 3, "ctc:crushed_voidsteel");
-        scene.idle(50);
-
-        scene.overlay().showText(70)
-                .colored(PonderPalette.RED)
-                .text("A furnace only gets one ingot out of a raw piece, the Create way gets two")
-                .pointAt(util.vector().centerOf(2, 1, 3)).placeNearTarget();
-        scene.idle(80);
-
-        scene.world().showSection(util.select().position(5, 1, 3), Direction.DOWN);
-        scene.idle(5);
-        scene.world().showSection(util.select().position(5, 2, 3), Direction.DOWN);
-        scene.idle(5);
-        scene.world().showSection(util.select().fromTo(5, 4, 3, 5, 5, 3), Direction.DOWN);
-        scene.idle(10);
-        scene.overlay().showText(90)
-                .text("Mix 2 Crushed Voidsteel with a Chorus Fruit in a Basin over a lit Blaze Burner")
-                .pointAt(util.vector().centerOf(5, 2, 3)).placeNearTarget().attachKeyFrame();
-        drop(scene, util, 5, 3, 3, "ctc:crushed_voidsteel");
-        scene.idle(10);
-        drop(scene, util, 5, 3, 3, "minecraft:chorus_fruit");
-        scene.idle(90);
-        scene.overlay().showText(60)
-                .colored(PonderPalette.GREEN)
-                .text("Out come 2 Voidsteel Ingots")
-                .pointAt(util.vector().topOf(5, 2, 3)).placeNearTarget();
-        drop(scene, util, 5, 3, 3, "ctc:voidsteel_ingot");
-        scene.idle(70);
-
-        scene.world().showSection(util.select().position(7, 1, 3), Direction.DOWN);
-        scene.idle(5);
-        scene.world().showSection(util.select().position(7, 2, 3), Direction.DOWN);
-        scene.idle(5);
-        scene.world().showSection(util.select().fromTo(7, 4, 3, 7, 5, 3), Direction.DOWN);
-        scene.idle(10);
-        scene.overlay().showText(90)
-                .text("Over a superheated burner (Blaze Cake) an ingot melts into 100 mB of Molten Voidsteel")
-                .pointAt(util.vector().centerOf(7, 2, 3)).placeNearTarget().attachKeyFrame();
-        drop(scene, util, 7, 3, 3, "ctc:voidsteel_ingot");
-        scene.idle(100);
-        scene.overlay().showText(90)
-                .colored(PonderPalette.MEDIUM)
-                .text("Spouts need it for chips, Voidsteel weapons and armor, Void Tipped Arrows and the Voidforge Template")
-                .pointAt(util.vector().topOf(7, 2, 3)).placeNearTarget();
-        scene.idle(100);
-        scene.overlay().showText(70)
-                .text("A Mechanical Press over the basin turns 100 mB back into an ingot")
-                .pointAt(util.vector().topOf(7, 4, 3)).placeNearTarget();
-        scene.idle(80);
-        scene.markAsFinished();
-    }
-
-    /**
      * chip_assembly.nbt (7 x 5 x 5): depots 1,1,2 / 3,1,2 / 5,1,2, deployer 1,3,2 (down), spout 3,3,2, press 5,3,2
      * mixer side: none (fluids are explained in text)
      */
@@ -149,37 +77,22 @@ public class VoidsteelScenes {
      * depot 5,1,2 with spout 5,3,2
      */
     public static void finishing(SceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("voidsteel_finishing", "Voidsteel gear");
+        scene.title("voidsteel_finishing", "Voidsteel and the Spout");
         scene.configureBasePlate(0, 0, 7);
         scene.scaleSceneView(0.85f);
         scene.showBasePlate();
         scene.idle(10);
-        scene.world().showSection(util.select().fromTo(1, 1, 2, 3, 3, 2), Direction.DOWN);
-        scene.idle(15);
-        scene.overlay().showText(90)
-                .text("Voidsteel weapons and the Cracked Voidsteel armor start in Mechanical Crafters, in the usual shape")
-                .pointAt(util.vector().blockSurface(util.grid().at(2, 2, 2), Direction.SOUTH)).placeNearTarget().attachKeyFrame();
-        scene.idle(100);
-        drop(scene, util, 2, 0, 3, "ctc:unfinished_cracked_voidsteel_chestplate");
-        scene.overlay().showText(70)
-                .text("What comes out is still unfinished: the void channels are empty")
-                .pointAt(util.vector().centerOf(2, 1, 3)).placeNearTarget();
-        scene.idle(80);
-
         scene.world().showSection(util.select().position(5, 1, 2), Direction.DOWN);
         scene.idle(5);
         scene.world().showSection(util.select().position(5, 3, 2), Direction.DOWN);
         scene.idle(10);
-        drop(scene, util, 5, 2, 2, "ctc:unfinished_cracked_voidsteel_chestplate");
-        scene.overlay().showText(90)
-                .text("A Spout pours 250 mB of Molten Voidsteel into it, and the piece is done")
-                .pointAt(util.vector().topOf(5, 1, 2)).placeNearTarget().attachKeyFrame();
-        scene.idle(100);
-        drop(scene, util, 5, 2, 2, "ctccore:cracked_voidsteel_chestplate");
-        scene.idle(10);
+        scene.overlay().showText(80)
+                .text("Molten VoidSteel comes out of the Foundry by pipe. A Spout uses it")
+                .pointAt(util.vector().centerOf(5, 3, 2)).placeNearTarget().attachKeyFrame();
+        scene.idle(90);
         scene.overlay().showText(90)
                 .colored(PonderPalette.MEDIUM)
-                .text("Arrows under the same Spout take 25 mB each and become Void Tipped Arrows. Diamond Tipped ones come from a Mixer")
+                .text("Arrows under the Spout take 25 mB each and become Void Tipped Arrows. Diamond Tipped ones come from a Mixer")
                 .pointAt(util.vector().centerOf(5, 3, 2)).placeNearTarget().attachKeyFrame();
         drop(scene, util, 5, 2, 2, "ctccore:void_tipped_arrow");
         scene.idle(100);
