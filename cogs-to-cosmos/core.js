@@ -24,12 +24,13 @@ const nextMile = l => MILES.find(m => m > l) || 100 + (floor((l - 100) / 50) + 1
 const pwMile = l => floor(l / 25);
 const vaultCap = (l = S.vault) => 144 * 4 ** l, slots = i => 1 + S.cs[i];
 const FWT = () => 150 * (has('lozi') ? 2 : 1), fwMax = () => 1 + .5 * perk('fly');
+const lineUse = (i, c = C) => S.lv[i] * LINES[i].su * 2 ** miles(S.lv[i]) * c.s[i]; // milník zdvojnásobí výdělek i odběr energie
 function calc() {
-  const n = floors(), c = C = { n, x: arr(LN, 1), s: arr(LN, 1), q: arr(LN, 1), ch: arr(LN, 1), em: arr(LN, 0), vein: arr(LN, 0), out: arr(LN, 0), base: arr(LN, 0), item: arr(LN, 0) };
+  const n = floors(), c = C = { n, x: arr(LN, 1), s: arr(LN, 1), q: arr(LN, 1), ch: arr(LN, 1), em: arr(LN, 0), vein: arr(LN, 0), afk: arr(LN, 0), ev: arr(LN, 0), out: arr(LN, 0), base: arr(LN, 0), item: arr(LN, 0) };
   let lum = 0;
   for (let i = 0; i < LN; i++) for (const s of S.sl[i]) { if (!s) continue; const k = chipK(s[1]); switch (s[0]) {
     case 'copper': c.s[i] /= 1 + .5 * k; break; case 'iron': c.x[i] += .5 * k; break; case 'quarry': c.q[i] += 1.5 * k; break; case 'lumber': lum += .06 * k; break; case 'ember': c.em[i] += 1.2 * k; break;
-    case 'kinetic': c.x[i] += 1.4 * k; c.s[i] *= 1.8; break; case 'vein': c.vein[i] += k; break; case 'terra': c.x[i] += .005 * k * S.lv[i]; break; case 'harvest': c.x[i] += .14 * k * n; break; case 'acid': c.ch[i] /= 1 + .35 * k; break;
+    case 'kinetic': c.x[i] += 1.4 * k; c.s[i] *= 1.8; break; case 'vein': c.vein[i] += k; break; case 'night': c.afk[i] += k; break; case 'terra': c.x[i] += .005 * k * S.lv[i]; break; case 'harvest': c.x[i] += .14 * k * n; break; case 'acid': c.ch[i] /= 1 + .35 * k; break;
     case 'mercury': c.x[i] += 3.5 * k; c.noit = c.noit || {}; c.noit[i] = 1; break; case 'void': c.x[i] += 7 * k; break } }
   // bonusy od jiných pater se sčítají, teprve pak násobí – jinak by jeden druh čipu přebil celou hru
   const nb = arr(LN, 1); for (let i = 0; i < LN; i++) for (const s of S.sl[i]) { if (!s) continue; const k = chipK(s[1]); if (s[0] === 'lunar') for (let j = i + 1; j < LN; j++) nb[j] += .35 * k; if (s[0] === 'martian') for (const j of [i - 1, i + 1]) if (nb[j]) nb[j] += 1.1 * k }
@@ -39,7 +40,7 @@ function calc() {
   c.pow = POWERS.map((p, i) => S.pw[i] * p.su * 1.5 ** pwMile(S.pw[i]));
   c.pm = (1 + lum) * 1.5 ** perk('pow') * (has('prevod') ? 1.5 : 1) * (has('supra') ? 2 : 1) * (has('fuze') ? 3 : 1) * (has('dyson') ? 5 : 1) * 2 ** S.stars;
   c.cap = (10 + c.pow.reduce((a, b) => a + b, 0)) * c.pm; c.use = 0;
-  for (let i = 0; i < n; i++) c.use += S.lv[i] * LINES[i].su * c.s[i];
+  for (let i = 0; i < n; i++) c.use += lineUse(i, c);
   c.r = c.use > c.cap ? c.cap / c.use : 1; c.fly = S.fw * fwMax();
   const im = (has('pas') ? 2 : 1) * (has('scan') ? 4 : 1) * 1.5 ** perk('item');
   c.inc = 0; c.veinP = has('rubl') ? .02 : .01;
@@ -47,7 +48,7 @@ function calc() {
     const X = LINES[i], cs = CASES.slice(0, S.cs[i] + 1).reduce((a, q) => a * q.x, 1), sp = c.r * (1 + c.fly * (1 + c.em[i]));
     c.base[i] = S.lv[i] * X.v * 2 ** miles(S.lv[i]) * cs * c.x[i] * nb[i] * c.glob * (i < 6 && has('kompr') ? 3 : 1) * (i > 6 && has('nabl') ? 3 : 1);
     c.out[i] = c.base[i] * sp * (S.hot > 0 ? 3 : 1); c.item[i] = c.noit && c.noit[i] ? 0 : .22 * sqrt(S.lv[i]) * (1 + S.cs[i]) * c.q[i] * im * sp;
-    c.inc += c.out[i]; c.incEV = (c.incEV || 0) + c.out[i] * (1 + c.vein[i] * c.veinP * 30);
+    c.ev[i] = c.out[i] * (1 + c.vein[i] * c.veinP * 30); c.inc += c.out[i]; c.incEV = (c.incEV || 0) + c.ev[i];
   }
   c.incEV = c.incEV || 0; return c;
 }
@@ -95,7 +96,7 @@ function shipC(k, l = S.ship[k]) {
 }
 const altMax = (l = S.ship.engine) => l ? 1.5 * 1.35 ** l * (has('solar') ? 1.5 : 1) : 0, shipLook = () => S.alt >= 3.2e4 ? 4 : S.alt >= 384 ? 3 : S.alt >= 100 ? 2 : S.ship.engine >= 5 ? 1 : 0;
 const shipOpen = () => own(2) || S.ship.engine > 0 || S.worlds > 0, chipsOpen = () => own(2) || S.st.chips > 0 || Object.keys(S.inv).length > 0;
-const FLYCD = () => 360 * (has('tank') ? .5 : 1), PILOT = 1800, offCap = () => [24, 48, 96, 240][perk('off')] * 3600;
+const FLYCD = () => 360 * (has('tank') ? .5 : 1), PILOT = 1800, afkEnd = () => 12 * 3600 * AFKX[perk('off')];
 const bpAt = life => life < 1e13 ? 0 : floor(2.2 * (Math.log10(life) - 12) ** 2), bpGain = (life = S.life) => max(0, bpAt(life) - S.bpT); // schémata podle nejlepšího světa
 function rollChip(alt = S.alt, luck = 0) { const r = random() - luck, a = CK.filter(k => !CHIPS[k].alt || alt >= CHIPS[k].alt), by = q => a.filter(k => CHIPS[k].r === q); let t = r < .015 ? 3 : r < .12 ? 2 : r < .42 ? 1 : 0; while (!by(t).length) t--; const k = pick(by(t)), l = 1 + (S.alt >= 8e3 ? 1 : 0) + (random() < .1 ? 1 : 0), key = k + ':' + l; add(key, 1); S.st.chips++; S.st.best = max(S.st.best, l); return key }
 function openCrate() { S.st.boxes++; const q = random(); if (q < .62) return { chip: rollChip() }; if (q < .82) { const n = 4 + floor(random() * 6); S.scrap += n; return { scrap: n } } const v = max(50, C.inc * 240); earn(v); return { cogs: v } }
@@ -120,11 +121,13 @@ function auto() {
   for (let g = 0; g < 6; g++) { if (C.use > C.cap * .97) { const b = bestPow(); if (powBuy(b, 1)[1] < S.cogs * .5) { A.power(b, 1); continue } } if (a < 2) return; let b = -1, v = 0; for (let i = 0; i < C.n; i++) { const q = C.base[i] / S.lv[i] / lineBuy(i, 1)[1]; if (q > v) { v = q; b = i } } if (b >= 0 && lineBuy(b, 1)[1] < S.cogs * .25) { A.line(b, 1); continue } break }
   if (a > 2 && lineOpen(C.n) && can(lineC(C.n), LINES[C.n].build)) A.floor(C.n);
 }
-function offline(sec) { // co se stalo bez hráče
-  const real = sec; sec = clamp(sec, 0, offCap()); if (sec < 20) return null; calc(); const r = { real, sec, cogs: 0, it: arr(LN, 0), crates: 0 }, lo = has('rele') ? .34 : 0, cap = vaultCap(); S.hot = 0;
-  const run = (d, fw) => { S.fw = fw; calc(); r.cogs += C.incEV * d; for (let i = 0; i < C.n; i++) { const a = min(max(0, cap - S.it[i]), C.item[i] * d); S.it[i] += a; r.it[i] += a } };
-  const f0 = S.fw, d1 = min(sec, max(0, f0 - lo) * FWT()); if (d1 > 0) run(d1, (f0 + max(lo, f0 - d1 / FWT())) / 2); if (sec > d1) run(sec - d1, lo); S.fw = max(lo, f0 - sec / FWT()); calc(); earn(r.cogs);
-  if (has('pilot')) { const k = min(max(0, 12 - S.crates), floor((S.crT + sec) / PILOT)); S.crates += k; r.crates = k; S.crT = (S.crT + sec) % PILOT } return r;
+// bez hráče: čtvrtinu doby 90 %, pak rovnoměrně dolů až k nule. Vrací, kolika sekundám plné výroby to odpovídá.
+function afkEff(t) { const b = afkEnd(), a = b / 4, u = clamp(t - a, 0, b - a); return .9 * (min(t, a) + u - u * u / (2 * (b - a))) }
+function offline(real) { // co se stalo bez hráče; patra s Nočním čipem jedou pořád
+  if (!(real >= 20)) return null; const sec = real; calc(); const r = { real, eff: afkEff(real), stop: real > afkEnd(), cogs: 0, it: arr(LN, 0), crates: 0 }, lo = has('rele') ? .34 : 0, cap = vaultCap(); S.hot = 0;
+  const run = (d, fw, k) => { S.fw = fw; calc(); for (let i = 0; i < C.n; i++) { const t = max(d * k, d * C.afk[i]); r.cogs += C.ev[i] * t; const a = min(max(0, cap - S.it[i]), C.item[i] * t); S.it[i] += a; r.it[i] += a } };
+  const f0 = S.fw, d1 = min(sec, max(0, f0 - lo) * FWT()); if (d1 > 0) run(d1, (f0 + max(lo, f0 - d1 / FWT())) / 2, afkEff(d1) / d1); if (sec > d1) run(sec - d1, lo, (r.eff - afkEff(d1)) / (sec - d1)); S.fw = max(lo, f0 - sec / FWT()); calc(); earn(r.cogs);
+  if (has('pilot')) { const k = min(max(0, 12 - S.crates), floor((S.crT + min(sec, afkEnd())) / PILOT)); S.crates += k; r.crates = k; S.crT = (S.crT + sec) % PILOT } return r;
 }
 // kniha úkolů: vede od kliky až do prázdna. p = [mám, potřebuju], go = kam ukázat, r = odměna
 const Q = (cs, en, p, r, go) => ({ n: [cs, en], p, r, go }), LQ = (i, l, r) => Q(`${LINES[i].n[0]}: úroveň ${l}`, `${LINES[i].n[1]}: level ${l}`, () => [S.lv[i], l], r, 'f' + i), BQ = (i, r) => Q(`Postav patro: ${LINES[i].k[0]}`, `Build a floor: ${LINES[i].k[1]}`, () => [own(i) ? 1 : 0, 1], r, 'top'), RQ = (id, r) => { const q = RES.find(a => a.id === id); return Q(`Vyzkoumej: ${q.n[0]}`, `Research: ${q.n[1]}`, () => [has(id) ? 1 : 0, 1], r, 'vyzkum') }, HQ = (k, r) => Q(`Doleť do výšky ${ALTS[k][0].toLocaleString('cs')} km: ${ALTS[k][1][0]}`, `Fly ${ALTS[k][0].toLocaleString('en')} km high: ${ALTS[k][1][1]}`, () => [floor(S.alt), ALTS[k][0]], r, 'lod');

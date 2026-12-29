@@ -1,24 +1,24 @@
 // COGS TO COSMOS – data hry. Texty jsou [česky, anglicky].
-const LINES = [ // c cena prvního stroje, v výdělek/s, su odběr, m stroj, bg pozadí, build suroviny na stavbu patra [surovina, kusů]
+const LINES = [ // c cena prvního stroje, v výdělek/s, su odběr energie (s každým milníkem ×2, viz lineUse), m stroj, bg pozadí, build suroviny na stavbu patra [surovina, kusů]
   { n: ['Andezitová slitina', 'Andesite Alloy'], k: ['Míchačka', 'Mixer'], m: 'mixer', c: 10, g: 1.120, su: 1, bg: 0, build: [] },
-  { n: ['Měděný plech', 'Copper Sheet'], k: ['Lis', 'Press'], m: 'press', c: 2500, g: 1.123, su: 2, bg: 0, build: [[0, 40]] },
-  { n: ['Drcené železo', 'Crushed Iron'], k: ['Drticí kola', 'Crushing Wheels'], m: 'crush', c: 2.4e5, g: 1.125, su: 5, bg: 0, build: [[0, 120], [1, 60]] },
-  { n: ['Mosaz', 'Brass'], k: ['Slévárna', 'Foundry'], m: 'burner', c: 7.1e8, g: 1.128, su: 14, bg: 1, build: [[1, 140], [2, 100]] },
-  { n: ['Ocel', 'Steel'], k: ['Vysoká pec', 'Blast Furnace'], m: 'furnace', c: 1.9e13, g: 1.130, su: 40, bg: 1, build: [[2, 400], [3, 250]] },
-  { n: ['Přesný mechanismus', 'Precision Mechanism'], k: ['Montážní rameno', 'Deployer Line'], m: 'deploy', c: 6.3e13, g: 1.133, su: 120, bg: 1, build: [[3, 900], [4, 600]] },
-  { n: ['Titan', 'Titanium'], k: ['Vrt v Divočině', 'Wilds Drill'], m: 'drill', c: 3e23, g: 1.135, su: 400, bg: 2, alt: 10, build: [[4, 2e3], [5, 1e3]] },
-  { n: ['Selenit', 'Selenite'], k: ['Měsíční vrt', 'Moon Drill'], m: 'moon', c: 4.9e33, g: 1.138, su: 1600, bg: 3, alt: 384, build: [[5, 4e3], [6, 3e3]] },
-  { n: ['Rubrium', 'Rubrium'], k: ['Marsovské vozítko', 'Mars Rover'], m: 'mars', c: 3.2e47, g: 1.140, su: 9e3, bg: 4, alt: 2e3, build: [[6, 9e3], [7, 7e3]] },
-  { n: ['Sulfurit', 'Sulfurite'], k: ['Destilace na Venuši', 'Venus Still'], m: 'venus', c: 2.9e62, g: 1.143, su: 6e4, bg: 5, alt: 8e3, build: [[7, 2.2e4], [8, 1.6e4]] },
-  { n: ['Solarit', 'Solarite'], k: ['Sluneční sběrač', 'Solar Collector'], m: 'merc', c: 6.2e78, g: 1.145, su: 5e5, bg: 6, alt: 3.2e4, build: [[8, 5e4], [9, 4e4]] },
-  { n: ['Voidsteel', 'Voidsteel'], k: ['Voidforge', 'Voidforge'], m: 'void', c: 5e95, g: 1.148, su: 5e6, bg: 7, alt: 1.5e5, build: [[9, 1.2e5], [10, 1e5]] },
+  { n: ['Měděný plech', 'Copper Sheet'], k: ['Lis', 'Press'], m: 'press', c: 2500, g: 1.123, su: 4, bg: 0, build: [[0, 40]] },
+  { n: ['Drcené železo', 'Crushed Iron'], k: ['Drticí kola', 'Crushing Wheels'], m: 'crush', c: 2.4e5, g: 1.125, su: 18, bg: 0, build: [[0, 120], [1, 60]] },
+  { n: ['Mosaz', 'Brass'], k: ['Slévárna', 'Foundry'], m: 'burner', c: 7.1e8, g: 1.128, su: 120, bg: 1, build: [[1, 140], [2, 100]] },
+  { n: ['Ocel', 'Steel'], k: ['Vysoká pec', 'Blast Furnace'], m: 'furnace', c: 1.9e13, g: 1.130, su: 900, bg: 1, build: [[2, 400], [3, 250]] },
+  { n: ['Přesný mechanismus', 'Precision Mechanism'], k: ['Montážní rameno', 'Deployer Line'], m: 'deploy', c: 6.3e13, g: 1.133, su: 14e3, bg: 1, build: [[3, 900], [4, 600]] },
+  { n: ['Titan', 'Titanium'], k: ['Vrt v Divočině', 'Wilds Drill'], m: 'drill', c: 3e23, g: 1.135, su: 1.2e6, bg: 2, alt: 10, build: [[4, 2e3], [5, 1e3]] },
+  { n: ['Selenit', 'Selenite'], k: ['Měsíční vrt', 'Moon Drill'], m: 'moon', c: 4.9e33, g: 1.138, su: 1.5e8, bg: 3, alt: 384, build: [[5, 4e3], [6, 3e3]] },
+  { n: ['Rubrium', 'Rubrium'], k: ['Marsovské vozítko', 'Mars Rover'], m: 'mars', c: 3.2e47, g: 1.140, su: 1.2e11, bg: 4, alt: 2e3, build: [[6, 9e3], [7, 7e3]] },
+  { n: ['Sulfurit', 'Sulfurite'], k: ['Destilace na Venuši', 'Venus Still'], m: 'venus', c: 2.9e62, g: 1.143, su: 1e13, bg: 5, alt: 8e3, build: [[7, 2.2e4], [8, 1.6e4]] },
+  { n: ['Solarit', 'Solarite'], k: ['Sluneční sběrač', 'Solar Collector'], m: 'merc', c: 3e78, g: 1.145, su: 3e15, bg: 6, alt: 3.2e4, build: [[8, 5e4], [9, 4e4]] },
+  { n: ['Voidsteel', 'Voidsteel'], k: ['Voidforge', 'Voidforge'], m: 'void', c: 5e95, g: 1.148, su: 1e18, bg: 7, alt: 1.5e5, build: [[9, 1.2e5], [10, 1e5]] },
 ];
 const LN = LINES.length;
 const PAY = [20, 60, 200, 700, 2500, 9e3, 3e4, 1e5, 3.5e5, 1.2e6, 4e6, 1.4e7]; // za kolik sekund se zaplatí první stroj bez násobičů
 LINES.forEach((l, i) => l.v = l.c / PAY[i]);
 const POWERS = [
-  { n: ['Vodní kolo', 'Water Wheel'], m: 'wheel', c: 2.5, su: 12, g: 1.120, need: 0 },
-  { n: ['Větrník', 'Windmill'], m: 'mill', c: 1.2, su: 90, g: 1.125, need: 2 },
+  { n: ['Vodní kolo', 'Water Wheel'], m: 'wheel', c: 2, su: 8, g: 1.120, need: 0 },
+  { n: ['Větrník', 'Windmill'], m: 'mill', c: 2.5, su: 60, g: 1.125, need: 2 },
   { n: ['Parní stroj', 'Steam Engine'], m: 'steam', c: .6, su: 1100, g: 1.130, need: 4 },
   { n: ['Reaktor', 'Reactor'], m: 'reaktor', c: .8, su: 26e3, g: 1.135, need: 6 },
   { n: ['Hvězdný motor', 'Star Engine'], m: 'star', c: 1.5, su: 2.6e6, g: 1.140, need: 9 },
@@ -41,6 +41,7 @@ const CHIPS = {
   vein: { r: 1, n: ['Žilný čip', 'Vein Chip'], d: k => [`Občas narazí na žílu: 30 s výdělku najednou, síla ×${num(k)}.`, `Sometimes hits a vein: 30 s of income at once, power ×${num(k)}.`] },
   terra: { r: 1, n: ['Zemský čip', 'Terra Chip'], d: k => [`Výdělek +${pct(.005 * k)} za každou úroveň patra.`, `Income +${pct(.005 * k)} per level of the floor.`] },
   harvest: { r: 1, n: ['Sklizňový čip', 'Harvest Chip'], d: k => [`Výdělek +${pct(.14 * k)} za každé postavené patro.`, `Income +${pct(.14 * k)} per floor you own.`] },
+  night: { r: 1, n: ['Noční čip', 'Night Chip'], d: k => [`Když nehraješ, patro jede bez omezení na ${pct(k)}.`, `While you are away, this floor runs without limits at ${pct(k)}.`] },
   acid: { r: 1, n: ['Kyselinový čip', 'Acid Chip'], d: k => [`Stroje v patře jsou o ${pct(1 - 1 / (1 + .35 * k))} levnější.`, `Machines on this floor cost ${pct(1 - 1 / (1 + .35 * k))} less.`] },
   lunar: { r: 2, alt: 384, n: ['Měsíční čip', 'Lunar Chip'], d: k => [`Všechna patra NAD ním: výdělek +${pct(.35 * k)}.`, `All floors ABOVE it: income +${pct(.35 * k)}.`] },
   martian: { r: 2, alt: 2e3, n: ['Marsovský čip', 'Martian Chip'], d: k => [`Sousední patra: výdělek +${pct(1.1 * k)}.`, `Neighbouring floors: income +${pct(1.1 * k)}.`] },
@@ -72,6 +73,7 @@ const RES = [ // need = postavené patro, c cena v násobcích prvního stroje t
   { id: 'dyson', n: ['Dysonův prstenec', 'Dyson Ring'], d: ['Energie ×5, všechno ×5.', 'Power ×5, everything ×5.'], need: 10, c: 200, it: [[10, 12e4], [9, 12e4]] },
   { id: 'prazd', n: ['Paměť prázdnoty', 'Void Memory'], d: ['Všechno vydělává ×10.', 'Everything earns ×10.'], need: 11, c: 15, it: [[11, 12e4]] },
 ];
+const AFKX = [1, 2, 4, 8]; // Noční směna: kolikrát déle vydrží továrna bez hráče
 const PERKS = [ // za schémata; zůstávají ve všech světech
   { id: 'out', max: 25, c: l => ceil(3 * 1.9 ** l), n: ['Lepší plány', 'Better Plans'], d: l => [`Všechno vydělává ×${num(1.6 ** l)}.`, `Everything earns ×${num(1.6 ** l)}.`] },
   { id: 'pow', max: 15, c: l => ceil(2 * 2 ** l), n: ['Silnější hřídel', 'Stronger Shaft'], d: l => [`Energie ×${num(1.5 ** l)}.`, `Power ×${num(1.5 ** l)}.`] },
@@ -82,7 +84,7 @@ const PERKS = [ // za schémata; zůstávají ve všech světech
   { id: 'item', max: 8, c: l => ceil(3 * 2 ** l), n: ['Třídírna', 'Sorting Hall'], d: l => [`Surovin ×${num(1.5 ** l)}.`, `Items ×${num(1.5 ** l)}.`] },
   { id: 'vault', max: 6, c: l => ceil(2 * 2.2 ** l), n: ['Velký sklad', 'Big Vault'], d: l => [`Sklad začíná na úrovni ${l + 1}.`, `The vault starts at level ${l + 1}.`] },
   { id: 'crate', max: 5, c: l => ceil(5 * 2.6 ** l), n: ['Pašerák', 'Smuggler'], d: l => [`Z letu je o ${l} ${l === 1 ? 'bednu' : l < 5 ? 'bedny' : 'beden'} víc.`, `Every flight brings ${l} more crate${l === 1 ? '' : 's'}.`] },
-  { id: 'off', max: 3, c: l => [3, 8, 25][l], n: ['Noční směna', 'Night Shift'], d: l => [`Bez tebe vyrábí až ${[24, 48, 96, 240][l]} hodin.`, `Keeps working without you for ${[24, 48, 96, 240][l]} hours.`] },
+  { id: 'off', max: 3, c: l => [3, 8, 25][l], n: ['Noční směna', 'Night Shift'], d: l => [`Když nehraješ, továrna drží 90 % prvních ${3 * AFKX[l]} h a zastaví se až po ${12 * AFKX[l]} h.`, `While you are away, the factory holds 90% for ${3 * AFKX[l]} h and stops only after ${12 * AFKX[l]} h.`] },
 ];
 // milníky výšky
 const ALTS = [[10, ['Divočina', 'The Wilds']], [100, ['Hranice vesmíru', 'Edge of space']], [384, ['Měsíc', 'The Moon']], [2e3, ['Mars', 'Mars']], [8e3, ['Venuše', 'Venus']], [3.2e4, ['Merkur', 'Mercury']], [1.5e5, ['Prázdnota', 'The Void']]];
