@@ -31,7 +31,8 @@ const UI = {
   // ---- panely ----
   open(t, a = null) { tab = t; arg = a; sheet.hidden = false; $('#nav').classList.add('op'); bodyEl.scrollTop = 0; selChip = null; if (t === 'zebricek') loadBoard(); this.panel(true); this.nav() },
   close() { tab = ''; sheet.hidden = true; $('#nav').classList.remove('op'); this.nav() },
-  panel(f) { if (!tab || (DOWN && !f)) return; const P = PAN[tab]; if (!P) return; set(sheet.querySelector('h2'), P.t(arg)); if (P.once && !f) return; html(bodyEl, P.h(arg), f) },
+  panel(f) { if (!tab || (DOWN && !f)) return; const ae = document.activeElement; if (!f && ae && bodyEl.contains(ae) && /INPUT|TEXTAREA/.test(ae.tagName)) return; // nepřekresluj pod rukama, když hráč píše
+    const P = PAN[tab]; if (!P) return; set(sheet.querySelector('h2'), P.t(arg)); if (P.once && !f) return; html(bodyEl, P.h(arg), f) },
   nav() {
     const b = (t, i, n, lock, dot) => `<button data-a="open:${t}" class="${tab === t ? 'on ' : ''}${lock ? 'lock ' : ''}${dot ? 'dot' : ''}">${icH(i, 36)}${n}</button>`; const N = $('#nav');
     const h = [b('vyzkum', 'i_vyzkum', L('Výzkum', 'Research'), !C.n, RES.some(r => !has(r.id) && own(r.need) && can(resC(r), r.it))), b('cipy', 'i_c_iron', L('Čipy', 'Chips'), !chipsOpen(), S.crates > 0 || S.scrap >= 20 || Object.values(S.inv).some(n => n > 2)), '<canvas id="crank" width="76" height="76"></canvas>', b('lod', 'i_lod', L('Loď', 'Ship'), !shipOpen(), shipReady() || (shipOpen() && can(...shipC('engine')))), b('menu', 'i_svet', L('Více', 'More'), false, menuDot())];
@@ -51,7 +52,7 @@ const menuDot = () => S.ord.some(o => o && S.it[o.i] >= o.n) || PERKS.some(p => 
 const card = (ico, t, d, btn, extra = '', cls = '') => `<div class="card ${ico ? '' : 'w'} ${cls}">${ico ? `<span class="c">${ico}</span>` : ''}<div><h3>${t}</h3>${d ? `<p>${d}</p>` : ''}</div>${btn || '<span></span>'}${extra}</div>`;
 const btn = (a, t, ok, cls = 'go') => `<button data-a="${a}" class="${ok ? cls : 'off'}">${t}</button>`;
 const seg = () => `<div class="seg">${[[1, '×1'], [10, '×10'], ['mil', L('Milník', 'Milestone')], ['max', 'Max']].map(([v, t]) => `<button data-a="mode:${v}" class="${S.set.buy === v ? 'on' : ''}">${t}</button>`).join('')}</div>`;
-let board = null; async function loadBoard() { board = Net.on ? Net.list.ctc || null : null; if (!Net.on) return; try { board = await Net.board() } catch (e) { board = board || 'err' } if (tab === 'zebricek') UI.panel(true) }
+let board = null; async function loadBoard() { board = Net.on ? Net.list.ctc || null : null; if (!Net.on) return; try { board = await Net.board() } catch (e) { board = board || 'err' } if (tab === 'zebricek' && !($('#nm') && document.activeElement === $('#nm'))) UI.panel(true) }
 const ago = t => { const s = (Date.now() - t) / 1000; return s < 600 ? L('hraje právě teď', 'playing right now') : L('naposledy před ' + dur(s), 'last seen ' + dur(s) + ' ago') };
 const rwd = r => [r.cogs ? icH('i_cog', 22) + ' ' + num(r.cogs) : '', r.scrap ? icH('i_scrap', 22) + ' ' + r.scrap + ' ' + L('úlomků', 'scrap') : '', r.crates ? icH('bedna', 22) + ' ' + r.crates + '×' : ''].filter(Boolean).join(' ');
 const PAN = {
