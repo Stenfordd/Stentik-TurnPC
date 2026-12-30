@@ -1,25 +1,16 @@
 Corgilib-NeoForge-1.21.1-5.0.0.10.jar
-L_Ender's Cataclysm 1.21.1-3.33.jar
 Northstar-0.6.6+1.21.1.jar
 Oh-The-Biomes-Weve-Gone-NeoForge-2.6.3.jar
 Oh-The-Trees-Youll-Grow-neoforge-1.21.1-5.3.6.jar
 TerraBlender-neoforge-1.21.1-4.1.0.8.jar
 athena-neoforge-1.21.1-4.0.6.jar
-better-advanced-tooltips-2101.1.0-build.5.jar
 chipped-neoforge-1.21.1-4.0.2.jar
 create-1.21.1-6.0.10.jar
-createaddition-1.6.0.jar
-createnuclear-2.0.0-neoforge.jar
 curios-neoforge-9.5.1+1.21.1.jar
 geckolib-neoforge-1.21.1-4.9.3.jar
-jei-1.21.1-neoforge-19.64.0.455.jar
-kubejs-neoforge-2101.7.2-build.377.jar
-lionfishapi-3.1.jar
-mezz_config-1.21.1-neoforge-0.6.8-standalone.jar
 punchy-moves-1.1-neoforge-1.21.1.jar
 railways.jar
 resourcefullib-neoforge-1.21-3.0.12.jar
-rhino-2101.2.7-build.85.jar
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
 ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
@@ -35,55 +26,31 @@ ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
 ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
 ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
-[22:02:59] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
+[10:54:30] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
 java.lang.IllegalStateException: Failed to open OpenAL device
-[22:03:03] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.TitleScreen
-[22:03:20] [Server thread/INFO] [ctccore/clienttest/]: clienttest castings 35 meltings 27: [titanium_ingot, titanium_plate, titanium_helmet, titanium_chestplate, titanium_leggings, titanium_boots, titanium_pickaxe, titanium_axe, titanium_shovel, titanium_hoe, titanium_blade, titanium_bow, witherite_ingot, witherite_blade, martian_steel_ingot, martian_steel_plate, martian_steel_blade, tungsten_ingot, tungsten_plate, tungsten_helmet, tungsten_chestplate, tungsten_leggings, tungsten_boots, tungsten_pickaxe, tungsten_axe, tungsten_shovel, tungsten_hoe, tungsten_hammer, voidsteel_ingot, voidsteel_helmet, voidsteel_chestplate, voidsteel_leggings, voidsteel_boots, voidsteel_blade, voidsteel_battle_axe]
-[22:03:20] [Server thread/INFO] [ctccore/clienttest/]: clienttest no recipe for []
-[22:03:40] [Render thread/INFO] [ctccore/clienttest/]: clienttest fnd_a at BlockPos{x=7006, y=-58, z=7} in minecraft:overworld
-[22:03:44] [Render thread/INFO] [ctccore/clienttest/]: clienttest fnd_b at BlockPos{x=7006, y=-58, z=7} in minecraft:overworld
-[22:03:55] [Render thread/INFO] [ctccore/clienttest/]: clienttest fnd_c at BlockPos{x=7045, y=-59, z=6} in minecraft:overworld
-[22:03:57] [Render thread/INFO] [ctccore/clienttest/]: clienttest fnd_d at BlockPos{x=7042, y=-59, z=4} in minecraft:overworld
-[22:04:02] [Render thread/INFO] [ctccore/clienttest/]: clienttest fnd_e at BlockPos{x=7037, y=-60, z=4} in minecraft:overworld
-[22:04:03] [Render thread/INFO] [ctccore/clienttest/]: clienttest fnd_f at BlockPos{x=7089, y=-56, z=11} in minecraft:overworld
-[22:04:04] [Render thread/INFO] [ctccore/clienttest/]: clienttest fnd_g at BlockPos{x=7089, y=-56, z=11} in minecraft:overworld
-[22:04:13] [Render thread/INFO] [ctccore/clienttest/]: clienttest fnd_h at BlockPos{x=7088, y=-56, z=11} in minecraft:overworld
-[22:04:18] [Render thread/INFO] [ctccore/clienttest/]: clienttest fnd_i at BlockPos{x=7126, y=-54, z=16} in minecraft:overworld
-[22:04:21] [Render thread/INFO] [ctccore/clienttest/]: clienttest fnd_j at BlockPos{x=7122, y=-49, z=5} in minecraft:overworld
-[22:04:24] [Render thread/INFO] [ctccore/clienttest/]: clienttest fnd_k at BlockPos{x=7045, y=-59, z=6} in minecraft:overworld
-[22:04:26] [Render thread/INFO] [ctccore/clienttest/]: clienttest fnd_l at BlockPos{x=7045, y=-59, z=6} in minecraft:overworld
-[22:04:29] [Render thread/INFO] [ctccore/clienttest/]: clienttest fnd_m at BlockPos{x=7047, y=-57, z=9} in minecraft:overworld
-[22:04:35] [Render thread/INFO] [ctccore/clienttest/]: clienttest fpon_1 at BlockPos{x=7047, y=-57, z=9} in minecraft:overworld
-[22:04:40] [Render thread/INFO] [ctccore/clienttest/]: clienttest fpon_2 at BlockPos{x=7047, y=-57, z=9} in minecraft:overworld
-[22:04:46] [Render thread/INFO] [ctccore/clienttest/]: clienttest fpon_3 at BlockPos{x=7047, y=-57, z=9} in minecraft:overworld
-[22:04:51] [Render thread/INFO] [ctccore/clienttest/]: clienttest fpon_4 at BlockPos{x=7047, y=-57, z=9} in minecraft:overworld
-[22:04:57] [Render thread/INFO] [ctccore/clienttest/]: clienttest fpon_5 at BlockPos{x=7047, y=-57, z=9} in minecraft:overworld
-[22:05:02] [Render thread/INFO] [ctccore/clienttest/]: clienttest fpon_6 at BlockPos{x=7047, y=-57, z=9} in minecraft:overworld
-[22:05:08] [Render thread/INFO] [ctccore/clienttest/]: clienttest fpon_7 at BlockPos{x=7047, y=-57, z=9} in minecraft:overworld
-[22:05:13] [Render thread/INFO] [ctccore/clienttest/]: clienttest fpon_8 at BlockPos{x=7047, y=-57, z=9} in minecraft:overworld
-[22:05:19] [Render thread/INFO] [ctccore/clienttest/]: clienttest fpon_9 at BlockPos{x=7047, y=-57, z=9} in minecraft:overworld
-[22:05:26] [Render thread/INFO] [ctccore/clienttest/]: clienttest fpoo_1 at BlockPos{x=7047, y=-57, z=9} in minecraft:overworld
-[22:05:31] [Render thread/INFO] [ctccore/clienttest/]: clienttest fpoo_2 at BlockPos{x=7047, y=-57, z=9} in minecraft:overworld
-[22:05:37] [Render thread/INFO] [ctccore/clienttest/]: clienttest fpoo_3 at BlockPos{x=7047, y=-57, z=9} in minecraft:overworld
-[22:05:43] [Render thread/INFO] [ctccore/clienttest/]: clienttest fpoo_4 at BlockPos{x=7047, y=-57, z=9} in minecraft:overworld
-[22:05:48] [Render thread/INFO] [ctccore/clienttest/]: clienttest fpoo_5 at BlockPos{x=7047, y=-57, z=9} in minecraft:overworld
-[22:05:53] [Render thread/INFO] [ctccore/clienttest/]: clienttest fpoo_6 at BlockPos{x=7047, y=-57, z=9} in minecraft:overworld
-[22:05:59] [Render thread/INFO] [ctccore/clienttest/]: clienttest fpoo_7 at BlockPos{x=7047, y=-57, z=9} in minecraft:overworld
-[22:06:04] [Render thread/INFO] [ctccore/clienttest/]: clienttest fpoo_8 at BlockPos{x=7047, y=-57, z=9} in minecraft:overworld
-[22:06:10] [Render thread/INFO] [ctccore/clienttest/]: clienttest fpoo_9 at BlockPos{x=7047, y=-57, z=9} in minecraft:overworld
-[22:06:10] [Render thread/INFO] [ctccore/clienttest/]: CTC CLIENT OK (31 pictures)
-[22:06:12] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[22:06:12] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
-[22:06:12] [Server thread/INFO] [KubeJS/]: Closed KubeJS Virtual Resource Pack [Before Mods, data]
-[22:06:12] [Server thread/INFO] [KubeJS/]: Closed KubeJS Virtual Resource Pack [Internal, data]
-[22:06:12] [Server thread/INFO] [KubeJS/]: Closed KubeJS Virtual Resource Pack [Registries, data]
-[22:06:12] [Server thread/INFO] [KubeJS/]: Closed KubeJS Virtual Resource Pack [After Mods, data]
-[22:06:12] [Server thread/INFO] [KubeJS/]: Closed KubeJS Virtual Resource Pack [Last, data]
-[22:06:12] [Render thread/INFO] [KubeJS/]: Closed KubeJS Virtual Resource Pack [Before Mods, assets]
-[22:06:12] [Render thread/INFO] [KubeJS/]: Closed KubeJS Virtual Resource Pack [Internal, assets]
-[22:06:12] [Render thread/INFO] [KubeJS/]: Closed KubeJS Virtual Resource Pack [After Mods, assets]
-[22:06:12] [Render thread/INFO] [KubeJS/]: Closed KubeJS Virtual Resource Pack [Last, assets]
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798581684084.json
+[10:54:34] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.TitleScreen
+[10:54:53] [Render thread/INFO] [ctccore/clienttest/]: clienttest pwf_1_near at BlockPos{x=5203, y=-59, z=-4} in minecraft:overworld
+[10:55:18] [Render thread/INFO] [ctccore/clienttest/]: clienttest pwf_2_far at BlockPos{x=5203, y=-54, z=-115} in minecraft:overworld
+[10:55:18] [Server thread/INFO] [ctccore/clienttest/]: furnace 0 after 25 s away: look 1 (server 1)
+[10:55:18] [Server thread/INFO] [ctccore/clienttest/]: furnace 1 after 25 s away: look 4 (server 4)
+[10:55:18] [Server thread/INFO] [ctccore/clienttest/]: furnace 2 after 25 s away: look 2 (server 2)
+[10:55:18] [Server thread/INFO] [ctccore/clienttest/]: furnace 3 after 25 s away: look 0 (server 0)
+[10:55:18] [Render thread/INFO] [ctccore/clienttest/]: clienttest pwf_3_back at BlockPos{x=5203, y=-59, z=-4} in minecraft:overworld
+[10:55:19] [Render thread/INFO] [ctccore/clienttest/]: clienttest pwf_4_screen at BlockPos{x=5203, y=-59, z=-4} in minecraft:overworld
+[10:55:21] [Render thread/INFO] [ctccore/clienttest/]: clienttest pwf_5_sockets at BlockPos{x=5203, y=-59, z=-4} in minecraft:overworld
+[10:55:21] [Render thread/INFO] [ctccore/clienttest/]: CTC CLIENT OK (5 pictures)
+[10:55:22] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[10:55:22] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury_orbit): All chunks are saved
+[10:55:22] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (creative): All chunks are saved
+[10:55:22] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus_orbit): All chunks are saved
+[10:55:22] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars): All chunks are saved
+[10:55:22] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (moon): All chunks are saved
+[10:55:22] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus): All chunks are saved
+[10:55:22] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (earth_orbit): All chunks are saved
+[10:55:22] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars_orbit): All chunks are saved
+[10:55:22] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury): All chunks are saved
+[10:55:22] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798627983611.json
 
-BUILD SUCCESSFUL in 4m 52s
+BUILD SUCCESSFUL in 2m 23s
 7 actionable tasks: 6 executed, 1 up-to-date
