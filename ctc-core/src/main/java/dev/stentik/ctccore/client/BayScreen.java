@@ -115,7 +115,7 @@ public class BayScreen extends AbstractContainerScreen<BayMenu> {
         g.drawString(font, Component.translatable("ctccore.bay.slots"), BayMenu.PARTS_X, BayMenu.PARTS_Y - 10, DIM, false);
         String no = be().cannot();
         Component s = Component.translatable(no == null ? "ctccore.bay.ready" : no + ".short");
-        g.drawString(font, s, imageWidth - 9 - font.width(s), 6, no == null || no.endsWith("working") ? GOOD : BAD, false);
+        g.drawString(font, s, imageWidth - 9 - font.width(s), 6, no == null || no.endsWith("working") || no.endsWith("take") ? GOOD : BAD, false);
     }
 
     @Override
