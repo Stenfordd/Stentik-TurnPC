@@ -282,6 +282,40 @@ public final class ClientSelfTest {
         for (int i = 2; i <= 9; i++) SHOTS.add(new Shot("fpon_" + i, 105, p -> { }));
         SHOTS.add(new Shot("fpoo_1", 140, p -> ponder("blank_mold", 0)));
         for (int i = 2; i <= 9; i++) SHOTS.add(new Shot("fpoo_" + i, 105, p -> { }));
+        Object[][] mac = {   // which one, wait, what, camera, look at (middle of the machine), skin tab
+            { 0, 200, "hint", 7.0, 4.6, 9.4, 0, 1.8, 0, -1 }, { 0, 60, "build", 6.2, 4.0, 8.4, 0, 2.2, 0, -1 },
+            { 0, 110, "gear=ctccore:titanium_chestplate chip=ctccore:void_chip start", 3.6, 3.0, 6.6, 0, 2.3, 0, -1 }, { 0, 70, "", 1.2, 2.9, 4.6, 0, 2.4, 0, -1 },
+            { 1, 90, "build skin=1 gear=minecraft:netherite_sword", 6.2, 4.6, 8.4, 0, 2.2, 0, -1 }, { 2, 90, "build skin=4", 6.2, 4.6, 8.4, 0, 2.2, 0, -1 },
+            { 0, 40, "open", 6.2, 4.6, 8.4, 0, 2.2, 0, -1 }, { 0, 40, "paid survival open", 6.2, 4.6, 8.4, 0, 2.2, 0, 3 },
+            { 4, 200, "hint", 10, 8, 15, 0, 3.0, 0, -1 }, { 4, 60, "build make=seismic_drill", 8.4, 7.2, 14.4, 0, 3.6, 0, -1 }, { 4, 90, "go", 7, 5.4, 12, 0, 3.0, 0, -1 }, { 4, 12, "progress=0.45", 4.4, 3.6, 9, 0, 2.4, 0, -1 },
+            { 4, 60, "out=ctccore:seismic_drill", 7, 5.4, 12, 0, 3.0, 0, -1 },
+            { 5, 60, "build skin=1 make=tunnel_bore go", 8, 6.4, 13, 0, 3.0, 0, -1 }, { 5, 12, "progress=0.5", 6, 5, 11, 0, 2.6, 0, -1 }, { 5, 40, "progress=0.93", 5, 4, 10.4, 0, 2.6, 0, -1 },
+            { 6, 60, "build skin=8 make=sky_beacon go progress=0.6", 5, 4, 9, 0, 1.6, 0, -1 },
+            { 4, 40, "make=seismic_drill=few open", 7, 5.4, 12, 0, 3.0, 0, -1 }, { 5, 40, "open", 7, 5.4, 12, 0, 3.0, 0, 5 }, { 3, 60, "blocks", 0, 2.6, 14.4, 0, .4, 8.5, -1 } };
+        for (int i = 0; i < mac.length; i++) {
+            Object[] a = mac[i];
+            boolean gui = ((String) a[2]).endsWith("open");
+            SHOTS.add(new Shot("mac_" + (char) ('a' + i), (int) a[1], p -> {
+                p.serverLevel().setDayTime(6000);
+                var mc = Minecraft.getInstance();
+                if (!gui) mc.execute(() -> mc.setScreen(null));
+                if (gui) { p.closeContainer(); int sk = (int) a[9]; mc.execute(() -> { if ((int) a[0] < 4) StationRenderer.nextSkin = sk; else BayScreen.nextSkin = sk; }); }
+                dev.stentik.ctccore.MachinePictures.go(p, (int) a[0], (String) a[2]);
+                if (!gui) p.setGameMode(GameType.SPECTATOR);
+                double[] v = new double[6];
+                for (int k = 0; k < 6; k++) v[k] = ((Number) a[k + 3]).doubleValue();
+                aim(p, dev.stentik.ctccore.MachinePictures.at((int) a[0]), v[0] + .5, v[1], v[2] + .5, v[3] + .5, v[4], v[5] + .5);
+            }));
+        }
+        SHOTS.add(new Shot("mbn_1", 100, p -> { p.setGameMode(GameType.SPECTATOR); ponder("research_station", 0); }));
+        for (int i = 2; i <= 7; i++) SHOTS.add(new Shot("mbn_" + i, 100, p -> { }));
+        SHOTS.add(new Shot("mbo_1", 100, p -> ponder("research_station", 1)));
+        for (int i = 2; i <= 8; i++) SHOTS.add(new Shot("mbo_" + i, 100, p -> { }));
+        SHOTS.add(new Shot("mbp_1", 100, p -> ponder("assembly_bay", 0)));
+        for (int i = 2; i <= 6; i++) SHOTS.add(new Shot("mbp_" + i, 100, p -> { }));
+        SHOTS.add(new Shot("mbq_1", 100, p -> ponder("assembly_bay", 1)));
+        for (int i = 2; i <= 10; i++) SHOTS.add(new Shot("mbq_" + i, 105, p -> { }));
+        SHOTS.add(new Shot("mfs_1", 60, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> { mc.setScreen(null); FoundryScreen.nextSkin = 6; }); p.setGameMode(GameType.CREATIVE); dev.stentik.ctccore.FoundryPictures.go(p, 3, "build:3 molds fill shaft turn open"); aim(p, dev.stentik.ctccore.FoundryPictures.at(3), 6, 5, 12, 0.5, 5, 0); }));
         SHOTS.add(new Shot("pwf_1_near", 200, p -> furnaces(p, 0)));
         SHOTS.add(new Shot("pwf_2_far", 500, p -> furnaces(p, 1)));
         SHOTS.add(new Shot("pwf_3_back", 8, p -> furnaces(p, 2)));
@@ -378,7 +412,7 @@ public final class ClientSelfTest {
             }
             return;
         }
-        if (mc.screen != null && !(shot < SHOTS.size() && SHOTS.get(shot).name.matches("pwf_[45].*")) && !(mc.screen instanceof BoreScreen || mc.screen instanceof FoundryScreen || mc.screen instanceof ChipPanelScreen || mc.screen instanceof net.createmod.ponder.foundation.ui.PonderUI)) mc.setScreen(null);
+        if (mc.screen != null && !(shot < SHOTS.size() && SHOTS.get(shot).name.matches("pwf_[45].*")) && !(mc.screen instanceof BoreScreen || mc.screen instanceof FoundryScreen || mc.screen instanceof BayScreen || mc.screen instanceof dev.stentik.ctccore.StationScreen || mc.screen instanceof ChipPanelScreen || mc.screen instanceof net.createmod.ponder.foundation.ui.PonderUI)) mc.setScreen(null);
         mc.options.hideGui = !DrillHud.hold && !hand;
         var server = mc.getSingleplayerServer();
         if (server == null || ConceptView.filming()) return;

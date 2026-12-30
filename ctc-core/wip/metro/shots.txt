@@ -1,1 +1,1 @@
-pwf.*
+(mac|mbn|mbo|mbp|mbq|mfs).*
