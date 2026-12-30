@@ -285,7 +285,7 @@ public final class ClientSelfTest {
         SHOTS.add(new Shot("pwf_1_near", 200, p -> furnaces(p, 0)));
         SHOTS.add(new Shot("pwf_2_far", 500, p -> furnaces(p, 1)));
         SHOTS.add(new Shot("pwf_3_back", 8, p -> furnaces(p, 2)));
-        SHOTS.add(new Shot("pwf_4_screen", 6, p -> furnaces(p, 3)));
+        SHOTS.add(new Shot("pwf_4_screen", 3, p -> furnaces(p, 3)));
         SHOTS.add(new Shot("pwf_5_sockets", 30, p -> furnaces(p, 4)));
         BlockPos N3 = new BlockPos(4000, -58, 0);
         SHOTS.add(new Shot("mine_0", 200, p -> { p.setGameMode(GameType.CREATIVE); p.serverLevel().setDayTime(6000); aim(p, N3, 5.5, 3, -5, 0.5, 3, 4); dev.stentik.ctccore.PlanetPictures.mine35(p, N3, false); }));
@@ -378,7 +378,7 @@ public final class ClientSelfTest {
             }
             return;
         }
-        if (mc.screen != null && !(shot < SHOTS.size() && SHOTS.get(shot).name.startsWith("pwf")) && !(mc.screen instanceof BoreScreen || mc.screen instanceof FoundryScreen || mc.screen instanceof ChipPanelScreen || mc.screen instanceof net.createmod.ponder.foundation.ui.PonderUI)) mc.setScreen(null);
+        if (mc.screen != null && !(shot < SHOTS.size() && SHOTS.get(shot).name.matches("pwf_[45].*")) && !(mc.screen instanceof BoreScreen || mc.screen instanceof FoundryScreen || mc.screen instanceof ChipPanelScreen || mc.screen instanceof net.createmod.ponder.foundation.ui.PonderUI)) mc.setScreen(null);
         mc.options.hideGui = !DrillHud.hold && !hand;
         var server = mc.getSingleplayerServer();
         if (server == null || ConceptView.filming()) return;
@@ -431,6 +431,7 @@ public final class ClientSelfTest {
         }
         if (n == 0 || n == 2) aim(p, o, 3.5, 1.5, -4, 3.5, 0.6, 0);
         if (n == 1) aim(p, o, 3.5, 6, -115, 3.5, 0.6, 0);
+        if (n == 2) p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.get(dev.stentik.ctccore.CtcCore.id(SteamScreens.HELMETS.iterator().next()))));
         if (n == 1 || n == 2) mc.execute(() -> mc.options.fov().set(n == 1 ? 30 : 70));
         if (n == 2) for (int i = 0; i < 4; i++)
             LOG.info("furnace {} after 25 s away: look {} (server {})", i, dev.stentik.ctccore.PowerLook.power(mc.level, o.offset(i * 2, 0, 0)), l.getBlockEntity(o.offset(i * 2, 0, 0)).getPersistentData().getInt("ctcPower"));

@@ -42,7 +42,7 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 public final class SteamScreens {
     private enum Kind { NONE, CRAFTING, FURNACE, SMOKER, BLAST, CHEST, SOPHISTICATED, INVENTORY }
 
-    private static final Set<String> HELMETS = Set.of("steel_helmet", "titanium_helmet", "tungsten_helmet", "voidsteel_helmet", "cracked_voidsteel_helmet");
+    static final Set<String> HELMETS = Set.of("steel_helmet", "titanium_helmet", "tungsten_helmet", "voidsteel_helmet", "cracked_voidsteel_helmet");
     private static final int TITLE = 0xFFFFE2A0, LABEL = 0xFFFFD68C, DIM = 0xFFC8AA6E, LINE = 0xFF785426;
     private static final int[][] FLAMES = {
             { 0xFFFFD25A, 0xFFFF8C28, 0xFFC83C14 },   // furnace
