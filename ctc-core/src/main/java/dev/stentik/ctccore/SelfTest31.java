@@ -311,6 +311,30 @@ public final class SelfTest31 {
         digger.getPersistentData().putLong("ctcMined", l.getGameTime() - 150);
         Kinetic.keep(digger);
         check(digger.getPersistentData().getLong("ctcMined") == l.getGameTime() - 150, "Momentum never ends");
+        // from Ore Rip I two blocks high, one while sneaking, never a chest
+        var pick = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE);
+        pick.set(CtcCore.CHIPS.get(), java.util.List.of(ChipType.KINETIC.id));
+        BlockPos dig = fp.offset(0, 12, 0);
+        digger.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        digger.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, pick);
+        digger.moveTo(dig.getX() + 0.5, dig.getY() - 1, dig.getZ() + 2.5, 180, 0);
+        var stone = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+        for (int k = 0; k < 5; k++) {
+            for (int y = -2; y <= 1; y++) l.setBlock(dig.above(y), stone, Block.UPDATE_ALL);
+            if (k == 3) l.setBlock(dig.below(), net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState(), Block.UPDATE_ALL);
+            digger.setShiftKeyDown(k == 2);
+            digger.getPersistentData().putInt("ctcMomentum", k == 0 ? 5 : 60);
+            digger.getPersistentData().putLong("ctcMined", l.getGameTime());
+            BlockPos at = k == 4 ? dig.below() : dig;   // k 4: at the feet, then the one above goes and the floor stays
+            digger.gameMode.destroyBlock(at);
+            check(l.getBlockState(at).isAir(), "the tool does not dig, case " + k);
+            check(l.getBlockState(k == 4 ? dig : dig.below()).isAir() == (k == 1 || k == 4), "two blocks high is wrong, case " + k);
+            check(l.getBlockState(dig.below(2)).is(net.minecraft.world.level.block.Blocks.STONE), "it digs the floor, case " + k);
+        }
+        for (int y = -2; y <= 1; y++) l.removeBlock(dig.above(y), false);
+        digger.setShiftKeyDown(false);
+        digger.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+        LOG.info("ore rip digs two high ok");
         digger.getPersistentData().remove("ctcMomentum");
         LOG.info("building in the nether ok");
         return true;
