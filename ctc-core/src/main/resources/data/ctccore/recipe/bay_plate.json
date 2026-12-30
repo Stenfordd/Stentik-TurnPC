@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "III",
+    "ISI",
+    "III"
+  ],
+  "key": {
+    "I": {
+      "tag": "c:plates/iron"
+    },
+    "S": {
+      "item": "createnuclear:steel_ingot"
+    }
+  },
+  "result": {
+    "id": "ctccore:bay_plate",
+    "count": 8
+  }
+}

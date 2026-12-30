@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "SMS",
+    " S "
+  ],
+  "key": {
+    "S": {
+      "item": "createnuclear:steel_ingot"
+    },
+    "M": {
+      "item": "create:mechanical_arm"
+    }
+  },
+  "result": {
+    "id": "ctccore:assembly_arm",
+    "count": 1
+  }
+}

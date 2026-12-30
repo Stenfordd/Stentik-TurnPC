@@ -19,7 +19,10 @@ public class CtcPonderPlugin implements PonderPlugin {
 
     @Override
     public void registerScenes(PonderSceneRegistrationHelper<ResourceLocation> helper) {
-        helper.forComponents(CtcCore.STATION.getId(), CtcCore.CASING.getId())
+        helper.forComponents(rl("ctccore:assembly_bay"), rl("ctccore:bay_plate"), rl("ctccore:bay_girder"), rl("ctccore:assembly_arm"), rl("ctccore:bay_crane"), rl("ctccore:tunnel_bore"), rl("ctccore:sky_beacon"), rl("ctccore:seismic_drill"))
+                .addStoryBoard("assembly_bay", BayScenes::building)
+                .addStoryBoard("assembly_bay", BayScenes::using);
+        helper.forComponents(CtcCore.STATION.getId(), CtcCore.CASING.getId(), CtcCore.RESEARCH_GLASS.getId())
                 .addStoryBoard("research_station", ResearchStationScenes::building)
                 .addStoryBoard("research_station", ResearchStationScenes::using);
         helper.forComponents(rl("ctccore:tunnel_bore"), rl("ctccore:tunnel_plan"))

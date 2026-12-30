@@ -28,6 +28,8 @@ public class CtcJeiPlugin implements IModPlugin {
         // 3.6: the Foundry casts them whole, there is no unfinished VoidSteel gear any more
         for (String id : new String[] { "voidsteel_sword", "voidsteel_battle_axe", "cracked_voidsteel_helmet", "cracked_voidsteel_chestplate", "cracked_voidsteel_leggings", "cracked_voidsteel_boots" })
             net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(ResourceLocation.fromNamespaceAndPath("ctc", "unfinished_" + id)).ifPresent(i -> gone.add(new ItemStack(i)));
+        gone.add(new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("ctccore", "incomplete_tunnel_bore"))));   // 3.7: the Assembly Bay builds it
+        gone.removeIf(ItemStack::isEmpty);
         if (!gone.isEmpty()) rt.getIngredientManager().removeIngredientsAtRuntime(mezz.jei.api.constants.VanillaTypes.ITEM_STACK, gone);
         // item finder: the ingredient under the mouse in the JEI list, bookmarks or an open recipe
         dev.stentik.ctccore.ItemFinderClient.jeiHovered = () -> {
@@ -48,18 +50,20 @@ public class CtcJeiPlugin implements IModPlugin {
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
         var gui = registration.getJeiHelpers().getGuiHelper();
-        registration.addRecipeCategories(new WhereCategory(gui), new FoundryCategories.Melt(gui), new FoundryCategories.Cast(gui));
+        registration.addRecipeCategories(new WhereCategory(gui), new FoundryCategories.Melt(gui), new FoundryCategories.Cast(gui), new BayCategory(gui));
     }
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
         registration.addRecipes(WhereCategory.TYPE, WhereEntry.load());
         FoundryCategories.recipes(registration);
+        BayCategory.recipes(registration);
     }
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalyst(new ItemStack(Items.FILLED_MAP), WhereCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(dev.stentik.ctccore.Foundry.CORE.get()), FoundryCategories.CASTING, FoundryCategories.MELTING);
+        registration.addRecipeCatalyst(new ItemStack(dev.stentik.ctccore.Bay.CORE.get()), BayCategory.TYPE);
     }
 }

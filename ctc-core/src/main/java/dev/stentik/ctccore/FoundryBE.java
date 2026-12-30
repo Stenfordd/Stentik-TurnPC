@@ -46,7 +46,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 /** 3.6: everything the Foundry holds and does; sits in its Core. */
-public class FoundryBE extends BlockEntity implements MenuProvider {
+public class FoundryBE extends BlockEntity implements MenuProvider, MachineSkins.Skinned {
     public static final int FUEL = 0, MELT = 1, PARTS = 10, OUT = 19, SLOTS = 22;
     /** 40 ingots of every metal. */
     public static final int TANK = 4000, POWER = 200_000, FE = 200;
@@ -63,6 +63,7 @@ public class FoundryBE extends BlockEntity implements MenuProvider {
     }
 
     public int floors, burn, burnTotal, status;
+    private int skin;
     /** The metal of the glowing pool: what melts or is poured right now. */
     public Metal shown = Metal.TITANIUM;
     public final int[] tanks = new int[Metal.values().length];
@@ -238,6 +239,17 @@ public class FoundryBE extends BlockEntity implements MenuProvider {
         Direction f = front(), r = f.getCounterClockWise();
         Vec3 m = Vec3.atBottomCenterOf(at(0, 0, 0));
         return m.add(r.getStepX() * x + f.getStepX() * z, y, r.getStepZ() * x + f.getStepZ() * z);
+    }
+
+    @Override
+    public int skin() {
+        return skin;
+    }
+
+    @Override
+    public void skin(int i) {
+        skin = i;
+        changed();
     }
 
     void changed() {
@@ -540,6 +552,7 @@ public class FoundryBE extends BlockEntity implements MenuProvider {
     private CompoundTag data(HolderLookup.Provider lookup, boolean client) {
         CompoundTag t = new CompoundTag();
         t.putInt("floors", floors);
+        t.putInt("skin", skin);
         t.putInt("burn", burn);
         t.putInt("burnTotal", burnTotal);
         t.putIntArray("tanks", tanks);
@@ -581,6 +594,7 @@ public class FoundryBE extends BlockEntity implements MenuProvider {
         if (t.isEmpty()) return;
         int was = floors;
         floors = t.getInt("floors");
+        skin = t.getInt("skin");
         burn = t.getInt("burn");
         burnTotal = t.getInt("burnTotal");
         int[] a = t.getIntArray("tanks");

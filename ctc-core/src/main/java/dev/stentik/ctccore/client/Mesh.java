@@ -87,7 +87,13 @@ public class Mesh {
         l.add((float) X, (float) Y, (float) Z, (float) u, (float) v, (float) clamp(r), (float) clamp(g), (float) clamp(b), (float) clamp(ta), (float) (glow ? 15 : lum * 14));
     }
 
-    Layer layer(String tex) { return out.computeIfAbsent(mode + tex, k -> new Layer()); }
+    /** 3.7: the materials that every skin has its own picture of (tools/machines/skins.py); the rest looks the same in all of them. */
+    private static final java.util.Set<String> SKINNED = java.util.Set.of("navy", "navy_s", "steel", "steel_s", "tungsten", "tungsten_s", "tung_trim", "void", "void_s", "dark", "brass", "copper", "brick", "hazard", "tread",
+            "glass_warm", "glass_cold", "glass_violet");
+    /** Folder of the skin, empty = the machine as it is built. */
+    public String skin = "";
+
+    Layer layer(String tex) { return out.computeIfAbsent(mode + (skin.isEmpty() || !SKINNED.contains(tex) ? tex : "skin/" + skin + "/" + tex), k -> new Layer()); }
     static double unit(String tex) { return switch (tex) { case "steel", "tungsten", "void", "navy", "glass_warm", "glass_cold", "glass_violet" -> 0.5; default -> 1; }; }
 
     /** One side: corner, two edges, the normal and the texture span, cut in pieces of at most a block for the light. */

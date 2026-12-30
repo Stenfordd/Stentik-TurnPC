@@ -1,0 +1,32 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "pattern": [
+    "SES",
+    "PCP",
+    "SMS"
+  ],
+  "key": {
+    "S": {
+      "item": "createnuclear:steel_ingot"
+    },
+    "E": {
+      "item": "create:electron_tube"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    },
+    "C": {
+      "item": "create:brass_casing"
+    },
+    "M": {
+      "item": "create:mechanical_crafter"
+    }
+  },
+  "result": {
+    "id": "ctccore:assembly_bay",
+    "count": 1
+  },
+  "show_notification": true
+}

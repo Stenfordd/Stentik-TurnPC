@@ -72,6 +72,10 @@ public final class FoundryRecipes {
     public static final Supplier<RecipeSerializer<Melting>> MELTING_SERIALIZER = CtcCore.SERIALIZERS.register("foundry_melting", () -> serializer(Melting.MAP, Melting.STREAM));
     public static final Supplier<RecipeSerializer<Casting>> CASTING_SERIALIZER = CtcCore.SERIALIZERS.register("foundry_casting", () -> serializer(Casting.MAP, Casting.STREAM));
 
+    /** 3.7: the Assembly Bay's recipes. */
+    public static final Supplier<RecipeType<BayRecipe>> BAY = TYPES.register("bay_assembly", () -> RecipeType.simple(CtcCore.id("bay_assembly")));
+    public static final Supplier<RecipeSerializer<BayRecipe>> BAY_SERIALIZER = CtcCore.SERIALIZERS.register("bay_assembly", () -> serializer(BayRecipe.MAP, BayRecipe.STREAM));
+
     private FoundryRecipes() {
     }
 

@@ -1,0 +1,71 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "create:brass_casing"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "create:electron_tube"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "create:mechanical_drill"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "create:precision_mechanism"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "createnuclear:steel_ingot"
+    }
+  ],
+  "type": "ctccore:bay_assembly",
+  "order": 1,
+  "blueprint": "seismic_drill",
+  "parts": [
+    {
+      "ingredient": {
+        "item": "createnuclear:steel_ingot"
+      },
+      "count": 10
+    },
+    {
+      "ingredient": {
+        "item": "create:brass_casing"
+      },
+      "count": 3
+    },
+    {
+      "ingredient": {
+        "item": "create:precision_mechanism"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "create:electron_tube"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:blast_furnace"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "create:mechanical_drill"
+      },
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "ctccore:seismic_drill",
+    "count": 1
+  },
+  "energy": 400000,
+  "time": 600
+}

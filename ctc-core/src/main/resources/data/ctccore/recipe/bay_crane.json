@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "GPG"
+  ],
+  "key": {
+    "S": {
+      "item": "createnuclear:steel_ingot"
+    },
+    "G": {
+      "item": "ctccore:bay_girder"
+    },
+    "P": {
+      "item": "create:rope_pulley"
+    }
+  },
+  "result": {
+    "id": "ctccore:bay_crane",
+    "count": 1
+  }
+}

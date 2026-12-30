@@ -99,7 +99,7 @@ public final class SelfTest31 {
         LOG.info("drill events ok");
         String levels = CombatMastery.selfTest();
         check(levels == null, "weapon and armor mastery: " + levels);
-        for (String part : new String[] { "cutter_head", "void_chamber", "placer_array", "plan_reader", "drive_unit", "bore_frame", "tunnel_bore", "cutter_ring_7", "cutter_ring_9", "cutter_ring_15", "compressed_deepslate", "quadruple_compressed_deepslate", "pentuple_compressed_deepslate", "cobbled_deepslate_from_compressed",
+        for (String part : new String[] { "cutter_head", "void_chamber", "placer_array", "plan_reader", "drive_unit", "bore_frame", "bay/tunnel_bore", "bay/seismic_drill", "bay/sky_beacon", "assembly_bay", "bay_plate", "bay_girder", "bay_crane", "assembly_arm", "research_glass", "cutter_ring_7", "cutter_ring_9", "cutter_ring_15", "compressed_deepslate", "quadruple_compressed_deepslate", "pentuple_compressed_deepslate", "cobbled_deepslate_from_compressed",
                 "compressed_cobblestone", "pentuple_compressed_cobblestone", "cobblestone_from_compressed", "crushing/compressed_cobblestone", "crushing/compressed_deepslate", "crushing/pentuple_compressed_cobblestone" }) {
             try (var in = SelfTest31.class.getResourceAsStream("/data/ctccore/recipe/" + part + ".json")) {
                 String json = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).replace("createnuclear:steel_ingot", "minecraft:iron_ingot");
@@ -136,6 +136,9 @@ public final class SelfTest31 {
         String foundry = FoundryTest.run(l, CORE.offset(-200, 0, 0));
         check(foundry == null, "foundry: " + foundry);
         LOG.info("foundry ok");
+        String machines = MachinesTest.run(l, CORE.offset(-200, 0, 120));
+        check(machines == null, "machines: " + machines);
+        LOG.info("station and bay ok");
         String mobs = DrillMobs.selfTest(l, CORE.above(3));
         check(mobs == null, "drill mobs: " + mobs);
         String kinds = Rifts.selfTest(l, CORE);

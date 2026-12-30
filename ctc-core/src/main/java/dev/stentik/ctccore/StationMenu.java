@@ -5,7 +5,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
-import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -18,7 +17,8 @@ public class StationMenu extends AbstractContainerMenu {
 
     public final ResearchStationBlockEntity station;
     public final ContainerData data;
-    private final ContainerLevelAccess access;
+    /** What was paid for each skin. */
+    public final ContainerData skins;
 
     /** Client side. */
     public StationMenu(int id, Inventory inventory, RegistryFriendlyByteBuf buf) {
@@ -34,7 +34,6 @@ public class StationMenu extends AbstractContainerMenu {
         super(CtcCore.STATION_MENU.get(), id);
         this.station = station;
         this.data = data;
-        this.access = ContainerLevelAccess.create(station.getLevel(), station.getBlockPos());
         addSlot(new SlotItemHandler(station.items, ResearchStationBlockEntity.SLOT_GEAR, GEAR_X, GEAR_Y));
         addSlot(new SlotItemHandler(station.items, ResearchStationBlockEntity.SLOT_CHIP, CHIP_X, CHIP_Y));
         addSlot(new SlotItemHandler(station.items, ResearchStationBlockEntity.SLOT_FUEL, FUEL_X, FUEL_Y));
@@ -45,6 +44,8 @@ public class StationMenu extends AbstractContainerMenu {
         }
         for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, 8 + col * 18, INV_Y + 58));
         addDataSlots(data);
+        skins = MachineSkins.track(inventory.player);
+        addDataSlots(skins);
     }
 
     public int progress() {
@@ -85,7 +86,7 @@ public class StationMenu extends AbstractContainerMenu {
             station.cycleTarget();
             return true;
         }
-        return false;
+        return MachineSkins.button(player, station, id);
     }
 
     @Override
@@ -105,6 +106,6 @@ public class StationMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return stillValid(access, player, CtcCore.STATION.get());
+        return !station.isRemoved() && station.formed && player.distanceToSqr(station.point(0, 1, 0)) < 144;
     }
 }

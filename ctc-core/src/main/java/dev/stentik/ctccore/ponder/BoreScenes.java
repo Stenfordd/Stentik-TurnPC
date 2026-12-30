@@ -48,29 +48,14 @@ public class BoreScenes {
         scene.idle(110);
         scene.world().hideSection(crafters, Direction.UP);
         scene.idle(20);
-        scene.world().showSection(util.select().position(4, 1, 2), Direction.DOWN);
-        scene.idle(5);
-        scene.world().showSection(util.select().position(4, 3, 2), Direction.DOWN);
-        scene.idle(10);
-        VoidsteelScenes.drop(scene, util, 4, 2, 2, "ctccore:bore_frame");
-        scene.overlay().showText(90)
-                .text("The Bore Frame goes under Deployers, on a Depot or on a belt. They set the parts in, in this order")
-                .pointAt(util.vector().centerOf(4, 3, 2)).placeNearTarget().attachKeyFrame();
-        scene.idle(100);
-        for (String part : PARTS) {
-            scene.overlay().showControls(util.vector().centerOf(4, 3, 2), Pointing.RIGHT, 22).withItem(VoidsteelScenes.stack("ctccore:" + part));
-            scene.world().moveDeployer(util.grid().at(4, 3, 2), 1, 10);
-            scene.idle(14);
-            scene.world().moveDeployer(util.grid().at(4, 3, 2), -1, 10);
-            scene.idle(14);
-        }
-        scene.effects().indicateSuccess(util.grid().at(4, 1, 2));
-        scene.overlay().showText(80)
+        for (int i = 0; i < 5; i++) VoidsteelScenes.drop(scene, util, 2 + i, 2, 4, "ctccore:" + PARTS[i]);
+        VoidsteelScenes.drop(scene, util, 3, 2, 2, "ctccore:bore_frame");
+        VoidsteelScenes.drop(scene, util, 5, 2, 2, "ctccore:seismic_core");
+        scene.overlay().showText(110)
                 .colored(PonderPalette.GREEN)
-                .text("The last part turns the frame into a Tunnel Bore")
-                .pointAt(util.vector().topOf(4, 1, 2)).placeNearTarget().attachKeyFrame();
-        VoidsteelScenes.drop(scene, util, 4, 2, 2, "ctccore:tunnel_bore");
-        scene.idle(90);
+                .text("The Bore Frame, all five parts and a Seismic Core go into an Assembly Bay. Its arms and crane build the Tunnel Bore")
+                .pointAt(util.vector().topOf(4, 0, 3)).placeNearTarget().attachKeyFrame();
+        scene.idle(120);
         scene.markAsFinished();
     }
 

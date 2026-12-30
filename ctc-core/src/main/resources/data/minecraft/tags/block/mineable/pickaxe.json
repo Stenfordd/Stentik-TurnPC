@@ -41,6 +41,12 @@
     {
       "id": "ctccore:foundry_drive",
       "required": false
-    }
+    },
+    "ctccore:research_glass",
+    "ctccore:assembly_bay",
+    "ctccore:bay_plate",
+    "ctccore:bay_girder",
+    "ctccore:assembly_arm",
+    "ctccore:bay_crane"
   ]
 }

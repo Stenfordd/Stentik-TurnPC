@@ -52,16 +52,20 @@ public class CtcCore {
     public static final Supplier<Voidforge.Serializer> VOIDFORGE = SERIALIZERS.register("voidforge", Voidforge.Serializer::new);
 
     public static final DeferredBlock<ResearchStationBlock> STATION = BLOCKS.register("research_station",
-            () -> new ResearchStationBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5f, 9.0f)
+            () -> new ResearchStationBlock(Machines.open(BlockBehaviour.Properties.of()).mapColor(MapColor.METAL).strength(3.5f, 9.0f)
                     .requiresCorrectToolForDrops().sound(SoundType.METAL).noOcclusion()
                     .lightLevel(state -> state.getValue(ResearchStationBlock.FORMED) ? 10 : 0)));
     public static final DeferredItem<?> STATION_ITEM = ITEMS.registerSimpleBlockItem(STATION);
     /** The frame of the Research Station multiblock. */
     public static final DeferredBlock<ResearchCasingBlock> CASING = BLOCKS.register("research_casing",
-            () -> new ResearchCasingBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0f, 9.0f)
+            () -> new ResearchCasingBlock(Machines.open(BlockBehaviour.Properties.of()).mapColor(MapColor.METAL).strength(3.0f, 9.0f)
                     .requiresCorrectToolForDrops().sound(SoundType.METAL)
                     .lightLevel(state -> state.getValue(ResearchCasingBlock.FORMED) ? 7 : 0)));
     public static final DeferredItem<?> CASING_ITEM = ITEMS.registerSimpleBlockItem(CASING);
+    /** 3.7: the windows of the Research Station. */
+    public static final DeferredBlock<Machines.Glass> RESEARCH_GLASS = BLOCKS.register("research_glass",
+            () -> new Machines.Glass(Machines.open(BlockBehaviour.Properties.of()).mapColor(MapColor.NONE).strength(1.0f, 9.0f).sound(SoundType.GLASS)));
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> RESEARCH_GLASS_ITEM = ITEMS.registerSimpleBlockItem(RESEARCH_GLASS);
     /** 2.3: moves whole stacks while powered. */
     public static final DeferredBlock<ElectricHopper> ELECTRIC_HOPPER = BLOCKS.register("electric_hopper",
             () -> new ElectricHopper(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0f, 4.8f)
@@ -228,6 +232,7 @@ public class CtcCore {
         WallWorks.init();
         WallBreach.init();
         Foundry.init();   // 3.6
+        Bay.init();   // 3.7
         if (Seismic.CREATE) CreateMachines.init();
     }
 
@@ -237,6 +242,7 @@ public class CtcCore {
             .displayItems((params, out) -> {
                 out.accept(STATION_ITEM.get());
                 out.accept(CASING_ITEM.get());
+                out.accept(RESEARCH_GLASS_ITEM.get());
                 out.accept(CREEPER_TOTEM_ITEM.get());
                 out.accept(BLANK_CHIP.get());
                 out.accept(ELECTRIC_HOPPER_ITEM.get());
@@ -343,7 +349,7 @@ public class CtcCore {
     }
 
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, STATION_BE.get(), (be, side) -> be.energy);
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, STATION_BE.get(), (be, side) -> be.formed ? be.energy : null);
         Energy.registerItems(event);
         SpoutFlask.capabilities(event);
         Foundry.capabilities(event);
@@ -355,17 +361,12 @@ public class CtcCore {
                 net.minecraft.world.level.block.Blocks.FURNACE, net.minecraft.world.level.block.Blocks.SMOKER, net.minecraft.world.level.block.Blocks.BLAST_FURNACE);
         event.registerBlock(Capabilities.ItemHandler.BLOCK, (level, pos, state, be, side) ->
                 be instanceof net.minecraft.world.level.block.entity.HopperBlockEntity h ? new net.neoforged.neoforge.items.wrapper.InvWrapper(h) : null, ELECTRIC_HOPPER.get());
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, STATION_BE.get(), (be, side) -> be.automation);
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, STATION_BE.get(), (be, side) -> be.formed ? be.automation : null);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, Seismic.CHAMBER_BE.get(), (be, side) -> be.handler);
-        // every block of a complete frame is a port: cables and hoppers on the frame reach the core
-        event.registerBlock(Capabilities.EnergyStorage.BLOCK, (level, pos, state, be, side) -> {
-            ResearchStationBlockEntity core = ResearchStationBlockEntity.findCore(level, pos, state);
-            return core == null ? null : core.energy;
-        }, CASING.get());
-        event.registerBlock(Capabilities.ItemHandler.BLOCK, (level, pos, state, be, side) -> {
-            ResearchStationBlockEntity core = ResearchStationBlockEntity.findCore(level, pos, state);
-            return core == null ? null : core.automation;
-        }, CASING.get());
+        // every block of the station is a port
+        event.registerBlock(Capabilities.EnergyStorage.BLOCK, (level, pos, state, be, side) -> Machines.at(level, pos) instanceof ResearchStationBlockEntity core ? core.energy : null, CASING.get(), RESEARCH_GLASS.get());
+        event.registerBlock(Capabilities.ItemHandler.BLOCK, (level, pos, state, be, side) -> Machines.at(level, pos) instanceof ResearchStationBlockEntity core ? core.automation : null, CASING.get(), RESEARCH_GLASS.get());
+        Bay.capabilities(event);
     }
 
     public static ResourceLocation id(String path) {

@@ -1,0 +1,55 @@
+{
+  "type": "ctccore:bay_assembly",
+  "order": 2,
+  "blueprint": "tunnel_bore",
+  "parts": [
+    {
+      "ingredient": {
+        "item": "ctccore:bore_frame"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "ctccore:cutter_head"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "ctccore:void_chamber"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "ctccore:placer_array"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "ctccore:plan_reader"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "ctccore:drive_unit"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "ctccore:seismic_core"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "ctccore:tunnel_bore",
+    "count": 1
+  },
+  "energy": 1000000,
+  "time": 900
+}

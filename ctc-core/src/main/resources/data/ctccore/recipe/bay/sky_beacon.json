@@ -1,0 +1,63 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "create:brass_casing"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "create:electron_tube"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "create:precision_mechanism"
+    }
+  ],
+  "type": "ctccore:bay_assembly",
+  "order": 0,
+  "blueprint": "sky_beacon",
+  "parts": [
+    {
+      "ingredient": {
+        "item": "minecraft:ender_eye"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "create:precision_mechanism"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "create:electron_tube"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "create:brass_casing"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "tag": "c:plates/brass"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:glass"
+      },
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "ctccore:sky_beacon",
+    "count": 1
+  },
+  "energy": 120000,
+  "time": 400
+}
