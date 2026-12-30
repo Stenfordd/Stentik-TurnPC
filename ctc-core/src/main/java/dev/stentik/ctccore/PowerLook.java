@@ -1,8 +1,5 @@
 package dev.stentik.ctccore;
 
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -21,11 +18,11 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
  * 3.0.1: clients learn which furnaces run on FE (Power Chip) and how fast, so they can look like it (PowerFurnaceRenderer).
- * Sent when a chunk is shown, on every change and every 5 s; an entry that is not repeated runs out by itself.
+ * Sent when a chunk is shown, on every change and every 5 s.
  */
 @EventBusSubscriber(modid = CtcCore.MODID, bus = EventBusSubscriber.Bus.GAME)
 public final class PowerLook {
-    private static final int EVERY = 100, KEEP = 260;
+    private static final int EVERY = 100;
 
     private PowerLook() {
     }
@@ -40,26 +37,22 @@ public final class PowerLook {
         }
     }
 
-    // ---------- client memory: level and when it was last heard (game time) ----------
+    // ---------- client: kept in the furnace's own block entity ----------
 
-    private record Seen(Level level, int power, long time) {
-    }
-
-    private static final Map<BlockPos, Seen> SEEN = new ConcurrentHashMap<>();
-
+    /**
+     * 3.6: the level is written into the client's block entity, so it lives exactly as long as the furnace is loaded there.
+     * Before, it ran out after 13 s without news, and a furnace too far away to tick sends none: it lost its look.
+     */
     public static void handle(Look l, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
-            Level level = ctx.player().level();
-            if (l.level() <= 0) SEEN.remove(l.pos());
-            else SEEN.put(l.pos(), new Seen(level, l.level(), level.getGameTime()));
-            if (SEEN.size() > 256) SEEN.values().removeIf(s -> s.level() != level || level.getGameTime() - s.time() > KEEP);
+            BlockEntity be = ctx.player().level().getBlockEntity(l.pos());
+            if (be instanceof AbstractFurnaceBlockEntity) PoweredFurnace.look(be, l.level());
         });
     }
 
     /** Client: 0 = a normal furnace, 1 = Power Chip, 2-4 = with Amplifiers. */
     public static int power(Level level, BlockPos pos) {
-        Seen s = SEEN.isEmpty() ? null : SEEN.get(pos);
-        return s == null || s.level() != level || level.getGameTime() - s.time() > KEEP ? 0 : s.power();
+        return level.getBlockEntity(pos) instanceof AbstractFurnaceBlockEntity be ? PoweredFurnace.level(be) : 0;
     }
 
     // ---------- server ----------

@@ -48,6 +48,12 @@ public final class PoweredFurnace {
         return be == null ? 0 : be.getPersistentData().getInt(POWER);
     }
 
+    /** Client copy of the level (PowerLook), only for how the furnace looks. */
+    static void look(BlockEntity be, int level) {
+        if (level > 0) be.getPersistentData().putInt(POWER, level);
+        else be.getPersistentData().remove(POWER);
+    }
+
     private static RecipeType<?> type(Block b) {
         return b == Blocks.SMOKER ? RecipeType.SMOKING : b == Blocks.BLAST_FURNACE ? RecipeType.BLASTING : RecipeType.SMELTING;
     }
