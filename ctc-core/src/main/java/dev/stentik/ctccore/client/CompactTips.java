@@ -197,6 +197,32 @@ public final class CompactTips {
 
     @EventBusSubscriber(modid = CtcCore.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.GAME)
     public static final class Game {
+        private static final int WIDTH = 230;
+
+        /** 3.6.1: our long descriptions break into short lines instead of running over the whole screen. */
+        @SubscribeEvent(priority = EventPriority.LOWEST)
+        public static void wrap(ItemTooltipEvent event) {
+            String ns = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(event.getItemStack().getItem()).getNamespace();
+            if (!ns.equals("ctccore") && !ns.equals("ctc")) return;
+            var font = net.minecraft.client.Minecraft.getInstance().font;
+            List<Component> lines = event.getToolTip();
+            for (int i = 1; i < lines.size(); i++) {
+                if (font.width(lines.get(i)) <= WIDTH) continue;
+                List<Component> parts = new java.util.ArrayList<>();
+                for (FormattedText t : font.getSplitter().splitLines(lines.get(i), WIDTH, net.minecraft.network.chat.Style.EMPTY)) {
+                    var line = Component.empty();
+                    t.visit((style, text) -> {
+                        line.append(Component.literal(text).withStyle(style));
+                        return java.util.Optional.empty();
+                    }, net.minecraft.network.chat.Style.EMPTY);
+                    parts.add(line);
+                }
+                lines.remove(i);
+                lines.addAll(i, parts);
+                i += parts.size() - 1;
+            }
+        }
+
         /** Compact: no attribute block (Shift shows it), and a hint at the bottom. */
         @SubscribeEvent(priority = EventPriority.LOWEST)
         public static void lines(ItemTooltipEvent event) {
