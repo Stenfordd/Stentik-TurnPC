@@ -390,6 +390,31 @@ public final class ClientSelfTest {
                 aim(p, o, v[3], v[4], v[5], v[6], v[7], v[8]);
             }));
         }
+        // the farm before and after: {template, lowest corner x y z, camera xyz, target xyz}
+        Object[][] fr = { { "v_before", -8, 0, -9, 24, 15, -8, 7, 3, 14, 4 }, { "", 0, 0, 0, 9.9, 6.8, -6.5, 9.9, 5.4, 6, 4 }, { "", 0, 0, 0, -7, 9, 33, 8, 3, 12, 4 }, { "", 0, 0, 0, 17.5, 6.5, -3, 8, 4, 14, 4 }, { "v_after", -8, 0, -9, 24, 15, -8, 7, 3, 14, 5 }, { "", 0, 0, 0, 9.9, 6.8, -6.5, 9.9, 5.4, 6, 5 }, { "", 0, 0, 0, -7, 9, 33, 8, 3, 12, 5 }, { "", 0, 0, 0, 17.5, 6.5, -3, 8, 4, 14, 5 } };
+        for (int i = 0; i < fr.length; i++) {
+            Object[] b = fr[i];
+            SHOTS.add(new Shot("frm_" + (char) ('a' + i), ((String) b[0]).isEmpty() ? 60 : 240, p -> {
+                hudKeep = new Object[0];
+                hudRoots = false;
+                var l = p.serverLevel();
+                l.setDayTime(3000);
+                p.setGameMode(GameType.SPECTATOR);
+                p.removeAllEffects();
+                var mc = Minecraft.getInstance();
+                mc.execute(() -> mc.setScreen(null));
+                double[] v = new double[10];
+                for (int k = 1; k < 11; k++) v[k - 1] = ((Number) b[k]).doubleValue();
+                int w = (int) v[9];
+                BlockPos o = new BlockPos(8000 + w * 200, w < 2 ? 0 : -60, 0);
+                if (!((String) b[0]).isEmpty()) {
+                    BlockPos at = o.offset((int) v[0], (int) v[1], (int) v[2]);
+                    for (int cx = -3; cx <= 3; cx++) for (int cz = -2; cz <= 5; cz++) l.getChunk(o.offset(cx * 16, 0, cz * 16));
+                    l.getStructureManager().get(CtcCore.id((String) b[0])).orElseThrow().placeInWorld(l, at, at, new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(), l.random, 2);
+                }
+                aim(p, o, v[3], v[4], v[5], v[6], v[7], v[8]);
+            }));
+        }
         SHOTS.add(new Shot("mfs_0", 100, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> mc.setScreen(null)); dev.stentik.ctccore.FoundryPictures.go(p, 3, "build:3 molds fill shaft turn"); aim(p, dev.stentik.ctccore.FoundryPictures.at(3), 6, 5, 12, 0.5, 5, 0); }));
         SHOTS.add(new Shot("mfs_2", 60, p -> { dev.stentik.ctccore.FoundryPictures.at(3); for (var e : dev.stentik.ctccore.FoundryPictures.at(3) == null ? java.util.List.<BlockPos>of() : BlockPos.betweenClosed(dev.stentik.ctccore.FoundryPictures.at(3).offset(-3, 0, -3), dev.stentik.ctccore.FoundryPictures.at(3).offset(3, 1, 3))) if (p.serverLevel().getBlockEntity(e) instanceof dev.stentik.ctccore.FoundryBE be) be.skin(6); }));
         SHOTS.add(new Shot("mfs_1", 60, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> FoundryScreen.nextSkin = 6); p.setGameMode(GameType.CREATIVE); dev.stentik.ctccore.FoundryPictures.go(p, 3, "build:3 molds fill shaft turn open"); aim(p, dev.stentik.ctccore.FoundryPictures.at(3), 4, 3, 6, 0.5, 3, 0); }));

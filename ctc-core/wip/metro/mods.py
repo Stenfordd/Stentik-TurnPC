@@ -51,3 +51,6 @@ StartupEvents.registry('fluid', event => { event.create('ctc:molten_voidsteel') 
   event.replaceInput({ input: 'minecraft:crafting_table' }, 'minecraft:crafting_table', '#c:player_workstations/crafting_tables')
 })
 """)
+
+# the farm of the base
+if 'frm' in open('wip/metro/shots.txt').read(): mod('farmers-delight')
