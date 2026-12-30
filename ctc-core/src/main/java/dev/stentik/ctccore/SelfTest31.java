@@ -314,7 +314,8 @@ public final class SelfTest31 {
         // from Ore Rip I two blocks high, one while sneaking, never a chest
         var pick = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE);
         pick.set(CtcCore.CHIPS.get(), java.util.List.of(ChipType.KINETIC.id));
-        BlockPos dig = fp.offset(0, 12, 0);
+        BlockPos dig = new BlockPos(5000, 150, 5000);   // far from the Wall and the spawn protection
+        l.getChunk(dig);
         digger.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         digger.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, pick);
         digger.moveTo(dig.getX() + 0.5, dig.getY() - 1, dig.getZ() + 2.5, 180, 0);
