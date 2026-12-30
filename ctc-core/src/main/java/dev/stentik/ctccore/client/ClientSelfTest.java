@@ -43,6 +43,7 @@ public final class ClientSelfTest {
     private interface Act { void go(ServerPlayer p) throws Exception; }
     private static final java.util.List<Shot> SHOTS = new java.util.ArrayList<>();
     private static final BlockPos T = new BlockPos(0, -50, 0), M = new BlockPos(200, -60, 0), G = new BlockPos(200, -60, 640);
+    private static Object[] hudKeep = {};
     private static int waiting, shot, t;
     private static boolean made;
 
@@ -316,6 +317,37 @@ public final class ClientSelfTest {
         for (int i = 2; i <= 6; i++) SHOTS.add(new Shot("mbp_" + i, 100, p -> { }));
         SHOTS.add(new Shot("mbq_1", 100, p -> ponder("seismic_drill", 0)));
         for (int i = 2; i <= 10; i++) SHOTS.add(new Shot("mbq_" + i, 105, p -> { }));
+        String[][] bars = { { "Steam Foreman", "Gale Captain", "Gear Warden", "Star Cartographer" }, { "Tide Marshal", "Eclipse Regent", "Tempest Engine", "Grand Horologist" },
+                { "Siege Warden", "Lunar Sentinel", "Martian Warden", "Venusian Oracle" }, { "Solar Herald", "Null Strider", "Dune Devourer", "Caustic Brewer" },
+                { "Helios Engine", "ctccore.site.wave", "ctccore.endless.wave", "entity.minecraft.wither" } };
+        Object[][] ch = { { new dev.stentik.ctccore.Fx.Hud("kinetic", "Momentum", 74, 0, 0x7FD4FF, 0) },
+                { new dev.stentik.ctccore.Fx.Hud("ember", "Nova", 4, 6, 0xFF8A3A, 0), new dev.stentik.ctccore.Fx.Hud("copper", "Static", 7, 0, 0xF5C542, 0), new dev.stentik.ctccore.Fx.Hud("kinetic", "Combo", 12, 0, 0x7FD4FF, 0) },
+                { new dev.stentik.ctccore.Fx.Hud("kinetic", "Momentum", 640, 0, 0x7FD4FF, 0) }, { new dev.stentik.ctccore.Fx.Hud("lunar", "Moon jump", -2, 0, 0xC9D7FF, 0) }, {} };
+        java.util.List<net.minecraft.server.level.ServerBossEvent> shownBars = new java.util.ArrayList<>();
+        for (int i = 0; i < 5; i++) {
+            int n = i;
+            SHOTS.add(new Shot("hud_" + (char) ('a' + i), 60, p -> {
+                p.setGameMode(GameType.SURVIVAL);
+                p.getAbilities().invulnerable = true;
+                p.giveExperienceLevels(12);
+                p.setHealth(n == 4 ? 9 : 20);
+                p.removeAllEffects();
+                if (n == 3) p.addEffect(new net.minecraft.world.effect.MobEffectInstance(CtcCore.OVERCLOCK, 130, 0));
+                shownBars.forEach(net.minecraft.server.level.ServerBossEvent::removeAllPlayers);
+                shownBars.clear();
+                for (int k = 0; k < 4; k++) {
+                    String name = bars[n][k];
+                    var b = new net.minecraft.server.level.ServerBossEvent(name.contains(".") ? net.minecraft.network.chat.Component.translatable(name, 2) : net.minecraft.network.chat.Component.literal(name),
+                            k == 1 && n < 2 ? net.minecraft.world.BossEvent.BossBarColor.PURPLE : net.minecraft.world.BossEvent.BossBarColor.RED, net.minecraft.world.BossEvent.BossBarOverlay.PROGRESS);
+                    b.setProgress(new float[] { 0.82f, 0.55f, 0.25f, 0.95f }[k]);
+                    b.addPlayer(p);
+                    shownBars.add(b);
+                }
+                var mc = Minecraft.getInstance();
+                mc.execute(() -> mc.setScreen(null));
+                hudKeep = ch[n];
+            }));
+        }
         SHOTS.add(new Shot("mfs_0", 100, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> mc.setScreen(null)); dev.stentik.ctccore.FoundryPictures.go(p, 3, "build:3 molds fill shaft turn"); aim(p, dev.stentik.ctccore.FoundryPictures.at(3), 6, 5, 12, 0.5, 5, 0); }));
         SHOTS.add(new Shot("mfs_2", 60, p -> { dev.stentik.ctccore.FoundryPictures.at(3); for (var e : dev.stentik.ctccore.FoundryPictures.at(3) == null ? java.util.List.<BlockPos>of() : BlockPos.betweenClosed(dev.stentik.ctccore.FoundryPictures.at(3).offset(-3, 0, -3), dev.stentik.ctccore.FoundryPictures.at(3).offset(3, 1, 3))) if (p.serverLevel().getBlockEntity(e) instanceof dev.stentik.ctccore.FoundryBE be) be.skin(6); }));
         SHOTS.add(new Shot("mfs_1", 60, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> FoundryScreen.nextSkin = 6); p.setGameMode(GameType.CREATIVE); dev.stentik.ctccore.FoundryPictures.go(p, 3, "build:3 molds fill shaft turn open"); aim(p, dev.stentik.ctccore.FoundryPictures.at(3), 4, 3, 6, 0.5, 3, 0); }));
@@ -401,6 +433,7 @@ public final class ClientSelfTest {
     @SubscribeEvent
     public static void tick(ClientTickEvent.Post event) {
         if (!ON) return;
+        for (Object h : hudKeep) ChipHud.add((dev.stentik.ctccore.Fx.Hud) h);
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) {
             if (++waiting % 60 != 0 || mc.screen == null) return;
