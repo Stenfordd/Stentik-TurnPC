@@ -1,5 +1,4 @@
 Corgilib-NeoForge-1.21.1-5.0.0.10.jar
-FarmersDelight-1.21.1-1.3.4.jar
 Northstar-0.6.6+1.21.1.jar
 Oh-The-Biomes-Weve-Gone-NeoForge-2.6.3.jar
 Oh-The-Trees-Youll-Grow-neoforge-1.21.1-5.3.6.jar
@@ -10,6 +9,7 @@ create-1.21.1-6.0.10.jar
 create-aeronautics-bundled-1.21.1-1.3.2.jar
 createaddition-1.6.0.jar
 createnuclear-2.0.0-neoforge.jar
+createpropulsion-2.1.jar
 curios-neoforge-9.5.1+1.21.1.jar
 geckolib-neoforge-1.21.1-4.9.3.jar
 punchy-moves-1.1-neoforge-1.21.1.jar
@@ -22,10 +22,8 @@ ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_conca
 ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
 ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
-[16:58:57] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
-java.lang.IllegalStateException: Failed to open OpenAL device
-	at TRANSFORMER/minecraft@1.21.1/com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:207) ~[neoforge-21.1.264.jar%23195!/:?] {re:classloading,pl:runtimedistcleaner:A}
---
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
 ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
@@ -33,72 +31,72 @@ ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
 ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
 ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
-[16:58:57] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 4096x4096x4 minecraft:textures/atlas/blocks.png-atlas
-[16:58:58] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x4 minecraft:textures/atlas/signs.png-atlas
-[16:59:01] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.TitleScreen
-[16:59:22] [Render thread/INFO] [ctccore/clienttest/]: clienttest frm_e at BlockPos{x=9024, y=-47, z=-8} in minecraft:overworld
-[16:59:25] [Render thread/INFO] [ctccore/clienttest/]: clienttest frm_f at BlockPos{x=9009, y=-55, z=-7} in minecraft:overworld
-[16:59:28] [Render thread/INFO] [ctccore/clienttest/]: clienttest frm_g at BlockPos{x=8993, y=-53, z=33} in minecraft:overworld
-[16:59:31] [Render thread/INFO] [ctccore/clienttest/]: clienttest frm_h at BlockPos{x=9020, y=-54, z=-7} in minecraft:overworld
-[16:59:35] [Render thread/INFO] [ctccore/clienttest/]: clienttest frm_i at BlockPos{x=9010, y=-55, z=24} in minecraft:overworld
-[16:59:35] [Server thread/INFO] [ctccore/clienttest/]: treefarm MISSING: createpropulsion:platinum_ingot
-[16:59:35] [Server thread/INFO] [ctccore/clienttest/]: treefarm MISSING: createpropulsion:platinum_sheet
-[16:59:35] [Server thread/INFO] [ctccore/clienttest/]: treefarm MISSING: createpropulsion:thruster
-[16:59:35] [Server thread/INFO] [ctccore/clienttest/]: treefarm MISSING: createpropulsion:solid_fuel_thruster
-[16:59:35] [Server thread/INFO] [ctccore/clienttest/]: treefarm MISSING: createpropulsion:liquid_vector_thruster
-[16:59:35] [Server thread/INFO] [ctccore/clienttest/]: treefarm MISSING: createpropulsion:ion_thruster
-[16:59:35] [Server thread/INFO] [ctccore/clienttest/]: treefarm MISSING: createpropulsion:vector_thruster
-[16:59:35] [Server thread/INFO] [ctccore/clienttest/]: treefarm MISSING: createpropulsion:vector_core
-[16:59:35] [Server thread/INFO] [ctccore/clienttest/]: treefarm MISSING: createpropulsion:single_rcs_thruster
-[16:59:35] [Server thread/INFO] [ctccore/clienttest/]: treefarm MISSING: createpropulsion:rcs_thruster
-[16:59:35] [Server thread/INFO] [ctccore/clienttest/]: treefarm MISSING: createpropulsion:copycat_wing
-[16:59:35] [Server thread/INFO] [ctccore/clienttest/]: treefarm there: simulated:gimbal_sensor
-[16:59:35] [Server thread/INFO] [ctccore/clienttest/]: treefarm there: simulated:redstone_magnet
-[16:59:35] [Server thread/INFO] [ctccore/clienttest/]: treefarm there: simulated:gyroscopic_mechanism
-[16:59:35] [Server thread/INFO] [ctccore/clienttest/]: treefarm there: createaddition:capacitor
-[16:59:35] [Server thread/INFO] [ctccore/clienttest/]: treefarm there: createnuclear:steel_ingot
-[16:59:35] [Server thread/INFO] [ctccore/clienttest/]: treefarm built
-[16:59:35] [Server thread/INFO] [ctccore/clienttest/]: treefarm built
-[16:59:43] [Render thread/INFO] [ctccore/clienttest/]: clienttest tre_00 at BlockPos{x=12104, y=-49, z=-14} in minecraft:overworld
-[16:59:45] [Render thread/INFO] [ctccore/clienttest/]: clienttest tre_01 at BlockPos{x=12084, y=-54, z=1} in minecraft:overworld
-[16:59:45] [Server thread/INFO] [ctccore/clienttest/]: treefarm gap 4 lever true
-[16:59:45] [Server thread/INFO] [ctccore/clienttest/]: treefarm gap 5 lever true
-[16:59:53] [Render thread/INFO] [ctccore/clienttest/]: clienttest tre_02 at BlockPos{x=12099, y=-52, z=2} in minecraft:overworld
-[17:00:19] [Render thread/INFO] [ctccore/clienttest/]: clienttest tre_03 at BlockPos{x=12099, y=-52, z=2} in minecraft:overworld
-[17:00:19] [Server thread/INFO] [ctccore/clienttest/]: treefarm gap 4 after run 0: moving at z -7.0 | planted {} | standing logs 0 leaves 0     on board {acacia_sapling=32, birch_sapling=32, cherry_sapling=32, dark_oak_sapling=48, oak_sapling=32, spruce_sapling=32, zelkova_sapling=32}     wood barrel {}     sapling barrel {}     on the ground {}
-[17:00:19] [Server thread/INFO] [ctccore/clienttest/]: treefarm gap 4 grown: 0 trunks, 46 beds without a trunk
-[17:00:19] [Server thread/INFO] [ctccore/clienttest/]: treefarm gap 5 after run 0: stands at z 25 | planted {acacia_sapling=4, birch_sapling=4, cherry_sapling=4, dark_oak_sapling=16, oak_sapling=4, spruce_sapling=4, zelkova_sapling=4} | standing logs 0 leaves 0     on board {acacia_sapling=27, birch_sapling=27, cherry_sapling=27, dark_oak_sapling=30, oak_sapling=27, spruce_sapling=27, zelkova_sapling=27}     wood barrel {}     sapling barrel {}     on the ground {}
-[17:00:19] [Server thread/INFO] [ctccore/clienttest/]: treefarm gap 5 grown: 40 trunks, 0 beds without a trunk
-[17:00:20] [Render thread/INFO] [ctccore/clienttest/]: clienttest tre_1a1 at BlockPos{x=12108, y=-46, z=-12} in minecraft:overworld
-[17:00:21] [Server thread/INFO] [ctccore/clienttest/]: treefarm gap 4 lever false
-[17:00:21] [Server thread/INFO] [ctccore/clienttest/]: treefarm gap 5 lever false
-[17:00:26] [Render thread/INFO] [ctccore/clienttest/]: clienttest tre_1a2 at BlockPos{x=12100, y=-53, z=26} in minecraft:overworld
-[17:00:48] [Render thread/INFO] [ctccore/clienttest/]: clienttest tre_1a3 at BlockPos{x=12102, y=-51, z=-9} in minecraft:overworld
-[17:00:49] [Server thread/INFO] [ctccore/clienttest/]: treefarm gap 4 after run 1: moving at z -7.0 | planted {} | standing logs 0 leaves 0     on board {acacia_sapling=32, birch_sapling=32, cherry_sapling=32, dark_oak_sapling=48, oak_sapling=32, spruce_sapling=32, zelkova_sapling=32}     wood barrel {}     sapling barrel {}     on the ground {}
-[16:59:02] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:void_chip
-[16:59:02] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:voidsteel_axe
-[16:59:02] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:void_tipped_arrow
-[16:59:02] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:voidsteel_bow
-[16:59:02] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:voidsteel_pickaxe
-[16:59:02] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:voidforge_template
-[16:59:02] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:voidsteel_shovel
-[16:59:02] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:voidforge_template_copy
-[16:59:02] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:void_sigil
-[16:59:02] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:rift_core
-[16:59:02] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:void_claw
-[16:59:02] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:voidsteel_hoe
-[17:08:18] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury_orbit): All chunks are saved
-[17:08:18] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (earth_orbit): All chunks are saved
-[17:08:18] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars_orbit): All chunks are saved
-[17:08:18] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury): All chunks are saved
-[17:08:18] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars): All chunks are saved
-[17:08:18] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (moon): All chunks are saved
-[17:08:18] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus_orbit): All chunks are saved
-[17:08:18] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[17:08:18] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus): All chunks are saved
-[17:08:18] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[17:08:18] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798649858641.json
+[17:13:55] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 4096x4096x4 minecraft:textures/atlas/blocks.png-atlas
+[17:13:56] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x4 minecraft:textures/atlas/signs.png-atlas
+[17:13:59] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.TitleScreen
+[17:14:08] [Server thread/INFO] [ctccore/clienttest/]: treefarm there: createpropulsion:platinum_ingot
+[17:14:08] [Server thread/INFO] [ctccore/clienttest/]: treefarm there: createpropulsion:platinum_sheet
+[17:14:08] [Server thread/INFO] [ctccore/clienttest/]: treefarm there: createpropulsion:thruster
+[17:14:08] [Server thread/INFO] [ctccore/clienttest/]: treefarm there: createpropulsion:solid_fuel_thruster
+[17:14:08] [Server thread/INFO] [ctccore/clienttest/]: treefarm there: createpropulsion:liquid_vector_thruster
+[17:14:08] [Server thread/INFO] [ctccore/clienttest/]: treefarm there: createpropulsion:ion_thruster
+[17:14:08] [Server thread/INFO] [ctccore/clienttest/]: treefarm there: createpropulsion:vector_thruster
+[17:14:08] [Server thread/INFO] [ctccore/clienttest/]: treefarm there: createpropulsion:vector_core
+[17:14:08] [Server thread/INFO] [ctccore/clienttest/]: treefarm there: createpropulsion:single_rcs_thruster
+[17:14:08] [Server thread/INFO] [ctccore/clienttest/]: treefarm there: createpropulsion:rcs_thruster
+[17:14:08] [Server thread/INFO] [ctccore/clienttest/]: treefarm there: createpropulsion:copycat_wing
+[17:14:08] [Server thread/INFO] [ctccore/clienttest/]: treefarm there: simulated:gimbal_sensor
+[17:14:08] [Server thread/INFO] [ctccore/clienttest/]: treefarm there: simulated:redstone_magnet
+[17:14:08] [Server thread/INFO] [ctccore/clienttest/]: treefarm there: simulated:gyroscopic_mechanism
+[17:14:08] [Server thread/INFO] [ctccore/clienttest/]: treefarm there: createaddition:capacitor
+[17:14:08] [Server thread/INFO] [ctccore/clienttest/]: treefarm there: createnuclear:steel_ingot
+[17:14:09] [Server thread/INFO] [ctccore/clienttest/]: treefarm built
+[17:14:09] [Server thread/INFO] [ctccore/clienttest/]: treefarm built
+[17:14:17] [Render thread/INFO] [ctccore/clienttest/]: clienttest tre_00 at BlockPos{x=12024, y=-49, z=-14} in minecraft:overworld
+[17:14:19] [Render thread/INFO] [ctccore/clienttest/]: clienttest tre_01 at BlockPos{x=12004, y=-54, z=1} in minecraft:overworld
+[17:14:19] [Server thread/INFO] [ctccore/clienttest/]: treefarm lever true
+[17:14:19] [Server thread/INFO] [ctccore/clienttest/]: treefarm lever true
+[17:14:28] [Render thread/INFO] [ctccore/clienttest/]: clienttest tre_02 at BlockPos{x=12019, y=-52, z=2} in minecraft:overworld
+[17:14:53] [Render thread/INFO] [ctccore/clienttest/]: clienttest tre_03 at BlockPos{x=12019, y=-52, z=2} in minecraft:overworld
+[17:14:53] [Server thread/INFO] [ctccore/clienttest/]: treefarm EMPTIED after run 0: stands at z 25 | planted {acacia_sapling=4, birch_sapling=4, cherry_sapling=4, dark_oak_sapling=16, oak_sapling=4, spruce_sapling=4, zelkova_sapling=4} | standing logs 0 leaves 0     on board {acacia_sapling=27, birch_sapling=27, cherry_sapling=27, dark_oak_sapling=30, oak_sapling=27, spruce_sapling=27, zelkova_sapling=27}     wood barrel {}     sapling barrel {}     on the ground {}
+[17:14:54] [Server thread/INFO] [ctccore/clienttest/]: treefarm EMPTIED grown: 40 trunks, 0 beds without a trunk
+[17:14:54] [Server thread/INFO] [ctccore/clienttest/]: treefarm FULL after run 0: stands at z 25 | planted {acacia_sapling=4, birch_sapling=4, cherry_sapling=4, dark_oak_sapling=16, oak_sapling=4, spruce_sapling=4, zelkova_sapling=4} | standing logs 0 leaves 0     on board {acacia_sapling=27, birch_sapling=27, cherry_sapling=27, dark_oak_sapling=30, oak_sapling=27, spruce_sapling=27, zelkova_sapling=27}     wood barrel {}     sapling barrel {}     on the ground {}
+[17:14:54] [Server thread/INFO] [ctccore/clienttest/]: treefarm FULL grown: 40 trunks, 0 beds without a trunk
+[17:14:55] [Render thread/INFO] [ctccore/clienttest/]: clienttest tre_1a1 at BlockPos{x=11984, y=-46, z=-12} in minecraft:overworld
+[17:14:55] [Server thread/INFO] [ctccore/clienttest/]: treefarm lever false
+[17:14:55] [Server thread/INFO] [ctccore/clienttest/]: treefarm lever false
+[17:15:00] [Render thread/INFO] [ctccore/clienttest/]: clienttest tre_1a2 at BlockPos{x=11991, y=-52, z=26} in minecraft:overworld
+[17:15:23] [Render thread/INFO] [ctccore/clienttest/]: clienttest tre_1a3 at BlockPos{x=11990, y=-51, z=-9} in minecraft:overworld
+[17:15:23] [Server thread/INFO] [ctccore/clienttest/]: treefarm EMPTIED after run 1: stands at z -7 | planted {acacia_sapling=4, birch_sapling=4, cherry_sapling=4, dark_oak_sapling=16, oak_sapling=4, spruce_sapling=4, zelkova_sapling=4} | standing logs 0 leaves 0     on board {acacia_sapling=30, birch_sapling=30, brown_zelkova_sapling=11, cherry_sapling=42, dark_oak_sapling=30, oak_sapling=32, spruce_sapling=31, zelkova_sapling=27}     wood barrel {acacia_log=31, apple=3, birch_log=23, cherry_log=57, dark_oak_log=164, oak_log=30, spruce_log=24, stick=40, zelkova_log=103}     sapling barrel {}     on the ground {}
+[17:15:23] [Server thread/INFO] [ctccore/clienttest/]: treefarm EMPTIED grown: 40 trunks, 0 beds without a trunk
+[17:15:23] [Server thread/INFO] [ctccore/clienttest/]: treefarm FULL after run 1: stands at z -7 | planted {acacia_sapling=4, birch_sapling=4, cherry_sapling=4, dark_oak_sapling=16, oak_sapling=4, spruce_sapling=4, zelkova_sapling=4} | standing logs 0 leaves 0     on board {acacia_sapling=31, birch_sapling=24, brown_zelkova_sapling=22, cherry_sapling=58, dark_oak_sapling=32, oak_sapling=29, spruce_sapling=29, zelkova_sapling=31}     wood barrel {acacia_log=33, birch_log=23, cherry_log=62, dark_oak_log=145, oak_log=20, spruce_log=28, stick=73, zelkova_log=115}     sapling barrel {}     on the ground {}
+[17:15:23] [Server thread/INFO] [ctccore/clienttest/]: treefarm FULL grown: 40 trunks, 0 beds without a trunk
+[17:15:24] [Render thread/INFO] [ctccore/clienttest/]: clienttest tre_1b1 at BlockPos{x=11984, y=-46, z=-12} in minecraft:overworld
+[17:15:25] [Server thread/INFO] [ctccore/clienttest/]: treefarm lever true
+[17:14:01] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:void_chip
+[17:14:01] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:voidsteel_axe
+[17:14:01] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:void_tipped_arrow
+[17:14:01] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:voidsteel_bow
+[17:14:01] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:voidsteel_pickaxe
+[17:14:01] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:voidforge_template
+[17:14:01] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:voidsteel_shovel
+[17:14:01] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:voidforge_template_copy
+[17:14:01] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:void_sigil
+[17:14:01] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:rift_core
+[17:14:01] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:void_claw
+[17:14:01] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:voidsteel_hoe
+[17:26:50] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury_orbit): All chunks are saved
+[17:26:50] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (creative): All chunks are saved
+[17:26:50] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars_orbit): All chunks are saved
+[17:26:50] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus): All chunks are saved
+[17:26:50] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury): All chunks are saved
+[17:26:50] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (sky): All chunks are saved
+[17:26:50] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus_orbit): All chunks are saved
+[17:26:50] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[17:26:50] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (earth_orbit): All chunks are saved
+[17:26:50] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[17:26:50] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798650757220.json
 
-BUILD SUCCESSFUL in 10m 43s
+BUILD SUCCESSFUL in 14m 17s
 7 actionable tasks: 6 executed, 1 up-to-date
