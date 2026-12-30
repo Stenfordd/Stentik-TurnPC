@@ -1104,7 +1104,7 @@
   "ctccore.socket.how": "Research Station: gear + socket in the chip slot, %s FE",
   "block.ctccore.research_glass": "Research Glass",
   "block.ctccore.assembly_bay": "Assembly Bay",
-  "block.ctccore.assembly_bay.desc": "Builds the big machines: Sky Beacon, Seismic Drill, Tunnel Bore. Place it with a free floor of 9x9 behind it and right-click it: it builds the rest out of your inventory",
+  "block.ctccore.assembly_bay.desc": "Builds the Sky Beacon, Seismic Drill and Tunnel Bore. Needs a free 9x9 floor behind it. Right-click it to build the rest from your inventory",
   "block.ctccore.bay_plate": "Bay Plate",
   "block.ctccore.bay_plate.desc": "Floor of the Assembly Bay (80)",
   "block.ctccore.bay_girder": "Bay Girder",

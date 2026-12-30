@@ -39,7 +39,7 @@ public class ChipImplants<T extends LivingEntity, M extends EntityModel<T>> exte
     /** scout / assault: humanoids, combo: 2 chips, dorsal: four-legged, drones: everything else. */
     public enum Style {
         HUMANOID("chip_humanoid_scout", false), SKELETON("chip_humanoid_assault", false), DORSAL("chip_dorsal_node", true), DRONES("chip_orbital_drones", true),
-        /** Phase 3: on the back of big four-legged mobs (Ravager, Hoglin, Zoglin) and a core inside slimes and magma cubes. */
+        /** Phase 3: on the back of big four-legged mobs (Ravager, Hoglin, Zoglin) and a clamp on top of slimes and magma cubes. */
         QUAD_LARGE("chip_quadruped_large", false), CUBE("chip_cube_core", false);
 
         final String id;
@@ -81,16 +81,14 @@ public class ChipImplants<T extends LivingEntity, M extends EntityModel<T>> exte
         if (getParentModel() instanceof HumanoidModel<?> h) model.getBone("body").ifPresent(b -> RenderUtil.matchModelPartRot(h.body, b));
         model.getBone("orbital_ring").ifPresent(b -> b.setRotY(age * 0.06f));
         model.getBone("combo_halo").ifPresent(b -> b.setRotZ(age * 0.05f));
-        model.getBone("core").ifPresent(b -> {
-            b.setRotX(age * 0.035f);
-            b.setRotY(age * 0.035f);
-        });
         int c1 = chips.get(0).color, c2 = chips.get(chips.size() > 1 ? 1 : 0).color;
         float k = 0.85f + 0.15f * (float) Math.sin(age * 0.12f);
         pose.pushPose();
         // back from the vanilla model space (flipped, origin at the neck) to the entity's feet
         pose.translate(0, 1.501f, 0);
         pose.scale(-1, -1, 1);
+        // 3.6.1: a magma cube pulls apart when it jumps, the chip rides on its top slice
+        if (e instanceof net.minecraft.world.entity.monster.MagmaCube c) pose.translate(0, Math.max(0, net.minecraft.util.Mth.lerp(partial, c.oSquish, c.squish)) * 4 * 1.7f / 16, 0);
         int overlay = LivingEntityRenderer.getOverlayCoords(e, 0);
         draw(pose, model, buffers.getBuffer(RenderType.entityCutoutNoCull(tex(id))), light, overlay, 0xFFFFFFFF);
         draw(pose, model, buffers.getBuffer(RenderType.eyes(tex(id + "_tint1"))), 0xF000F0, OverlayTexture.NO_OVERLAY, shade(c1, k));
