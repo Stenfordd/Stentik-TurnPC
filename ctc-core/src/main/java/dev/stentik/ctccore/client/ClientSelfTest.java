@@ -344,11 +344,25 @@ public final class ClientSelfTest {
                     shownBars.add(b);
                 }
                 var mc = Minecraft.getInstance();
-                mc.execute(() -> mc.setScreen(null));
+                mc.execute(() -> { mc.setScreen(null); mc.options.hideGui = false; });
                 hudKeep = ch[n];
                 hudRoots = n == 4;
             }));
         }
+        String[][] cubes = { { "minecraft:magma_cube", "+KINETIC" }, { "minecraft:magma_cube", "+EMBER" }, { "minecraft:slime", "+LUNAR" }, { "minecraft:spider", "+VOID" }, { "minecraft:zombie", "+KINETIC" }, { "minecraft:hoglin", "+TERRA" } };
+        for (int i = 0; i < cubes.length; i++) {
+            int n = i;
+            SHOTS.add(new Shot("cub_" + (char) ('a' + i), i == 0 ? 160 : 70, p -> { hudKeep = new Object[0]; hudRoots = false; p.setGameMode(GameType.SPECTATOR); Minecraft.getInstance().execute(() -> { Minecraft.getInstance().setScreen(null); Minecraft.getInstance().options.hideGui = true; });
+                mob(p, 90 + n, cubes[n][0], cubes[n][1]); }));
+        }
+        SHOTS.add(new Shot("cub_t", 60, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> mc.setScreen(new net.minecraft.client.gui.screens.Screen(net.minecraft.network.chat.Component.literal("tips")) {
+            @Override
+            public void render(net.minecraft.client.gui.GuiGraphics g, int mx, int my, float pt) {
+                super.render(g, mx, my, pt);
+                String[] ids = { "assembly_bay", "lead_lining", "sky_beacon", "bore_frame" };
+                for (int i = 0; i < 4; i++) g.renderComponentTooltip(font, getTooltipFromItem(minecraft, new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.get(CtcCore.id(ids[i])))), 20 + i % 2 * 270, 30 + i / 2 * 90);
+            }
+        })); }));
         SHOTS.add(new Shot("mfs_0", 100, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> mc.setScreen(null)); dev.stentik.ctccore.FoundryPictures.go(p, 3, "build:3 molds fill shaft turn"); aim(p, dev.stentik.ctccore.FoundryPictures.at(3), 6, 5, 12, 0.5, 5, 0); }));
         SHOTS.add(new Shot("mfs_2", 60, p -> { dev.stentik.ctccore.FoundryPictures.at(3); for (var e : dev.stentik.ctccore.FoundryPictures.at(3) == null ? java.util.List.<BlockPos>of() : BlockPos.betweenClosed(dev.stentik.ctccore.FoundryPictures.at(3).offset(-3, 0, -3), dev.stentik.ctccore.FoundryPictures.at(3).offset(3, 1, 3))) if (p.serverLevel().getBlockEntity(e) instanceof dev.stentik.ctccore.FoundryBE be) be.skin(6); }));
         SHOTS.add(new Shot("mfs_1", 60, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> FoundryScreen.nextSkin = 6); p.setGameMode(GameType.CREATIVE); dev.stentik.ctccore.FoundryPictures.go(p, 3, "build:3 molds fill shaft turn open"); aim(p, dev.stentik.ctccore.FoundryPictures.at(3), 4, 3, 6, 0.5, 3, 0); }));
@@ -539,6 +553,7 @@ public final class ClientSelfTest {
         var e = BuiltInRegistries.ENTITY_TYPE.get(net.minecraft.resources.ResourceLocation.parse(id)).create(l);
         if (!(e instanceof net.minecraft.world.entity.Mob m)) return;
         float yaw = id.endsWith("dragon") ? -30 : name.contains("@") ? Float.parseFloat(name.split("@")[1]) : -20;   // the dragon model looks the other way
+        if (m instanceof net.minecraft.world.entity.monster.Slime sl) sl.setSize(3, true);
         m.moveTo(o.getX() + 0.5, o.getY() + (id.endsWith("dragon") ? 1.5 : 0), o.getZ() + 0.5, yaw, 0);
         m.setYHeadRot(yaw);
         m.setYBodyRot(yaw);
