@@ -415,6 +415,21 @@ public final class ClientSelfTest {
                 aim(p, o, v[3], v[4], v[5], v[6], v[7], v[8]);
             }));
         }
+        // a tree farm that really runs: plant, grow, cut on the way back, and again
+        java.nio.file.Path tf = java.nio.file.Path.of("screenshots");
+        BlockPos tfo = new BlockPos(12000, -58, 0);
+        SHOTS.add(new Shot("tre_00", 120, p -> { hudKeep = new Object[0]; hudRoots = false; p.setGameMode(GameType.SPECTATOR); p.serverLevel().setDayTime(4000);
+            dev.stentik.ctccore.TreeFarm.build(p.serverLevel(), tfo); dev.stentik.ctccore.TreeFarm.write(p.serverLevel(), tf); aim(p, tfo, 24, 11, -14, 6, 2, 2); }));
+        SHOTS.add(new Shot("tre_01", 30, p -> aim(p, tfo, 4, 6, 1, 6, 2, -7)));
+        SHOTS.add(new Shot("tre_02", 160, p -> { dev.stentik.ctccore.TreeFarm.go(p.serverLevel()); aim(p, tfo, 19, 8, 2, 6, 2, 8); }));
+        SHOTS.add(new Shot("tre_03", 500, p -> dev.stentik.ctccore.TreeFarm.report(p.serverLevel(), "on the way")));
+        for (int i = 0; i < 8; i++) {
+            int n = i;
+            SHOTS.add(new Shot("tre_1" + n + "a", 40, p -> { dev.stentik.ctccore.TreeFarm.report(p.serverLevel(), "after run " + n); dev.stentik.ctccore.TreeFarm.grow(p.serverLevel()); aim(p, tfo, 28, 14, -12, 5, 4, 8); dev.stentik.ctccore.TreeFarm.writeLog(tf); }));
+            SHOTS.add(new Shot("tre_1" + n + "b", 200, p -> { dev.stentik.ctccore.TreeFarm.go(p.serverLevel()); aim(p, tfo, 20, 7, n % 2 == 0 ? 26 : -4, 5, 2, 10); }));
+            SHOTS.add(new Shot("tre_1" + n + "c", 1300, p -> dev.stentik.ctccore.TreeFarm.report(p.serverLevel(), "on the way")));
+        }
+        SHOTS.add(new Shot("tre_90", 40, p -> { dev.stentik.ctccore.TreeFarm.report(p.serverLevel(), "end"); dev.stentik.ctccore.TreeFarm.species(p.serverLevel(), new BlockPos(14000, -60, 0)); dev.stentik.ctccore.TreeFarm.writeLog(tf); }));
         SHOTS.add(new Shot("mfs_0", 100, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> mc.setScreen(null)); dev.stentik.ctccore.FoundryPictures.go(p, 3, "build:3 molds fill shaft turn"); aim(p, dev.stentik.ctccore.FoundryPictures.at(3), 6, 5, 12, 0.5, 5, 0); }));
         SHOTS.add(new Shot("mfs_2", 60, p -> { dev.stentik.ctccore.FoundryPictures.at(3); for (var e : dev.stentik.ctccore.FoundryPictures.at(3) == null ? java.util.List.<BlockPos>of() : BlockPos.betweenClosed(dev.stentik.ctccore.FoundryPictures.at(3).offset(-3, 0, -3), dev.stentik.ctccore.FoundryPictures.at(3).offset(3, 1, 3))) if (p.serverLevel().getBlockEntity(e) instanceof dev.stentik.ctccore.FoundryBE be) be.skin(6); }));
         SHOTS.add(new Shot("mfs_1", 60, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> FoundryScreen.nextSkin = 6); p.setGameMode(GameType.CREATIVE); dev.stentik.ctccore.FoundryPictures.go(p, 3, "build:3 molds fill shaft turn open"); aim(p, dev.stentik.ctccore.FoundryPictures.at(3), 4, 3, 6, 0.5, 3, 0); }));
