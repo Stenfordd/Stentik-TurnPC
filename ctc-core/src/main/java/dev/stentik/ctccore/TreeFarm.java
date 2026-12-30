@@ -39,8 +39,10 @@ import net.minecraft.world.phys.AABB;
 /** Pictures only: a tree farm of Create parts, run for real. */
 public final class TreeFarm {
 /** What stands in column x = 1..8. */
-    public static final String[] ROWS = { "minecraft:spruce_sapling", "biomeswevegone:white_sakura_sapling", "biomeswevegone:zelkova_sapling", "minecraft:oak_sapling",
-            "minecraft:crimson_fungus", "minecraft:warped_fungus", "minecraft:dark_oak_sapling", "minecraft:dark_oak_sapling" };
+public static final String[] ROWS = { "minecraft:oak_sapling", "minecraft:spruce_sapling", "", "biomeswevegone:white_sakura_sapling", "",
+            "biomeswevegone:zelkova_sapling", "minecraft:dark_oak_sapling", "minecraft:dark_oak_sapling" };
+    static final String[] OWN = { "minecraft:oak_sapling", "minecraft:spruce_sapling", "biomeswevegone:white_sakura_sapling", "biomeswevegone:zelkova_sapling", "minecraft:dark_oak_sapling" };
+    static final String CRIMSON = "minecraft:crimson_fungus", WARPED = "minecraft:warped_fungus";
     static final String BONE = "minecraft:bone_meal";
     static final Map<String, Integer>[] TAKEN = new Map[] { new TreeMap<>(), new TreeMap<>() };
     static int gap = 4, me;
@@ -49,12 +51,13 @@ public final class TreeFarm {
     /** Farm k of the two: 0 = a tree every 4 blocks, 1 = every 5. */
     public static void use(int k) {
         o = AT[k];
-        gap = 5;
         me = k;
+        A = k == 0 ? -7 : -5;
+        B = k == 0 ? 26 : 21;
     }
 
     static final StringBuilder OUT = new StringBuilder();
-    static final int A = -7, B = 25;
+    static int A = -7, B = 26;
     static BlockPos o;
     static boolean fwd;
 
@@ -70,9 +73,17 @@ public final class TreeFarm {
         return new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(id)), n);
     }
 
+    /** Where a tree stands: farm 0 the trees of the Overworld, farm 1 the two of the Nether. */
     public static boolean dirt(int x, int z) {
-        if (x >= 7) return z % 5 == 2 || z % 5 == 3;
-        return z >= 1 && z <= 20 && z % gap == (x % 2 == 1 ? 2 : gap == 4 ? 0 : 4);
+        if (me == 1) return (x == 3 || x == 7) && z >= 2 && z <= 14 && z % 4 == 2;
+        if (z < 1 || z > 20) return false;
+        return switch (x) {
+            case 1, 4 -> z % 5 == 2;
+            case 2 -> z % 5 == 4;
+            case 6 -> z % 5 == 0;
+            case 7, 8 -> z % 5 == 2 || z % 5 == 3;
+            default -> false;
+        };
     }
 
     static void filter(ServerLevel l, int x, int y, int z, ItemStack f, int count, boolean upTo) {
@@ -87,8 +98,7 @@ public final class TreeFarm {
     static ItemStack list(boolean deny) {
         ItemStack f = item("create:filter", 1);
         List<ItemStack> l = new ArrayList<>();
-        for (int i = 0; i < 7; i++) if (deny || i != 4 && i != 5) l.add(item(ROWS[i], 1));
-        if (deny) l.add(item(BONE, 1));
+        for (String q : me == 0 ? OWN : new String[] { CRIMSON, WARPED, BONE }) l.add(item(q, 1));
         f.set(AllDataComponents.FILTER_ITEMS, net.minecraft.world.item.component.ItemContainerContents.fromItems(l));
         f.set(AllDataComponents.FILTER_ITEMS_BLACKLIST, deny);
         f.set(AllDataComponents.FILTER_ITEMS_RESPECT_NBT, false);
@@ -102,11 +112,62 @@ public final class TreeFarm {
 
     static String bed(int x, int z) {
         boolean in = x >= 1 && x <= 8 && z >= 1 && z <= 20;
-        if (in && dirt(x, z)) return x == 5 ? "crimson_nylium" : x == 6 ? "warped_nylium" : "dirt";
-        // living nylium beside each nether bed: from it the bed grows back when a trunk has turned it into netherrack
-        if (in && x == 4 && (dirt(5, z) || dirt(5, z - 1) && !dirt(4, z))) return "crimson_nylium";
-        if (in && x == 7 && (dirt(6, z) || dirt(6, z - 1) && !dirt(7, z))) return "warped_nylium";
+        if (me == 1) {
+            // beside each bed living nylium under glass: from it the bed grows back when a trunk has turned it into netherrack
+            if (dirt(x, z)) return x == 3 ? "crimson_nylium" : "warped_nylium";
+            if (x == 2 && dirt(3, z)) return "crimson_nylium";
+            if (x == 8 && dirt(7, z)) return "warped_nylium";
+            return "polished_blackstone";
+        }
+        if (in && dirt(x, z)) return "dirt";
         return in && (x + z / 2) % 3 == 0 ? "ochre_froglight" : in ? "smooth_stone" : "polished_deepslate";
+    }
+
+    static void box(ServerLevel l, int c, int x0, int y0, int z0, int x1, int y1, int z1) {
+        for (int x = x0; x <= x1; x++) for (int y = y0; y <= y1; y++) for (int z = z0; z <= z1; z++)
+            if (l.getBlockState(o.offset(x, y, c + z)).isAir()) throw new IllegalStateException("a gap in the glue at " + x + " " + y + " " + z);
+        l.addFreshEntity(new SuperGlueEntity(l, new AABB(o.getX() + x0, o.getY() + y0, o.getZ() + c + z0, o.getX() + x1 + 1, o.getY() + y1 + 1, o.getZ() + c + z1 + 1)));
+    }
+
+    /** Everything that leads is a drill (warts are nothing for a saw); two saws look sideways at the trunks that pass beside them. */
+    static void nether(ServerLevel l, int c) {
+        String cas = "create:andesite_casing";
+        for (int x = 1; x <= 8; x += 7) for (int z = 2; z <= 14; z += 4) set(l, x == 1 ? 2 : 8, 1, z, "glass");
+        for (int z = -3; z <= 3; z++) for (int x = 4; x <= 6; x++) set(l, x, 1, c + z, cas);
+        for (int z = -2; z <= 2; z++) for (int y = 2; y <= 3; y++) set(l, 5, y, c + z, cas);
+        set(l, 9, 1, c, cas);
+        for (int x = 4; x <= 8; x += 2) set(l, x, 3, c, cas);
+        for (int q = -1; q <= 1; q += 2) {
+            String d = "create:mechanical_drill[facing=" + (q > 0 ? "south" : "north") + "]";
+            set(l, 5, 1, c + 4 * q, cas);
+            set(l, 4, 1, c + 4 * q, "create:mechanical_saw[facing=west]");
+            set(l, 6, 1, c + 4 * q, "create:mechanical_saw[facing=east]");
+            for (int x = 4; x <= 6; x++) set(l, x, 1, c + 5 * q, d);
+            for (int x = 3; x <= 7; x += 2) for (int y = 2; y <= 3; y++) set(l, x, y, c + 3 * q, d);
+            for (int[] p : new int[][] { { 9, 1 }, { 10, 1 }, { 9, 2 }, { 4, 3 }, { 6, 3 }, { 8, 3 }, { 9, 3 }, { 10, 3 } }) set(l, p[0], p[1], c + q, d);
+            for (int x = 3; x <= 7; x += 4) {
+                deployer(l, x, 2, c + q, BONE);
+                set(l, x, 2, c + 2 * q, cas);
+                deployer(l, x, 3, c + q, BONE);
+                deployer(l, x, 3, c + 2 * q, BONE);
+            }
+        }
+        for (int x = 3; x <= 7; x += 4) {
+            set(l, x, 2, c, cas);
+            deployer(l, x, 3, c, x == 3 ? CRIMSON : WARPED);
+        }
+    }
+
+    static void overworld(ServerLevel l, int c) {
+        for (int x = 1; x <= 9; x++) for (int z = -1; z <= 1; z++) set(l, x, 1, c + z, "create:andesite_casing");
+        for (int q = -1; q <= 1; q += 2) {
+            String saw = "create:mechanical_saw[facing=" + (q > 0 ? "south" : "north") + "]";
+            for (int x = 1; x <= 9; x++) set(l, x, 1, c + 2 * q, saw);
+            for (int x = 1; x <= 10; x++) set(l, x, 3, c + q, saw);
+            set(l, 10, 1, c + q, saw);
+            set(l, 9, 2, c + q, saw);
+        }
+        for (int x = 1; x <= 8; x++) if (ROWS[x - 1].isEmpty()) set(l, x, 3, c, "create:andesite_casing"); else deployer(l, x, 3, c, ROWS[x - 1]);
     }
 
     public static void build(ServerLevel l, BlockPos at, int k, Path dir) throws Exception {
@@ -123,51 +184,38 @@ public final class TreeFarm {
         m.putInt("ScrollValue", 64);
         l.getBlockEntity(o.offset(11, 1, A - 2)).loadWithComponents(m, l.registryAccess());
         int c = A;
-        for (int x = 1; x <= 9; x++) for (int z = -1; z <= 1; z++) set(l, x, 1, c + z, "create:andesite_casing");
-        for (int q = -1; q <= 1; q += 2) {
-            String saw = "create:mechanical_saw[facing=" + (q > 0 ? "south" : "north") + "]";
-            for (int x = 1; x <= 9; x++) if (x != 5 && x != 6) set(l, x, 1, c + 2 * q, saw);
-            for (int x = 1; x <= 10; x++) if (x != 5 && x != 6) set(l, x, 3, c + q, saw);
-            set(l, 10, 1, c + q, saw);
-            set(l, 9, 2, c + q, saw);
-            for (int x = 5; x <= 6; x++) {   // the nether rows: one longer, with bone meal
-                set(l, x, 1, c + 2 * q, "create:andesite_casing");
-                set(l, x, 1, c + 3 * q, saw);
-                set(l, x, 2, c + 2 * q, saw);
-                set(l, x, 3, c + 2 * q, saw);
-                deployer(l, x, 2, c + q, BONE);
-                deployer(l, x, 3, c + q, BONE);
-            }
-        }
-        for (int x = 5; x <= 6; x++) set(l, x, 2, c, "create:andesite_casing");
+        if (k == 0) overworld(l, c);
+        else nether(l, c);
         set(l, 9, 2, c, "barrel[facing=up]");
         set(l, 9, 3, c, "create:brown_toolbox[facing=east]");
         var box = l.getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, o.offset(9, 3, c), null);
-        String[] kinds = { ROWS[0], ROWS[1], ROWS[2], ROWS[3], ROWS[4], ROWS[5], ROWS[6], BONE };
+String[] kinds = k == 0 ? new String[] { OWN[0], OWN[1], OWN[2], OWN[3], OWN[4], OWN[4], OWN[2], OWN[0] } : new String[] { CRIMSON, WARPED, BONE, BONE, BONE, BONE, BONE, BONE };
         for (int i = 0; i < 8; i++) { box.insertItem(i * 4, item(kinds[i], 1), false); box.extractItem(i * 4, 1, false); }
-        for (int x = 1; x <= 8; x++) deployer(l, x, 3, c, ROWS[x - 1]);
         set(l, 10, 3, c, "create:portable_storage_interface[facing=east]");
         set(l, 10, 1, c, "create:gantry_carriage[facing=west,axis_along_first=true]");
         int[] st = { -2, -4 };
-        for (int q = 0; q < 2; q++) {
+        for (int q = 0; q < 2 - k; q++) {
             set(l, 12, 3, st[q], "create:portable_storage_interface[facing=west]");
             set(l, 12, 2, st[q], "create:smart_chute");
             set(l, 12, 1, st[q], "barrel[facing=up]");
             filter(l, 12, 2, st[q], list(q == 0), 64, q == 0);
         }
         // boxes with no gap in them: a leaf that grows into a gap would be glued on and stop the machine
-        int[][] glue = { { 1, 1, -1, 9, 1, 1 }, { 1, 1, -2, 9, 1, 2 }, { 5, 1, -3, 6, 1, 3 }, { 9, 1, -1, 10, 1, 1 }, { 9, 1, -1, 9, 3, 1 }, { 1, 3, -1, 10, 3, 1 }, { 5, 2, -2, 6, 3, 2 }, { 5, 1, -2, 6, 3, 2 } };
-        for (int[] g : glue) l.addFreshEntity(new SuperGlueEntity(l, new AABB(o.getX() + g[0], o.getY() + g[1], o.getZ() + c + g[2], o.getX() + g[3] + 1, o.getY() + g[4] + 1, o.getZ() + c + g[5] + 1)));
+        int[][] glue = k == 0 ? new int[][] { { 1, 1, -2, 9, 1, 2 }, { 9, 1, -1, 10, 1, 1 }, { 9, 1, -1, 9, 3, 1 }, { 1, 3, -1, 10, 3, 1 } }
+                : new int[][] { { 4, 1, -5, 6, 1, 5 }, { 5, 1, -2, 5, 3, 2 }, { 3, 2, -3, 3, 3, 3 }, { 5, 2, -3, 5, 3, 3 }, { 7, 2, -3, 7, 3, 3 }, { 3, 3, -1, 10, 3, 1 }, { 9, 1, -1, 9, 3, 1 }, { 9, 1, -1, 10, 1, 1 } };
+        for (int[] g : glue) box(l, c, g[0], g[1], g[2], g[3], g[4], g[5]);
         set(l, 11, 2, A - 1, "lever[face=floor,facing=north,powered=false]");
         // saved the way it is handed over: a plain shaft instead of the creative motor, the barrels empty
         BlockPos mp = o.offset(11, 1, A - 2);
         CompoundTag motor = l.getBlockEntity(mp).saveWithoutMetadata(l.registryAccess());
         set(l, 11, 1, A - 2, "create:shaft[axis=z]");
-        if (k == 0) write(l, dir, "treefarm");
+        write(l, dir, k == 0 ? "treefarm" : "netherfarm");
         set(l, 11, 1, A - 2, "create:creative_motor[facing=south]");
         l.getBlockEntity(mp).loadWithComponents(motor, l.registryAccess());
-for (int i = 0; i < 7; i++) box.insertItem(i * 4, item(ROWS[i], i == 6 ? 48 : i == 4 || i == 5 ? 64 : 32), false);
-        for (int k2 = 0; k2 < 4; k2++) box.insertItem(28 + k2, item(BONE, 64), false);
+if (k == 0) for (int i = 0; i < 5; i++) box.insertItem(i * 4, item(OWN[i], i == 4 ? 48 : 32), false);
+        else {
+            for (int i = 0; i < 8; i++) for (int n = 0; n < 4; n++) box.insertItem(i * 4 + n, item(kinds[i], 64), false);
+        }
         fwd = false;
         for (int x = 0; x <= 13; x++) for (int z = -11; z <= 27; z++) for (int y = 0; y <= 4; y++) {
             BlockPos p = o.offset(x, y, z);
@@ -186,13 +234,14 @@ for (int i = 0; i < 7; i++) box.insertItem(i * 4, item(ROWS[i], i == 6 ? 48 : i 
     }
 
     public static void grow(ServerLevel l) {
+        if (me == 1) return;
         int n = 0, bad = 0;
         for (int x = 1; x <= 8; x++) for (int z = 1; z <= 20; z++) {
             BlockPos p = o.offset(x, 1, z);
             for (int i = 0; i < 200 && l.getBlockState(p).is(BlockTags.SAPLINGS); i++)
                 if (l.getBlockState(p).getBlock() instanceof BonemealableBlock b) b.performBonemeal(l, l.random, p, l.getBlockState(p));
             if (l.getBlockState(p).is(BlockTags.LOGS)) n++;
-            else if (dirt(x, z) && x != 5 && x != 6) bad++;
+            else if (dirt(x, z)) bad++;
         }
         say((me == 0 ? "A" : "B") + " grown: " + n + " trunks, " + bad + " beds without a trunk");
     }
@@ -210,8 +259,8 @@ for (int i = 0; i < 7; i++) box.insertItem(i * 4, item(ROWS[i], i == 6 ? 48 : i 
             else if (s.is(BlockTags.LEAVES)) leaves++;
             else if (s.is(BlockTags.SAPLINGS) || s.getBlock() instanceof net.minecraft.world.level.block.FungusBlock) planted.merge(BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath(), 1, Integer::sum);
         }
-        for (int x = 4; x <= 7; x++) for (int z = 1; z <= 20; z++) { BlockState g = l.getBlockState(o.offset(x, 0, z)); if (g.is(BlockTags.NYLIUM) || g.is(net.minecraft.world.level.block.Blocks.NETHERRACK)) planted.merge("~ground x" + x + " " + BuiltInRegistries.BLOCK.getKey(g.getBlock()).getPath(), 1, Integer::sum); }
-        for (int x = 5; x <= 6; x++) for (int z = 1; z <= 20; z++) if (l.getBlockState(o.offset(x, 1, z)).is(BlockTags.LOGS)) planted.merge("~nether trunks", 1, Integer::sum);
+        for (int x = 2; x <= 8; x++) for (int z = 1; z <= 20; z++) { BlockState g = l.getBlockState(o.offset(x, 0, z)); if (g.is(BlockTags.NYLIUM) || g.is(net.minecraft.world.level.block.Blocks.NETHERRACK)) planted.merge("~ground x" + x + " " + BuiltInRegistries.BLOCK.getKey(g.getBlock()).getPath(), 1, Integer::sum); }
+        if (me == 1) for (int x = 3; x <= 7; x += 4) for (int z = 1; z <= 20; z++) if (l.getBlockState(o.offset(x, 1, z)).is(BlockTags.LOGS)) planted.merge("~nether trunks", 1, Integer::sum);
         String where = "?";
         for (int z = A; z <= B; z++) if (l.getBlockState(o.offset(10, 1, z)).toString().contains("gantry_carriage")) {
             where = "stands at z " + z;
@@ -270,7 +319,7 @@ for (int i = 0; i < 7; i++) box.insertItem(i * 4, item(ROWS[i], i == 6 ? 48 : i 
     public static void write(ServerLevel l, Path dir, String name) throws Exception {
         Files.createDirectories(dir);
         StructureTemplate t = new StructureTemplate();
-        t.fillFromWorld(l, o.offset(0, 0, -11), new net.minecraft.core.Vec3i(14, 5, 39), true, net.minecraft.world.level.block.Blocks.AIR);
+        t.fillFromWorld(l, o.offset(0, 0, -11), new net.minecraft.core.Vec3i(14, 5, 42), true, net.minecraft.world.level.block.Blocks.AIR);
         NbtIo.writeCompressed(t.save(new CompoundTag()), dir.resolve(name + ".nbt.gz"));
     }
 

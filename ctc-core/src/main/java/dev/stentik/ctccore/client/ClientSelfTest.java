@@ -431,7 +431,7 @@ public final class ClientSelfTest {
             String q = String.format("%02d_", i);
             SHOTS.add(new Shot("tre_1" + q + "1", 30, p -> { both.accept(p, l -> { dev.stentik.ctccore.TreeFarm.report(l, "after run " + n); dev.stentik.ctccore.TreeFarm.take(l); dev.stentik.ctccore.TreeFarm.grow(l); }); aim(p, tfo[0], -16, 14, -12, 5, 4, 8); dev.stentik.ctccore.TreeFarm.writeLog(tf); }));
             SHOTS.add(new Shot("tre_1" + q + "2", 100, p -> { both.accept(p, dev.stentik.ctccore.TreeFarm::go); aim(p, tfo[0], -9, 8, n % 2 == 0 ? 26 : -4, 5, 2, 10); }));
-            SHOTS.add(new Shot("tre_1" + q + "3", 420, p -> aim(p, tfo[0], -10, 9, -9, 6, 2, 6)));
+            SHOTS.add(new Shot("tre_1" + q + "3", 420, p -> aim(p, tfo[1], 24, 10, n % 2 == 0 ? -11 : 24, 5, 2, 8)));
         }
         SHOTS.add(new Shot("tre_90", 40, p -> { both.accept(p, l -> dev.stentik.ctccore.TreeFarm.report(l, "end")); p.server.tickRateManager().setTickRate(20); dev.stentik.ctccore.TreeFarm.writeLog(tf); }));
         SHOTS.add(new Shot("mfs_0", 100, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> mc.setScreen(null)); dev.stentik.ctccore.FoundryPictures.go(p, 3, "build:3 molds fill shaft turn"); aim(p, dev.stentik.ctccore.FoundryPictures.at(3), 6, 5, 12, 0.5, 5, 0); }));
