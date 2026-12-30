@@ -56,6 +56,6 @@ StartupEvents.registry('fluid', event => { event.create('ctc:molten_voidsteel') 
 if 'frm' in open('wip/metro/shots.txt').read(): mod('farmers-delight')
 
 if 'tre' in open('wip/metro/shots.txt').read():
-    for p in ('create-aeronautics','create-propulsion','createaddition','createnuclear'):
+    for p in ('create-aeronautics','create-propulsion-simulated','createaddition','createnuclear'):
         try: mod(p)
         except Exception as e: print('FAILED',p,e)

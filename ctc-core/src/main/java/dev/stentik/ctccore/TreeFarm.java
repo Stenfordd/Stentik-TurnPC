@@ -39,13 +39,14 @@ import net.minecraft.world.phys.AABB;
 /** Pictures only: a tree farm of Create parts, run for real. */
 public final class TreeFarm {
     public static final String[] ROWS = { "minecraft:oak", "minecraft:birch", "minecraft:spruce", "biomeswevegone:zelkova", "minecraft:acacia", "minecraft:cherry", "minecraft:dark_oak", "minecraft:dark_oak" };
-    static int gap = 4;
+    static int gap = 4, me;
     static final BlockPos[] AT = new BlockPos[2];
 
     /** Farm k of the two: 0 = a tree every 4 blocks, 1 = every 5. */
     public static void use(int k) {
         o = AT[k];
-        gap = 4 + k;
+        gap = 5;
+        me = k;
     }
 
     static final StringBuilder OUT = new StringBuilder();
@@ -109,7 +110,10 @@ public final class TreeFarm {
             set(l, 9, 2, c + s, saw);
         }
         set(l, 9, 2, c, "barrel[facing=up]");
-        set(l, 9, 3, c, "barrel[facing=up]");
+        set(l, 9, 3, c, "create:brown_toolbox[facing=east]");
+        var box = l.getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, o.offset(9, 3, c), null);
+        String[] kinds = { ROWS[0], ROWS[1], ROWS[2], ROWS[3], ROWS[4], ROWS[5], ROWS[6], "biomeswevegone:brown_zelkova" };
+        for (int i = 0; i < 8; i++) { box.insertItem(i * 4, item(kinds[i] + "_sapling", 1), false); box.extractItem(i * 4, 1, false); }
         for (int x = 1; x <= 8; x++) set(l, x, 3, c, "create:deployer[facing=down]");
         set(l, 10, 3, c, "create:portable_storage_interface[facing=east]");
         set(l, 10, 1, c, "create:gantry_carriage[facing=west,axis_along_first=true]");
@@ -127,11 +131,10 @@ public final class TreeFarm {
         BlockPos mp = o.offset(11, 1, A - 2);
         CompoundTag motor = l.getBlockEntity(mp).saveWithoutMetadata(l.registryAccess());
         set(l, 11, 1, A - 2, "create:shaft[axis=z]");
-        write(l, dir, "treefarm" + gap);
+        if (k == 0) write(l, dir, "treefarm");
         set(l, 11, 1, A - 2, "create:creative_motor[facing=south]");
         l.getBlockEntity(mp).loadWithComponents(motor, l.registryAccess());
-        Container barrel = (Container) l.getBlockEntity(o.offset(9, 2, c));
-        for (int i = 0; i < 7; i++) barrel.setItem(i, item(ROWS[i] + "_sapling", i == 6 ? 48 : 32));
+for (int i = 0; i < 7; i++) box.insertItem(i * 4, item(ROWS[i] + "_sapling", i == 6 ? 48 : 32), false);
         fwd = false;
         for (int x = 0; x <= 13; x++) for (int z = -11; z <= 27; z++) for (int y = 0; y <= 4; y++) {
             BlockPos p = o.offset(x, y, z);
@@ -146,7 +149,7 @@ public final class TreeFarm {
         BlockPos p = o.offset(11, 2, A - 1);
         l.setBlock(p, l.getBlockState(p).cycle(net.minecraft.world.level.block.LeverBlock.POWERED), 3);
         l.updateNeighborsAt(p.below(), l.getBlockState(p.below()).getBlock());
-        say("gap " + gap + " lever " + l.getBlockState(p).getValue(net.minecraft.world.level.block.LeverBlock.POWERED));
+        say("lever " + l.getBlockState(p).getValue(net.minecraft.world.level.block.LeverBlock.POWERED));
     }
 
     public static void grow(ServerLevel l) {
@@ -158,7 +161,7 @@ public final class TreeFarm {
             if (l.getBlockState(p).is(BlockTags.LOGS)) n++;
             else if (dirt(x, z)) bad++;
         }
-        say("gap " + gap + " grown: " + n + " trunks, " + bad + " beds without a trunk");
+        say((me == 0 ? "EMPTIED" : "FULL") + " grown: " + n + " trunks, " + bad + " beds without a trunk");
     }
 
     static void count(Map<String, Integer> m, ItemStack s) {
@@ -177,7 +180,7 @@ public final class TreeFarm {
         String where = "?";
         for (int z = A; z <= B; z++) if (l.getBlockState(o.offset(10, 1, z)).toString().contains("gantry_carriage")) {
             where = "stands at z " + z;
-            for (int y = 2; y <= 3; y++) if (l.getBlockEntity(o.offset(9, y, z)) instanceof Container c) for (int i = 0; i < c.getContainerSize(); i++) count(board, c.getItem(i));
+            for (int y = 2; y <= 3; y++) { var h = l.getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, o.offset(9, y, z), null); if (h != null) for (int i = 0; i < h.getSlots(); i++) count(board, h.getStackInSlot(i)); }
         }
         for (Entity e : l.getEntities((Entity) null, new AABB(o).inflate(60), q -> true)) {
             if (e instanceof ItemEntity i) count(ground, i.getItem());
@@ -188,7 +191,13 @@ public final class TreeFarm {
             }
         }
         for (int k = 0; k < 2; k++) if (l.getBlockEntity(o.offset(12, 1, k == 0 ? -2 : -4)) instanceof Container c) for (int i = 0; i < c.getContainerSize(); i++) count(k == 0 ? wood : sap, c.getItem(i));
-        say("gap " + gap + " " + what + ": " + where + " | planted " + planted + " | standing logs " + logs + " leaves " + leaves + "\n    on board " + board + "\n    wood barrel " + wood + "\n    sapling barrel " + sap + "\n    on the ground " + ground);
+        say((me == 0 ? "EMPTIED " : "FULL ") + what + ": " + where + " | planted " + planted + " | standing logs " + logs + " leaves " + leaves + "\n    on board " + board + "\n    wood barrel " + wood + "\n    sapling barrel " + sap + "\n    on the ground " + ground);
+    }
+
+    /** Somebody takes the wood away from farm 0; at farm 1 nobody does. */
+    public static void take(ServerLevel l) {
+        if (me == 0 && l.getBlockEntity(o.offset(12, 1, -2)) instanceof Container c) c.clearContent();
+        for (Entity e : l.getEntities((Entity) null, new AABB(o).inflate(12, 30, 40), q -> q instanceof ItemEntity)) e.discard();
     }
 
     static void say(String s) {
