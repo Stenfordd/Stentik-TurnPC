@@ -326,7 +326,7 @@ public final class ClientSelfTest {
         java.util.List<net.minecraft.server.level.ServerBossEvent> shownBars = new java.util.ArrayList<>();
         for (int i = 0; i < 5; i++) {
             int n = i;
-            SHOTS.add(new Shot("hud_" + (char) ('a' + i), 60, p -> {
+            SHOTS.add(new Shot("hux_" + (char) ('a' + i), 110, p -> {
                 p.setGameMode(GameType.SURVIVAL);
                 p.getAbilities().invulnerable = true;
                 p.giveExperienceLevels(12);
@@ -346,6 +346,7 @@ public final class ClientSelfTest {
                 var mc = Minecraft.getInstance();
                 mc.execute(() -> mc.setScreen(null));
                 hudKeep = ch[n];
+                hudRoots = n == 4;
             }));
         }
         SHOTS.add(new Shot("mfs_0", 100, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> mc.setScreen(null)); dev.stentik.ctccore.FoundryPictures.go(p, 3, "build:3 molds fill shaft turn"); aim(p, dev.stentik.ctccore.FoundryPictures.at(3), 6, 5, 12, 0.5, 5, 0); }));
@@ -428,6 +429,16 @@ public final class ClientSelfTest {
     }
 
     private ClientSelfTest() {
+    }
+
+    private static boolean hudRoots;
+
+    @SubscribeEvent
+    public static void roots(net.neoforged.neoforge.client.event.RenderGuiEvent.Pre event) throws Exception {
+        if (!ON || !hudRoots) return;
+        var f = dev.stentik.ctccore.ChipHud.class.getDeclaredField("rootTicks");
+        f.setAccessible(true);
+        f.setInt(null, 40);
     }
 
     @SubscribeEvent
