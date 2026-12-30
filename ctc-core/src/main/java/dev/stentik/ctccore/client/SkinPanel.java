@@ -79,7 +79,7 @@ public final class SkinPanel {
             swatch(g, s, cx + 5, cy + 5);
             g.pose().pushPose();
             g.pose().translate(cx + 25, cy + 7, 0);
-            g.pose().scale(.6f, .6f, 1);
+            g.pose().scale(.55f, .55f, 1);
             g.drawString(font, s.title(), 0, 0, has ? 0xFFF4DC : 0xA89878, false);
             g.drawString(font, has ? Component.translatable(worn.get() == i ? "ctccore.skins.worn" : "ctccore.skins.owned") : Component.literal(paid.get(i) + " / " + MachineSkins.NEED), 0, 13, worn.get() == i ? GOOD : has ? DIM : BAD, false);
             g.pose().popPose();
@@ -140,7 +140,7 @@ public final class SkinPanel {
         g.pose().translate(0, -tall / 2, 0);
         Vec3 cam = new Vec3(0, 0, 60).xRot(tilt * net.minecraft.util.Mth.DEG_TO_RAD).yRot(-turn * net.minecraft.util.Mth.DEG_TO_RAD);
         Lighting.setupForEntityInInventory();
-        FoundryRenderer.draw(g.pose(), g.bufferSource(), picture.apply(s.folder(), t), 240, 240, cam, 1);
+        FoundryRenderer.draw(g.pose(), g.bufferSource(), picture.apply(s.folder(), t), 240, 240, cam, -1);
         g.flush();
         Lighting.setupFor3DItems();
         g.pose().popPose();

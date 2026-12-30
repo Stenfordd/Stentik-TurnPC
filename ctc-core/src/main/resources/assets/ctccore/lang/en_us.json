@@ -1130,7 +1130,7 @@
   "ctccore.skins.owned": "open",
   "ctccore.skins.is_worn": "This machine wears it",
   "ctccore.skins.is_open": "Open for every machine",
-  "ctccore.skins.price": "given %s / %s, you have %s",
+  "ctccore.skins.price": "%s / %s, you have %s",
   "ctccore.skins.wear": "Use this skin",
   "ctccore.skins.pay": "Give blocks",
   "ctccore.bay.build": "Build",
