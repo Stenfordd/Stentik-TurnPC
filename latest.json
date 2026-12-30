@@ -1,1 +1,1 @@
-{"version": "3.5.4", "sha256": "a1430a46a8a0e3e16401cdd1e12a7948fef555f943a8503beb68ddde3c7ecfd4", "size": 27657756, "notes": "Fixed: server crash when leaving the creative world, and a server that could not start after a crash"}
+{"version": "3.6.0", "sha256": "b5bad9f76e4991e477a870897dc598c748fb0fae9413ed7fd04790ae24e82d66", "size": 28176924, "notes": "New: the Foundry, the Assembly Bay, a big Research Station and skins for all three. Old 3x3 Research Stations switch off, rebuild them with the same casings"}
