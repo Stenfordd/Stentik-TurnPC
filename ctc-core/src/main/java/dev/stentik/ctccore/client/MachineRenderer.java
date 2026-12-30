@@ -61,8 +61,11 @@ public abstract class MachineRenderer<T extends Machines.Big> implements BlockEn
             if (ponder) block = sky = 240;
             double time = FoundryRenderer.clock >= 0 ? FoundryRenderer.clock : ponder ? net.minecraft.Util.getMillis() % 3600000 / 1000.0 : (game % 72000 + partial) / 20.0;
             Look look = new Look(time, cam, cam.lengthSqr() < 40 * 40, block, sky, MachineSkins.Skin.of(be.skin()).folder());
+            if (cam.lengthSqr() < 48 * 48) {   // before the windows, or the glass hides them
+                items(be, partial, look, pose, buffers);
+                if (buffers instanceof MultiBufferSource.BufferSource b) b.endBatch();
+            }
             FoundryRenderer.draw(pose, buffers, meshes(be, partial, look), block, sky, cam, ponder ? -1 : 1);
-            if (cam.lengthSqr() < 48 * 48) items(be, partial, look, pose, buffers);
         } else if (mc.player != null && be.getBlockPos().distToCenterSqr(mc.player.position()) < 32 * 32 && (game < be.hintUntil || holds(be, mc.player.getMainHandItem()))) ghosts(be, pose, buffers, (game % 40 + partial) / 40f);
         pose.popPose();
     }

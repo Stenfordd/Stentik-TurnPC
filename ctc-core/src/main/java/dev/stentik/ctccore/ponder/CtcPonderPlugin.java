@@ -19,15 +19,21 @@ public class CtcPonderPlugin implements PonderPlugin {
 
     @Override
     public void registerScenes(PonderSceneRegistrationHelper<ResourceLocation> helper) {
-        helper.forComponents(rl("ctccore:assembly_bay"), rl("ctccore:bay_plate"), rl("ctccore:bay_girder"), rl("ctccore:assembly_arm"), rl("ctccore:bay_crane"), rl("ctccore:tunnel_bore"), rl("ctccore:sky_beacon"), rl("ctccore:seismic_drill"))
+        helper.forComponents(rl("ctccore:assembly_bay"), rl("ctccore:bay_plate"), rl("ctccore:bay_girder"), rl("ctccore:assembly_arm"), rl("ctccore:bay_crane"))
                 .addStoryBoard("assembly_bay", BayScenes::building)
                 .addStoryBoard("assembly_bay", BayScenes::using);
+        helper.forComponents(rl("ctccore:sky_beacon"), rl("ctccore:seismic_drill"))
+                .addStoryBoard("assembly_bay", BayScenes::using)
+                .addStoryBoard("assembly_bay", BayScenes::building);
+        helper.forComponents(rl("ctccore:chip_socket"), rl("ctccore:chip_socket_ii"), rl("ctccore:chip_socket_iii"), rl("ctccore:chip_socket_iv"), rl("ctccore:lead_lining"))
+                .addStoryBoard("research_station", ResearchStationScenes::using);
         helper.forComponents(CtcCore.STATION.getId(), CtcCore.CASING.getId(), CtcCore.RESEARCH_GLASS.getId())
                 .addStoryBoard("research_station", ResearchStationScenes::building)
                 .addStoryBoard("research_station", ResearchStationScenes::using);
         helper.forComponents(rl("ctccore:tunnel_bore"), rl("ctccore:tunnel_plan"))
                 .addStoryBoard("tunnel_bore_use", BoreScenes::using)
-                .addStoryBoard("tunnel_bore_parts", BoreScenes::making);
+                .addStoryBoard("tunnel_bore_parts", BoreScenes::making)
+                .addStoryBoard("assembly_bay", BayScenes::using);
         helper.forComponents(rl("ctccore:cutter_head"), rl("ctccore:void_chamber"), rl("ctccore:placer_array"), rl("ctccore:plan_reader"), rl("ctccore:drive_unit"), rl("ctccore:bore_frame"))
                 .addStoryBoard("tunnel_bore_parts", BoreScenes::making);
         // 3.6: the Foundry, and everything that is made in it (VoidSteel itself comes from the KubeJS scripts of the pack, namespace ctc)
