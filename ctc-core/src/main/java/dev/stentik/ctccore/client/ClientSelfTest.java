@@ -282,6 +282,11 @@ public final class ClientSelfTest {
         for (int i = 2; i <= 9; i++) SHOTS.add(new Shot("fpon_" + i, 105, p -> { }));
         SHOTS.add(new Shot("fpoo_1", 140, p -> ponder("blank_mold", 0)));
         for (int i = 2; i <= 9; i++) SHOTS.add(new Shot("fpoo_" + i, 105, p -> { }));
+        SHOTS.add(new Shot("pwf_1_near", 200, p -> furnaces(p, 0)));
+        SHOTS.add(new Shot("pwf_2_far", 500, p -> furnaces(p, 1)));
+        SHOTS.add(new Shot("pwf_3_back", 8, p -> furnaces(p, 2)));
+        SHOTS.add(new Shot("pwf_4_screen", 6, p -> furnaces(p, 3)));
+        SHOTS.add(new Shot("pwf_5_sockets", 30, p -> furnaces(p, 4)));
         BlockPos N3 = new BlockPos(4000, -58, 0);
         SHOTS.add(new Shot("mine_0", 200, p -> { p.setGameMode(GameType.CREATIVE); p.serverLevel().setDayTime(6000); aim(p, N3, 5.5, 3, -5, 0.5, 3, 4); dev.stentik.ctccore.PlanetPictures.mine35(p, N3, false); }));
         SHOTS.add(new Shot("mine_1", 100, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> mc.setScreen(null)); p.setGameMode(GameType.SPECTATOR); aim(p, N3, 7.5, 6, -8, 0.5, 3, 4); }));
@@ -373,7 +378,7 @@ public final class ClientSelfTest {
             }
             return;
         }
-        if (mc.screen != null && !(mc.screen instanceof BoreScreen || mc.screen instanceof FoundryScreen || mc.screen instanceof ChipPanelScreen || mc.screen instanceof net.createmod.ponder.foundation.ui.PonderUI)) mc.setScreen(null);
+        if (mc.screen != null && !(shot < SHOTS.size() && SHOTS.get(shot).name.startsWith("pwf")) && !(mc.screen instanceof BoreScreen || mc.screen instanceof FoundryScreen || mc.screen instanceof ChipPanelScreen || mc.screen instanceof net.createmod.ponder.foundation.ui.PonderUI)) mc.setScreen(null);
         mc.options.hideGui = !DrillHud.hold && !hand;
         var server = mc.getSingleplayerServer();
         if (server == null || ConceptView.filming()) return;
@@ -403,6 +408,42 @@ public final class ClientSelfTest {
             t = 0;
             shot++;
         }
+    }
+
+    /** 3.6: powered furnaces keep their look after nobody was near them for 25 s (too far to tick, still loaded). */
+    private static void furnaces(ServerPlayer p, int n) {
+        ServerLevel l = p.serverLevel();
+        BlockPos o = new BlockPos(5200, -58, 0);
+        var mc = Minecraft.getInstance();
+        var bl = new net.minecraft.world.level.block.Block[] { Blocks.FURNACE, Blocks.BLAST_FURNACE, Blocks.SMOKER, Blocks.FURNACE };
+        int[] power = { 1, 4, 2, 0 };
+        if (n == 0) {
+            p.setGameMode(GameType.CREATIVE);
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+            l.setDayTime(6000);
+            for (int i = 0; i < 4; i++) {
+                BlockPos b = o.offset(i * 2, 0, 0);
+                l.setBlock(b.below(), Blocks.SMOOTH_STONE.defaultBlockState(), 3);
+                l.setBlock(b, bl[i].defaultBlockState().setValue(net.minecraft.world.level.block.AbstractFurnaceBlock.FACING, net.minecraft.core.Direction.NORTH), 3);
+                if (power[i] > 0) l.getBlockEntity(b).getPersistentData().putInt("ctcPower", power[i]);
+            }
+        }
+        if (n == 0 || n == 2) aim(p, o, 3.5, 1.5, -4, 3.5, 0.6, 0);
+        if (n == 1) aim(p, o, 3.5, 6, -115, 3.5, 0.6, 0);
+        if (n == 1 || n == 2) mc.execute(() -> mc.options.fov().set(n == 1 ? 30 : 70));
+        if (n == 2) for (int i = 0; i < 4; i++)
+            LOG.info("furnace {} after 25 s away: look {} (server {})", i, dev.stentik.ctccore.PowerLook.power(mc.level, o.offset(i * 2, 0, 0)), l.getBlockEntity(o.offset(i * 2, 0, 0)).getPersistentData().getInt("ctcPower"));
+        if (n == 3) p.gameMode.useItemOn(p, l, net.minecraft.world.item.ItemStack.EMPTY, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(o.offset(2, 0, 0).getCenter(), net.minecraft.core.Direction.NORTH, o.offset(2, 0, 0), false));
+        if (n == 4) mc.execute(() -> mc.setScreen(new net.minecraft.client.gui.screens.Screen(net.minecraft.network.chat.Component.literal("sockets")) {
+            @Override
+            public void render(net.minecraft.client.gui.GuiGraphics g, int mx, int my, float pt) {
+                super.render(g, mx, my, pt);
+                String[] ids = { "chip_socket", "chip_socket_ii", "chip_socket_iii", "chip_socket_iv" };
+                for (int i = 0; i < 4; i++) g.renderComponentTooltip(font, getTooltipFromItem(minecraft, new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.get(dev.stentik.ctccore.CtcCore.id(ids[i])))), 20, 30 + i * 48);
+            }
+        }));
     }
 
     private static void mob(ServerPlayer p, int n, String id, String name) {

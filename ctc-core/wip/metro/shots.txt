@@ -1,1 +1,1 @@
-(fnd|fpon|fpoo).*
+pwf.*
