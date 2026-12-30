@@ -89,6 +89,8 @@ public class ChipImplants<T extends LivingEntity, M extends EntityModel<T>> exte
         pose.scale(-1, -1, 1);
         // 3.6.1: a magma cube pulls apart when it jumps, the chip rides on its top slice
         if (e instanceof net.minecraft.world.entity.monster.MagmaCube c) pose.translate(0, Math.max(0, net.minecraft.util.Mth.lerp(partial, c.oSquish, c.squish)) * 4 * 1.7f / 16, 0);
+        // the pack is made for a Ravager's back, a hoglin's is 6 pixels lower
+        if (e instanceof net.minecraft.world.entity.monster.hoglin.Hoglin || e instanceof net.minecraft.world.entity.monster.Zoglin) pose.translate(0, -6 / 16f, 0);
         int overlay = LivingEntityRenderer.getOverlayCoords(e, 0);
         draw(pose, model, buffers.getBuffer(RenderType.entityCutoutNoCull(tex(id))), light, overlay, 0xFFFFFFFF);
         draw(pose, model, buffers.getBuffer(RenderType.eyes(tex(id + "_tint1"))), 0xF000F0, OverlayTexture.NO_OVERLAY, shade(c1, k));
