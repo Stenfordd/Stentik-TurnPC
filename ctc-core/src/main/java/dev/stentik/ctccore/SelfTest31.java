@@ -299,6 +299,20 @@ public final class SelfTest31 {
         }
         flask(l, fp);
         check(WallWorks.protectedSpot(l, breach.at(30, breach.floor, -20)), "building allowed next to the passage");
+        BlockPos line = new BlockPos(Wall.POINTS[1][0], 80, Wall.POINTS[1][1] - 700);
+        check(WallWorks.noBuild(l, line), "building allowed in the Wall");
+        for (var key : java.util.List.of(net.minecraft.world.level.Level.NETHER, net.minecraft.world.level.Level.END))
+            check(!WallWorks.noBuild(l.getServer().getLevel(key), line), "the Wall forbids building in " + key.location());
+        var digger = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(l);
+        digger.getPersistentData().putInt("ctcMomentum", 200);
+        digger.getPersistentData().putLong("ctcMined", l.getGameTime() - 60);
+        Kinetic.keep(digger);
+        check(digger.getPersistentData().getLong("ctcMined") == l.getGameTime(), "placing a block does not keep the Momentum");
+        digger.getPersistentData().putLong("ctcMined", l.getGameTime() - 150);
+        Kinetic.keep(digger);
+        check(digger.getPersistentData().getLong("ctcMined") == l.getGameTime() - 150, "Momentum never ends");
+        digger.getPersistentData().remove("ctcMomentum");
+        LOG.info("building in the nether ok");
         return true;
     }
 

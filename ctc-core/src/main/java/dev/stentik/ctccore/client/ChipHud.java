@@ -47,7 +47,14 @@ public final class ChipHud {
                 shake = Math.max(shake, h.shake() / 10f);
                 shakeAt = now;
             }
-        } else CHARGES.put(h.chip() + "|" + h.label(), new long[] { h.stacks(), h.max(), h.color(), now });
+        } else {
+            CHARGES.put(h.chip() + "|" + h.label(), new long[] { h.stacks(), h.max(), h.color(), now });
+            var p = Minecraft.getInstance().player;
+            if (p != null && h.label().equals("Momentum")) {   // 3.6.1: the client digs with the bonus too, it decides when a block is through
+                p.getPersistentData().putInt("ctcMomentum", h.stacks());
+                p.getPersistentData().putLong("ctcMined", p.level().getGameTime());
+            }
+        }
     }
 
     private static ItemStack icon(String chip) {

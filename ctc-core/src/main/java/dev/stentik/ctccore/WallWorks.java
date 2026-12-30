@@ -782,13 +782,19 @@ public final class WallWorks extends SavedData {
         return get(level.getServer()).gateNear(pos.getX(), pos.getZ(), GATE_HALF + 6) == null;
     }
 
+    /** Whether a block here is refused. 3.6.1: only in the Overworld, the Wall's line also went through the Nether, the End and the planets. */
+    static boolean noBuild(Level level, BlockPos pos) {
+        if (level.isClientSide || level.dimension() != Level.OVERWORLD || level.getServer() == null) return false;
+        return protectedSpot(level, pos) || inWall(pos) && active(level.getServer()) && !passage(level, pos);
+    }
+
     @SubscribeEvent
     public static void place(BlockEvent.EntityPlaceEvent event) {
         if (!(event.getLevel() instanceof Level level)) return;
         if (event.getEntity() instanceof ServerPlayer p && p.isCreative()) return;
         if (Seismic.CREATE && CreateMachines.isWinch(event.getPlacedBlock())) return;
         if (level.dimension() == Level.OVERWORLD && !level.isClientSide && active(level.getServer()) && passage(level, event.getPos())) return;
-        if (protectedSpot(level, event.getPos()) || inWall(event.getPos()) && active(level.getServer())) {
+        if (noBuild(level, event.getPos())) {
             event.setCanceled(true);
             if (event.getEntity() instanceof ServerPlayer p)
                 p.displayClientMessage(Component.literal("Nothing can be built this close to the Wall.").withStyle(ChatFormatting.RED), true);
@@ -816,7 +822,7 @@ public final class WallWorks extends SavedData {
 
     @SubscribeEvent
     public static void piston(PistonEvent.Pre event) {
-        if (event.getLevel() instanceof Level level && !level.isClientSide && level.getServer() != null && active(level.getServer())
+        if (event.getLevel() instanceof Level level && !level.isClientSide && level.dimension() == Level.OVERWORLD && level.getServer() != null && active(level.getServer())
                 && Wall.distance(event.getPos().getX() + 0.5, event.getPos().getZ() + 0.5) < 15) event.setCanceled(true);
     }
 

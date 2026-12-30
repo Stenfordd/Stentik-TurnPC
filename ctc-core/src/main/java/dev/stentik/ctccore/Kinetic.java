@@ -47,6 +47,21 @@ public final class Kinetic {
         if (d.getInt("ctcMomentum") > 0 && p.level().getGameTime() - d.getLong("ctcMined") < 40) d.putLong("ctcMined", p.level().getGameTime());
     }
 
+    /** 3.6.1: placing blocks in between (a bridge, a torch) keeps the chain alive too; it used to be cut in half. */
+    @net.neoforged.bus.api.SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
+    public static void placed(net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent event) {
+        if (event.getEntity() instanceof ServerPlayer p) keep(p);
+    }
+
+    static void keep(ServerPlayer p) {
+        var d = p.getPersistentData();
+        long now = p.level().getGameTime();
+        int m = d.getInt("ctcMomentum");
+        if (m <= 0 || now - d.getLong("ctcMined") >= 100) return;   // 5 s to change to the blocks and back
+        d.putLong("ctcMined", now);
+        Momentum.show(p, "Momentum", m, 0x7FD4FF);
+    }
+
     public static int rip(int momentum) {
         return momentum >= RIP_3 ? 3 : momentum >= RIP_2 ? 2 : momentum >= RIP_1 ? 1 : 0;
     }
