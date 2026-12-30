@@ -300,6 +300,7 @@ public final class ClientSelfTest {
                 var mc = Minecraft.getInstance();
                 if (!gui) mc.execute(() -> mc.setScreen(null));
                 if (gui) { p.closeContainer(); int sk = (int) a[9]; mc.execute(() -> { if ((int) a[0] < 4) StationRenderer.nextSkin = sk; else BayScreen.nextSkin = sk; }); }
+                p.server.setDifficulty(Difficulty.PEACEFUL, true);
                 dev.stentik.ctccore.MachinePictures.go(p, (int) a[0], (String) a[2]);
                 if (!gui) p.setGameMode(GameType.SPECTATOR);
                 double[] v = new double[6];
@@ -309,12 +310,13 @@ public final class ClientSelfTest {
         }
         SHOTS.add(new Shot("mbn_1", 100, p -> { p.setGameMode(GameType.SPECTATOR); ponder("research_station", 0); }));
         for (int i = 2; i <= 7; i++) SHOTS.add(new Shot("mbn_" + i, 100, p -> { }));
-        SHOTS.add(new Shot("mbo_1", 100, p -> ponder("research_station", 1)));
+        SHOTS.add(new Shot("mbo_1", 100, p -> ponder("chip_socket", 0)));
         for (int i = 2; i <= 8; i++) SHOTS.add(new Shot("mbo_" + i, 100, p -> { }));
         SHOTS.add(new Shot("mbp_1", 100, p -> ponder("assembly_bay", 0)));
         for (int i = 2; i <= 6; i++) SHOTS.add(new Shot("mbp_" + i, 100, p -> { }));
-        SHOTS.add(new Shot("mbq_1", 100, p -> ponder("assembly_bay", 1)));
+        SHOTS.add(new Shot("mbq_1", 100, p -> ponder("seismic_drill", 0)));
         for (int i = 2; i <= 10; i++) SHOTS.add(new Shot("mbq_" + i, 105, p -> { }));
+        SHOTS.add(new Shot("mfs_0", 100, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> mc.setScreen(null)); dev.stentik.ctccore.FoundryPictures.go(p, 3, "build:3 molds fill shaft turn"); aim(p, dev.stentik.ctccore.FoundryPictures.at(3), 6, 5, 12, 0.5, 5, 0); }));
         SHOTS.add(new Shot("mfs_1", 60, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> { mc.setScreen(null); FoundryScreen.nextSkin = 6; }); p.setGameMode(GameType.CREATIVE); dev.stentik.ctccore.FoundryPictures.go(p, 3, "build:3 molds fill shaft turn open"); aim(p, dev.stentik.ctccore.FoundryPictures.at(3), 6, 5, 12, 0.5, 5, 0); }));
         SHOTS.add(new Shot("pwf_1_near", 200, p -> furnaces(p, 0)));
         SHOTS.add(new Shot("pwf_2_far", 500, p -> furnaces(p, 1)));
