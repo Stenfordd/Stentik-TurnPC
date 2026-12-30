@@ -113,7 +113,7 @@ public final class DrillHud {
             for (int k = 0; k < 3; k++) g.fill(x + 4 + k, y + 7 + k, x + 5 + k, y + 9 + k, 0xFFD6FFC0);
             for (int k = 0; k < 5; k++) g.fill(x + 6 + k, y + 9 - k, x + 7 + k, y + 11 - k, 0xFFD6FFC0);
         } else if (last) {
-            g.blit(CtcCore.id("textures/gui/boss_banners/banner_siege_warden.png"), x + 2, y + 2, 11, 11, 0, 0, 64, 64, 64, 64);
+            g.blit(CtcCore.id("textures/gui/boss_portraits/siege_warden.png"), x + 2, y + 2, 11, 11, 0, 0, 48, 48, 48, 48);
             if (!now) g.fill(x + 2, y + 2, x + 13, y + 13, 0x80100C0A);
         } else {
             var font = Minecraft.getInstance().font;

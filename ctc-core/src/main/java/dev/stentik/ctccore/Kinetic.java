@@ -76,7 +76,6 @@ public final class Kinetic {
         data.putLong("ctcMined", now);
         Momentum.show(p, "Momentum", m, 0x7FD4FF);
         int r = rip(m);
-        if (r > rip(before) && gap < 40) Momentum.text(p, "Ore Rip " + Chips.ROMAN[r] + "!", 0x7FD4FF);
         if (r == 0) return;
 
         List<BlockPos> out = new ArrayList<>();
