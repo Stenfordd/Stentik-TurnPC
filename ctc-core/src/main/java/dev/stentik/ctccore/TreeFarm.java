@@ -225,6 +225,89 @@ if (k == 0) for (int i = 0; i < 5; i++) box.insertItem(i * 4, item(OWN[i], i == 
         say("built");
     }
 
+    static final BlockPos[] ORIGIN = { new BlockPos(1, 0, -10), new BlockPos(2, 0, -10) };
+    static final String[] FILE = { "farma-na-drevo.nbt", "farma-nether.nbt" };
+    static final Boolean[] PARKED = new Boolean[2];
+    static final long[] LEFT = new long[2];
+
+    /** The files as they are handed over, printed by Create's own schematic printer; then only what the player does by hand. */
+    public static void place(ServerLevel l, BlockPos[] at) throws Exception {
+        for (int k = 0; k < 2; k++) {
+            AT[k] = at[k];
+            use(k);
+            for (int x = -5; x <= 17; x++) for (int z = -14; z <= 30; z++) for (int y = 0; y < 26; y++) l.setBlock(o.offset(x, y, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
+        }
+        for (int k = 0; k < 2; k++) {
+            use(k);
+            for (int x = k + 1; x <= 12; x++) for (int z = -10; z <= 26; z++) set(l, x, 0, z, k == 0 ? "polished_deepslate" : "polished_blackstone");
+            Path dir = com.simibubi.create.foundation.utility.CreatePaths.UPLOADED_SCHEMATICS_DIR.resolve("ctc");
+            Files.createDirectories(dir);
+            try (var in = TreeFarm.class.getResourceAsStream("/ctc_test/" + FILE[k])) { Files.write(dir.resolve(FILE[k]), in.readAllBytes()); }
+            ItemStack bp = com.simibubi.create.content.schematics.SchematicItem.create(l, FILE[k], "ctc");
+            bp.set(AllDataComponents.SCHEMATIC_ANCHOR, o.offset(ORIGIN[k]));
+            bp.set(AllDataComponents.SCHEMATIC_DEPLOYED, true);
+            var pr = new com.simibubi.create.content.schematics.SchematicPrinter();
+            pr.loadSchematic(bp, l, true);
+            int[] n = new int[4];
+            Map<String, Integer> need = new TreeMap<>();
+            while (pr.advanceCurrentPos()) {
+                var req = pr.getCurrentRequirement();
+                if (req.isInvalid()) { n[2]++; pr.handleCurrentTarget((p, st, be) -> { if (!st.isAir()) say("cannon cannot place " + st); }, (p, e) -> say("cannon cannot place " + e)); continue; }
+                if (!pr.shouldPlaceCurrent(l)) { n[3]++; continue; }
+                boolean[] did = { false };
+                pr.handleCurrentTarget((p, st, be) -> {
+                    if (st.isAir()) return;
+                    did[0] = true;
+                    n[0]++;
+                    com.simibubi.create.foundation.utility.BlockHelper.placeSchematicBlock(l, st, p, ItemStack.EMPTY, com.simibubi.create.foundation.utility.BlockHelper.prepareBlockEntityData(l, st, be));
+                }, (p, e) -> { did[0] = true; n[1]++; l.addFreshEntity(e); });
+                if (did[0]) for (var q : req.getRequiredItems()) need.merge(q.usage + " " + BuiltInRegistries.ITEM.getKey(q.stack.getItem()).getPath(), q.stack.getCount(), Integer::sum);
+            }
+            say((k == 0 ? "A" : "B") + " printed: loaded " + pr.isLoaded() + " error " + pr.isErrored() + ", blocks " + n[0] + " entities " + n[1] + " invalid " + n[2] + " skipped " + n[3] + "\n    needs " + need);
+        }
+    }
+
+    /** By hand: the drive, the list filters, the supplies. Tells what the schematic brought along. */
+    public static void ready(ServerLevel l) {
+        String me2 = me == 0 ? "A" : "B";
+        StringBuilder sb = new StringBuilder();
+        for (int x = 1; x <= 9; x++) for (int y = 1; y <= 3; y++) for (int z = A - 6; z <= A + 6; z++) {
+            BlockPos p = o.offset(x, y, z);
+            if (l.getBlockEntity(p) instanceof com.simibubi.create.content.kinetics.deployer.DeployerBlockEntity d) sb.append(' ').append(BuiltInRegistries.ITEM.getKey(BlockEntityBehaviour.get(d, FilteringBehaviour.TYPE).getFilter().getItem()).getPath());
+        }
+        say(me2 + " deployer filters:" + sb);
+        BlockPos timer = o.offset(12, 1, A - 3);
+        CompoundTag t = l.getBlockEntity(timer).saveWithoutMetadata(l.registryAccess());
+        say(me2 + " timer " + l.getBlockState(timer) + " value " + t.getInt("ScrollValue") + "; latch " + l.getBlockState(o.offset(12, 1, A - 2)) + "; gearshift " + l.getBlockState(o.offset(11, 1, A - 1)) + "; glue " + l.getEntitiesOfClass(SuperGlueEntity.class, new AABB(o.offset(6, 2, A)).inflate(7, 4, 6)).size());
+        t.putInt("ScrollValue", me == 0 ? 2600 : 2900);
+        t.putInt("State", 2);
+        l.getBlockEntity(timer).loadWithComponents(t, l.registryAccess());
+        int[] st = { -2, -4 };
+        for (int q = 0; q < 2 - me; q++) {
+            FilteringBehaviour b = BlockEntityBehaviour.get(l, o.offset(12, 2, st[q]), FilteringBehaviour.TYPE);
+            say(me2 + " chute z " + st[q] + " " + l.getBlockState(o.offset(12, 2, st[q])) + " count " + b.count + " upTo " + b.upTo);
+            filter(l, 12, 2, st[q], list(q == 0), 64, q == 0);
+        }
+        var box = l.getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, o.offset(9, 3, A), null);
+        String[] kinds = me == 0 ? new String[] { OWN[0], OWN[1], OWN[2], OWN[3], OWN[4], OWN[4], OWN[2], OWN[0] } : new String[] { CRIMSON, WARPED, BONE, BONE, BONE, BONE, BONE, BONE };
+        for (int i = 0; i < 8; i++) for (int n = 0; n < (me == 0 ? 1 : 4); n++) if (!box.insertItem(i * 4 + n, item(kinds[i], me == 0 ? 32 : 64), false).isEmpty()) say(me2 + " toolbox refused " + kinds[i] + " in " + i);
+        set(l, 11, 1, A - 2, "create:creative_motor[facing=south]");
+        CompoundTag m = l.getBlockEntity(o.offset(11, 1, A - 2)).saveWithoutMetadata(l.registryAccess());
+        m.putInt("ScrollValue", 64);
+        l.getBlockEntity(o.offset(11, 1, A - 2)).loadWithComponents(m, l.registryAccess());
+        if (me == 0) net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> {
+            for (int k = 0; k < 2; k++) {
+                int a = k == 0 ? -7 : -5, b = k == 0 ? 26 : 21;
+                int z = l.getBlockState(AT[k].offset(10, 1, a)).toString().contains("gantry_carriage") ? a : l.getBlockState(AT[k].offset(10, 1, b)).toString().contains("gantry_carriage") ? b : 99;
+                boolean now = z != 99;
+                if (PARKED[k] != null && PARKED[k] == now) continue;
+                PARKED[k] = now;
+                if (!now) LEFT[k] = l.getGameTime();
+                say((k == 0 ? "A" : "B") + (now ? " parked at z " + z + " after " + (l.getGameTime() - LEFT[k]) + " ticks" : " sets off at " + l.getGameTime()));
+            }
+        });
+    }
+
     /** Reverses the drive, as a lever on the gearshift does. */
     public static void go(ServerLevel l) {
         BlockPos p = o.offset(11, 2, A - 1);

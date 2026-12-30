@@ -417,21 +417,21 @@ public final class ClientSelfTest {
         }
         // a tree farm that really runs: plant, grow, cut on the way back, and again
         java.nio.file.Path tf = java.nio.file.Path.of("screenshots");
-        BlockPos[] tfo = { new BlockPos(12000, -58, 0), new BlockPos(12026, -58, 0) };
+        BlockPos[] tfo = { new BlockPos(12000, -58, 0), new BlockPos(12011, -58, 0) };
         java.util.function.BiConsumer<ServerPlayer, java.util.function.Consumer<net.minecraft.server.level.ServerLevel>> both = (p, a) -> { for (int k = 0; k < 2; k++) { dev.stentik.ctccore.TreeFarm.use(k); a.accept(p.serverLevel()); } };
         SHOTS.add(new Shot("tre_00", 160, p -> { hudKeep = new Object[0]; hudRoots = false; p.setGameMode(GameType.SPECTATOR); p.serverLevel().setDayTime(4000); p.server.setDifficulty(Difficulty.PEACEFUL, true);
             dev.stentik.ctccore.TreeFarm.exists("createpropulsion:platinum_ingot", "createpropulsion:platinum_sheet", "createpropulsion:thruster", "createpropulsion:solid_fuel_thruster", "createpropulsion:liquid_vector_thruster", "createpropulsion:ion_thruster", "createpropulsion:vector_thruster",
                 "createpropulsion:vector_core", "createpropulsion:single_rcs_thruster", "createpropulsion:rcs_thruster", "createpropulsion:copycat_wing", "simulated:gimbal_sensor", "simulated:redstone_magnet", "simulated:gyroscopic_mechanism", "createaddition:capacitor", "createnuclear:steel_ingot");
-            for (int k = 0; k < 2; k++) dev.stentik.ctccore.TreeFarm.build(p.serverLevel(), tfo[k], k, tf); aim(p, tfo[0], 24, 11, -14, 6, 2, 2); }));
-        SHOTS.add(new Shot("tre_01", 30, p -> aim(p, tfo[0], 4, 6, 1, 6, 2, -7)));
-        SHOTS.add(new Shot("tre_02", 160, p -> { both.accept(p, dev.stentik.ctccore.TreeFarm::go); aim(p, tfo[0], 19, 8, 2, 6, 2, 8); }));
+            p.server.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, p.server); dev.stentik.ctccore.TreeFarm.place(p.serverLevel(), tfo); aim(p, tfo[0], 30, 11, -17, 11, 2, 2); }));
+        SHOTS.add(new Shot("tre_01", 30, p -> { both.accept(p, dev.stentik.ctccore.TreeFarm::ready); aim(p, tfo[0], 17, 7, -16, 12, 1, -7); }));
+        SHOTS.add(new Shot("tre_02", 160, p -> aim(p, tfo[1], 18, 6, -12, 12, 1, -7)));
         SHOTS.add(new Shot("tre_03", 500, p -> p.server.tickRateManager().setTickRate(100)));
         for (int i = 0; i < 22; i++) {
             int n = i;
             String q = String.format("%02d_", i);
-            SHOTS.add(new Shot("tre_1" + q + "1", 30, p -> { both.accept(p, l -> { dev.stentik.ctccore.TreeFarm.report(l, "after run " + n); dev.stentik.ctccore.TreeFarm.take(l); dev.stentik.ctccore.TreeFarm.grow(l); }); aim(p, tfo[0], -16, 14, -12, 5, 4, 8); dev.stentik.ctccore.TreeFarm.writeLog(tf); }));
-            SHOTS.add(new Shot("tre_1" + q + "2", 100, p -> { both.accept(p, dev.stentik.ctccore.TreeFarm::go); aim(p, tfo[0], -9, 8, n % 2 == 0 ? 26 : -4, 5, 2, 10); }));
-            SHOTS.add(new Shot("tre_1" + q + "3", 420, p -> aim(p, tfo[1], 24, 10, n % 2 == 0 ? -11 : 24, 5, 2, 8)));
+            SHOTS.add(new Shot("tre_1" + q + "1", 30, p -> { both.accept(p, l -> { dev.stentik.ctccore.TreeFarm.report(l, "after run " + n); dev.stentik.ctccore.TreeFarm.take(l); dev.stentik.ctccore.TreeFarm.grow(l); }); aim(p, tfo[0], 11, 14, -22, 11, 2, 6); dev.stentik.ctccore.TreeFarm.writeLog(tf); }));
+            SHOTS.add(new Shot("tre_1" + q + "2", 100, p -> aim(p, tfo[0], -9, 9, n % 2 == 0 ? 26 : -6, 11, 2, 10)));
+            SHOTS.add(new Shot("tre_1" + q + "3", 420, p -> aim(p, tfo[1], 22, 11, n % 2 == 0 ? -13 : 24, 0, 2, 8)));
         }
         SHOTS.add(new Shot("tre_90", 40, p -> { both.accept(p, l -> dev.stentik.ctccore.TreeFarm.report(l, "end")); p.server.tickRateManager().setTickRate(20); dev.stentik.ctccore.TreeFarm.writeLog(tf); }));
         SHOTS.add(new Shot("mfs_0", 100, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> mc.setScreen(null)); dev.stentik.ctccore.FoundryPictures.go(p, 3, "build:3 molds fill shaft turn"); aim(p, dev.stentik.ctccore.FoundryPictures.at(3), 6, 5, 12, 0.5, 5, 0); }));
