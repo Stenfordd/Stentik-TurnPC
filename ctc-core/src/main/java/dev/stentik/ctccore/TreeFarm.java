@@ -115,11 +115,11 @@ public final class TreeFarm {
         set(l, 10, 1, c, "create:gantry_carriage[facing=west,axis_along_first=true]");
         for (int x = 1; x <= 8; x++) filter(l, x, 3, c, item(ROWS[x - 1] + "_sapling", 1), 64, true);
         int[] st = { -2, -4 };
-        for (int k = 0; k < 2; k++) {
-            set(l, 12, 3, st[k], "create:portable_storage_interface[facing=west]");
-            set(l, 12, 2, st[k], "create:smart_chute");
-            set(l, 12, 1, st[k], "barrel[facing=up]");
-            filter(l, 12, 2, st[k], saplings(k == 0), 64, k == 0);
+        for (int q = 0; q < 2; q++) {
+            set(l, 12, 3, st[q], "create:portable_storage_interface[facing=west]");
+            set(l, 12, 2, st[q], "create:smart_chute");
+            set(l, 12, 1, st[q], "barrel[facing=up]");
+            filter(l, 12, 2, st[q], saplings(q == 0), 64, q == 0);
         }
         l.addFreshEntity(new SuperGlueEntity(l, new AABB(o.getX() + 1, o.getY() + 1, o.getZ() + c - 2, o.getX() + 11, o.getY() + 4, o.getZ() + c + 3)));
         set(l, 11, 2, A - 1, "lever[face=floor,facing=north,powered=false]");
