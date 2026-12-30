@@ -35,28 +35,25 @@ ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
 ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
 ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
-[12:51:35] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
-java.lang.IllegalStateException: Failed to open OpenAL device
-[12:51:38] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.TitleScreen
-[12:51:58] [Render thread/INFO] [ctccore/clienttest/]: clienttest mac_m at BlockPos{x=6511, y=-57, z=12} in minecraft:overworld
-[12:51:58] [Server thread/ERROR] [ctccore/clienttest/]: clienttest FAILED mac_o
-[12:51:59] [Render thread/INFO] [ctccore/clienttest/]: clienttest mac_o at BlockPos{x=6511, y=-57, z=12} in minecraft:overworld
-[12:52:05] [Render thread/INFO] [ctccore/clienttest/]: clienttest mfs_0 at BlockPos{x=7126, y=-57, z=12} in minecraft:overworld
-[12:52:08] [Render thread/INFO] [ctccore/clienttest/]: clienttest mfs_2 at BlockPos{x=7126, y=-57, z=12} in minecraft:overworld
-[12:52:12] [Render thread/INFO] [ctccore/clienttest/]: clienttest mfs_1 at BlockPos{x=7126, y=-57, z=12} in minecraft:overworld
-[12:52:12] [Render thread/INFO] [ctccore/clienttest/]: CTC CLIENT OK (5 pictures)
-[12:52:13] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[12:52:13] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
-[12:52:13] [Server thread/INFO] [KubeJS/]: Closed KubeJS Virtual Resource Pack [Before Mods, data]
-[12:52:13] [Server thread/INFO] [KubeJS/]: Closed KubeJS Virtual Resource Pack [Internal, data]
-[12:52:13] [Server thread/INFO] [KubeJS/]: Closed KubeJS Virtual Resource Pack [Registries, data]
-[12:52:13] [Server thread/INFO] [KubeJS/]: Closed KubeJS Virtual Resource Pack [After Mods, data]
-[12:52:13] [Server thread/INFO] [KubeJS/]: Closed KubeJS Virtual Resource Pack [Last, data]
-[12:52:14] [Render thread/INFO] [KubeJS/]: Closed KubeJS Virtual Resource Pack [Before Mods, assets]
-[12:52:14] [Render thread/INFO] [KubeJS/]: Closed KubeJS Virtual Resource Pack [Internal, assets]
-[12:52:14] [Render thread/INFO] [KubeJS/]: Closed KubeJS Virtual Resource Pack [After Mods, assets]
-[12:52:14] [Render thread/INFO] [KubeJS/]: Closed KubeJS Virtual Resource Pack [Last, assets]
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798635008408.json
+[12:58:52] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 4096x4096x4 minecraft:textures/atlas/blocks.png-atlas
+[12:58:52] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x4 minecraft:textures/atlas/signs.png-atlas
+[12:58:56] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.TitleScreen
+[12:59:27] [Render thread/INFO] [ctccore/clienttest/]: clienttest mfs_0 at BlockPos{x=7126, y=-60, z=12} in minecraft:overworld
+[12:59:30] [Render thread/INFO] [ctccore/clienttest/]: clienttest mfs_2 at BlockPos{x=7126, y=-60, z=12} in minecraft:overworld
+[12:59:33] [Render thread/INFO] [ctccore/clienttest/]: clienttest mfs_1 at BlockPos{x=7124, y=-60, z=6} in minecraft:overworld
+[12:59:33] [Render thread/INFO] [ctccore/clienttest/]: CTC CLIENT OK (3 pictures)
+[12:59:36] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars_orbit): All chunks are saved
+[12:59:36] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+[12:59:36] [Server thread/INFO] [KubeJS/]: Closed KubeJS Virtual Resource Pack [Before Mods, data]
+[12:59:36] [Server thread/INFO] [KubeJS/]: Closed KubeJS Virtual Resource Pack [Internal, data]
+[12:59:36] [Server thread/INFO] [KubeJS/]: Closed KubeJS Virtual Resource Pack [Registries, data]
+[12:59:36] [Server thread/INFO] [KubeJS/]: Closed KubeJS Virtual Resource Pack [After Mods, data]
+[12:59:36] [Server thread/INFO] [KubeJS/]: Closed KubeJS Virtual Resource Pack [Last, data]
+[12:59:36] [Render thread/INFO] [KubeJS/]: Closed KubeJS Virtual Resource Pack [Before Mods, assets]
+[12:59:36] [Render thread/INFO] [KubeJS/]: Closed KubeJS Virtual Resource Pack [Internal, assets]
+[12:59:36] [Render thread/INFO] [KubeJS/]: Closed KubeJS Virtual Resource Pack [After Mods, assets]
+[12:59:36] [Render thread/INFO] [KubeJS/]: Closed KubeJS Virtual Resource Pack [Last, assets]
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798635408391.json
 
-BUILD SUCCESSFUL in 2m 9s
+BUILD SUCCESSFUL in 2m 52s
 7 actionable tasks: 6 executed, 1 up-to-date
