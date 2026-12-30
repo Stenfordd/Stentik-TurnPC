@@ -187,6 +187,16 @@ public class ResearchStationBlockEntity extends Machines.Big {
         return energy.getEnergyStored() >= 1000;
     }
 
+    /** It is closed: whoever stood in it while it was built, and what lies in it, is put in front of it. */
+    private void outside() {
+        net.minecraft.world.phys.AABB in = new net.minecraft.world.phys.AABB(point(-1.5, 0.9, -1.5), point(1.5, 4, 1.5));
+        for (var e : level.getEntities((net.minecraft.world.entity.Entity) null, in, x -> x instanceof net.minecraft.world.entity.item.ItemEntity || x instanceof net.minecraft.world.entity.LivingEntity && !x.isSpectator() && !(x instanceof Player p && p.isCreative()))) {
+            Vec3 out = point(0, 0.1, 3.4);
+            e.teleportTo(out.x, out.y, out.z);
+            e.setDeltaMovement(Vec3.ZERO);
+        }
+    }
+
     /** 3.7: a station of 3 x 3 x 3 from before goes dark; what is in it stays until it is broken. */
     private void retire() {
         old = false;
@@ -281,6 +291,7 @@ public class ResearchStationBlockEntity extends Machines.Big {
             be.lit = be.lit();
             be.changed();
         }
+        if (be.formed && level.getGameTime() % 5 == 0) be.outside();
         // a redstone signal on any block means automatic: it starts as soon as everything is in place
         if (be.formed && !be.running && level.getGameTime() % 20 == 0 && be.status() == OK && be.powered()) be.start();
         if (!be.running) {

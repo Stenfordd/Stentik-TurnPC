@@ -18,8 +18,7 @@ import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 
 /**
- * 2.8 chip HUD: charge rings right of the crosshair (the chip's icon inside a ring of pips that fill up and pulse when the
- * next hit fires), a burst above the crosshair when something fires (the icon pops, the name flies in, a ring spreads,
+ * 2.8 chip HUD: keeps the charges (3.6.1: drawn on the XP bar, see {@link dev.stentik.ctccore.ChipHud}), a burst above the crosshair when something fires (the icon pops, the name flies in, a ring spreads,
  * the screen edges flash in its colour), and a short camera shake for the heavy ones.
  */
 @EventBusSubscriber(modid = CtcCore.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.GAME)
@@ -32,14 +31,16 @@ public final class ChipHud {
     private ChipHud() {
     }
 
-    /** 2.9.1: the last value of a charge (chip|label), or null. */
-    public static long[] charge(String key) {
-        return CHARGES.get(key);
+    /** 3.6.1: everything that is charging, the oldest first: chip|label -> {stacks (-2 = ready), max (0 = no end), color, time}. */
+    public static Map<String, long[]> charges() {
+        long now = System.currentTimeMillis();
+        CHARGES.values().removeIf(c -> now - c[3] > (c[0] == -2 ? 1500 : 3000));
+        return CHARGES;
     }
 
     public static void add(Fx.Hud h) {
         long now = System.currentTimeMillis();
-        if (h.stacks() < 0) {
+        if (h.stacks() == -1) {   // 3.6.1: "ready" (-2) is a charge on the bar, it popped up in the middle again and again
             BURSTS.add(new Object[] { h.chip(), h.label(), h.color(), now });
             if (BURSTS.size() > 3) BURSTS.remove(0);
             CHARGES.remove(h.chip() + "|" + h.label());
@@ -50,7 +51,7 @@ public final class ChipHud {
         } else CHARGES.put(h.chip() + "|" + h.label(), new long[] { h.stacks(), h.max(), h.color(), now });
     }
 
-    private static ItemStack icon(String chip) {
+    public static ItemStack icon(String chip) {
         ChipType t = chip.isEmpty() ? null : ChipType.byId(chip);
         var holder = t == null ? null : CtcCore.CHIP_ITEMS.get(t);
         return holder == null ? ItemStack.EMPTY : new ItemStack(holder.get());
@@ -72,7 +73,6 @@ public final class ChipHud {
         if (mc.player == null || mc.options.hideGui) return;
         GuiGraphics g = e.getGuiGraphics();
         long now = System.currentTimeMillis();
-        CHARGES.values().removeIf(c -> now - c[3] > 3000);
         BURSTS.removeIf(b -> now - (long) b[3] > 1400);
         int cx = g.guiWidth() / 2, cy = g.guiHeight() / 2;
 
@@ -87,37 +87,6 @@ public final class ChipHud {
                 g.fillGradient(0, 0, g.guiWidth(), h, col, clear);
                 g.fillGradient(0, g.guiHeight() - h, g.guiWidth(), g.guiHeight(), clear, col);
             }
-        }
-
-        // charge rings, stacked right of the crosshair
-        int y = cy - 14;
-        for (var en : CHARGES.entrySet()) {
-            long[] c = en.getValue();
-            String[] key = en.getKey().split("\\|", 2);
-            int x = cx + 34;
-            int color = (int) c[2] | 0xFF000000, max = (int) c[1], st = (int) c[0];
-            boolean ready = max > 0 && st >= max - 1 || st == -2;
-            float pulse = ready ? 0.6f + 0.4f * (float) Math.sin(now / 90.0) : 1f;
-            g.fill(x - 11, y - 11, x + 11, y + 11, 0x70101018);
-            int n = Math.max(1, max > 0 ? max : 6);
-            for (int i = 0; i < n; i++) {
-                double ang = -Math.PI / 2 + i * Math.PI * 2 / n;
-                int px = x + (int) Math.round(Math.cos(ang) * 13), py = y + (int) Math.round(Math.sin(ang) * 13);
-                boolean on = max > 0 ? i < st : true;
-                int pc = on ? fade(color, pulse) : 0x60404050;
-                g.fill(px - 2, py - 2, px + 2, py + 2, pc);
-            }
-            ItemStack ic = icon(key[0]);
-            if (!ic.isEmpty()) {
-                g.pose().pushPose();
-                g.pose().translate(x - 6, y - 6, 0);
-                g.pose().scale(0.75f, 0.75f, 1);
-                g.renderItem(ic, 0, 0);
-                g.pose().popPose();
-            }
-            String txt = st == -2 ? key[1] : max > 0 ? key[1] + " " + st + "/" + max : key[1] + " ×" + st;
-            g.drawString(mc.font, txt, x + 17, y - 4, ready ? fade(color, pulse) : color, true);
-            y += 30;
         }
 
         // bursts above the crosshair
