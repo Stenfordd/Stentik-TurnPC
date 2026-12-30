@@ -290,6 +290,8 @@ public final class SelfTest31 {
             ElectricHopper.setEnergy(be, 100_000);
             net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity.serverTick(l, fp, l.getBlockState(fp), be);
             check(l.getBlockState(fp).getValue(net.minecraft.world.level.block.FurnaceBlock.LIT), "a furnace on FE does not light up");
+            var again = net.minecraft.world.level.block.entity.BlockEntity.loadStatic(fp, l.getBlockState(fp), be.saveWithFullMetadata(l.registryAccess()), l.registryAccess());
+            check(PoweredFurnace.level(again) == 1, "a powered furnace forgets its Power Chip when the chunk is saved");
             l.removeBlock(fp, false);
         }
         flask(l, fp);

@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -66,6 +67,18 @@ public final class FurnaceInfo {
             if (!(p.containerMenu instanceof AbstractFurnaceMenu)) OPEN.remove(p.getUUID());
             return;
         }
+        send(p, be);
+    }
+
+    /** 3.6: right with the screen, so a powered furnace never shows the normal one first. */
+    @SubscribeEvent
+    public static void open(PlayerContainerEvent.Open event) {
+        if (!(event.getEntity() instanceof ServerPlayer p) || !(event.getContainer() instanceof AbstractFurnaceMenu)) return;
+        BlockPos pos = OPEN.get(p.getUUID());
+        if (pos != null && p.distanceToSqr(pos.getCenter()) <= 100 && p.level().getBlockEntity(pos) instanceof AbstractFurnaceBlockEntity be) send(p, be);
+    }
+
+    private static void send(ServerPlayer p, AbstractFurnaceBlockEntity be) {
         List<String> amps = new ArrayList<>();
         for (var t : be.getPersistentData().getList("ctcPowerAmps", 8)) if (amps.size() < 8) amps.add(t.getAsString());
         PacketDistributor.sendToPlayer(p, new Data(PoweredFurnace.level(be), amps, ElectricHopper.energy(be),

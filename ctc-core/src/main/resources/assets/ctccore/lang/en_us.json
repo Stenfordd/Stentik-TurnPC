@@ -1117,5 +1117,10 @@
   "ctccore.ponder.voidsteel_finishing.header": "Voidsteel and the Spout",
   "ctccore.ponder.voidsteel_finishing.text_1": "Molten VoidSteel comes out of the Foundry by pipe. A Spout uses it",
   "ctccore.ponder.voidsteel_finishing.text_2": "Arrows under the Spout take 25 mB each and become Void Tipped Arrows. Diamond Tipped ones come from a Mixer",
-  "ctccore.ponder.voidsteel_finishing.text_3": "The Voidforge Template and the Void Sigil are Sequenced Assembly too: Deployer, Spout and Press, two rounds"
+  "ctccore.ponder.voidsteel_finishing.text_3": "The Voidforge Template and the Void Sigil are Sequenced Assembly too: Deployer, Spout and Press, two rounds",
+  "ctccore.socket.tip.1": "+1 chip slot for any weapon, tool or armor piece",
+  "ctccore.socket.tip.2": "+1 more chip slot, after Chip Socket I. Weapons and tools",
+  "ctccore.socket.tip.3": "+1 more chip slot, after Chip Socket II. Tools only",
+  "ctccore.socket.tip.4": "+1 more chip slot, after Chip Socket III. Tools only, the last one",
+  "ctccore.socket.how": "Research Station: gear + socket in the chip slot, %s FE"
 }

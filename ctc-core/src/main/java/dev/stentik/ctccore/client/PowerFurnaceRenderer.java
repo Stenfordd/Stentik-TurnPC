@@ -32,6 +32,12 @@ public class PowerFurnaceRenderer<T extends AbstractFurnaceBlockEntity> implemen
     public PowerFurnaceRenderer(BlockEntityRendererProvider.Context ctx) {
     }
 
+    /** 3.6: seen from as far as a chest farm is long; the usual 64 blocks made the band vanish while the furnace was still in view. */
+    @Override
+    public int getViewDistance() {
+        return 128;
+    }
+
     private static ResourceLocation tex(String name) {
         return CtcCore.id("textures/block/power_furnace_" + name + ".png");
     }
