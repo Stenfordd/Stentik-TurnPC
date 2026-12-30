@@ -125,7 +125,9 @@ public final class TreeFarm {
             set(l, 12, 1, st[q], "barrel[facing=up]");
             filter(l, 12, 2, st[q], saplings(q == 0), 64, q == 0);
         }
-        l.addFreshEntity(new SuperGlueEntity(l, new AABB(o.getX() + 1, o.getY() + 1, o.getZ() + c - 2, o.getX() + 11, o.getY() + 4, o.getZ() + c + 3)));
+        // four boxes with no gap in them: a leaf that grows into a gap would be glued on and stop the machine
+        int[][] glue = { { 1, 1, -2, 9, 1, 2 }, { 9, 1, -1, 10, 1, 1 }, { 9, 1, -1, 9, 3, 1 }, { 1, 3, -1, 10, 3, 1 } };
+        for (int[] g : glue) l.addFreshEntity(new SuperGlueEntity(l, new AABB(o.getX() + g[0], o.getY() + g[1], o.getZ() + c + g[2], o.getX() + g[3] + 1, o.getY() + g[4] + 1, o.getZ() + c + g[5] + 1)));
         set(l, 11, 2, A - 1, "lever[face=floor,facing=north,powered=false]");
         // saved the way it is handed over: a plain shaft instead of the creative motor, the barrels empty
         BlockPos mp = o.offset(11, 1, A - 2);
