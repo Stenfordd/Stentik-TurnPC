@@ -1,1 +1,1 @@
-(hux|cub_[aft]).*
+(bui).*
