@@ -26,31 +26,32 @@ ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
 ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
 ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
-[10:54:30] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
+[11:06:41] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
 java.lang.IllegalStateException: Failed to open OpenAL device
-[10:54:34] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.TitleScreen
-[10:54:53] [Render thread/INFO] [ctccore/clienttest/]: clienttest pwf_1_near at BlockPos{x=5203, y=-59, z=-4} in minecraft:overworld
-[10:55:18] [Render thread/INFO] [ctccore/clienttest/]: clienttest pwf_2_far at BlockPos{x=5203, y=-54, z=-115} in minecraft:overworld
-[10:55:18] [Server thread/INFO] [ctccore/clienttest/]: furnace 0 after 25 s away: look 1 (server 1)
-[10:55:18] [Server thread/INFO] [ctccore/clienttest/]: furnace 1 after 25 s away: look 4 (server 4)
-[10:55:18] [Server thread/INFO] [ctccore/clienttest/]: furnace 2 after 25 s away: look 2 (server 2)
-[10:55:18] [Server thread/INFO] [ctccore/clienttest/]: furnace 3 after 25 s away: look 0 (server 0)
-[10:55:18] [Render thread/INFO] [ctccore/clienttest/]: clienttest pwf_3_back at BlockPos{x=5203, y=-59, z=-4} in minecraft:overworld
-[10:55:19] [Render thread/INFO] [ctccore/clienttest/]: clienttest pwf_4_screen at BlockPos{x=5203, y=-59, z=-4} in minecraft:overworld
-[10:55:21] [Render thread/INFO] [ctccore/clienttest/]: clienttest pwf_5_sockets at BlockPos{x=5203, y=-59, z=-4} in minecraft:overworld
-[10:55:21] [Render thread/INFO] [ctccore/clienttest/]: CTC CLIENT OK (5 pictures)
-[10:55:22] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[10:55:22] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury_orbit): All chunks are saved
-[10:55:22] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (creative): All chunks are saved
-[10:55:22] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus_orbit): All chunks are saved
-[10:55:22] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars): All chunks are saved
-[10:55:22] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (moon): All chunks are saved
-[10:55:22] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus): All chunks are saved
-[10:55:22] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (earth_orbit): All chunks are saved
-[10:55:22] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars_orbit): All chunks are saved
-[10:55:22] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury): All chunks are saved
-[10:55:22] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798627983611.json
+[11:06:44] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.TitleScreen
+[11:07:05] [Render thread/INFO] [ctccore/clienttest/]: clienttest pwf_1_near at BlockPos{x=5203, y=-59, z=-4} in minecraft:overworld
+[11:07:30] [Render thread/INFO] [ctccore/clienttest/]: clienttest pwf_2_far at BlockPos{x=5203, y=-54, z=-115} in minecraft:overworld
+[11:07:31] [Server thread/INFO] [ctccore/clienttest/]: furnace 0 after 25 s away: look 1 (server 1)
+[11:07:31] [Server thread/INFO] [ctccore/clienttest/]: furnace 1 after 25 s away: look 4 (server 4)
+[11:07:31] [Server thread/INFO] [ctccore/clienttest/]: furnace 2 after 25 s away: look 2 (server 2)
+[11:07:31] [Server thread/INFO] [ctccore/clienttest/]: furnace 3 after 25 s away: look 0 (server 0)
+[11:07:31] [Render thread/INFO] [ctccore/clienttest/]: clienttest pwf_3_back at BlockPos{x=5203, y=-59, z=-4} in minecraft:overworld
+[11:07:31] [Render thread/INFO] [ctccore/clienttest/]: clienttest pwf_4_screen at BlockPos{x=5203, y=-59, z=-4} in minecraft:overworld
+[11:07:33] [Render thread/INFO] [ctccore/clienttest/]: clienttest pwf_5_sockets at BlockPos{x=5203, y=-59, z=-4} in minecraft:overworld
+[11:07:33] [Render thread/INFO] [ctccore/clienttest/]: CTC CLIENT OK (5 pictures)
+[11:07:33] [Render thread/INFO] [ctccore/clienttest/]: CTC CLIENT OK (5 pictures)
+[11:07:35] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[11:07:35] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (sky): All chunks are saved
+[11:07:35] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury): All chunks are saved
+[11:07:35] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus_orbit): All chunks are saved
+[11:07:35] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars): All chunks are saved
+[11:07:35] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury_orbit): All chunks are saved
+[11:07:35] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus): All chunks are saved
+[11:07:35] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (creative): All chunks are saved
+[11:07:35] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (earth_orbit): All chunks are saved
+[11:07:35] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars_orbit): All chunks are saved
+[11:07:35] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798628685690.json
 
-BUILD SUCCESSFUL in 2m 23s
+BUILD SUCCESSFUL in 2m 55s
 7 actionable tasks: 6 executed, 1 up-to-date
