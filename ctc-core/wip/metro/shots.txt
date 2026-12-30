@@ -1,1 +1,1 @@
-(mac|mbo|mbq|mfs).*
+(fndx|mac_[jklmrt]|mbq|mfs).*
