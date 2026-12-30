@@ -38,7 +38,16 @@ import net.minecraft.world.phys.AABB;
 
 /** Pictures only: a tree farm of Create parts, run for real. */
 public final class TreeFarm {
-    public static final String[] ROWS = { "oak", "birch", "spruce", "jungle", "acacia", "cherry", "dark_oak", "dark_oak" };
+    public static final String[] ROWS = { "minecraft:oak", "minecraft:birch", "minecraft:spruce", "biomeswevegone:zelkova", "minecraft:acacia", "minecraft:cherry", "minecraft:dark_oak", "minecraft:dark_oak" };
+    static int gap = 4;
+    static final BlockPos[] AT = new BlockPos[2];
+
+    /** Farm k of the two: 0 = a tree every 4 blocks, 1 = every 5. */
+    public static void use(int k) {
+        o = AT[k];
+        gap = 4 + k;
+    }
+
     static final StringBuilder OUT = new StringBuilder();
     static final int A = -7, B = 25;
     static BlockPos o;
@@ -58,7 +67,7 @@ public final class TreeFarm {
 
     public static boolean dirt(int x, int z) {
         if (x >= 7) return z % 5 == 2 || z % 5 == 3;
-        return z >= 1 && z <= 20 && (x % 2 == 1 ? z % 4 == 2 : z % 4 == 0);
+        return z >= 1 && z <= 20 && z % gap == (x % 2 == 1 ? 2 : gap == 4 ? 0 : 4);
     }
 
     static void filter(ServerLevel l, int x, int y, int z, ItemStack f, int count, boolean upTo) {
@@ -76,8 +85,9 @@ public final class TreeFarm {
         return f;
     }
 
-    public static void build(ServerLevel l, BlockPos at) {
-        o = at;
+    public static void build(ServerLevel l, BlockPos at, int k, Path dir) throws Exception {
+        AT[k] = at;
+        use(k);
         for (int x = -5; x <= 17; x++) for (int z = -14; z <= 30; z++) for (int y = 0; y < 26; y++) l.setBlock(o.offset(x, y, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
         for (int x = 0; x <= 13; x++) for (int z = -11; z <= 27; z++) {
             boolean bed = x >= 1 && x <= 8 && z >= 1 && z <= 20;
@@ -103,7 +113,7 @@ public final class TreeFarm {
         for (int x = 1; x <= 8; x++) set(l, x, 3, c, "create:deployer[facing=down]");
         set(l, 10, 3, c, "create:portable_storage_interface[facing=east]");
         set(l, 10, 1, c, "create:gantry_carriage[facing=west,axis_along_first=true]");
-        for (int x = 1; x <= 8; x++) filter(l, x, 3, c, item("minecraft:" + ROWS[x - 1] + "_sapling", 1), 64, true);
+        for (int x = 1; x <= 8; x++) filter(l, x, 3, c, item(ROWS[x - 1] + "_sapling", 1), 64, true);
         int[] st = { -2, -4 };
         for (int k = 0; k < 2; k++) {
             set(l, 12, 3, st[k], "create:portable_storage_interface[facing=west]");
@@ -112,8 +122,16 @@ public final class TreeFarm {
             filter(l, 12, 2, st[k], saplings(k == 0), 64, k == 0);
         }
         l.addFreshEntity(new SuperGlueEntity(l, new AABB(o.getX() + 1, o.getY() + 1, o.getZ() + c - 2, o.getX() + 11, o.getY() + 4, o.getZ() + c + 3)));
+        set(l, 11, 2, A - 1, "lever[face=floor,facing=north,powered=false]");
+        // saved the way it is handed over: a plain shaft instead of the creative motor, the barrels empty
+        BlockPos mp = o.offset(11, 1, A - 2);
+        CompoundTag motor = l.getBlockEntity(mp).saveWithoutMetadata(l.registryAccess());
+        set(l, 11, 1, A - 2, "create:shaft[axis=z]");
+        write(l, dir, "treefarm" + gap);
+        set(l, 11, 1, A - 2, "create:creative_motor[facing=south]");
+        l.getBlockEntity(mp).loadWithComponents(motor, l.registryAccess());
         Container barrel = (Container) l.getBlockEntity(o.offset(9, 2, c));
-        for (int i = 0; i < 7; i++) barrel.setItem(i, item("minecraft:" + ROWS[i] + "_sapling", i == 6 ? 32 : 10));
+        for (int i = 0; i < 7; i++) barrel.setItem(i, item(ROWS[i] + "_sapling", i == 6 ? 48 : 32));
         fwd = false;
         for (int x = 0; x <= 13; x++) for (int z = -11; z <= 27; z++) for (int y = 0; y <= 4; y++) {
             BlockPos p = o.offset(x, y, z);
@@ -125,12 +143,10 @@ public final class TreeFarm {
 
     /** Reverses the drive, as a lever on the gearshift does. */
     public static void go(ServerLevel l) {
-        fwd = !fwd;
         BlockPos p = o.offset(11, 2, A - 1);
-        // the first way is found out by trying: see where the machine goes
-        if (l.getBlockState(p).isAir()) l.setBlock(p, net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
-        else l.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
-        say("go " + (l.getBlockState(p).isAir() ? "without" : "with") + " redstone");
+        l.setBlock(p, l.getBlockState(p).cycle(net.minecraft.world.level.block.LeverBlock.POWERED), 3);
+        l.updateNeighborsAt(p.below(), l.getBlockState(p.below()).getBlock());
+        say("gap " + gap + " lever " + l.getBlockState(p).getValue(net.minecraft.world.level.block.LeverBlock.POWERED));
     }
 
     public static void grow(ServerLevel l) {
@@ -142,7 +158,7 @@ public final class TreeFarm {
             if (l.getBlockState(p).is(BlockTags.LOGS)) n++;
             else if (dirt(x, z)) bad++;
         }
-        say("grown: " + n + " trunks, " + bad + " beds without a trunk");
+        say("gap " + gap + " grown: " + n + " trunks, " + bad + " beds without a trunk");
     }
 
     static void count(Map<String, Integer> m, ItemStack s) {
@@ -172,7 +188,7 @@ public final class TreeFarm {
             }
         }
         for (int k = 0; k < 2; k++) if (l.getBlockEntity(o.offset(12, 1, k == 0 ? -2 : -4)) instanceof Container c) for (int i = 0; i < c.getContainerSize(); i++) count(k == 0 ? wood : sap, c.getItem(i));
-        say(what + ": " + where + " | planted " + planted + " | standing logs " + logs + " leaves " + leaves + "\n    on board " + board + "\n    wood barrel " + wood + "\n    sapling barrel " + sap + "\n    on the ground " + ground);
+        say("gap " + gap + " " + what + ": " + where + " | planted " + planted + " | standing logs " + logs + " leaves " + leaves + "\n    on board " + board + "\n    wood barrel " + wood + "\n    sapling barrel " + sap + "\n    on the ground " + ground);
     }
 
     static void say(String s) {
@@ -207,12 +223,15 @@ public final class TreeFarm {
         say("alone: " + one + "\n2x2: " + four + "\nneither: " + none);
     }
 
-    public static void write(ServerLevel l, Path dir) throws Exception {
+    public static void write(ServerLevel l, Path dir, String name) throws Exception {
         Files.createDirectories(dir);
         StructureTemplate t = new StructureTemplate();
         t.fillFromWorld(l, o.offset(0, 0, -11), new net.minecraft.core.Vec3i(14, 5, 39), true, net.minecraft.world.level.block.Blocks.AIR);
-        NbtIo.writeCompressed(t.save(new CompoundTag()), dir.resolve("treefarm.nbt.gz"));
-        say("template saved");
+        NbtIo.writeCompressed(t.save(new CompoundTag()), dir.resolve(name + ".nbt.gz"));
+    }
+
+    public static void exists(String... ids) {
+        for (String id : ids) say((BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(id)) ? "there: " : "MISSING: ") + id);
     }
 
     public static void writeLog(Path dir) throws Exception {
