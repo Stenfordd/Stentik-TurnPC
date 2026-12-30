@@ -318,7 +318,7 @@ public final class ClientSelfTest {
         for (int i = 2; i <= 10; i++) SHOTS.add(new Shot("mbq_" + i, 105, p -> { }));
         SHOTS.add(new Shot("mfs_0", 100, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> mc.setScreen(null)); dev.stentik.ctccore.FoundryPictures.go(p, 3, "build:3 molds fill shaft turn"); aim(p, dev.stentik.ctccore.FoundryPictures.at(3), 6, 5, 12, 0.5, 5, 0); }));
         SHOTS.add(new Shot("mfs_2", 60, p -> { dev.stentik.ctccore.FoundryPictures.at(3); for (var e : dev.stentik.ctccore.FoundryPictures.at(3) == null ? java.util.List.<BlockPos>of() : BlockPos.betweenClosed(dev.stentik.ctccore.FoundryPictures.at(3).offset(-3, 0, -3), dev.stentik.ctccore.FoundryPictures.at(3).offset(3, 1, 3))) if (p.serverLevel().getBlockEntity(e) instanceof dev.stentik.ctccore.FoundryBE be) be.skin(6); }));
-        SHOTS.add(new Shot("mfs_1", 60, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> FoundryScreen.nextSkin = 6); p.setGameMode(GameType.CREATIVE); dev.stentik.ctccore.FoundryPictures.go(p, 3, "build:3 molds fill shaft turn open"); aim(p, dev.stentik.ctccore.FoundryPictures.at(3), 6, 5, 12, 0.5, 5, 0); }));
+        SHOTS.add(new Shot("mfs_1", 60, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> FoundryScreen.nextSkin = 6); p.setGameMode(GameType.CREATIVE); dev.stentik.ctccore.FoundryPictures.go(p, 3, "build:3 molds fill shaft turn open"); aim(p, dev.stentik.ctccore.FoundryPictures.at(3), 4, 3, 6, 0.5, 3, 0); }));
         SHOTS.add(new Shot("pwf_1_near", 200, p -> furnaces(p, 0)));
         SHOTS.add(new Shot("pwf_2_far", 500, p -> furnaces(p, 1)));
         SHOTS.add(new Shot("pwf_3_back", 8, p -> furnaces(p, 2)));

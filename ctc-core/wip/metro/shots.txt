@@ -1,1 +1,1 @@
-(fndx|mac_[mo]|mfs).*
+(fndx|mfs).*
