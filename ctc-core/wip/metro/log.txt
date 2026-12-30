@@ -26,32 +26,60 @@ ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
 ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
 ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
-[11:06:41] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
+[11:47:37] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
 java.lang.IllegalStateException: Failed to open OpenAL device
-[11:06:44] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.TitleScreen
-[11:07:05] [Render thread/INFO] [ctccore/clienttest/]: clienttest pwf_1_near at BlockPos{x=5203, y=-59, z=-4} in minecraft:overworld
-[11:07:30] [Render thread/INFO] [ctccore/clienttest/]: clienttest pwf_2_far at BlockPos{x=5203, y=-54, z=-115} in minecraft:overworld
-[11:07:31] [Server thread/INFO] [ctccore/clienttest/]: furnace 0 after 25 s away: look 1 (server 1)
-[11:07:31] [Server thread/INFO] [ctccore/clienttest/]: furnace 1 after 25 s away: look 4 (server 4)
-[11:07:31] [Server thread/INFO] [ctccore/clienttest/]: furnace 2 after 25 s away: look 2 (server 2)
-[11:07:31] [Server thread/INFO] [ctccore/clienttest/]: furnace 3 after 25 s away: look 0 (server 0)
-[11:07:31] [Render thread/INFO] [ctccore/clienttest/]: clienttest pwf_3_back at BlockPos{x=5203, y=-59, z=-4} in minecraft:overworld
-[11:07:31] [Render thread/INFO] [ctccore/clienttest/]: clienttest pwf_4_screen at BlockPos{x=5203, y=-59, z=-4} in minecraft:overworld
-[11:07:33] [Render thread/INFO] [ctccore/clienttest/]: clienttest pwf_5_sockets at BlockPos{x=5203, y=-59, z=-4} in minecraft:overworld
-[11:07:33] [Render thread/INFO] [ctccore/clienttest/]: CTC CLIENT OK (5 pictures)
-[11:07:33] [Render thread/INFO] [ctccore/clienttest/]: CTC CLIENT OK (5 pictures)
-[11:07:35] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[11:07:35] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (sky): All chunks are saved
-[11:07:35] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury): All chunks are saved
-[11:07:35] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus_orbit): All chunks are saved
-[11:07:35] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars): All chunks are saved
-[11:07:35] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury_orbit): All chunks are saved
-[11:07:35] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus): All chunks are saved
-[11:07:35] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (creative): All chunks are saved
-[11:07:35] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (earth_orbit): All chunks are saved
-[11:07:35] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars_orbit): All chunks are saved
-[11:07:35] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798628685690.json
-
-BUILD SUCCESSFUL in 2m 55s
-7 actionable tasks: 6 executed, 1 up-to-date
+[11:47:40] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.TitleScreen
+[11:47:59] [Render thread/INFO] [ctccore/clienttest/]: clienttest mac_a at BlockPos{x=6407, y=-58, z=9} in minecraft:overworld
+[11:48:02] [Render thread/INFO] [ctccore/clienttest/]: clienttest mac_b at BlockPos{x=6406, y=-58, z=8} in minecraft:overworld
+[11:48:08] [Render thread/INFO] [ctccore/clienttest/]: clienttest mac_c at BlockPos{x=6404, y=-59, z=7} in minecraft:overworld
+[11:48:11] [Render thread/INFO] [ctccore/clienttest/]: clienttest mac_d at BlockPos{x=6401, y=-59, z=5} in minecraft:overworld
+[11:48:16] [Render thread/INFO] [ctccore/clienttest/]: clienttest mac_e at BlockPos{x=6432, y=-58, z=8} in minecraft:overworld
+[11:48:21] [Render thread/INFO] [ctccore/clienttest/]: clienttest mac_f at BlockPos{x=6458, y=-58, z=8} in minecraft:overworld
+[11:48:23] [Render thread/INFO] [ctccore/clienttest/]: clienttest mac_g at BlockPos{x=6406, y=-58, z=8} in minecraft:overworld
+[11:48:25] [Render thread/INFO] [ctccore/clienttest/]: clienttest mac_h at BlockPos{x=6406, y=-60, z=8} in minecraft:overworld
+[11:48:36] [Render thread/INFO] [ctccore/clienttest/]: clienttest mac_i at BlockPos{x=6514, y=-54, z=15} in minecraft:overworld
+[11:48:36] [Server thread/ERROR] [ctccore/clienttest/]: clienttest FAILED mac_j
+[11:48:39] [Render thread/INFO] [ctccore/clienttest/]: clienttest mac_j at BlockPos{x=6514, y=-54, z=15} in minecraft:overworld
+[11:48:44] [Render thread/INFO] [ctccore/clienttest/]: clienttest mac_k at BlockPos{x=6511, y=-57, z=12} in minecraft:overworld
+[11:48:44] [Server thread/ERROR] [ctccore/clienttest/]: clienttest FAILED mac_l
+[11:48:44] [Render thread/INFO] [ctccore/clienttest/]: clienttest mac_l at BlockPos{x=6511, y=-57, z=12} in minecraft:overworld
+[11:48:48] [Render thread/INFO] [ctccore/clienttest/]: clienttest mac_m at BlockPos{x=6511, y=-57, z=12} in minecraft:overworld
+[11:48:51] [Render thread/INFO] [ctccore/clienttest/]: clienttest mac_n at BlockPos{x=6538, y=-56, z=13} in minecraft:overworld
+[11:48:52] [Render thread/INFO] [ctccore/clienttest/]: clienttest mac_o at BlockPos{x=6536, y=-57, z=11} in minecraft:overworld
+[11:48:54] [Render thread/INFO] [ctccore/clienttest/]: clienttest mac_p at BlockPos{x=6535, y=-58, z=10} in minecraft:overworld
+[11:48:57] [Render thread/INFO] [ctccore/clienttest/]: clienttest mac_q at BlockPos{x=6561, y=-58, z=9} in minecraft:overworld
+[11:48:58] [Server thread/ERROR] [ctccore/clienttest/]: clienttest FAILED mac_r
+[11:49:00] [Render thread/INFO] [ctccore/clienttest/]: clienttest mac_r at BlockPos{x=6561, y=-58, z=9} in minecraft:overworld
+[11:49:02] [Render thread/INFO] [ctccore/clienttest/]: clienttest mac_s at BlockPos{x=6537, y=-57, z=12} in minecraft:overworld
+[11:49:05] [Render thread/INFO] [ctccore/clienttest/]: clienttest mac_t at BlockPos{x=6478, y=-60, z=14} in minecraft:overworld
+[11:49:10] [Render thread/INFO] [ctccore/clienttest/]: clienttest mbn_1 at BlockPos{x=6478, y=-60, z=14} in minecraft:overworld
+[11:49:16] [Render thread/INFO] [ctccore/clienttest/]: clienttest mbn_2 at BlockPos{x=6478, y=-60, z=14} in minecraft:overworld
+[11:49:21] [Render thread/INFO] [ctccore/clienttest/]: clienttest mbn_3 at BlockPos{x=6478, y=-60, z=14} in minecraft:overworld
+[11:49:26] [Render thread/INFO] [ctccore/clienttest/]: clienttest mbn_4 at BlockPos{x=6478, y=-60, z=14} in minecraft:overworld
+[11:49:31] [Render thread/INFO] [ctccore/clienttest/]: clienttest mbn_5 at BlockPos{x=6478, y=-60, z=14} in minecraft:overworld
+[11:49:37] [Render thread/INFO] [ctccore/clienttest/]: clienttest mbn_6 at BlockPos{x=6478, y=-60, z=14} in minecraft:overworld
+[11:49:42] [Render thread/INFO] [ctccore/clienttest/]: clienttest mbn_7 at BlockPos{x=6478, y=-60, z=14} in minecraft:overworld
+[11:49:47] [Render thread/INFO] [ctccore/clienttest/]: clienttest mbo_1 at BlockPos{x=6478, y=-60, z=14} in minecraft:overworld
+[11:49:52] [Render thread/INFO] [ctccore/clienttest/]: clienttest mbo_2 at BlockPos{x=6478, y=-60, z=14} in minecraft:overworld
+[11:49:58] [Render thread/INFO] [ctccore/clienttest/]: clienttest mbo_3 at BlockPos{x=6478, y=-60, z=14} in minecraft:overworld
+[11:50:03] [Render thread/INFO] [ctccore/clienttest/]: clienttest mbo_4 at BlockPos{x=6478, y=-60, z=14} in minecraft:overworld
+[11:50:08] [Render thread/INFO] [ctccore/clienttest/]: clienttest mbo_5 at BlockPos{x=6478, y=-60, z=14} in minecraft:overworld
+[11:50:13] [Render thread/INFO] [ctccore/clienttest/]: clienttest mbo_6 at BlockPos{x=6478, y=-60, z=14} in minecraft:overworld
+[11:50:19] [Render thread/INFO] [ctccore/clienttest/]: clienttest mbo_7 at BlockPos{x=6478, y=-60, z=14} in minecraft:overworld
+[11:50:24] [Render thread/INFO] [ctccore/clienttest/]: clienttest mbo_8 at BlockPos{x=6478, y=-60, z=14} in minecraft:overworld
+[11:50:29] [Render thread/INFO] [ctccore/clienttest/]: clienttest mbp_1 at BlockPos{x=6478, y=-60, z=14} in minecraft:overworld
+[12:25:30] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.DisconnectedScreen
+[12:25:33] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.DisconnectedScreen
+[12:25:36] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.DisconnectedScreen
+[12:25:39] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.DisconnectedScreen
+[12:25:42] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.DisconnectedScreen
+[12:25:45] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.DisconnectedScreen
+[12:25:48] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.DisconnectedScreen
+[12:25:51] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.DisconnectedScreen
+[12:25:54] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.DisconnectedScreen
+[12:25:57] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.DisconnectedScreen
+[12:26:00] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.DisconnectedScreen
+[12:26:03] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.DisconnectedScreen
+[12:26:06] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.DisconnectedScreen
+[12:26:09] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.DisconnectedScreen
+[12:26:12] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.DisconnectedScreen
