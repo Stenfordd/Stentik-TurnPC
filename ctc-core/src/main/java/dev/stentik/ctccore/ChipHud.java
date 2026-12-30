@@ -73,7 +73,7 @@ public final class ChipHud {
                 out.add(new Charge(key[0], "" + st, r == 0 ? "Momentum" : "Ore Rip " + Chips.ROMAN[r], r >= 3 ? "" : "next at " + steps[r + 1],
                         r >= 3 ? 1 : (st - steps[r]) / (float) (steps[r + 1] - steps[r]), r >= 3 ? 0x7FE8FF : 0x4FAEF0, 0, 0, r >= 3));
             } else if (st == -2) out.add(new Charge(key[0], "", key[1], "", 1, color, 0, 0, true));
-            else out.add(new Charge(key[0], max > 0 ? st + "/" + max : "" + st, key[1], "", max > 0 ? st / (float) max : Math.min(1, st / 20f), color, max, 0, max > 0 && st >= max - 1));
+            else out.add(new Charge(key[0], "" + st, key[1], "", max > 0 ? st / (float) max : Math.min(1, st / 20f), color, max, 0, max > 0 && st >= max - 1));
         }
         if (!dev.stentik.ctccore.client.ChipHud.charges().containsKey("kinetic|Momentum")) lastRip = 0;
         float dash = DashClient.charge();   // 2.9.1 Kinetic boots
