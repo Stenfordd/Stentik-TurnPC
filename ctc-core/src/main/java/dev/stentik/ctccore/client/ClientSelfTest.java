@@ -473,8 +473,8 @@ public final class ClientSelfTest {
             }
             return;
         }
-        if (mc.screen != null && !(shot < SHOTS.size() && SHOTS.get(shot).name.matches("pwf_[45].*")) && !(mc.screen instanceof BoreScreen || mc.screen instanceof FoundryScreen || mc.screen instanceof BayScreen || mc.screen instanceof dev.stentik.ctccore.StationScreen || mc.screen instanceof ChipPanelScreen || mc.screen instanceof net.createmod.ponder.foundation.ui.PonderUI)) mc.setScreen(null);
-        mc.options.hideGui = !DrillHud.hold && !hand;
+        if (mc.screen != null && !(shot < SHOTS.size() && SHOTS.get(shot).name.matches("pwf_[45].*|cub_t")) && !(mc.screen instanceof BoreScreen || mc.screen instanceof FoundryScreen || mc.screen instanceof BayScreen || mc.screen instanceof dev.stentik.ctccore.StationScreen || mc.screen instanceof ChipPanelScreen || mc.screen instanceof net.createmod.ponder.foundation.ui.PonderUI)) mc.setScreen(null);
+        mc.options.hideGui = !DrillHud.hold && !hand && !(shot < SHOTS.size() && SHOTS.get(shot).name.startsWith("hux"));
         var server = mc.getSingleplayerServer();
         if (server == null || ConceptView.filming()) return;
         SHOTS.removeIf(q -> !q.name.matches(System.getenv("CTC_SHOTS")));
