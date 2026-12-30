@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "ctccore:block/assembly_bay_side",
+    "side": "ctccore:block/assembly_bay_side",
+    "front": "ctccore:block/assembly_bay_front"
+  }
+}

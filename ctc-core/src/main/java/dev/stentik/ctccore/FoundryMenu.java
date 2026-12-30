@@ -14,6 +14,8 @@ public class FoundryMenu extends AbstractContainerMenu {
     public static final int W = 278, H = 240, FUEL_X = 75, FUEL_Y = 66, MELT_X = 101, PARTS_X = 163, GRID_Y = 30, OUT_X = 200, PLACE_Y = 90, STEP = 21, MOLD_X = 229, MOLD_Y = 30, INV_X = 58, INV_Y = 160;
     public final FoundryBE be;
     private final int own;
+    /** What was paid for each skin. */
+    public final net.minecraft.world.inventory.ContainerData skins;
 
     public FoundryMenu(int id, Inventory inv, RegistryFriendlyByteBuf buf) {
         this(id, inv, (FoundryBE) inv.player.level().getBlockEntity(buf.readBlockPos()));
@@ -35,6 +37,8 @@ public class FoundryMenu extends AbstractContainerMenu {
         own = slots.size();
         for (int i = 0; i < 27; i++) addSlot(new Slot(inv, i + 9, INV_X + i % 9 * 18, INV_Y + i / 9 * 18));
         for (int i = 0; i < 9; i++) addSlot(new Slot(inv, i, INV_X + i * 18, INV_Y + 58));
+        skins = MachineSkins.track(inv.player);
+        addDataSlots(skins);
     }
 
     public int own() {
@@ -43,7 +47,7 @@ public class FoundryMenu extends AbstractContainerMenu {
 
     @Override
     public boolean clickMenuButton(Player p, int id) {
-        return be.button(id);
+        return id >= MachineSkins.BUTTON ? MachineSkins.button(p, be, id) : be.button(id);
     }
 
     @Override

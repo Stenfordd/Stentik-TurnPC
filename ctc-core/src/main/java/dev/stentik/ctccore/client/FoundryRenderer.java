@@ -35,7 +35,7 @@ import net.neoforged.neoforge.client.event.RenderHighlightEvent;
 /** 3.6: draws the whole Foundry from its Core; before it stands, the blocks that are still missing as light. */
 @EventBusSubscriber(modid = CtcCore.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.GAME)
 public class FoundryRenderer implements BlockEntityRenderer<FoundryBE> {
-    private static final Map<Integer, FoundryModel> WALLS = new HashMap<>();
+    private static final Map<String, FoundryModel> WALLS = new HashMap<>();
     private static final Map<Item, Mesh.Pic> PICS = new HashMap<>();
     private static final Map<String, RenderType> TYPES = new HashMap<>();
     /** The pictures of the self test stand still at this many seconds. */
@@ -77,12 +77,12 @@ public class FoundryRenderer implements BlockEntityRenderer<FoundryBE> {
             if (on) all = Math.max(all, 200);
         }
         boolean work = be.status == FoundryBE.WORKING, hot = work || all > 0, near = cam.lengthSqr() < 40 * 40;
-        int key = be.floors * 8 + look * 2 + (hot ? 1 : 0);
-        Mesh walls = landing ? new FoundryModel(look, hot).walls(be.floors, age) : WALLS.computeIfAbsent(key, k -> new FoundryModel(look, hot).walls(be.floors, age));
+        String skin = dev.stentik.ctccore.MachineSkins.Skin.of(be.skin()).folder(), key = skin + (be.floors * 8 + look * 2 + (hot ? 1 : 0));
+        Mesh walls = landing ? new FoundryModel(look, hot, skin).walls(be.floors, age) : WALLS.computeIfAbsent(key, k -> new FoundryModel(look, hot, skin).walls(be.floors, age));
         double full = all <= 0 ? 0 : Math.min(1, 0.1 + 0.9 * Math.min(1, sum / (double) FoundryBE.TANK / 1.5));
         boolean ponder = be.getLevel() != mc.level;   // a Ponder scene: its clock stands still and it has no light of its own
         double time = clock >= 0 ? clock : ponder ? net.minecraft.Util.getMillis() % 3600000 / 1000.0 : (game % 72000 + partial) / 20.0;
-        Mesh moving = new FoundryModel(look, hot).moving(be.floors, age, time, full, work, work && be.shown.floor >= 2, be.lastAngle + (be.angle - be.lastAngle) * partial, casts, near, cam.x, cam.y, cam.z);
+        Mesh moving = new FoundryModel(look, hot, skin).moving(be.floors, age, time, full, work, work && be.shown.floor >= 2, be.lastAngle + (be.angle - be.lastAngle) * partial, casts, near, cam.x, cam.y, cam.z);
         int sky = 0, block = 0;
         for (double[] q : new double[][] { { 0, 1, 6 }, { 5, 1, 0 }, { -5, 1, 0 }, { 0, Foundry.TOP[be.floors] + 1, 0 } }) {
             int l = LevelRenderer.getLightColor(be.getLevel(), BlockPos.containing(be.point(q[0], q[1], q[2])));
@@ -107,7 +107,7 @@ public class FoundryRenderer implements BlockEntityRenderer<FoundryBE> {
 
     static RenderType type(String key) {
         return TYPES.computeIfAbsent(key, k -> {
-            ResourceLocation t = CtcCore.id("textures/machine/" + k.substring(1) + ".png");
+            ResourceLocation t = CtcCore.id("textures/" + (k.startsWith("block/", 1) || k.startsWith("entity/", 1) ? "" : "machine/") + k.substring(1) + ".png");
             return k.charAt(0) == 'o' ? RenderType.entityCutoutNoCull(t) : k.charAt(0) == 't' ? RenderType.entityTranslucent(t) : RenderType.eyes(t);
         });
     }

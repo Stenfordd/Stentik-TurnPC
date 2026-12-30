@@ -41,6 +41,28 @@ public class FoundryScreen extends AbstractContainerScreen<FoundryMenu> {
         return menu.be;
     }
 
+    /** Pictures: the next screen opens with the Skins tab on this skin. */
+    static int nextSkin = -1;
+    private SkinPanel skins;
+
+    @Override
+    protected void init() {
+        super.init();
+        if (skins != null) return;
+        int n = be().floors;
+        double[] age = { 1e6, 1e6, 1e6, 1e6 };
+        FoundryModel.Cast none = new FoundryModel.Cast(-1, null, false);
+        skins = new SkinPanel(menu.containerId, menu.skins, () -> be().skin(), dev.stentik.ctccore.Foundry.TOP[n] + 1, 6.4, (skin, t) -> {
+            int look = be().shown.look;
+            return List.of(new FoundryModel(look, true, skin).walls(n, age), new FoundryModel(look, true, skin).moving(n, age, t, .7, true, n > 1, t, new FoundryModel.Cast[] { none, none, none }, false, 0, 0, 60));
+        });
+        if (nextSkin >= 0) { skins.open = true; skins.chosen = nextSkin; nextSkin = -1; }
+    }
+
+    private int tab() {
+        return leftPos + titleLabelX + font.width(title) + 6;
+    }
+
     private record Choice(int id, RecipeHolder<Casting> recipe) {}
 
     private List<Choice> choices() {
@@ -71,6 +93,7 @@ public class FoundryScreen extends AbstractContainerScreen<FoundryMenu> {
         FoundryBE be = be();
         CtcUi.panel(g, x, y, imageWidth, imageHeight);
         CtcUi.inset(g, x + 5, y + 3, imageWidth - 10, 13);
+        skins.tab(g, font, tab(), y + 3, mouseX, mouseY);
         for (int i = 0; i < 5; i++) {
             Metal m = Metal.values()[i];
             int tx = x + TANK_X + i * 12, h = (TANK_H - 4) * be.tanks[i] / FoundryBE.TANK;
@@ -181,6 +204,11 @@ public class FoundryScreen extends AbstractContainerScreen<FoundryMenu> {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float partial) {
+        if (skins.open) {
+            super.render(g, -999, -999, partial);
+            skins.render(g, font, width, height, mx, my);
+            return;
+        }
         if (pick < 0) {
             super.render(g, mx, my, partial);
             renderTooltip(g, mx, my);
@@ -251,6 +279,7 @@ public class FoundryScreen extends AbstractContainerScreen<FoundryMenu> {
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
+        if (skins.click(mx, my, width, height) || pick < 0 && skins.clickTab(mx, my, tab(), topPos + 3)) return true;
         if (pick >= 0) {
             List<Choice> all = choices();
             int[] b = list(all.size());
@@ -272,6 +301,7 @@ public class FoundryScreen extends AbstractContainerScreen<FoundryMenu> {
 
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
+        if (skins.open && (key == 256 || minecraft.options.keyInventory.matches(key, scan))) { skins.open = false; return true; }
         if (pick >= 0 && (key == 256 || minecraft.options.keyInventory.matches(key, scan))) { pick = -1; return true; }
         return super.keyPressed(key, scan, mods);
     }

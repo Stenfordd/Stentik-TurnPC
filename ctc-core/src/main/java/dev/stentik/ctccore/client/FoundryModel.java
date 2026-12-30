@@ -14,7 +14,8 @@ public final class FoundryModel extends Mesh {
     private double T, camX, camY, camZ;
     private double[] age;
 
-    public FoundryModel(int look, boolean hot) {
+    public FoundryModel(int look, boolean hot, String skin) {
+        this.skin = skin;
         this.look = look;
         this.hot = hot;
     }

@@ -5,15 +5,12 @@ import java.util.List;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -21,23 +18,27 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.common.Tags;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.energy.EnergyStorage;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 /**
- * Implants a chip into a piece of gear. Needs FE and one reactor fuel rod per implant, and only works inside its frame:
- * a 3x3 floor of Research Casing, four casing pillars at the corners, a 3x3 casing roof with a glass block in the middle.
+ * Implants a chip into a piece of gear. Needs FE, boss chips and Amplifiers also a reactor fuel rod, and only works while its room of 5 x 5 x 5 stands.
  */
-public class ResearchStationBlockEntity extends BlockEntity implements MenuProvider {
+public class ResearchStationBlockEntity extends Machines.Big {
+    /** 5 x 5 x 5: windows in the four walls and in the roof. The core is the middle of the front on the ground. */
+    public static final Machines.Shape SHAPE = new Machines.Shape(2, 5, l -> {
+        for (int y = 0; y < 5; y++) for (int z = 2; z >= -2; z--) for (int x = -2; x <= 2; x++) {
+            boolean ring = Math.max(Math.abs(x), Math.abs(z)) == 2, corner = Math.abs(x) == 2 && Math.abs(z) == 2;
+            if (!ring && y > 0 && y < 4 || x == 0 && y == 0 && z == 2) continue;
+            l.add(new Machines.Spot(x, y, z, y == 4 && !ring || y > 0 && y < 4 && !corner ? CtcCore.RESEARCH_GLASS.get() : CtcCore.CASING.get()));
+        }
+    });
     public static final int SLOT_GEAR = 0, SLOT_CHIP = 1, SLOT_FUEL = 2, SLOT_OUT = 3, SLOT_REFUND = 4;
     public static final int CAPACITY = 500_000, ENERGY_PER_IMPLANT = 60_000, DURATION = 200;
     /** 2.6: FE for Chip Socket I-IV. */
     public static final int[] SOCKET_ENERGY = { 0, 60_000, 150_000, 300_000, 500_000 };
-    public static final int FRAME_BLOCKS = 22;
     public static final ResourceLocation FUEL = ResourceLocation.fromNamespaceAndPath("createnuclear", "uranium_rod");
 
     /** Status shown in the screen. */
@@ -50,7 +51,7 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
     public final ItemStackHandler items = new ItemStackHandler(5) {
         @Override
         protected void onContentsChanged(int slot) {
-            setChanged();
+            changed();
             if (slot == SLOT_GEAR || slot == SLOT_CHIP) running = false;   // taking the gear out cancels the job
             if (slot == SLOT_GEAR) {                                       // a new piece: aim at its first chip that takes Amplifiers
                 target = 0;
@@ -75,9 +76,13 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
 
     public final AutomationItems automation = new AutomationItems(items);
     public final Battery energy = new Battery();
-    private int progress;
-    private boolean running;
-    private int missing = FRAME_BLOCKS;
+    public int progress;
+    public boolean running;
+    /** Client: when the last piece was finished (milliseconds), for the flash. */
+    public long finished = -100000;
+    /** An old 3 x 3 x 3 station: its frame still has to go dark once. */
+    private boolean old;
+    private boolean lit;
     /** Which chip of the gear an Amplifier goes to (index into its chip list). */
     private int target;
 
@@ -88,7 +93,7 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
                 case 0 -> progress;
                 case 1 -> energy.getEnergyStored() / 100;      // synced as a short: hundreds of FE
                 case 2 -> status();
-                case 3 -> missing;
+                case 3 -> formed ? 0 : 1;
                 case 4 -> target;
                 default -> 0;
             };
@@ -165,63 +170,35 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
         return BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(FUEL);
     }
 
-    /** Counts the frame blocks that are missing and switches the core on or off. */
-    public void checkStructure() {
-        if (level == null) return;
-        int miss = 0;
-        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dz = -1; dz <= 1; dz++) {
-                if (!level.getBlockState(p.setWithOffset(worldPosition, dx, -1, dz)).is(CtcCore.CASING.get())) miss++;          // floor
-                boolean centre = dx == 0 && dz == 0;
-                BlockState roof = level.getBlockState(p.setWithOffset(worldPosition, dx, 1, dz));
-                if (centre ? !roof.is(Tags.Blocks.GLASS_BLOCKS) : !roof.is(CtcCore.CASING.get())) miss++;                       // roof
-                if (dx != 0 && dz != 0 && !level.getBlockState(p.setWithOffset(worldPosition, dx, 0, dz)).is(CtcCore.CASING.get())) miss++;  // pillars
-            }
-        }
-        missing = miss;
-        BlockState state = getBlockState();
-        boolean formed = miss == 0;
-        if (state.hasProperty(ResearchStationBlock.FORMED) && state.getValue(ResearchStationBlock.FORMED) != formed) {
-            level.setBlock(worldPosition, state.setValue(ResearchStationBlock.FORMED, formed), Block.UPDATE_ALL);
-            if (formed) level.playSound(null, worldPosition, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.0f, 1.4f);
-        }
-        setFrame(formed);
+    @Override
+    public Machines.Shape shape() {
+        return SHAPE;
     }
 
-    /** Lights the frame up (or switches it off) and tells cables and pipes on it to look again. */
-    public void setFrame(boolean formed) {
-        if (level == null) return;
-        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dy = -1; dy <= 1; dy++) {
-                for (int dz = -1; dz <= 1; dz++) {
-                    BlockState s = level.getBlockState(p.setWithOffset(worldPosition, dx, dy, dz));
-                    if (s.is(CtcCore.CASING.get()) && s.getValue(ResearchCasingBlock.FORMED) != formed) {
-                        level.setBlock(p, s.setValue(ResearchCasingBlock.FORMED, formed), Block.UPDATE_CLIENTS);
-                        level.invalidateCapabilities(p.immutable());
-                    }
-                }
-            }
-        }
+    @Override
+    protected List<ItemStack> contents() {
+        List<ItemStack> out = new ArrayList<>();
+        for (int i = 0; i < items.getSlots(); i++) out.add(items.getStackInSlot(i));
+        return out;
     }
 
-    /** The core a frame block belongs to, when its multiblock is complete. */
-    public static ResearchStationBlockEntity findCore(Level level, BlockPos casing, BlockState state) {
-        if (!state.hasProperty(ResearchCasingBlock.FORMED) || !state.getValue(ResearchCasingBlock.FORMED)) return null;
-        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dy = -1; dy <= 1; dy++) {
-                for (int dz = -1; dz <= 1; dz++) {
-                    if (level.getBlockEntity(p.setWithOffset(casing, dx, dy, dz)) instanceof ResearchStationBlockEntity core && core.missing == 0) return core;
-                }
-            }
+    /** Whether the lamps are on. */
+    public boolean lit() {
+        return energy.getEnergyStored() >= 1000;
+    }
+
+    /** 3.7: a station of 3 x 3 x 3 from before goes dark; what is in it stays until it is broken. */
+    private void retire() {
+        old = false;
+        for (BlockPos p : BlockPos.betweenClosed(worldPosition.offset(-1, -1, -1), worldPosition.offset(1, 1, 1))) {
+            BlockState s = level.getBlockState(p);
+            if (s.is(CtcCore.CASING.get()) && s.getValue(Machines.FORMED) && Machines.at(level, p) == null) level.setBlock(p, s.setValue(Machines.FORMED, false), 3);
         }
-        return null;
+        changed();
     }
 
     public int status() {
-        if (missing > 0) return NOT_FORMED;
+        if (!formed) return NOT_FORMED;
         ItemStack gear = items.getStackInSlot(SLOT_GEAR), chip = items.getStackInSlot(SLOT_CHIP);
         if (Gear.of(gear) == Gear.NONE) return NO_GEAR;
         Chips.migrate(gear);
@@ -293,16 +270,19 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
             running = true;
             progress = 0;
             energy.take(cost());
-            setChanged();
+            changed();
         }
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, ResearchStationBlockEntity be) {
-        if (level.getGameTime() % 20 == 0) {
-            be.checkStructure();
-            // a redstone signal on the core means automatic: it starts as soon as everything is in place
-            if (!be.running && level.hasNeighborSignal(pos)) be.start();
+        if (be.old) be.retire();
+        be.base();
+        if (be.lit != be.lit()) {
+            be.lit = be.lit();
+            be.changed();
         }
+        // a redstone signal on any block means automatic: it starts as soon as everything is in place
+        if (be.formed && !be.running && level.getGameTime() % 20 == 0 && be.status() == OK && be.powered()) be.start();
         if (!be.running) {
             if (be.progress != 0) be.progress = 0;
             return;
@@ -311,19 +291,14 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
         if (st != WORKING) {             // something was taken out in the middle: the energy is lost, nothing else
             be.running = false;
             be.progress = 0;
+            be.changed();
             return;
         }
         if (++be.progress >= DURATION) {
             be.finish(level, pos);
         } else {
-            if (be.progress % 20 == 0) level.playSound(null, pos, SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 0.6f, 1.6f);
-            if (level instanceof ServerLevel server && be.progress % 4 == 0) {
-                // a beam of sparks into the floating chip, spinning faster as it gets closer to done
-                double a = be.progress * 0.35, r = 0.45 - 0.3 * be.progress / DURATION;
-                server.sendParticles(ParticleTypes.ELECTRIC_SPARK, pos.getX() + 0.5 + Math.cos(a) * r, pos.getY() + 0.85,
-                        pos.getZ() + 0.5 + Math.sin(a) * r, 2, 0.02, 0.05, 0.02, 0.01);
-                server.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 0.75, pos.getZ() + 0.5, 1, 0.05, 0.12, 0.05, 0.005);
-            }
+            Vec3 m = be.point(0, 2.5, 0);
+            if (be.progress % 20 == 0) level.playSound(null, m.x, m.y, m.z, SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 0.8f, 1.6f);
         }
         be.setChanged();
     }
@@ -422,12 +397,14 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
         items.setStackInSlot(SLOT_OUT, gear);                 // the finished piece moves to the output
         items.setStackInSlot(SLOT_GEAR, ItemStack.EMPTY);
         running = false;
-        level.playSound(null, pos, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 1.0f, 1.2f);
-        level.playSound(null, pos, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 0.8f, 1.8f);
-        if (level instanceof ServerLevel server) {
-            server.sendParticles(ParticleTypes.FLASH, pos.getX() + 0.5, pos.getY() + 0.85, pos.getZ() + 0.5, 1, 0, 0, 0, 0);
-            server.sendParticles(ParticleTypes.REVERSE_PORTAL, pos.getX() + 0.5, pos.getY() + 0.85, pos.getZ() + 0.5, 30, 0.3, 0.3, 0.3, 0.05);
-        }
+        changed();
+        Vec3 m = point(0, 2.5, 0);
+        level.playSound(null, m.x, m.y, m.z, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 1.0f, 1.2f);
+        level.playSound(null, m.x, m.y, m.z, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 0.8f, 1.8f);
+    }
+
+    void clientTick() {
+        if (running && progress < DURATION) progress++;
     }
 
     @Override
@@ -443,6 +420,8 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        old = !tag.contains("machine");
+        boolean was = running, full = !items.getStackInSlot(SLOT_OUT).isEmpty();
         if (tag.contains("items")) {
             CompoundTag saved = tag.getCompound("items");
             saved.putInt("Size", 5);              // stations saved by version 0.1 had four slots
@@ -451,6 +430,7 @@ public class ResearchStationBlockEntity extends BlockEntity implements MenuProvi
         energy.set(tag.getInt("energy"));
         progress = tag.getInt("progress");
         running = tag.getBoolean("running");
+        if (level != null && level.isClientSide && was && !running && !full && !items.getStackInSlot(SLOT_OUT).isEmpty()) finished = net.minecraft.Util.getMillis();
         target = tag.getInt("target");
     }
 

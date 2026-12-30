@@ -16,6 +16,7 @@ public class StationScreen extends AbstractContainerScreen<StationMenu> {
     private static final int INFO_X = 48, INFO_Y = 18, INFO_W = 96, INFO_H = 60;
     private static final int TEXT = 0xE8C860, DIM = 0xC9A860, GOOD = 0x6FE39B, BAD = 0xFF8A80, GOLD = 0xF0C060;
     private Button button, arrow;
+    private dev.stentik.ctccore.client.SkinPanel skins;
 
     public StationScreen(StationMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -27,6 +28,7 @@ public class StationScreen extends AbstractContainerScreen<StationMenu> {
     @Override
     protected void init() {
         super.init();
+        if (skins == null) skins = dev.stentik.ctccore.client.StationRenderer.skins(menu);
         button = addRenderableWidget(new dev.stentik.ctccore.client.SteamButton(leftPos + INFO_X, topPos + 88, INFO_W - 18, 16,
                 Component.translatable("ctccore.station.implant"), b -> {
             if (minecraft != null && minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 0);
@@ -45,6 +47,7 @@ public class StationScreen extends AbstractContainerScreen<StationMenu> {
         int x = leftPos, y = topPos;
         dev.stentik.ctccore.client.CtcUi.panel(g, x, y, imageWidth, imageHeight);
         dev.stentik.ctccore.client.CtcUi.inset(g, x + 5, y + 3, imageWidth - 10, 13);
+        skins.tab(g, font, tab(), y + 3, mouseX, mouseY);
         dev.stentik.ctccore.client.CtcUi.inset(g, x + 5, y + inventoryLabelY - 3, imageWidth - 10, 13);
         // energy gauge (left), filled from the bottom
         dev.stentik.ctccore.client.CtcUi.inset(g, x + 6, y + 17, 14, 78);
@@ -74,6 +77,22 @@ public class StationScreen extends AbstractContainerScreen<StationMenu> {
             var sl = menu.slots.get(i);
             dev.stentik.ctccore.client.CtcUi.inset(g, x + sl.x - 1, y + sl.y - 1, 18, 18);
         }
+    }
+
+    private int tab() {
+        return leftPos + imageWidth - 43;
+    }
+
+    @Override
+    public boolean mouseClicked(double mx, double my, int b) {
+        if (skins.click(mx, my, width, height) || skins.clickTab(mx, my, tab(), topPos + 3)) return true;
+        return super.mouseClicked(mx, my, b);
+    }
+
+    @Override
+    public boolean keyPressed(int key, int scan, int mods) {
+        if (skins.open && (key == 256 || minecraft.options.keyInventory.matches(key, scan))) { skins.open = false; return true; }
+        return super.keyPressed(key, scan, mods);
     }
 
     private static int STATION_SLOTS() {
@@ -215,6 +234,11 @@ public class StationScreen extends AbstractContainerScreen<StationMenu> {
         button.setMessage(Component.translatable(extract ? "ctccore.station.extract_btn" : arrow.visible ? "ctccore.station.amplify"
                 : ResearchStationBlockEntity.donor(menu.chip()) ? "ctccore.station.transfer_btn"
                 : LeadLining.is(menu.chip()) ? "ctccore.station.lining_btn" : "ctccore.station.implant"));
+        if (skins.open) {
+            super.render(g, -999, -999, partialTick);
+            skins.render(g, font, width, height, mouseX, mouseY);
+            return;
+        }
         super.render(g, mouseX, mouseY, partialTick);
         renderTooltip(g, mouseX, mouseY);
         if (mouseX >= leftPos + 8 && mouseX < leftPos + 18 && mouseY >= topPos + 19 && mouseY < topPos + 93) {
