@@ -235,6 +235,39 @@ public final class DavidFarm {
                 + " deployers " + inv(20, 10, 25) + inv(22, 10, 25) + "\n    base chest " + inv(9, 9, 48) + "; delivered to the base " + inv(5, 11, 45) + "\n    on the ground " + ground);
     }
 
+    static void sw(String n, int x, int y, int z, int tx, int ty, int tz) {
+        if (be(x, y, z) instanceof com.simibubi.create.content.redstone.thresholdSwitch.ThresholdSwitchBlockEntity b)
+            say("switch " + n + " " + b.getStockLevel() + "/" + b.onWhenAbove + "-" + b.offWhenBelow + " on " + b.isPowered() + "; timer " + l.getBlockState(o.offset(tx, ty, tz)));
+        else say("no switch " + n + " " + l.getBlockState(o.offset(x, y, z)));
+    }
+
+    static void empty(int x, int y, int z) {
+        var h = l.getCapability(Capabilities.ItemHandler.BLOCK, o.offset(x, y, z), null);
+        for (int i = 0; i < h.getSlots(); i++) h.extractItem(i, 64, false);
+    }
+
+    /** The base makes bone meal; from the round n on somebody has emptied the full stores. */
+    public static void base(int n) {
+        sw("wood", 15, 10, 10, 15, 10, 21);
+        sw("nether", 10, 10, 10, 10, 10, 19);
+        sw("fungus", 19, 11, 25, 24, 14, 24);
+        StringBuilder t = new StringBuilder("nylium ");
+        for (int z = 24; z <= 26; z++) for (int x = 19; x <= 23; x++) t.append(BuiltInRegistries.BLOCK.getKey(l.getBlockState(o.offset(x, 12, z)).getBlock()).getPath().charAt(0));
+        say(t + "; lava " + l.getBlockState(o.offset(18, 9, 24)).getBlock());
+        if (be(5, 11, 45) instanceof com.simibubi.create.content.logistics.packagePort.PackagePortBlockEntity q) for (int i = 0; i < q.inventory.getSlots(); i++) q.inventory.setStackInSlot(i, ItemStack.EMPTY);
+        var c = l.getCapability(Capabilities.ItemHandler.BLOCK, o.offset(9, 9, 48), null);
+        int had = 0;
+        for (int i = 0; i < c.getSlots(); i++) if (c.getStackInSlot(i).is(net.minecraft.world.item.Items.BONE_MEAL)) had += c.getStackInSlot(i).getCount();
+        used += 1280 - had;
+        give2(1280 - had);
+        say("bone meal used so far " + used);
+        if (n == 17) { empty(15, 10, 13); empty(10, 10, 13); empty(18, 11, 24); say("stores emptied"); }
+    }
+
+    static int used;
+
+    static void give2(int n) { while (n > 0) { give(9, 9, 48, TreeFarm.BONE, Math.min(64, n)); n -= 64; } }
+
     public static void clear() {
         for (Entity e : l.getEntities((Entity) null, new AABB(o.offset(-6, 5, -24).getCenter(), o.offset(34, 45, 52).getCenter()), q -> q instanceof ItemEntity)) e.discard();
     }
