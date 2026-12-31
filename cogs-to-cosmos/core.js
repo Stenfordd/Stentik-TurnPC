@@ -6,7 +6,7 @@ const EN = () => S && S.set.en, L = (cs, en) => EN() ? en : cs, T = a => a[EN() 
 const UN = ['', 'K', 'M', 'B', 'T'];
 function num(v, d) { // 1,23K  45,6M  … po T následuje aa, ab, ac …
   if (!isFinite(v)) return '∞'; if (v < 0) return '-' + num(-v, d);
-  const sep = s => EN() ? s : s.replace('.', ','); if (v < 1000) return sep(v < 10 && v % 1 > .005 ? v.toFixed(d ?? (v < 1 ? 2 : 1)).replace(/\.?0+$/, '') : String(floor(v + 1e-6)));
+  const sep = s => EN() ? s : s.replace('.', ','); if (v < 1000) return sep(v < 10 && v % 1 > .005 ? v.toFixed(d ?? (v < 1 ? 2 : 1)).replace(/\.\d*?0+$/, m => m.replace(/\.?0+$/, '')) : String(floor(v + 1e-6)));
   let e = floor(Math.log10(v) / 3 + 1e-9), m = v / 1000 ** e; if (m >= 999.5) { e++; m /= 1000 } const u = e < 5 ? UN[e] : String.fromCharCode(97 + floor((e - 5) / 26), 97 + (e - 5) % 26);
   return sep((m >= 100 ? m.toFixed(0) : m >= 10 ? m.toFixed(1) : m.toFixed(2)).replace(/\.0+$/, '')) + u;
 }
@@ -15,7 +15,7 @@ const dur = s => { s = max(0, ceil(s)); const h = floor(s / 3600), m = floor(s %
 const arr = (n, f) => Array.from({ length: n }, (_, i) => typeof f === 'function' ? f(i) : f);
 const NEW = () => ({
   v: 1, t: Date.now(), pt: 0, cogs: 0, life: 0, total: 0, lv: arr(LN, 0), cs: arr(LN, 0), it: arr(LN, 0), pw: arr(POWERS.length, 0), fw: 0, hot: 0, vault: 0,
-  res: {}, inv: {}, sl: arr(LN, () => []), scrap: 0, ship: { engine: 0, hull: 0, cargo: 0 }, alt: 0, cd: 0, crates: 0, crT: 0, ord: [], ordT: 0, q: 0, bp: 0, bpT: 0, perk: {}, worlds: 0, wheel: 0, stars: 0, asc: 0, tro: {},
+  res: {}, inv: {}, sl: arr(LN, () => []), scrap: 0, ship: { engine: 0, hull: 0, cargo: 0 }, alt: 0, cd: 0, crates: 0, crT: 0, ord: [], ordT: 0, q: 0, bp: 0, bpT: 0, perk: {}, worlds: 0, wheel: 0, stars: 0, asc: 0, lab: 0, exp: [], tro: {},
   st: { turns: 0, fly: 0, ord: 0, chips: 0, best: 0, boxes: 0, hits: 0, merge: 0 }, name: '', code: '', set: { e2: 1, en: 0, snd: 1, mus: 1, buy: 1, float: 1 },
 });
 const own = i => S.lv[i] > 0, floors = () => { let n = 0; while (n < LN && S.lv[n] > 0) n++; return n }, has = id => !!S.res[id], perk = id => S.perk[id] || 0;
@@ -26,6 +26,7 @@ const vaultCap = (l = S.vault) => 144 * 4 ** l, slots = i => 1 + S.cs[i];
 const FWT = () => 150 * (has('lozi') ? 2 : 1), fwMax = () => 1 + .5 * perk('fly');
 const lineUse = (i, c = C) => S.lv[i] * LINES[i].su * 2 ** miles(S.lv[i]) * c.s[i]; // milník zdvojnásobí výdělek i odběr energie
 function calc() {
+  S.lab = S.lab || 0; S.exp = S.exp || []; // starší uložené hry tohle neznají
   const n = floors(), c = C = { n, x: arr(LN, 1), s: arr(LN, 1), q: arr(LN, 1), ch: arr(LN, 1), em: arr(LN, 0), vein: arr(LN, 0), afk: arr(LN, 0), ev: arr(LN, 0), out: arr(LN, 0), base: arr(LN, 0), item: arr(LN, 0) };
   let lum = 0;
   for (let i = 0; i < LN; i++) for (const s of S.sl[i]) { if (!s) continue; const k = chipK(s[1]); switch (s[0]) {
@@ -42,19 +43,29 @@ function calc() {
   c.cap = (10 + c.pow.reduce((a, b) => a + b, 0)) * c.pm; c.use = 0;
   for (let i = 0; i < n; i++) c.use += lineUse(i, c);
   c.r = c.use > c.cap ? c.cap / c.use : 1; c.fly = S.fw * fwMax();
+  // podíly z laboratoře: kolik z nejlepšího patra patro dostane navíc
+  const mt = c.mt = arr(LN, 0), all = S.lv.reduce((a, b) => a + b, 0), lx = 1 + LABP * max(0, S.lab - 1); let kt = 0; c.sh = arr(LN, 0); c.pair = arr(LN, 1); c.own = arr(LN, 0); c.lab = arr(LN, 0); c.mar = arr(LN, 0);
+  if (S.lab) { for (let i = 0; i < n; i++) { while (mt[i] < MODT.length && S.res[`m${i}_${mt[i]}`]) mt[i]++; c.sh[i] = MODP * mt[i] * S.lv[i] / 100 * lx } for (let k = 0; k < LABS.length; k++) if (S.res['k' + k]) kt++; if (n) c.sh[0] += MIXP * kt * all / 500 * lx; PAIRS.forEach(([a, b], k) => { if (S.res['p' + k] && b < n) { c.pair[a] += PAIRP * S.lv[b] / 100; c.pair[b] += PAIRP * S.lv[a] / 100 } }) }
   const im = (has('pas') ? 2 : 1) * (has('scan') ? 4 : 1) * 1.5 ** perk('item');
-  c.inc = 0; c.veinP = has('rubl') ? .02 : .01;
+  c.im = im; c.inc = 0; c.veinP = has('rubl') ? .02 : .01;
   for (let i = 0; i < n; i++) {
-    const X = LINES[i], cs = CASES.slice(0, S.cs[i] + 1).reduce((a, q) => a * q.x, 1), sp = c.r * (1 + c.fly * (1 + c.em[i]));
-    c.base[i] = S.lv[i] * X.v * 2 ** miles(S.lv[i]) * cs * c.x[i] * nb[i] * c.glob * (i < 6 && has('kompr') ? 3 : 1) * (i > 6 && has('nabl') ? 3 : 1);
-    c.out[i] = c.base[i] * sp * (S.hot > 0 ? 3 : 1); c.item[i] = c.noit && c.noit[i] ? 0 : .22 * sqrt(S.lv[i]) * (1 + S.cs[i]) * c.q[i] * im * sp;
+    const X = LINES[i], cs = CASES.slice(0, S.cs[i] + 1).reduce((a, q) => a * q.x, 1);
+    c.own[i] = S.lv[i] * X.v * 2 ** miles(S.lv[i]) * cs * c.x[i] * nb[i] * c.glob * (i < 6 && has('kompr') ? 3 : 1) * (i > 6 && has('nabl') ? 3 : 1);
+  }
+  c.top = c.own.indexOf(max(...c.own)); const bestO = c.own[c.top] || 0;
+  for (let i = 0; i < n; i++) {
+    const sp = c.r * (1 + c.fly * (1 + c.em[i])); sp0 = c.r * (1 + c.fly), hot = S.hot > 0 ? 3 : 1; c.base[i] = c.own[i] * c.pair[i]; c.lab[i] = c.sh[i] * bestO * c.pair[i] * sp0 * hot; // podíl nezesilují čipy patra
+    c.mar[i] = (c.own[i] / S.lv[i] + bestO * lx * (MODP * mt[i] / 100 + (i ? 0 : MIXP * kt / 500))) * c.pair[i]; // kolik přidá jeden další stroj
+    c.out[i] = c.base[i] * sp * hot + c.lab[i]; c.item[i] = c.noit && c.noit[i] ? 0 : .22 * sqrt(S.lv[i]) * (1 + S.cs[i]) * c.q[i] * im * sp;
     c.ev[i] = c.out[i] * (1 + c.vein[i] * c.veinP * 30); c.inc += c.out[i]; c.incEV = (c.incEV || 0) + c.ev[i];
   }
   c.incEV = c.incEV || 0; return c;
 }
 const disc = () => .92 ** perk('cheap');
 const costN = (c, g, l, n) => c * g ** l * (g ** n - 1) / (g - 1), maxN = (c, g, l, m) => max(0, floor(Math.log(1 + m * (g - 1) / (c * g ** l)) / Math.log(g) + 1e-9));
-const powC = i => LINES[POWERS[i].need].c * POWERS[i].c, resC = r => LINES[r.need].c * r.c, wheelC = w => LINES[11].c * w.c;
+const powC = i => LINES[POWERS[i].need].c * POWERS[i].c, resC = r => LINES[r.need].c * r.c, labC = () => LINES[LABS[S.lab].need].c * LABS[S.lab].c, resOpen = r => own(r.need) && (!r.g || S.lab >= r.lab && S.lv[r.i] >= (r.lv || 1) && (r.g === 'm' && r.t ? has(`m${r.i}_${r.t - 1}`) : r.g !== 'k' || !r.t || has('k' + (r.t - 1)))), wheelC = w => LINES[11].c * w.c;
+// kolik výzkum přidá (nebo už přidává) k celému výdělku za sekundu
+const resGain = r => { const on = has(r.id), a = C.inc; if (on) delete S.res[r.id]; else S.res[r.id] = 1; calc(); const b = C.inc; if (on) S.res[r.id] = 1; else delete S.res[r.id]; calc(); return on ? [a - b, a / b - 1] : [b - a, b / a - 1] };
 const lineC = i => LINES[i].c * disc() * C.ch[i], floorC = i => lineC(i) * (LINES[i].first || 1); // first = sleva na samotnou stavbu patra
 function buyN(c, g, l, mode = S.set.buy, mile) { return mode === 'max' ? max(1, maxN(c, g, l, S.cogs)) : mode === 'mil' ? max(1, mile(l) - l) : mode }
 const lineBuy = (i, mode) => { const l = S.lv[i], n = buyN(lineC(i), LINES[i].g, l, mode, nextMile); return [n, costN(lineC(i), LINES[i].g, l, n)] };
@@ -69,7 +80,8 @@ const A = {
   power(i, mode) { if (i && floors() <= POWERS[i].need) return false; const [n, c] = powBuy(i, mode); if (!pay(c)) return false; const m = pwMile(S.pw[i]); S.pw[i] += n; calc(); return pwMile(S.pw[i]) > m ? 'mile' : true },
   casing(i) { const k = CASES[S.cs[i] + 1]; if (!k || !own(k.need) || S.lv[i] < k.lvl || !pay(caseC(i), k.it)) return false; S.cs[i]++; calc(); return 'mile' },
   vault() { const [c, it] = vaultC(); if (!pay(c, it)) return false; S.vault++; return 'mile' },
-  res(id) { const r = RES.find(r => r.id === id); if (has(id) || !own(r.need) || !pay(resC(r), r.it)) return false; S.res[id] = 1; calc(); return 'res' },
+  lab() { const q = LABS[S.lab]; if (!q || !own(q.need) || !pay(labC(), q.it)) return false; S.lab++; calc(); return 'res' },
+  res(id) { const r = RES.find(r => r.id === id); if (has(id) || !resOpen(r) || !pay(resC(r), r.it)) return false; S.res[id] = 1; calc(); return 'res' },
   ship(k) { const [c, it] = shipC(k); if (S.ship[k] >= SHIP[k].max || !pay(c, it)) return false; S.ship[k]++; return 'mile' },
   perk(id) { const p = PERKS.find(p => p.id === id), l = perk(id); if (l >= p.max || S.bp < p.c(l)) return false; S.bp -= p.c(l); S.perk[id] = l + 1; if (!S.asc && (id === 'vault' || id === 'start')) startLines(); calc(); return 'mile' },
   socket(i, k, key) { const old = S.sl[i][k]; if (key) { if (!S.inv[key]) return false; add(key, -1); const [t, l] = key.split(':'); S.sl[i][k] = [t, +l] } else S.sl[i][k] = null; if (old) add(old[0] + ':' + old[1], 1); calc(); return true },
@@ -82,10 +94,22 @@ const A = {
   order(k) { const o = S.ord[k]; if (!o || S.it[o.i] < o.n) return false; S.it[o.i] -= o.n; S.st.ord++; const r = { ...o.r }; give(r); S.ord[k] = null; S.ordT = S.ordT || 0; return r },
   skip(k) { S.ord[k] = null; return true },
   wheel() { const w = WHEEL[S.wheel]; if (!w || !own(11) || !pay(wheelC(w), w.it)) return false; S.wheel++; calc(); return S.wheel === 5 ? 'end' : 'mile' },
-  world() { const g = bpGain(); if (g < 1) return false; const keep = S; const n = NEW(); for (const k of ['pt', 'total', 'res', 'inv', 'scrap', 'ship', 'alt', 'cd', 'crates', 'crT', 'q', 'perk', 'stars', 'tro', 'st', 'name', 'code', 'set', 'sl', 'wheel']) n[k] = keep[k]; n.sl = keep.sl.map(a => { a.slice(1).forEach(s => s && add(s[0] + ':' + s[1], 1)); return a.slice(0, 1) }); n.inv = keep.inv; n.bp = keep.bp + g; n.bpT = keep.bpT + g; n.worlds = keep.worlds + 1; n.asc = g; S = n; calc(); return g }, // asc: mezi světy, hráč nejdřív utratí schémata
+  exp(i, n, t, g, r) { const e = expCalc(i, n, t, g, r); if (S.exp.length >= expSlots() || !e || !(e.v > 0) || S.it[i] < n) return false; S.it[i] -= n; S.exp.push({ i, n, g, r, j: e.j, v: e.v, sec: e.sec, t0: Date.now(), end: Date.now() + t * 60e3, l: random() < r ? 1 : 0 }); return true },
+  // návrat: kola se počítají podle toho, co továrna vydělává teď, když je to víc než při odchodu
+  expback(k) { const e = S.exp[k]; if (!e || Date.now() < e.end) return false; const q = e.l ? 1 / 3 : 1; let v = e.v; if (e.g === 'cogs') v = max(v, e.sec * calm()[0]); v = e.g === 'cogs' ? v * q : max(1, round(v * q)); const r = {}; if (e.g === 'item') { S.it[e.j] = max(S.it[e.j], min(vaultCap(), S.it[e.j] + v)); r.it = [e.j, v] } else { r[e.g] = v; give(r) } S.exp.splice(k, 1); S.st.exp = (S.st.exp || 0) + 1; r.lost = e.l; return r },
+  expstop(k) { const e = S.exp[k]; if (!e || Date.now() >= e.end) return false; S.it[e.i] = max(S.it[e.i], min(vaultCap(), S.it[e.i] + e.n)); S.exp.splice(k, 1); return true },
+  world() { const g = bpGain(); if (g < 1) return false; const keep = S; const n = NEW(); for (const k of ['pt', 'total', 'res', 'inv', 'scrap', 'ship', 'alt', 'cd', 'crates', 'crT', 'q', 'lab', 'perk', 'stars', 'tro', 'st', 'name', 'code', 'set', 'sl', 'wheel']) n[k] = keep[k]; n.sl = keep.sl.map(a => { a.slice(1).forEach(s => s && add(s[0] + ':' + s[1], 1)); return a.slice(0, 1) }); n.inv = keep.inv; n.bp = keep.bp + g; n.bpT = keep.bpT + g; n.worlds = keep.worlds + 1; n.asc = g; n.exp = keepExp(keep); S = n; calc(); return g }, // asc: mezi světy, hráč nejdřív utratí schémata
   begin() { if (!S.asc) return false; S.asc = 0; startLines(); calc(); return true },
-  galaxy() { if (S.wheel < 5) return false; const k0 = S, n = NEW(); for (const k of ['pt', 'total', 'inv', 'scrap', 'crates', 'tro', 'st', 'name', 'code', 'set', 'q']) n[k] = k0[k]; k0.sl.flat().forEach(s => s && add(s[0] + ':' + s[1], 1)); n.inv = k0.inv; n.stars = k0.stars + 1; n.worlds = k0.worlds + 1; S = n; startLines(); calc(); return true },
+  galaxy() { if (S.wheel < 5) return false; const k0 = S, n = NEW(); for (const k of ['pt', 'total', 'inv', 'scrap', 'crates', 'tro', 'st', 'name', 'code', 'set', 'q']) n[k] = k0[k]; k0.sl.flat().forEach(s => s && add(s[0] + ':' + s[1], 1)); n.inv = k0.inv; n.stars = k0.stars + 1; n.worlds = k0.worlds + 1; n.exp = keepExp(k0); S = n; startLines(); calc(); return true },
 };
+// ---- výpravy ----
+const expSlots = () => 1 + (S.alt >= 100 ? 1 : 0) + (S.alt >= 2e3 ? 1 : 0), keepExp = o => (o.exp || []).filter(e => e.g === 'crates' || e.g === 'scrap'); // kola a suroviny ze starého světa by nový rozbily
+const calm = () => { const f = S.fw, h = S.hot; S.fw = 0; S.hot = 0; calc(); const v = [C.inc, C.im]; S.fw = f; S.hot = h; calc(); return v }; // výdělek bez kliky a horké páry
+const expRate = i => .22 * sqrt(max(1, S.lv[i])) * (1 + S.cs[i]) * C.im, expMax = (i, t) => max(1, ceil(expRate(i) * t * 60 * 3)); // víc zboží, než vyrobíš za trojnásobek cesty, už nepomůže
+function expCalc(i, n, t, g, r) { // zboží se cení časem, za který ho vyrobíš; odměna roste s odmocninou zboží × času
+  if (!own(i) || !(n >= 1) || !EXG[g]) return null; const T0 = t * 60, sec = sqrt(min(n / expRate(i), T0 * 3) * T0) * (1 + 1.5 * r), j = i === C.n - 1 ? max(0, C.n - 2) : C.n - 1, u = (sec / 900) ** .7;
+  return { j, sec: .3 * sec, v: g === 'cogs' ? .3 * sec * calm()[0] : g === 'crates' ? floor(1.2 * u) : g === 'scrap' ? floor(12 * u) : floor(.5 * sec * expRate(j)) };
+}
 const add = (key, n) => { S.inv[key] = (S.inv[key] || 0) + n; if (S.inv[key] <= 0) delete S.inv[key] };
 const chipAv = (t, l) => (S.inv[t + ':' + l] || 0) + (l > 1 ? floor(chipAv(t, l - 1) / 3) : 0), canUp = (i, k) => { const s = S.sl[i][k]; return !!s && chipAv(s[0], s[1]) >= 2 };
 function makeChips(t, l, n) { while ((S.inv[t + ':' + l] || 0) < n) { makeChips(t, l - 1, 3); if (!A.merge(t + ':' + (l - 1))) return } }
@@ -127,11 +151,12 @@ const RICH = 4, rich = (c, it) => S.cogs >= c * RICH && (it || []).every(([i, n]
 function autoRich(a) {
   for (let i = C.n - 1; i >= 0; i--) { const k = CASES[S.cs[i] + 1]; if (k && own(k.need) && S.lv[i] >= k.lvl && rich(caseC(i), k.it) && A.casing(i)) { autoN.push(T(k.n) + ': ' + T(LINES[i].n)); return } } if (a < 2) return;
   const [c, it] = vaultC(); if (rich(c, it) && A.vault()) { autoN.push(L('Větší sklad', 'Bigger vault')); return }
-  for (const r of RES) if (!has(r.id) && own(r.need) && rich(resC(r), r.it) && A.res(r.id)) { autoN.push(L('Výzkum: ', 'Research: ') + T(r.n)); return }
+  if (LABS[S.lab] && own(LABS[S.lab].need) && rich(labC(), LABS[S.lab].it) && A.lab()) { autoN.push(L('Větší laboratoř', 'Bigger laboratory')); return }
+  for (const r of RES) if (!has(r.id) && resOpen(r) && rich(resC(r), r.it) && A.res(r.id)) { autoN.push(L('Výzkum: ', 'Research: ') + T(r.n)); return }
 }
 function auto() {
   const a = perk('auto'), bestPow = () => { let b = -1, v = 0; for (let i = 0; i < POWERS.length; i++) { if (i && floors() <= POWERS[i].need) continue; const q = POWERS[i].su * 1.5 ** pwMile(S.pw[i]) / powBuy(i, 1)[1]; if (q > v) { v = q; b = i } } return b };
-  for (let g = 0; g < 6; g++) { if (C.use > C.cap * .97) { const b = bestPow(); if (powBuy(b, 1)[1] < S.cogs * .5) { A.power(b, 1); continue } } if (a < 2) return; let b = -1, v = 0; for (let i = 0; i < C.n; i++) { const q = C.base[i] / S.lv[i] / lineBuy(i, 1)[1]; if (q > v) { v = q; b = i } } if (b >= 0 && lineBuy(b, 1)[1] < S.cogs * .25) { A.line(b, 1); continue } break }
+  for (let g = 0; g < 6; g++) { if (C.use > C.cap * .97) { const b = bestPow(); if (powBuy(b, 1)[1] < S.cogs * .5) { A.power(b, 1); continue } } if (a < 2) return; let b = -1, v = 0; for (let i = 0; i < C.n; i++) { const q = C.mar[i] / lineBuy(i, 1)[1]; if (q > v) { v = q; b = i } } if (b >= 0 && lineBuy(b, 1)[1] < S.cogs * .25) { A.line(b, 1); continue } break }
   if (a > 2 && lineOpen(C.n) && can(floorC(C.n), LINES[C.n].build)) A.floor(C.n);
 }
 // bez hráče: čtvrtinu doby 90 %, pak rovnoměrně dolů až k nule. Vrací, kolika sekundám plné výroby to odpovídá.
@@ -164,8 +189,10 @@ tr('ser', 'velkolo', [30, 80, 150], () => S.st.ser || 0, v => [`Série ${v} v je
 [['Bouřlivák', 'Stormwing'], ['Hvězdný kraken', 'Star Kraken'], ['Oko prázdnoty', 'Void Eye']].forEach((g, k) => TROPHY.push({ id: 'gk' + k, ic: 'truhla', v: 1, f: () => (S.st.gk || [0, 0, 0])[k], n: () => [`Poražený ${g[0]}`, `${g[1]} beaten`] }));
 ALTS.forEach((a, i) => TROPHY.push({ id: 'alt' + i, ic: 'lod', v: a[0], f: () => S.alt, n: () => [`Doleť: ${a[1][0]}`, `Reach: ${a[1][1]}`] }));
 tr('ord', 'zakazka', [10, 50, 200, 1000], () => S.st.ord, v => [`Splněné zakázky: ${v}`, `Orders completed: ${v}`]);
+tr('exp', 'zakazka', [1, 10, 50, 200], () => S.st.exp || 0, v => [`Dokončené výpravy: ${v}`, `Expeditions finished: ${v}`]);
 tr('chp', 'c_iron', [10, 50, 250, 1000], () => S.st.chips, v => [`Získané čipy: ${v}`, `Chips found: ${v}`]);
 tr('chl', 'c_void', [3, 5, 7, 9], () => S.st.best, v => [`Čip úrovně ${v}`, `A level ${v} chip`]);
+tr('vyz', 'vyzkum', [10, 30, 60, 100, 153], () => Object.keys(S.res).length, v => [`Hotové výzkumy: ${v}`, `Research done: ${v}`]);
 tr('wor', 'svet', [1, 3, 6, 10, 20], () => S.worlds, v => [`Založené světy: ${v}`, `Worlds started: ${v}`]);
 tr('sta', 'hvezda', [1, 3], () => S.stars, v => [`Galaxie: ${v}`, `Galaxies: ${v}`]);
 function trophies() { const n = []; for (const t of TROPHY) if (!S.tro[t.id] && t.f() >= t.v) { S.tro[t.id] = 1; n.push(t) } if (n.length) calc(); return n }

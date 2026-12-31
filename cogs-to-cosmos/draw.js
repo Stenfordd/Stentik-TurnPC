@@ -79,12 +79,20 @@ function drawVault(cx, now) {
   if (S.vault) { const u = (now / 22) % 1, b = u > .5, x = 14 + (w - 28) * (b ? 2 - u * 2 : u * 2); if (b) { X.save(); X.translate(round(x), 0); X.scale(-1, 1); spr('x_bot1', floor(now * 7) % 4, 0, by + 3); X.restore() } else { spr('x_bot1', floor(now * 7) % 4, x, by + 3); px(x + 5, by - 9, 6, 6, ITC[floor(now / 22) % n]); px(x + 5, by - 9, 6, 1, '#ffffff66') } }
 }
 // laboratoř: exponát za každý výzkum, modrý plánek je ten, který jde koupit
-const labList = () => RES.filter(r => has(r.id) || own(r.need)), labRows = () => max(1, ceil(labList().length / 7)), labH = () => 10 + labRows() * 27;
+const labList = () => RES0.filter(r => has(r.id) || own(r.need)), labRows = () => max(1, ceil(labList().length / 7)), labT = () => 10 + labRows() * 27, labH = () => labT() + (S.lab ? 34 : 0);
 function drawLab(cx, now) {
   X = cx; const w = VW, H = labH(), st = (w - 12) / 7; X.drawImage(bg('l', w, H), 0, 0); px(0, 0, w, 3, '#54718c'); px(0, 0, w, 1, '#84a5bd'); const l = labList();
   for (let r = 0; r < labRows(); r++) { const y = 31 + r * 27; px(3, y, w - 6, 3, '#84a5bd'); px(3, y, w - 6, 1, '#d5ecf8'); px(3, y + 3, w - 6, 1, '#1c262d') }
-  l.forEach((r, k) => { const x = 6 + st * (k % 7 + .5), y = 31 + floor(k / 7) * 27, d = has(r.id); if (d) { X.globalAlpha = .16 + .06 * sin(now * 2 + k); pdisc(x, y - 9, 11, 10, '#dff4ff'); X.globalAlpha = 1; piece('r_' + r.id, 'e_' + r.id, 0, x, y + 1, now) } else ghost('e_' + r.id, x, y + 1, now) }); px(0, H - 3, w, 3, '#33465c');
+  l.forEach((r, k) => { const x = 6 + st * (k % 7 + .5), y = 31 + floor(k / 7) * 27, d = has(r.id); if (d) { X.globalAlpha = .16 + .06 * sin(now * 2 + k); pdisc(x, y - 9, 11, 10, '#dff4ff'); X.globalAlpha = 1; piece('r_' + r.id, 'e_' + r.id, 0, x, y + 1, now) } else ghost('e_' + r.id, x, y + 1, now) }); if (S.lab) drawTanks(w, labT(), now); px(0, H - 3, w, 3, '#33465c');
 }
+// velká laboratoř: nádrž za každé patro, plní se stupni modernizace; světýlka nahoře = úroveň laboratoře
+function drawTanks(w, y0, now) {
+  const st = (w - 8) / LN, by = y0 + 30; px(3, by, w - 6, 3, '#84a5bd'); px(3, by, w - 6, 1, '#d5ecf8'); px(3, by + 3, w - 6, 1, '#1c262d'); px(6, y0 + 1, w - 12, 2, '#54718c');
+  for (let i = 0; i < LN; i++) { const x = round(4 + st * (i + .5)), t = C.mt[i], k = 'tk' + i; shownT[i] = (shownT[i] ?? t) + (t - (shownT[i] ?? t)) * .06; const h = round(20 * shownT[i] / MODT.length), on = i < C.n; px(x, y0 + 3, 1, 5, '#54718c'); px(x - 6, y0 + 8, 12, 22, '#1c262d'); px(x - 5, y0 + 9, 10, 20, on ? '#2c3d48' : '#222c33');
+    if (h > 0) { px(x - 5, y0 + 29 - h, 10, h, ITC[i]); px(x - 5, y0 + 29 - h, 10, 1, '#ffffff99'); for (let b = 0; b < 2; b++) { const q = (now * .35 + b * .5 + i * .17) % 1; if (q * h > 2) px(x - 3 + b * 4, y0 + 28 - q * (h - 2), 1, 1, '#ffffffaa') } } px(x - 5, y0 + 9, 2, 20, '#ffffff22'); px(x - 6, y0 + 7, 12, 2, on ? '#ecc458' : '#54718c') }
+  for (let k = 0; k < LABS.length; k++) px(w / 2 - LABS.length * 5 + k * 10 + 2, y0 + 1, 6, 2, k < S.lab ? (sin(now * 3 + k) > 0 ? '#7dfff0' : '#4fc4b8') : '#22303a');
+}
+const shownT = [];
 // přístaviště: roste s loděmi, nad ním létají kámoši
 const DOCK = [[1, 'S'], [2, 'stozar', .97], [4, 'cisterna', .8], [6, 'vlajka', .04], [9, 'vez', .13], [13, 'hangar', .74], [18, 'antena', .3], [24, 'solar', .9], [30, 'stozar', .02], [38, 'vysilac', .22]], shipSum = () => S.ship.engine + S.ship.hull + S.ship.cargo;
 const asc = s => s.normalize('NFD').replace(/[^\x20-\x7e]/g, '').slice(0, 11);

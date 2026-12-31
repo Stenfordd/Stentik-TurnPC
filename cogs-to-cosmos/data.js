@@ -9,9 +9,9 @@ const LINES = [ // c cena prvního stroje, v výdělek/s, su odběr energie (s k
   { n: ['Titan', 'Titanium'], k: ['Vrt v Divočině', 'Wilds Drill'], m: 'drill', c: 3e23, g: 1.135, su: 1.2e6, bg: 2, alt: 10, first: 1 / 6, build: [[4, 2e3], [5, 1e3]] },
   { n: ['Selenit', 'Selenite'], k: ['Měsíční vrt', 'Moon Drill'], m: 'moon', c: 4.9e33, g: 1.138, su: 1.5e8, bg: 3, alt: 384, build: [[5, 4e3], [6, 3e3]] },
   { n: ['Rubrium', 'Rubrium'], k: ['Marsovské vozítko', 'Mars Rover'], m: 'mars', c: 3.2e47, g: 1.140, su: 1.2e11, bg: 4, alt: 2e3, build: [[6, 9e3], [7, 7e3]] },
-  { n: ['Sulfurit', 'Sulfurite'], k: ['Destilace na Venuši', 'Venus Still'], m: 'venus', c: 2.9e62, g: 1.143, su: 1e13, bg: 5, alt: 8e3, build: [[7, 2.2e4], [8, 1.6e4]] },
-  { n: ['Solarit', 'Solarite'], k: ['Sluneční sběrač', 'Solar Collector'], m: 'merc', c: 3e78, g: 1.145, su: 3e15, bg: 6, alt: 3.2e4, build: [[8, 5e4], [9, 4e4]] },
-  { n: ['Voidsteel', 'Voidsteel'], k: ['Voidforge', 'Voidforge'], m: 'void', c: 5e95, g: 1.148, su: 1e18, bg: 7, alt: 1.5e5, build: [[9, 1.2e5], [10, 1e5]] },
+  { n: ['Sulfurit', 'Sulfurite'], k: ['Destilace na Venuši', 'Venus Still'], m: 'venus', c: 2.9e62, g: 1.143, su: 1e13, bg: 5, alt: 8e3, first: 2.5, build: [[7, 2.2e4], [8, 1.6e4]] },
+  { n: ['Solarit', 'Solarite'], k: ['Sluneční sběrač', 'Solar Collector'], m: 'merc', c: 3e78, g: 1.145, su: 3e15, bg: 6, alt: 3.2e4, first: 3.5, build: [[8, 5e4], [9, 4e4]] },
+  { n: ['Voidsteel', 'Voidsteel'], k: ['Voidforge', 'Voidforge'], m: 'void', c: 5e95, g: 1.148, su: 1e18, bg: 7, alt: 1.5e5, first: 4, build: [[9, 1.2e5], [10, 1e5]] },
 ];
 const LN = LINES.length;
 const PAY = [20, 60, 200, 700, 2500, 9e3, 3e4, 1e5, 3.5e5, 1.2e6, 4e6, 1.4e7]; // za kolik sekund se zaplatí první stroj bez násobičů
@@ -73,6 +73,21 @@ const RES = [ // need = postavené patro, c cena v násobcích prvního stroje t
   { id: 'dyson', n: ['Dysonův prstenec', 'Dyson Ring'], d: ['Energie ×5, všechno ×5.', 'Power ×5, everything ×5.'], need: 10, c: 200, it: [[10, 12e4], [9, 12e4]] },
   { id: 'prazd', n: ['Paměť prázdnoty', 'Void Memory'], d: ['Všechno vydělává ×10.', 'Everything earns ×10.'], need: 11, c: 15, it: [[11, 12e4]] },
 ];
+// ---- výpravy: hráč si sám zvolí zboží, cíl, čas a riziko ----
+const EXT = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 360, 480, 720]; // minuty
+const EXG = { cogs: ['Kola', 'Cogs'], crates: ['Bedny', 'Crates'], scrap: ['Úlomky', 'Scrap'], item: ['Suroviny', 'Items'] };
+// ---- velká laboratoř (po Vrtu v Divočině) ----
+// Nová patra vydělávají o tolik víc, že by stará spadla na nulu. Proto se tu nenásobí, ale počítá se podíl z nejlepšího patra:
+// 'm' modernizace: patro dostane MODP z nejlepšího patra za každých 100 svých úrovní, a to za každý koupený stupeň
+// 'k' míchačka: MIXP z nejlepšího patra za každých 500 strojů v celé továrně; 'p' spojení: +PAIRP za každých 100 úrovní toho druhého
+const RES0 = RES.slice(), MODT = [100, 200, 300, 400, 500, 700, 900, 1200, 1500, 2000], MODP = .0025, MIXP = .004, PAIRP = .02, LABP = .1, ROM = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+const LABS = [ // [patro, cena v násobcích jeho prvního stroje, surovin, kolik stupňů modernizace je otevřených]
+  { need: 6, c: 4, it: [[6, 1500], [5, 1500]], t: 3, n: ['Modernizace pater a Tisíc míchadel', 'Floor modernisation and Thousand Whisks'] }, { need: 7, c: 6, it: [[7, 2500], [6, 2500]], t: 5, n: ['Spojení pater a další stupně', 'Floor links and more tiers'] }, { need: 8, c: 6, it: [[8, 6e3], [7, 6e3]], t: 6, n: ['Další stupně', 'More tiers'] },
+  { need: 9, c: 6, it: [[9, 14e3], [8, 14e3]], t: 8, n: ['Další stupně', 'More tiers'] }, { need: 10, c: 6, it: [[10, 3e4], [9, 3e4]], t: 9, n: ['Další stupně', 'More tiers'] }, { need: 11, c: 6, it: [[11, 6e4], [10, 6e4]], t: 10, n: ['Další stupně', 'More tiers'] }];
+const PAIRS = [[0, 6], [1, 7], [2, 8], [3, 9], [4, 10], [5, 11]];
+LABS.forEach((q, k) => RES.push({ id: 'k' + k, g: 'k', lab: k + 1, i: 0, t: k, need: q.need, c: 8, it: [[0, 2500 * (k + 1)]], n: ['Tisíc míchadel ' + ROM[k], 'Thousand Whisks ' + ROM[k]] }));
+PAIRS.forEach(([a, b], k) => RES.push({ id: 'p' + k, g: 'p', lab: 2, i: a, j: b, t: k, need: b, c: 15, it: [[a, 4e3], [b, 2e3]], n: [`${LINES[a].k[0]} a ${LINES[b].k[0]}`, `${LINES[a].k[1]} and ${LINES[b].k[1]}`] }));
+LINES.forEach((l, i) => MODT.forEach((T0, t) => RES.push({ id: `m${i}_${t}`, g: 'm', lab: 1 + LABS.findIndex(q => q.t > t), i, t, lv: T0, need: i, c: 12 * l.g ** T0, it: [[i, T0 * 5]], n: [`${l.k[0]} ${ROM[t]}`, `${l.k[1]} ${ROM[t]}`] })));
 const AFKX = [1, 2, 4, 8]; // Noční směna: kolikrát déle vydrží továrna bez hráče
 const PERKIC = { out: 'i_it5', pow: 'i_su', cheap: 'i_cog', start: 'm_mixer', auto: 'x_bot0', fly: 'klika', item: 'i_it2', vault: 'i_vault', crate: 'bedna', off: 'i_c_night' };
 const PERKS = [ // za schémata; zůstávají ve všech světech
