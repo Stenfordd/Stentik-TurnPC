@@ -421,11 +421,11 @@ public final class ClientSelfTest {
         SHOTS.add(new Shot("tre_00", 160, p -> { hudKeep = new Object[0]; hudRoots = false; p.setGameMode(GameType.SPECTATOR); p.serverLevel().setDayTime(4000); p.server.setDifficulty(Difficulty.PEACEFUL, true);
             p.server.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, p.server); aim(p, tfo, 13, 34, 40, 13, 9, 8); dev.stentik.ctccore.DavidFarm.place(p.serverLevel(), tfo); }));
         SHOTS.add(new Shot("tre_01", 160, p -> { dev.stentik.ctccore.DavidFarm.ready(); aim(p, tfo, 13, 14, 32, 13, 11, 10); dev.stentik.ctccore.TreeFarm.writeLog(tf); }));
-        SHOTS.add(new Shot("tre_02", 160, p -> { dev.stentik.ctccore.DavidFarm.speeds(); aim(p, tfo, 13, 16, 24, 8, 12, 15); }));
-        SHOTS.add(new Shot("tre_03", 160, p -> aim(p, tfo, 28, 18, 30, 20, 12, 24)));
-        SHOTS.add(new Shot("tre_04", 160, p -> aim(p, tfo, 13, 13, 19, 21, 11, 24)));
-        SHOTS.add(new Shot("tre_05", 160, p -> { dev.stentik.ctccore.DavidFarm.report("20 rpm speed"); p.server.tickRateManager().setTickRate(100); aim(p, tfo, 13, 12, 6, 14, 11, 16); }));
-        double[][] cams = { { 13, 14, 23, 8, 12, 14 }, { 13, 13, 5, 14, 11, 14 }, { 27, 17, 21, 21, 12, 25 }, { 13, 24, 30, 13, 9, 4 } };
+        double[][] look = { { 12.5, 12.6, 33, 12.5, 12.2, 10 }, { 12.5, 12.6, 21, 12.5, 12.2, 0 }, { 12.2, 12.6, 14, 4, 11.5, 6 }, { 12.8, 12.6, 14.5, 21, 11.5, 7 }, { 12.5, 12.6, 1, 22, 13, -6 }, { 12.5, 12.6, -20, 12.5, 12.2, 10 }, { 11.4, 12.6, 15, 22, 12, 21 },
+                { 24, 15, 3, 14, 11, 12 }, { 0, 14, 14, 9, 11, 4 }, { 13, 40, 44, 13, 9, 2 }, { 25, 13.5, 16, 19, 12, 21 }, { 1, 14, 21, 9, 11, 14 } };
+        for (int i = 0; i < look.length; i++) { double[] v = look[i]; int n = i; SHOTS.add(new Shot(String.format("tre_02_%02d", i), i == 0 ? 200 : 60, p -> { if (n == 0) dev.stentik.ctccore.DavidFarm.speeds(); aim(p, tfo, v[0], v[1], v[2], v[3], v[4], v[5]); })); }
+        SHOTS.add(new Shot("tre_05", 100, p -> { dev.stentik.ctccore.DavidFarm.report("20 rpm speed"); dev.stentik.ctccore.DavidFarm.grow(); p.server.tickRateManager().setTickRate(100); aim(p, tfo, 12.5, 12.6, 21, 12.5, 12.2, 0); }));
+        double[][] cams = { { 12.2, 12.6, 12, 4, 11.5, 2 }, { 12.8, 12.6, 12, 22, 12, 2 }, { 11.4, 12.6, 15, 22, 12, 21 }, { 13, 42, 40, 13, 9, -2 } };
         for (int i = 0; i < 19; i++) {
             int n = i;
             String q = String.format("%02d_", i);

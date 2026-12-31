@@ -56,7 +56,7 @@ StartupEvents.registry('fluid', event => { event.create('ctc:molten_voidsteel') 
 if 'frm' in open('wip/metro/shots.txt').read(): mod('farmers-delight')
 
 if 'tre' in open('wip/metro/shots.txt').read():
-    for p in ('create-vibrant-vaults',):
+    for p in ('create-vibrant-vaults','createaddition'):
         try: mod(p)
         except Exception as e: print('FAILED',p,e)
 

@@ -35,8 +35,8 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 
 /** Pictures only: the whole hall for one base, printed from the file and run with a copy of that base's network. */
 public final class DavidFarm {
-    static final int[] FREQ = { 149971679, 1485653829, -1416573045, 899887964 };
-    static final String FILE = "farma-david.nbt";
+    static final int[] FREQ = { 1, 2, 3, 4 };
+    static final String FILE = "hala-test.nbt";
     static ServerLevel l;
     static BlockPos o;
 
@@ -90,14 +90,24 @@ public final class DavidFarm {
     public static void place(ServerLevel level, BlockPos at) throws Exception {
         l = level;
         o = at;
-        for (int cx = -2; cx <= 3; cx++) for (int cz = -3; cz <= 4; cz++) l.setChunkForced((o.getX() >> 4) + cx, (o.getZ() >> 4) + cz, true);
-        for (int x = -6; x <= 34; x++) for (int z = -24; z <= 52; z++) for (int y = 8; y < 34; y++)
-            l.setBlock(o.offset(x, y, z), (y < 10 ? net.minecraft.world.level.block.Blocks.ANDESITE : net.minecraft.world.level.block.Blocks.AIR).defaultBlockState(), 2 | 16);
+        for (int cx = -2; cx <= 4; cx++) for (int cz = -4; cz <= 6; cz++) { l.setChunkForced((o.getX() >> 4) + cx, (o.getZ() >> 4) + cz, true); l.getChunk((o.getX() >> 4) + cx, (o.getZ() >> 4) + cz); }
+        var rock = net.minecraft.world.level.block.Blocks.ANDESITE.defaultBlockState();
+        var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+        for (int x = -10; x <= 36; x++) for (int z = -32; z <= 50; z++) for (int y = 6; y <= 16; y++) l.setBlock(o.offset(x, y, z), rock, 2 | 16);
+        for (int x = -3; x <= 28; x++) for (int z = -24; z <= 22; z++) for (int y = 10; y <= 40; y++) if (z <= 2 || x <= 26) l.setBlock(o.offset(x, y, z), air, 2 | 16);
+        // a stand-in for the corridor the hall is joined to
+        for (int z = 23; z <= 34; z++) for (int x = 11; x <= 13; x++) {
+            for (int y = 11; y <= 13; y++) l.setBlock(o.offset(x, y, z), air, 2 | 16);
+            for (int y = 10; y <= 14; y += 4) if (z > 23) set(x, y, z, x == 12 ? "biomeswevegone:stripped_zelkova_log[axis=z]" : "biomeswevegone:zelkova_log[axis=z]");
+        }
+        for (int x = 2; x <= 12; x++) for (int z = 40; z <= 50; z++) for (int y = 9; y <= 14; y++) l.setBlock(o.offset(x, y, z), air, 2 | 16);
+        java.util.List<BlockPos[]> belts = new java.util.ArrayList<>();
+        java.util.List<Runnable> late = new java.util.ArrayList<>();
         Path dir = com.simibubi.create.foundation.utility.CreatePaths.UPLOADED_SCHEMATICS_DIR.resolve("ctc");
         Files.createDirectories(dir);
         try (var in = DavidFarm.class.getResourceAsStream("/ctc_test/" + FILE)) { Files.write(dir.resolve(FILE), in.readAllBytes()); }
         ItemStack bp = com.simibubi.create.content.schematics.SchematicItem.create(l, FILE, "ctc");
-        bp.set(AllDataComponents.SCHEMATIC_ANCHOR, o.offset(0, 9, -15));
+        bp.set(AllDataComponents.SCHEMATIC_ANCHOR, o.offset(-5, 8, -26));
         bp.set(AllDataComponents.SCHEMATIC_DEPLOYED, true);
         var pr = new com.simibubi.create.content.schematics.SchematicPrinter();
         pr.loadSchematic(bp, l, true);
@@ -110,16 +120,33 @@ public final class DavidFarm {
             boolean[] did = { false };
             pr.handleCurrentTarget((p, st, be) -> {
                 if (st.isAir()) return;
+                if (st.getBlock() instanceof com.simibubi.create.content.kinetics.belt.BeltBlock) {
+                    // as the cannon does it: shafts first, the belt over them at the end
+                    n[0]++;
+                    var part = st.getValue(com.simibubi.create.content.kinetics.belt.BeltBlock.PART);
+                    if (part != com.simibubi.create.content.kinetics.belt.BeltPart.MIDDLE) l.setBlock(p, com.simibubi.create.AllBlocks.SHAFT.getDefaultState().setValue(com.simibubi.create.content.kinetics.simpleRelays.AbstractSimpleShaftBlock.AXIS, net.minecraft.core.Direction.Axis.X), 3);
+                    if (part == com.simibubi.create.content.kinetics.belt.BeltPart.START) belts.add(new BlockPos[] { p.immutable(), null });
+                    if (part == com.simibubi.create.content.kinetics.belt.BeltPart.END) for (var q : belts) if (q[0].getX() == p.getX()) q[1] = p.immutable();
+                    return;
+                }
+                if (st.getBlock() instanceof com.simibubi.create.content.logistics.funnel.BeltFunnelBlock) {
+                    BlockPos fp = p.immutable();
+                    CompoundTag ft = com.simibubi.create.foundation.utility.BlockHelper.prepareBlockEntityData(l, st, be);
+                    late.add(() -> com.simibubi.create.foundation.utility.BlockHelper.placeSchematicBlock(l, st, fp, ItemStack.EMPTY, ft));
+                    return;
+                }
                 did[0] = true;
                 n[0]++;
                 com.simibubi.create.foundation.utility.BlockHelper.placeSchematicBlock(l, st, p, ItemStack.EMPTY, com.simibubi.create.foundation.utility.BlockHelper.prepareBlockEntityData(l, st, be));
             }, (p, e) -> { did[0] = true; n[1]++; l.addFreshEntity(e); });
             if (did[0]) for (var q : req.getRequiredItems()) need.merge(q.usage + " " + BuiltInRegistries.ITEM.getKey(q.stack.getItem()).getPath(), q.stack.getCount(), Integer::sum);
         }
+        for (var q : belts) com.simibubi.create.content.kinetics.belt.item.BeltConnectorItem.createBelts(l, q[0], q[1]);
+        late.forEach(Runnable::run);
         say("hall printed: loaded " + pr.isLoaded() + " error " + pr.isErrored() + ", blocks " + n[0] + " entities " + n[1] + " invalid " + n[2] + " skipped " + n[3] + "\n    needs " + need);
     }
 
-    static final int[] H = { 7, 12, 45 }, A = { 10, 14, 20 }, B = { 12, 14, 8 }, C = { 23, 14, 22 };
+    static final int[] H = { 7, 12, 45 }, A = { 7, 16, 17 }, B = { 7, 16, 4 }, C = { 23, 16, 17 };
 
     /** What stands in the base already, then what the player does by hand. */
     public static void ready() {
@@ -137,33 +164,32 @@ public final class DavidFarm {
         port(5, 11, 45, "Vault", H, null, 200);
         // by hand
         link(H, A);
-        port(7, 15, 16, "Nether Farm", A, B, 4);
-        port(10, 12, 11, "", B, null, 200);
-        port(15, 12, 11, "", B, null, 100);
-        port(15, 12, 16, "", B, A, 7);
-        port(18, 12, 22, "", C, A, 4);
-        port(21, 12, 22, "Fungus Farm", C, null, 180);
-        port(19, 15, 23, "Compost", C, A, 3.5f);
-        for (int z = 23; z <= 25; z++) set(18, 9, z, "lava");
-        set(17, 9, 24, "lava");
-        give(24, 13, 25, "minecraft:water_bucket", 1);
+        port(6, 15, 8, "Nether Farm", A, B, 9);
+        port(9, 15, 18, "", A, null, 0);
+        port(15, 15, 18, "", A, C, 8);
+        port(18, 12, 17, "", A, C, 11);
+        port(21, 12, 17, "Fungus Farm", A, C, 14);
+        port(19, 15, 18, "Compost", A, C, 12);
+        for (int z = 18; z <= 20; z++) set(18, 9, z, "lava");
+        set(17, 9, 19, "lava");
+        give(24, 13, 20, "minecraft:water_bucket", 1);
         TreeFarm.me = 0;
-        TreeFarm.filter(l, 15, 11, 13, TreeFarm.list(true), 64, true);
-        FilteringBehaviour s = BlockEntityBehaviour.get(l, o.offset(15, 11, 15), FilteringBehaviour.TYPE);
+        TreeFarm.filter(l, 15, 11, 5, TreeFarm.list(true), 64, true);
+        FilteringBehaviour s = BlockEntityBehaviour.get(l, o.offset(15, 11, 7), FilteringBehaviour.TYPE);
         say("sapling chute count " + s.count + " upTo " + s.upTo);
-        TreeFarm.filter(l, 15, 11, 15, TreeFarm.list(false), 64, false);
+        TreeFarm.filter(l, 15, 11, 7, TreeFarm.list(false), 64, false);
         TreeFarm.me = 1;
-        TreeFarm.filter(l, 10, 11, 13, TreeFarm.list(true), 64, true);
-        var w = l.getCapability(Capabilities.ItemHandler.BLOCK, o.offset(18, 12, 18), null);
+        TreeFarm.filter(l, 9, 11, 5, TreeFarm.list(true), 64, true);
+        var w = l.getCapability(Capabilities.ItemHandler.BLOCK, o.offset(18, 12, 10), null);
         String[] own = TreeFarm.OWN;
         String[] kinds = { own[0], own[1], own[2], own[3], own[4], own[4], own[2], own[0] };
         for (int i = 0; i < 8; i++) if (!w.insertItem(i * 4, TreeFarm.item(kinds[i], 32), false).isEmpty()) say("wood toolbox refused " + kinds[i]);
-        var h = l.getCapability(Capabilities.ItemHandler.BLOCK, o.offset(7, 12, 16), null);
+        var h = l.getCapability(Capabilities.ItemHandler.BLOCK, o.offset(6, 12, 8), null);
         String[] nk = { TreeFarm.CRIMSON, TreeFarm.WARPED, TreeFarm.BONE, TreeFarm.BONE, TreeFarm.BONE, TreeFarm.BONE, TreeFarm.BONE, TreeFarm.BONE };
         for (int i = 0; i < 8; i++) if (!h.insertItem(i * 4, TreeFarm.item(nk[i], i < 2 ? 16 : 64), false).isEmpty()) say("nether toolbox refused " + nk[i]);
-        nbt(15, 10, 21, t -> t.putInt("ScrollValue", 2600));
-        nbt(10, 10, 19, t -> t.putInt("ScrollValue", 2900));
-        for (int x = -6; x <= 34; x++) for (int z = -16; z <= 28; z++) for (int y = 9; y <= 15; y++) {
+        nbt(18, 10, 13, t -> t.putInt("ScrollValue", 2600));
+        nbt(6, 10, 11, t -> t.putInt("ScrollValue", 2900));
+        for (int x = -3; x <= 28; x++) for (int z = -26; z <= 23; z++) for (int y = 8; y <= 16; y++) {
             BlockPos p = o.offset(x, y, z);
             if (!l.getBlockState(p).isAir()) l.updateNeighborsAt(p, l.getBlockState(p).getBlock());
         }
@@ -173,8 +199,8 @@ public final class DavidFarm {
     static float sp(int x, int y, int z) { return be(x, y, z) instanceof KineticBlockEntity k ? k.getSpeed() : Float.NaN; }
 
     public static void speeds() {
-        say("speeds: base " + sp(7, 12, 45) + " A " + sp(10, 14, 20) + " B " + sp(12, 14, 8) + " C " + sp(23, 14, 22) + " controller " + sp(10, 9, 22) + " cog " + sp(10, 10, 22)
-                + " nether shaft " + sp(9, 10, 10) + " wood shaft " + sp(16, 10, 10) + " deployers " + sp(19, 10, 25) + " " + sp(22, 10, 25));
+        say("speeds: base " + sp(7, 12, 45) + " A " + sp(7, 16, 17) + " B " + sp(7, 16, 4) + " C " + sp(23, 16, 17) + " cogs " + sp(7, 10, 19) + " " + sp(17, 10, 16) + " belts " + sp(9, 10, 16) + " " + sp(15, 10, 14)
+                + " nether shaft " + sp(8, 10, 0) + " wood shaft " + sp(16, 10, 0) + " deployers " + sp(19, 10, 20) + " " + sp(22, 10, 20));
     }
 
     static String inv(int x, int y, int z) {
@@ -205,7 +231,7 @@ public final class DavidFarm {
 
     public static void grow() {
         int n = 0;
-        for (int x = 16; x <= 27; x++) for (int z = -15; z <= 11; z++) {
+        for (int x = 16; x <= 27; x++) for (int z = -24; z <= 3; z++) {
             BlockPos p = o.offset(x, 10, z);
             if (!l.getBlockState(p).is(BlockTags.SAPLINGS)) continue;
             for (int i = 0; i < 200 && l.getBlockState(p).is(BlockTags.SAPLINGS); i++)
@@ -218,22 +244,22 @@ public final class DavidFarm {
     public static void report(String what) {
         Map<String, Integer> wood = new TreeMap<>(), nether = new TreeMap<>(), pad = new TreeMap<>(), ground = new TreeMap<>();
         String where = "";
-        for (int x = -6; x <= 34; x++) for (int z = -24; z <= 27; z++) for (int y = 9; y < 40; y++) {
+        for (int x = -3; x <= 28; x++) for (int z = -24; z <= 22; z++) for (int y = 9; y < 40; y++) {
             BlockState s = l.getBlockState(o.offset(x, y, z));
             String id = BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath();
-            if (id.equals("gantry_carriage")) where += (x < 13 ? " nether" : " wood") + " machine parked at z " + z + ";";
-            if (z >= 23 && x >= 17 && x <= 24) { if (y >= 13 && !s.isAir() && !id.contains("glass") && !id.contains("sakura")) pad.merge(id, 1, Integer::sum); continue; }
-            if (s.is(BlockTags.LOGS) || s.is(BlockTags.SAPLINGS) || s.getBlock() instanceof net.minecraft.world.level.block.FungusBlock) (x < 13 ? nether : wood).merge(id, 1, Integer::sum);
+            if (id.equals("gantry_carriage")) where += (x < 12 ? " nether" : " wood") + " machine parked at z " + z + ";";
+            if (z >= 18 && x >= 17 && x <= 24) { if (y >= 13 && !s.isAir() && !id.contains("glass") && !id.contains("sakura")) pad.merge(id, 1, Integer::sum); continue; }
+            if (s.is(BlockTags.LOGS) || s.is(BlockTags.SAPLINGS) || s.getBlock() instanceof net.minecraft.world.level.block.FungusBlock) (x < 12 ? nether : wood).merge(id, 1, Integer::sum);
         }
-        for (Entity e : l.getEntities((Entity) null, new AABB(o.offset(-6, 5, -24).getCenter(), o.offset(34, 45, 52).getCenter()), q -> true)) {
+        for (Entity e : l.getEntities((Entity) null, new AABB(o.offset(-6, 5, -34).getCenter(), o.offset(34, 45, 52).getCenter()), q -> true)) {
             if (e instanceof ItemEntity i) TreeFarm.count(ground, i.getItem());
-            if (e instanceof com.simibubi.create.content.contraptions.gantry.GantryContraptionEntity g) where += (g.getX() - o.getX() < 13 ? " nether" : " wood") + " machine under way at z " + (int) (g.getZ() - o.getZ()) + (g.isStalled() ? " stalled" : "") + ";";
+            if (e instanceof com.simibubi.create.content.contraptions.gantry.GantryContraptionEntity g) where += (g.getX() - o.getX() < 12 ? " nether" : " wood") + " machine under way at z " + (int) (g.getZ() - o.getZ()) + (g.isStalled() ? " stalled" : "") + ";";
         }
         say("== " + what + " t " + l.getGameTime() + ":" + where + "\n    nether side " + nether + "\n    wood side " + wood + "\n    pad " + pad
-                + "\n    nether toolbox " + inv(7, 12, 16) + " hopper " + inv(7, 13, 16) + " packager " + inv(7, 14, 16) + " frogport " + inv(7, 15, 16)
-                + "\n    wood toolbox " + inv(18, 12, 18)
-                + "\n    vaults: wood " + inv(15, 10, 13) + " saplings " + inv(15, 10, 16) + " nether " + inv(10, 10, 13) + "\n    fungus " + inv(18, 11, 24) + " bone meal " + inv(21, 11, 23) + " compost hopper " + inv(19, 13, 23)
-                + " deployers " + inv(19, 10, 25) + inv(22, 10, 25) + "\n    base chest " + inv(9, 9, 48) + "; delivered to the base " + inv(5, 11, 45) + "\n    on the ground " + ground);
+                + "\n    nether toolbox " + inv(6, 12, 8) + " hopper " + inv(6, 13, 8) + " belt " + inv(9, 10, 12)
+                + "\n    wood toolbox " + inv(18, 12, 10)
+                + "\n    vaults: wood " + inv(15, 11, 18) + " belt " + inv(15, 10, 10) + " nether " + inv(9, 11, 18) + "\n    fungus " + inv(18, 11, 19) + " bone meal " + inv(21, 11, 18) + " compost hopper " + inv(19, 13, 18)
+                + " deployers " + inv(19, 10, 20) + inv(22, 10, 20) + "\n    base chest " + inv(9, 9, 48) + "; delivered to the base " + inv(5, 11, 45) + "\n    on the ground " + ground);
     }
 
     static void sw(String n, int x, int y, int z, int tx, int ty, int tz) {
@@ -249,12 +275,12 @@ public final class DavidFarm {
 
     /** The base makes bone meal; from the round n on somebody has emptied the full stores. */
     public static void base(int n) {
-        sw("wood", 15, 10, 10, 15, 10, 21);
-        sw("nether", 10, 10, 10, 10, 10, 19);
-        sw("fungus", 17, 11, 25, 24, 14, 24);
+        sw("wood", 16, 12, 18, 18, 10, 13);
+        sw("nether", 8, 12, 18, 6, 10, 11);
+        sw("fungus", 17, 11, 20, 24, 14, 19);
         StringBuilder t = new StringBuilder("nylium ");
-        for (int z = 24; z <= 26; z++) for (int x = 19; x <= 23; x++) t.append(BuiltInRegistries.BLOCK.getKey(l.getBlockState(o.offset(x, 12, z)).getBlock()).getPath().charAt(0));
-        say(t + "; lava " + l.getBlockState(o.offset(18, 9, 24)).getBlock());
+        for (int z = 19; z <= 21; z++) for (int x = 19; x <= 23; x++) t.append(BuiltInRegistries.BLOCK.getKey(l.getBlockState(o.offset(x, 12, z)).getBlock()).getPath().charAt(0));
+        say(t + "; lava " + l.getBlockState(o.offset(18, 9, 19)).getBlock());
         if (be(5, 11, 45) instanceof com.simibubi.create.content.logistics.packagePort.PackagePortBlockEntity q) for (int i = 0; i < q.inventory.getSlots(); i++) q.inventory.setStackInSlot(i, ItemStack.EMPTY);
         var c = l.getCapability(Capabilities.ItemHandler.BLOCK, o.offset(9, 9, 48), null);
         int had = 0;
@@ -262,7 +288,7 @@ public final class DavidFarm {
         used += 1280 - had;
         give2(1280 - had);
         say("bone meal used so far " + used);
-        if (n == 15) { empty(15, 10, 13); empty(10, 10, 13); empty(18, 11, 24); say("stores emptied"); }
+        if (n == 15) { empty(15, 11, 18); empty(9, 11, 18); empty(18, 11, 19); say("stores emptied"); }
     }
 
     static int used;
@@ -270,6 +296,6 @@ public final class DavidFarm {
     static void give2(int n) { while (n > 0) { give(9, 9, 48, TreeFarm.BONE, Math.min(64, n)); n -= 64; } }
 
     public static void clear() {
-        for (Entity e : l.getEntities((Entity) null, new AABB(o.offset(-6, 5, -24).getCenter(), o.offset(34, 45, 52).getCenter()), q -> q instanceof ItemEntity)) e.discard();
+        for (Entity e : l.getEntities((Entity) null, new AABB(o.offset(-6, 5, -34).getCenter(), o.offset(34, 45, 52).getCenter()), q -> q instanceof ItemEntity)) e.discard();
     }
 }
