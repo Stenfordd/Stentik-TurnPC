@@ -21,4 +21,9 @@ public abstract class BrassSkinMixin {
     private int ctc$ink(int color) {
         return BrassSkin.ink(color);
     }
+
+    @ModifyVariable(method = "fill(IIIII)V", at = @At("HEAD"), argsOnly = true, ordinal = 4, require = 0)
+    private int ctc$box(int color) {
+        return BrassSkin.box(color);
+    }
 }
