@@ -42,11 +42,10 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 public final class SteamScreens {
     private enum Kind { NONE, CRAFTING, FURNACE, SMOKER, BLAST, CHEST, SOPHISTICATED, INVENTORY }
 
-    /** 3.6.1: this screen keeps its own shape, only its grey pictures become brass ({@link BrassSkin}). */
+    /** 3.6.1: grey pictures on this screen become brass ({@link BrassSkin}). */
     static boolean repaints(AbstractContainerScreen<?> s) {
         if (!ClientPrefs.steamUi() || !wearing()) return false;
-        Kind k = kind(s);
-        return sophisticated(s) || k == Kind.NONE && BrassSkin.everywhere;
+        return !(s instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen);
     }
 
     static boolean sophisticated(AbstractContainerScreen<?> s) {
