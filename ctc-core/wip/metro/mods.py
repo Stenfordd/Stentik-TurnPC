@@ -59,3 +59,8 @@ if 'tre' in open('wip/metro/shots.txt').read():
     for p in ('create-aeronautics','create-propulsion-simulated','createaddition','createnuclear'):
         try: mod(p)
         except Exception as e: print('FAILED',p,e)
+
+if 'gui' in open('wip/metro/shots.txt').read():
+    for p in ('sophisticated-storage','sophisticated-backpacks','farmers-delight','ae2','jei','createaddition','create-ore-excavation'):
+        try: mod(p)
+        except Exception as e: print('FAILED',p,e)

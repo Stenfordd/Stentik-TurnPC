@@ -434,6 +434,55 @@ public final class ClientSelfTest {
             SHOTS.add(new Shot("tre_1" + q + "3", 420, p -> aim(p, tfo[1], 22, 11, n % 2 == 0 ? -13 : 24, 0, 2, 8)));
         }
         SHOTS.add(new Shot("tre_90", 40, p -> { both.accept(p, l -> dev.stentik.ctccore.TreeFarm.report(l, "end")); p.server.tickRateManager().setTickRate(20); dev.stentik.ctccore.TreeFarm.writeLog(tf); }));
+        BlockPos gp = new BlockPos(14000, -58, 0);
+        String[] gui = { "sophisticatedstorage:iron_chest", "sophisticatedstorage:netherite_chest", "sophisticatedstorage:barrel", "sophisticatedbackpacks:backpack", "minecraft:furnace",
+                "minecraft:anvil", "minecraft:enchanting_table", "minecraft:smithing_table", "minecraft:brewing_stand", "minecraft:hopper", "minecraft:dispenser", "minecraft:stonecutter", "minecraft:grindstone", "minecraft:loom",
+                "minecraft:cartography_table", "minecraft:beacon", "farmersdelight:cooking_pot", "ae2:drive", "ae2:inscriber", "createaddition:portable_energy_interface", "create:stock_ticker", "createoreexcavation:vein_finder", "toms_storage:ts.storage_terminal" };
+        SHOTS.add(new Shot("gui_00", 200, p -> { hudKeep = new Object[0]; p.setGameMode(GameType.CREATIVE); p.getAbilities().flying = true; p.onUpdateAbilities(); p.serverLevel().setDayTime(6000);
+            p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.get(dev.stentik.ctccore.CtcCore.id("steel_helmet"))));
+            for (int i = 0; i < 9; i++) p.getInventory().setItem(i * 3, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_INGOT, i + 1));
+            for (int i = 0; i < gui.length; i++) { var id = net.minecraft.resources.ResourceLocation.parse(gui[i]); if (!BuiltInRegistries.BLOCK.containsKey(id)) { LOG.info("gui: no {}", id); continue; }
+                BlockPos b = gp.offset(i * 3, 0, 0); p.serverLevel().setBlock(b.below(), Blocks.STONE.defaultBlockState(), 3); p.serverLevel().setBlock(b, BuiltInRegistries.BLOCK.get(id).defaultBlockState(), 3);
+                var h = p.serverLevel().getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, b, null); if (h != null && i < 4) for (int q = 0; q < Math.min(30, h.getSlots()); q += 2) h.insertItem(q, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COPPER_INGOT, q + 1), false); }
+            p.serverLevel().getBlockEntity(gp.offset(12, 0, 0)).getPersistentData().putInt("ctcPower", 2);
+            aim(p, gp, 0.5, 3, -4, 0.5, 0.5, 0); }));
+        for (int i = 0; i < gui.length; i++) for (int v = i < 5 ? 1 : 0; v < 2; v++) {
+            int n = i, m = v;
+            SHOTS.add(new Shot("gui_" + String.format("%02d", i) + "_" + "ab".charAt(v) + "_" + gui[i].replaceAll(".*:", "").replace('.', '_'), 30, p -> {
+                BrassSkin.everywhere = m == 1;
+                p.closeContainer();
+                BlockPos b = gp.offset(n * 3, 0, 0);
+                aim(p, b, 0.5, 2.5, -2.5, 0.5, 0.5, 0);
+                p.gameMode.useItemOn(p, p.serverLevel(), net.minecraft.world.item.ItemStack.EMPTY, net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(b.getCenter(), net.minecraft.core.Direction.NORTH, b, false));
+                var mc = Minecraft.getInstance();
+                var sx = net.minecraft.client.MouseHandler.class.getDeclaredField("xpos"); var sy = net.minecraft.client.MouseHandler.class.getDeclaredField("ypos"); sx.setAccessible(true); sy.setAccessible(true);
+                double gs = mc.getWindow().getGuiScale();
+                mc.execute(() -> { try { sx.setDouble(mc.mouseHandler, n == 4 ? (mc.getWindow().getGuiScaledWidth() / 2 - 88 + 92) * gs : 5); sy.setDouble(mc.mouseHandler, n == 4 ? (mc.getWindow().getGuiScaledHeight() / 2 - 83 + 53) * gs : 5); } catch (Exception e) { LOG.error("mouse", e); } });
+            }));
+        }
+        SHOTS.add(new Shot("gui_90_villager_a", 30, p -> { BrassSkin.everywhere = false; trade(p); }));
+        SHOTS.add(new Shot("gui_91_villager_b", 30, p -> { BrassSkin.everywhere = true; trade(p); }));
+        BlockPos dp = new BlockPos(14200, -58, 0);
+        for (int i = 0; i < 12; i++) {
+            int n = i;
+            SHOTS.add(new Shot("dsh_" + String.format("%02d", i), i % 2 == 0 ? 60 : 2, p -> {
+                Minecraft.getInstance().execute(() -> Minecraft.getInstance().setScreen(null));
+                p.setGameMode(GameType.SPECTATOR);
+                ServerLevel l = p.serverLevel();
+                l.setDayTime(n >= 10 ? 14500 : 5000);
+                var st = new net.minecraft.world.phys.Vec3(1, 0, 0);
+                BlockPos o = dp.offset(0, 0, 0);
+                if (n == 0) { for (int x = -6; x < 16; x++) for (int y = -1; y < 8; y++) l.setBlock(o.offset(x, y, 6), Blocks.DEEPSLATE_TILES.defaultBlockState(), 2);
+                    var a = net.minecraft.world.entity.EntityType.ARMOR_STAND.create(l); a.moveTo(o.getX() + 8, o.getY() + 1.2, o.getZ() + 0.5, -90, 0); a.setNoGravity(true); a.setYBodyRot(-90);
+                    int q = 0; for (var es : new net.minecraft.world.entity.EquipmentSlot[] { net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET })
+                        a.setItemSlot(es, new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.get(dev.stentik.ctccore.CtcCore.id("steel_" + new String[] { "helmet", "chestplate", "leggings", "boots" }[q++])))); l.addFreshEntity(a); }
+                if (n % 2 == 0) { if (n == 10) aim(p, o, 0, 2.5, 0.5, 8, 2, 0.5); else aim(p, o, 5, 2.6, -5.5, 4.5, 1.6, 0); return; }
+                int k = n / 2, col = new int[] { dev.stentik.ctccore.DashFx.WIND, dev.stentik.ctccore.DashFx.WIND, dev.stentik.ctccore.DashFx.EMBER, dev.stentik.ctccore.DashFx.SHOCK, dev.stentik.ctccore.DashFx.VOID, dev.stentik.ctccore.DashFx.WIND }[k];
+                var f = o.getBottomCenter();
+                dev.stentik.ctccore.DashFx.burst(l, f, st, col, k == 1);
+                for (int q = 0; q < 8; q++) dev.stentik.ctccore.DashFx.trail(l, f.add(q * 1.05 + 0.6, Math.sin(q / 8.0 * 2.6) * 1.2, 0), st, col, k == 1, q);
+            }));
+        }
         SHOTS.add(new Shot("mfs_0", 100, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> mc.setScreen(null)); dev.stentik.ctccore.FoundryPictures.go(p, 3, "build:3 molds fill shaft turn"); aim(p, dev.stentik.ctccore.FoundryPictures.at(3), 6, 5, 12, 0.5, 5, 0); }));
         SHOTS.add(new Shot("mfs_2", 60, p -> { dev.stentik.ctccore.FoundryPictures.at(3); for (var e : dev.stentik.ctccore.FoundryPictures.at(3) == null ? java.util.List.<BlockPos>of() : BlockPos.betweenClosed(dev.stentik.ctccore.FoundryPictures.at(3).offset(-3, 0, -3), dev.stentik.ctccore.FoundryPictures.at(3).offset(3, 1, 3))) if (p.serverLevel().getBlockEntity(e) instanceof dev.stentik.ctccore.FoundryBE be) be.skin(6); }));
         SHOTS.add(new Shot("mfs_1", 60, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> FoundryScreen.nextSkin = 6); p.setGameMode(GameType.CREATIVE); dev.stentik.ctccore.FoundryPictures.go(p, 3, "build:3 molds fill shaft turn open"); aim(p, dev.stentik.ctccore.FoundryPictures.at(3), 4, 3, 6, 0.5, 3, 0); }));
@@ -544,7 +593,7 @@ public final class ClientSelfTest {
             }
             return;
         }
-        if (mc.screen != null && !(shot < SHOTS.size() && SHOTS.get(shot).name.matches("pwf_[45].*|cub_t")) && !(mc.screen instanceof BoreScreen || mc.screen instanceof FoundryScreen || mc.screen instanceof BayScreen || mc.screen instanceof dev.stentik.ctccore.StationScreen || mc.screen instanceof ChipPanelScreen || mc.screen instanceof net.createmod.ponder.foundation.ui.PonderUI)) mc.setScreen(null);
+        if (mc.screen != null && !(shot < SHOTS.size() && SHOTS.get(shot).name.matches("pwf_[45].*|cub_t|gui_.*")) && !(mc.screen instanceof BoreScreen || mc.screen instanceof FoundryScreen || mc.screen instanceof BayScreen || mc.screen instanceof dev.stentik.ctccore.StationScreen || mc.screen instanceof ChipPanelScreen || mc.screen instanceof net.createmod.ponder.foundation.ui.PonderUI)) mc.setScreen(null);
         mc.options.hideGui = !DrillHud.hold && !hand && !(shot < SHOTS.size() && SHOTS.get(shot).name.startsWith("hux"));
         var server = mc.getSingleplayerServer();
         if (server == null || ConceptView.filming()) return;
@@ -611,6 +660,16 @@ public final class ClientSelfTest {
                 for (int i = 0; i < 4; i++) g.renderComponentTooltip(font, getTooltipFromItem(minecraft, new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.get(dev.stentik.ctccore.CtcCore.id(ids[i])))), 20, 30 + i * 48);
             }
         }));
+    }
+
+    private static void trade(ServerPlayer p) {
+        p.closeContainer();
+        var v = net.minecraft.world.entity.EntityType.VILLAGER.create(p.serverLevel());
+        v.moveTo(p.getX(), p.getY(), p.getZ() + 2, 180, 0);
+        v.setNoAi(true);
+        v.setVillagerData(v.getVillagerData().setProfession(net.minecraft.world.entity.npc.VillagerProfession.ARMORER).setLevel(3));
+        p.serverLevel().addFreshEntity(v);
+        v.interact(p, net.minecraft.world.InteractionHand.MAIN_HAND);
     }
 
     private static void mob(ServerPlayer p, int n, String id, String name) {
