@@ -1,0 +1,1 @@
+{ "name": "CtC: Elity", "short_name": "CtC: Elity", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait", "background_color": "#141824", "theme_color": "#141824", "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }] }

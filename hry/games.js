@@ -1,5 +1,6 @@
 // Bannery „Další hry“ do nastavení. Nová hra = nový řádek a obrázek hry/<složka>.webp (860×330).
 const OG_LIST = [ // složka, [česky, anglicky], [popis česky, anglicky], barva
+  ['elity', ['CtC: Elity', 'CtC: Elites'], ['Elity s čipy bojují za tebe', 'Chipped elites fight for you'], '#c99aff'],
   ['dno', ['Až na dno', 'Rock Bottom'], ['Kulička kope pořád hloub', 'A ball digs ever deeper'], '#ff7a4a'],
   ['cogs-to-cosmos', ['Cogs to Cosmos: Idle', 'Cogs to Cosmos: Idle'], ['Od ruční kliky až na Měsíc', 'From a hand crank to the Moon'], '#ecc458'],
   ['bohobijec', ['Bohobijec', 'Godslayer'], ['Hromaď itemy a poraz bohy', 'Stack items, beat the gods'], '#8fe07a'],
