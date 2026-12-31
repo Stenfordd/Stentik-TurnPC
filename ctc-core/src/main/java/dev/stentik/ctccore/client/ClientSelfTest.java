@@ -437,7 +437,7 @@ public final class ClientSelfTest {
         BlockPos gp = new BlockPos(14000, -58, 0);
         String[] gui = { "sophisticatedstorage:iron_chest", "sophisticatedstorage:netherite_chest", "sophisticatedstorage:barrel", "sophisticatedbackpacks:backpack", "minecraft:furnace",
                 "minecraft:anvil", "minecraft:enchanting_table", "minecraft:smithing_table", "minecraft:brewing_stand", "minecraft:hopper", "minecraft:dispenser", "minecraft:stonecutter", "minecraft:grindstone", "minecraft:loom",
-                "minecraft:cartography_table", "minecraft:beacon", "farmersdelight:cooking_pot", "ae2:drive", "ae2:inscriber", "createaddition:portable_energy_interface", "create:stock_ticker", "createoreexcavation:vein_finder", "toms_storage:ts.storage_terminal" };
+                "minecraft:cartography_table", "minecraft:beacon", "farmersdelight:cooking_pot", "ae2:drive", "ae2:inscriber", "createaddition:portable_energy_interface", "create:stock_ticker", "createoreexcavation:vein_finder", "minecraft:crafting_table", "minecraft:chest", "create:schematicannon", "create:schematic_table" };
         SHOTS.add(new Shot("gui_00", 200, p -> { hudKeep = new Object[0]; p.setGameMode(GameType.CREATIVE); p.getAbilities().flying = true; p.onUpdateAbilities(); p.serverLevel().setDayTime(6000);
             p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.get(dev.stentik.ctccore.CtcCore.id("steel_helmet"))));
             for (int i = 0; i < 9; i++) p.getInventory().setItem(i * 3, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_INGOT, i + 1));
@@ -446,10 +446,9 @@ public final class ClientSelfTest {
                 var h = p.serverLevel().getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, b, null); if (h != null && i < 4) for (int q = 0; q < Math.min(30, h.getSlots()); q += 2) h.insertItem(q, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COPPER_INGOT, q + 1), false); }
             p.serverLevel().getBlockEntity(gp.offset(12, 0, 0)).getPersistentData().putInt("ctcPower", 2);
             aim(p, gp, 0.5, 3, -4, 0.5, 0.5, 0); }));
-        for (int i = 0; i < gui.length; i++) for (int v = i < 5 ? 1 : 0; v < 2; v++) {
+        for (int i = 0; i < gui.length; i++) for (int v = 1; v < 2; v++) {
             int n = i, m = v;
             SHOTS.add(new Shot("gui_" + String.format("%02d", i) + "_" + "ab".charAt(v) + "_" + gui[i].replaceAll(".*:", "").replace('.', '_'), 30, p -> {
-                BrassSkin.everywhere = m == 1;
                 p.closeContainer();
                 BlockPos b = gp.offset(n * 3, 0, 0);
                 aim(p, b, 0.5, 2.5, -2.5, 0.5, 0.5, 0);
@@ -463,8 +462,9 @@ public final class ClientSelfTest {
         for (int i = 0; i < 2; i++) { int n = i; SHOTS.add(new Shot("gui_8" + i + "_small", 40, p -> { p.closeContainer(); var mc = Minecraft.getInstance(); mc.execute(() -> { mc.options.guiScale().set(4); mc.resizeDisplay(); }); BlockPos b = gp.offset(n * 3, 0, 0);
             aim(p, b, 0.5, 2.5, -2.5, 0.5, 0.5, 0); p.gameMode.useItemOn(p, p.serverLevel(), net.minecraft.world.item.ItemStack.EMPTY, net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(b.getCenter(), net.minecraft.core.Direction.NORTH, b, false)); })); }
         SHOTS.add(new Shot("gui_82_reset", 20, p -> { p.closeContainer(); var mc = Minecraft.getInstance(); mc.execute(() -> { mc.options.guiScale().set(2); mc.resizeDisplay(); }); }));
-        SHOTS.add(new Shot("gui_90_villager_a", 30, p -> { BrassSkin.everywhere = false; trade(p); }));
-        SHOTS.add(new Shot("gui_91_villager_b", 30, p -> { BrassSkin.everywhere = true; trade(p); }));
+        SHOTS.add(new Shot("gui_85_inventory", 30, p -> { p.closeContainer(); var mc = Minecraft.getInstance(); mc.execute(() -> { p.setGameMode(GameType.SURVIVAL); mc.tell(() -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player))); }); }));
+        SHOTS.add(new Shot("gui_86_creative", 40, p -> p.setGameMode(GameType.CREATIVE)));
+        SHOTS.add(new Shot("gui_91_villager_b", 30, p -> { trade(p); }));
         BlockPos dp = new BlockPos(14200, -58, 0);
         for (int i = 0; i < 12; i++) {
             int n = i;

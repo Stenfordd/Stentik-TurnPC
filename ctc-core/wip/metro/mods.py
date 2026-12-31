@@ -35,7 +35,7 @@ if 'dump' in open('wip/metro/shots.txt').read():
         except Exception as e: print('FAILED',p,e)
 
 # 3.6: the Foundry with everything its recipes need, KubeJS with stand-ins for the pack's own items
-if 'fnd' in open('wip/metro/shots.txt').read():
+if 'mfs' in open('wip/metro/shots.txt').read():
     for p in ('kubejs','createaddition','createnuclear','l_enders-cataclysm','jei'):
         try: mod(p)
         except Exception as e: print('FAILED',p,e)
