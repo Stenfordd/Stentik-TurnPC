@@ -70,7 +70,7 @@ public final class BrassSkin {
         String ns = t.getNamespace(), p = t.getPath();
         if (!p.startsWith("textures/gui/")) return false;
         if (ns.startsWith("sophisticated")) return true;
-        return all && !ns.equals(CtcCore.MODID) && !ns.startsWith("jei");
+        return all && !ns.equals(CtcCore.MODID) && !ns.startsWith("jei") && !ns.startsWith("create");   // Create has its own style
     }
 
     private static ResourceLocation paint(ResourceLocation tex) {
