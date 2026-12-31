@@ -59,7 +59,7 @@ function genRow(r) {
     return { t, hp: H, mh: H, m, v };
   });
 }
-const row = r => G[r] || (G[r] = genRow(r)), cell = (r, c) => c < 0 || c >= COLS || r < low || r >= wEnd(S.bk) ? null : row(r)[c]; // pod živého strážce nic nedosáhne
+const row = r => G[r] || (G[r] = genRow(r)), falls = q => q && q.drop && clk - q.drop < .3, cell = (r, c) => { if (c < 0 || c >= COLS || r < low || r >= wEnd(S.bk)) return null; const q = row(r)[c]; return falls(q) ? null : q }; // suť je pevná, až když dopadne; // pod živého strážce nic nedosáhne
 let balls = [], burns = [], jumpN = 0, killN = 0, dashT = 0, procs = 0, clk = 0, bossT = 0, tm = {}, pools = [], zones = [], mines = [], booms = [], holes = [], dice = 1, diceT = 0, boomed = 0;
 function reset(r = S.d) {
   G = {}; burns = []; que = []; pools = []; zones = []; mines = []; booms = []; holes = []; dice = 1; diceT = 0; const i = worldAt(max(0, r)); if (r >= wEnd(i) - BH && i >= S.bk) r = wEnd(i) - BH; dig = r; low = r - 26; for (let j = r - 26; j < r; j++) G[j] = arr(COLS, null);
@@ -102,10 +102,11 @@ let bossIce = 0, waveT = 6;
 // první vítězství nad strážcem dá jeho relikvii, další s šancí 15 % některou z těch, které už potkáváš
 function relicRoll(w, first) { const miss = RELICS.filter(r => !S.rel[r.id]), own = miss.filter(r => r.w === w); let r = null; if (first && own.length) r = own[0]; else if (random() < .15) { const a = miss.filter(r => r.w <= S.wr); if (a.length) r = pick(a) } if (r) S.rel[r.id] = 1; return r }
 // Měkká suť: u strážce, nebo když se kulička zasekne, se shora sesype pár kostek podle tvé síly. Nesou i truhly.
-let rubT = 3, deepT = 0, deepD = 0; function rubble(dt) {
-  if (S.d !== deepD) { deepD = S.d; deepT = clk } const boss = bossOn() && dig >= bossRow() - 4; rubT -= dt; if (rubT > 0 || !boss && clk - deepT < 6) return; rubT = 1.9;
+const RUB = 9; let sut = [], rubT = 3, deepT = 0, deepD = 0; function rubble(dt) {
+  for (const f of sut) if (f.q.drop && !falls(f.q)) { f.q.drop = 0; if (G[f.r] && G[f.r][f.c] === f.q && balls.some(b => abs(b.x - f.c * TL - 8) < 8 + b.r * .7 && abs(b.y - f.r * TL - 8) < 8 + b.r * .7)) kill(f.r, f.c, 'b') } sut = sut.filter(f => f.q.drop); // co dopadne na kuličku, roztříští se
+  if (S.d !== deepD) { deepD = S.d; deepT = clk } const boss = bossOn() && dig >= bossRow() - 4; rubT -= dt; if (rubT > 0 || !boss && clk - deepT < (S.d < 10 ? 25 : RUB)) return; rubT = 1.9;
   const base = boss ? bossRow() : S.d, by = floor(balls[0].y / TL), W = WORLDS[worldAt(max(0, base - 1)) % WN]; let n = 0; for (let j = -6; j <= 2; j++) for (let c = 0; c < COLS; c++) { const q = cell(base + j, c); if (q && q.soft) n++ } if (n > 14) return; let put = 0;
-  for (const c of arr(COLS, i => i).sort(() => random() - .5)) { if (put > 3) break; let j = max(low, base - 8); if (cell(j, c)) continue; while (j < base + 3 && !cell(j + 1, c)) j++; if (!cell(j + 1, c) || abs(j - by) < 3 && abs(c * TL + 8 - balls[0].x) < 28 || j < base - 5) continue; const h = hpAt(j), a = random(); let t = a < .07 ? 'g' : a < .1 && W.tnt ? 't' : a < .2 ? 'h' : W.kry && a < .35 ? 'k' : 'n'; if (chestDue()) { t = 'c'; chestPut() } const k = { g: 1.5, h: 2.6 }[t] || 1, H = min(h, C.D * rnd(.4, 1.5)) * k, r = H / (h * k); G[j][c] = { t, hp: H, mh: H, m: ({ g: 8, h: 3 }[t] || 1) * r, v: floor(random() * 4), soft: 1, drop: clk + put * .07 }; put++ }
+  for (const c of arr(COLS, i => i).sort(() => random() - .5)) { if (put > 3) break; let j = max(low, base - 8); if (cell(j, c)) continue; while (j < base + 3 && !cell(j + 1, c)) j++; if (!cell(j + 1, c) || abs(j - by) < 3 && abs(c * TL + 8 - balls[0].x) < 28 || j < base - 5) continue; const h = hpAt(j), a = random(); let t = a < .07 ? 'g' : a < .1 && W.tnt ? 't' : a < .2 ? 'h' : W.kry && a < .35 ? 'k' : 'n'; if (chestDue()) { t = 'c'; chestPut() } const k = { g: 1.5, h: 2.6 }[t] || 1, H = min(h, C.D * rnd(.4, 1.5)) * k, r = H / (h * k); G[j][c] = { t, hp: H, mh: H, m: ({ g: 8, h: 3 }[t] || 1) * r, v: floor(random() * 4), soft: 1, drop: clk + put * .07 }; sut.push({ r: j, c, q: G[j][c] }); put++ }
 }
 // truhly chodí podle času: první brzy, pak zhruba každé 4 minuty hraní
 const chestGap = () => [70, 150, 200][S.cn] ?? 235, chestDue = () => S.ct >= chestGap() * C.chT, chestPut = () => { S.ct = 0; S.cn++ };
