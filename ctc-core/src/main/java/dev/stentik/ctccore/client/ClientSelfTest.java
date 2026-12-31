@@ -460,12 +460,15 @@ public final class ClientSelfTest {
                 mc.execute(() -> { try { sx.setDouble(mc.mouseHandler, n == 4 ? (mc.getWindow().getGuiScaledWidth() / 2 - 88 + 92) * gs : 5); sy.setDouble(mc.mouseHandler, n == 4 ? (mc.getWindow().getGuiScaledHeight() / 2 - 83 + 53) * gs : 5); } catch (Exception e) { LOG.error("mouse", e); } });
             }));
         }
+        for (int i = 0; i < 2; i++) { int n = i; SHOTS.add(new Shot("gui_8" + i + "_small", 40, p -> { p.closeContainer(); var mc = Minecraft.getInstance(); mc.execute(() -> { mc.options.guiScale().set(4); mc.resizeDisplay(); }); BlockPos b = gp.offset(n * 3, 0, 0);
+            aim(p, b, 0.5, 2.5, -2.5, 0.5, 0.5, 0); p.gameMode.useItemOn(p, p.serverLevel(), net.minecraft.world.item.ItemStack.EMPTY, net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(b.getCenter(), net.minecraft.core.Direction.NORTH, b, false)); })); }
+        SHOTS.add(new Shot("gui_82_reset", 20, p -> { p.closeContainer(); var mc = Minecraft.getInstance(); mc.execute(() -> { mc.options.guiScale().set(2); mc.resizeDisplay(); }); }));
         SHOTS.add(new Shot("gui_90_villager_a", 30, p -> { BrassSkin.everywhere = false; trade(p); }));
         SHOTS.add(new Shot("gui_91_villager_b", 30, p -> { BrassSkin.everywhere = true; trade(p); }));
         BlockPos dp = new BlockPos(14200, -58, 0);
         for (int i = 0; i < 12; i++) {
             int n = i;
-            SHOTS.add(new Shot("dsh_" + String.format("%02d", i), i % 2 == 0 ? 60 : 2, p -> {
+            SHOTS.add(new Shot("dsh_" + String.format("%02d", i), i % 2 == 0 ? 60 : 5, p -> {
                 Minecraft.getInstance().execute(() -> Minecraft.getInstance().setScreen(null));
                 p.setGameMode(GameType.SPECTATOR);
                 ServerLevel l = p.serverLevel();
