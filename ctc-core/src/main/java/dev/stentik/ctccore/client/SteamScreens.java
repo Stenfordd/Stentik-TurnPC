@@ -42,6 +42,17 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 public final class SteamScreens {
     private enum Kind { NONE, CRAFTING, FURNACE, SMOKER, BLAST, CHEST, SOPHISTICATED, INVENTORY }
 
+    /** 3.6.1: this screen keeps its own shape, only its grey pictures become brass ({@link BrassSkin}). */
+    static boolean repaints(AbstractContainerScreen<?> s) {
+        if (!ClientPrefs.steamUi() || !wearing()) return false;
+        Kind k = kind(s);
+        return sophisticated(s) || k == Kind.NONE && BrassSkin.everywhere;
+    }
+
+    static boolean sophisticated(AbstractContainerScreen<?> s) {
+        return kind(s) == Kind.SOPHISTICATED || s.getClass().getName().startsWith("net.p3pp3rf1y.");   // their settings screens too
+    }
+
     static final Set<String> HELMETS = Set.of("steel_helmet", "titanium_helmet", "tungsten_helmet", "voidsteel_helmet", "cracked_voidsteel_helmet");
     private static final int TITLE = 0xFFFFE2A0, LABEL = 0xFFFFD68C, DIM = 0xFFC8AA6E, LINE = 0xFF785426;
     private static final int[][] FLAMES = {
