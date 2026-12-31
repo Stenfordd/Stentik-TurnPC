@@ -1,1 +1,1 @@
-(gui|bore_[14]|worn_[01]|mac_[bghjrs]|mfs_.).*
+(gui|gux|bore_[14]|worn_[01]).*

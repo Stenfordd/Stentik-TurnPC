@@ -465,6 +465,14 @@ public final class ClientSelfTest {
         SHOTS.add(new Shot("gui_85_inventory", 30, p -> { p.closeContainer(); var mc = Minecraft.getInstance(); mc.execute(() -> { p.setGameMode(GameType.SURVIVAL); mc.tell(() -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player))); }); }));
         SHOTS.add(new Shot("gui_86_creative", 40, p -> p.setGameMode(GameType.CREATIVE)));
         SHOTS.add(new Shot("gui_91_villager_b", 30, p -> { trade(p); }));
+        SHOTS.add(new Shot("gux_1", 120, p -> { var mc = Minecraft.getInstance(); mc.execute(() -> mc.setScreen(null)); p.setGameMode(GameType.SPECTATOR); ServerLevel l = p.serverLevel(); l.setDayTime(3000); BlockPos o = new BlockPos(14400, -58, 0);
+            String[] w = { "wall_foundation", "wall_foundation", "wall_plate", "wall_brass_band", "wall_plate", "wall_plate", "wall_copper_band", "wall_plate", "wall_plate" };
+            for (int x = 0; x < 16; x++) for (int y = 0; y < 9; y++) { String id = y >= 1 && y <= 5 && x >= 6 && x <= 9 ? "wall_gate" : (y == 5 || y == 7) && x % 5 == 2 ? "wall_lamp" : w[y]; l.setBlock(o.offset(x, y, 0), BuiltInRegistries.BLOCK.get(dev.stentik.ctccore.CtcCore.id(id)).defaultBlockState(), 2); }
+            String[] or = { "selenite", "solarite", "sulfurite", "rubrium" };
+            for (int i = 0; i < 4; i++) for (int x = 0; x < 3; x++) for (int y = 0; y < 3; y++) l.setBlock(o.offset(18 + i * 4 + x, y, 0), (x + y) % 2 == 0 ? BuiltInRegistries.BLOCK.get(dev.stentik.ctccore.CtcCore.id(or[i] + "_ore")).defaultBlockState() : BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("northstar:" + new String[] { "moon", "mercury", "venus", "mars" }[i] + "_stone")).defaultBlockState(), 2);
+            aim(p, o, 8, 4.6, -8.5, 8, 4.2, 0); }));
+        SHOTS.add(new Shot("gux_2", 60, p -> aim(p, new BlockPos(14400, -58, 0), 25.5, 2.2, -6.5, 25.5, 1.4, 0)));
+        SHOTS.add(new Shot("gux_3", 60, p -> aim(p, new BlockPos(14400, -58, 0), 2, 7, -26, 9, 4, 0)));
         BlockPos dp = new BlockPos(14200, -58, 0);
         for (int i = 0; i < 12; i++) {
             int n = i;
