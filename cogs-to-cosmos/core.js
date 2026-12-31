@@ -55,7 +55,7 @@ function calc() {
 const disc = () => .92 ** perk('cheap');
 const costN = (c, g, l, n) => c * g ** l * (g ** n - 1) / (g - 1), maxN = (c, g, l, m) => max(0, floor(Math.log(1 + m * (g - 1) / (c * g ** l)) / Math.log(g) + 1e-9));
 const powC = i => LINES[POWERS[i].need].c * POWERS[i].c, resC = r => LINES[r.need].c * r.c, wheelC = w => LINES[11].c * w.c;
-const lineC = i => LINES[i].c * disc() * C.ch[i];
+const lineC = i => LINES[i].c * disc() * C.ch[i], floorC = i => lineC(i) * (LINES[i].first || 1); // first = sleva na samotnou stavbu patra
 function buyN(c, g, l, mode = S.set.buy, mile) { return mode === 'max' ? max(1, maxN(c, g, l, S.cogs)) : mode === 'mil' ? max(1, mile(l) - l) : mode }
 const lineBuy = (i, mode) => { const l = S.lv[i], n = buyN(lineC(i), LINES[i].g, l, mode, nextMile); return [n, costN(lineC(i), LINES[i].g, l, n)] };
 const powBuy = (i, mode) => { const p = POWERS[i], n = buyN(powC(i) * disc(), p.g, S.pw[i], mode, l => (floor(l / 25) + 1) * 25); return [n, costN(powC(i) * disc(), p.g, S.pw[i], n)] };
@@ -65,7 +65,7 @@ const lineOpen = i => i < LN && i === floors() && (!LINES[i].alt || S.alt >= LIN
 // stavba patra nesmí chtít víc, než se vejde do skladu – hráč tak pozná, že má zvětšit sklad
 const A = {
   line(i, mode) { if (!own(i)) return A.floor(i); const [n, c] = lineBuy(i, mode); if (!pay(c)) return false; const m = miles(S.lv[i]); S.lv[i] += n; calc(); return miles(S.lv[i]) > m ? 'mile' : true },
-  floor(i) { if (!lineOpen(i) || !pay(lineC(i), LINES[i].build)) return false; S.lv[i] = 1; calc(); return 'floor' },
+  floor(i) { if (!lineOpen(i) || !pay(floorC(i), LINES[i].build)) return false; S.lv[i] = 1; calc(); return 'floor' },
   power(i, mode) { if (i && floors() <= POWERS[i].need) return false; const [n, c] = powBuy(i, mode); if (!pay(c)) return false; const m = pwMile(S.pw[i]); S.pw[i] += n; calc(); return pwMile(S.pw[i]) > m ? 'mile' : true },
   casing(i) { const k = CASES[S.cs[i] + 1]; if (!k || !own(k.need) || S.lv[i] < k.lvl || !pay(caseC(i), k.it)) return false; S.cs[i]++; calc(); return 'mile' },
   vault() { const [c, it] = vaultC(); if (!pay(c, it)) return false; S.vault++; return 'mile' },
@@ -119,13 +119,20 @@ function tick(dt, ev) {
   earn(e);
   if (has('pilot') && S.crates < 12) { S.crT += dt; if (S.crT >= PILOT) { S.crT = 0; S.crates++; ev && ev('crate') } }
   if (S.lv[1]) { while (S.ord.length < 3) S.ord.push(null); if (S.ord.includes(null)) { S.ordT += dt; if (S.ordT > 25) { S.ordT = 0; S.ord[S.ord.indexOf(null)] = makeOrder(); ev && ev('order') } } }
-  autoT += dt; if (perk('auto') && autoT > .5) { autoT = 0; auto() }
+  autoT += dt; if (perk('auto') && autoT > .5) { autoT = 0; auto(); autoRich(perk('auto')) }
 }
-let autoT = 0;
+let autoT = 0, autoN = [];
+// Stavitel kupuje obaly, sklad a výzkum, až když je cena proti úsporám malá: 4× víc kol a dvojnásobek surovin (nebo plný sklad)
+const RICH = 4, rich = (c, it) => S.cogs >= c * RICH && (it || []).every(([i, n]) => S.it[i] >= n && S.it[i] >= min(n * 2, vaultCap() * .98));
+function autoRich(a) {
+  for (let i = C.n - 1; i >= 0; i--) { const k = CASES[S.cs[i] + 1]; if (k && own(k.need) && S.lv[i] >= k.lvl && rich(caseC(i), k.it) && A.casing(i)) { autoN.push(T(k.n) + ': ' + T(LINES[i].n)); return } } if (a < 2) return;
+  const [c, it] = vaultC(); if (rich(c, it) && A.vault()) { autoN.push(L('Větší sklad', 'Bigger vault')); return }
+  for (const r of RES) if (!has(r.id) && own(r.need) && rich(resC(r), r.it) && A.res(r.id)) { autoN.push(L('Výzkum: ', 'Research: ') + T(r.n)); return }
+}
 function auto() {
   const a = perk('auto'), bestPow = () => { let b = -1, v = 0; for (let i = 0; i < POWERS.length; i++) { if (i && floors() <= POWERS[i].need) continue; const q = POWERS[i].su * 1.5 ** pwMile(S.pw[i]) / powBuy(i, 1)[1]; if (q > v) { v = q; b = i } } return b };
   for (let g = 0; g < 6; g++) { if (C.use > C.cap * .97) { const b = bestPow(); if (powBuy(b, 1)[1] < S.cogs * .5) { A.power(b, 1); continue } } if (a < 2) return; let b = -1, v = 0; for (let i = 0; i < C.n; i++) { const q = C.base[i] / S.lv[i] / lineBuy(i, 1)[1]; if (q > v) { v = q; b = i } } if (b >= 0 && lineBuy(b, 1)[1] < S.cogs * .25) { A.line(b, 1); continue } break }
-  if (a > 2 && lineOpen(C.n) && can(lineC(C.n), LINES[C.n].build)) A.floor(C.n);
+  if (a > 2 && lineOpen(C.n) && can(floorC(C.n), LINES[C.n].build)) A.floor(C.n);
 }
 // bez hráče: čtvrtinu doby 90 %, pak rovnoměrně dolů až k nule. Vrací, kolika sekundám plné výroby to odpovídá.
 function afkEff(t) { const b = afkEnd(), a = b / 4, u = clamp(t - a, 0, b - a); return .9 * (min(t, a) + u - u * u / (2 * (b - a))) }
@@ -154,6 +161,7 @@ tr('flo', 'it5', [3, 6, 8, 10, 12], () => floors(), v => [`${v} pater najednou`,
 tr('fly', 'lod', [1, 10, 50, 200], () => S.st.fly, v => [`Počet letů: ${v}`, `Flights: ${v}`]);
 tr('bos', 'truhla', [1, 10, 50], () => S.st.boss || 0, v => [`Poražení strážci: ${v}`, `Guardians beaten: ${v}`]);
 tr('ser', 'velkolo', [30, 80, 150], () => S.st.ser || 0, v => [`Série ${v} v jednom letu`, `A streak of ${v} in one flight`]);
+[['Bouřlivák', 'Stormwing'], ['Hvězdný kraken', 'Star Kraken'], ['Oko prázdnoty', 'Void Eye']].forEach((g, k) => TROPHY.push({ id: 'gk' + k, ic: 'truhla', v: 1, f: () => (S.st.gk || [0, 0, 0])[k], n: () => [`Poražený ${g[0]}`, `${g[1]} beaten`] }));
 ALTS.forEach((a, i) => TROPHY.push({ id: 'alt' + i, ic: 'lod', v: a[0], f: () => S.alt, n: () => [`Doleť: ${a[1][0]}`, `Reach: ${a[1][1]}`] }));
 tr('ord', 'zakazka', [10, 50, 200, 1000], () => S.st.ord, v => [`Splněné zakázky: ${v}`, `Orders completed: ${v}`]);
 tr('chp', 'c_iron', [10, 50, 250, 1000], () => S.st.chips, v => [`Získané čipy: ${v}`, `Chips found: ${v}`]);
