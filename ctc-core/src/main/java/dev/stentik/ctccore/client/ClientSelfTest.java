@@ -415,25 +415,27 @@ public final class ClientSelfTest {
                 aim(p, o, v[3], v[4], v[5], v[6], v[7], v[8]);
             }));
         }
-        // a tree farm that really runs: plant, grow, cut on the way back, and again
+        // the hall for one base: printed, hooked to a copy of its network, run
         java.nio.file.Path tf = java.nio.file.Path.of("screenshots");
-        BlockPos[] tfo = { new BlockPos(12000, -58, 0), new BlockPos(12011, -58, 0) };
-        java.util.function.BiConsumer<ServerPlayer, java.util.function.Consumer<net.minecraft.server.level.ServerLevel>> both = (p, a) -> { for (int k = 0; k < 2; k++) { dev.stentik.ctccore.TreeFarm.use(k); a.accept(p.serverLevel()); } };
+        BlockPos tfo = new BlockPos(12000, -67, 0);
         SHOTS.add(new Shot("tre_00", 160, p -> { hudKeep = new Object[0]; hudRoots = false; p.setGameMode(GameType.SPECTATOR); p.serverLevel().setDayTime(4000); p.server.setDifficulty(Difficulty.PEACEFUL, true);
-            dev.stentik.ctccore.TreeFarm.exists("createpropulsion:platinum_ingot", "createpropulsion:platinum_sheet", "createpropulsion:thruster", "createpropulsion:solid_fuel_thruster", "createpropulsion:liquid_vector_thruster", "createpropulsion:ion_thruster", "createpropulsion:vector_thruster",
-                "createpropulsion:vector_core", "createpropulsion:single_rcs_thruster", "createpropulsion:rcs_thruster", "createpropulsion:copycat_wing", "simulated:gimbal_sensor", "simulated:redstone_magnet", "simulated:gyroscopic_mechanism", "createaddition:capacitor", "createnuclear:steel_ingot");
-            p.server.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, p.server); dev.stentik.ctccore.TreeFarm.place(p.serverLevel(), tfo); aim(p, tfo[0], 30, 11, -17, 11, 2, 2); }));
-        SHOTS.add(new Shot("tre_01", 30, p -> { both.accept(p, dev.stentik.ctccore.TreeFarm::ready); aim(p, tfo[0], 17, 7, -16, 12, 1, -7); }));
-        SHOTS.add(new Shot("tre_02", 160, p -> aim(p, tfo[1], 18, 6, -12, 12, 1, -7)));
-        SHOTS.add(new Shot("tre_03", 500, p -> p.server.tickRateManager().setTickRate(100)));
+            p.server.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, p.server); aim(p, tfo, 13, 34, 40, 13, 9, 8); dev.stentik.ctccore.DavidFarm.place(p.serverLevel(), tfo); }));
+        SHOTS.add(new Shot("tre_01", 160, p -> { dev.stentik.ctccore.DavidFarm.ready(); aim(p, tfo, 13, 14, 32, 13, 11, 10); dev.stentik.ctccore.TreeFarm.writeLog(tf); }));
+        SHOTS.add(new Shot("tre_02", 160, p -> { dev.stentik.ctccore.DavidFarm.speeds(); aim(p, tfo, 13, 16, 24, 8, 12, 15); }));
+        SHOTS.add(new Shot("tre_03", 160, p -> aim(p, tfo, 28, 18, 30, 20, 12, 24)));
+        SHOTS.add(new Shot("tre_04", 160, p -> aim(p, tfo, 13, 13, 19, 21, 11, 24)));
+        SHOTS.add(new Shot("tre_05", 160, p -> { dev.stentik.ctccore.DavidFarm.report("20 rpm speed"); p.server.tickRateManager().setTickRate(100); aim(p, tfo, 13, 12, 6, 14, 11, 16); }));
+        double[][] cams = { { 13, 14, 23, 8, 12, 14 }, { 13, 13, 5, 14, 11, 14 }, { 27, 17, 21, 21, 12, 25 }, { 13, 24, 30, 13, 9, 4 } };
         for (int i = 0; i < 22; i++) {
             int n = i;
             String q = String.format("%02d_", i);
-            SHOTS.add(new Shot("tre_1" + q + "1", 30, p -> { both.accept(p, l -> { dev.stentik.ctccore.TreeFarm.report(l, "after run " + n); dev.stentik.ctccore.TreeFarm.take(l); dev.stentik.ctccore.TreeFarm.grow(l); }); aim(p, tfo[0], 11, 14, -22, 11, 2, 6); dev.stentik.ctccore.TreeFarm.writeLog(tf); }));
-            SHOTS.add(new Shot("tre_1" + q + "2", 100, p -> aim(p, tfo[0], -9, 9, n % 2 == 0 ? 26 : -6, 11, 2, 10)));
-            SHOTS.add(new Shot("tre_1" + q + "3", 420, p -> aim(p, tfo[1], 22, 11, n % 2 == 0 ? -13 : 24, 0, 2, 8)));
+            SHOTS.add(new Shot("tre_1" + q + "1", 30, p -> { dev.stentik.ctccore.DavidFarm.report("round " + n); dev.stentik.ctccore.DavidFarm.clear(); dev.stentik.ctccore.DavidFarm.grow();
+                if (n % 5 == 4) dev.stentik.ctccore.DavidFarm.order("minecraft:oak_log", "biomeswevegone:zelkova_log", "minecraft:crimson_stem", "minecraft:warped_stem", "minecraft:oak_sapling", "minecraft:crimson_fungus", "minecraft:crimson_roots");
+                aim(p, tfo, cams[3][0], cams[3][1], cams[3][2], cams[3][3], cams[3][4], cams[3][5]); dev.stentik.ctccore.TreeFarm.writeLog(tf); }));
+            SHOTS.add(new Shot("tre_1" + q + "2", 240, p -> { double[] v = cams[n % 3]; aim(p, tfo, v[0], v[1], v[2], v[3], v[4], v[5]); }));
+            SHOTS.add(new Shot("tre_1" + q + "3", 280, p -> { double[] v = cams[(n + 1) % 3]; aim(p, tfo, v[0], v[1], v[2], v[3], v[4], v[5]); }));
         }
-        SHOTS.add(new Shot("tre_90", 40, p -> { both.accept(p, l -> dev.stentik.ctccore.TreeFarm.report(l, "end")); p.server.tickRateManager().setTickRate(20); dev.stentik.ctccore.TreeFarm.writeLog(tf); }));
+        SHOTS.add(new Shot("tre_90", 40, p -> { dev.stentik.ctccore.DavidFarm.report("end"); dev.stentik.ctccore.DavidFarm.speeds(); p.server.tickRateManager().setTickRate(20); dev.stentik.ctccore.TreeFarm.writeLog(tf); }));
         BlockPos gp = new BlockPos(14000, -58, 0);
         String[] gui = { "sophisticatedstorage:iron_chest", "sophisticatedstorage:netherite_chest", "sophisticatedstorage:barrel", "sophisticatedbackpacks:backpack", "minecraft:furnace",
                 "minecraft:anvil", "minecraft:enchanting_table", "minecraft:smithing_table", "minecraft:brewing_stand", "minecraft:hopper", "minecraft:dispenser", "minecraft:stonecutter", "minecraft:grindstone", "minecraft:loom",
