@@ -48,7 +48,7 @@ const rowSeed = r => seeded((r * 7919 + S.seed) | 0);
 const noise = (r, c, k) => { const f = (a, b) => { let h = Math.imul(a * 374761393 + b * 668265263 + S.seed + k * 9973 | 0, 1274126177); h ^= h >>> 15; return ((h >>> 0) % 1000) / 1000 }, y = r / 3.2, x = c / 2.6, y0 = floor(y), x0 = floor(x), fy = y - y0, fx = x - x0; return (f(y0, x0) * (1 - fx) + f(y0, x0 + 1) * fx) * (1 - fy) + (f(y0 + 1, x0) * (1 - fx) + f(y0 + 1, x0 + 1) * fx) * fy };
 const chestRow = k => k === 0 ? 7 : k * 20 + floor(seeded(k * 131 + S.seed)() * 12); // jedna truhla na každých 20 m
 function genRow(r) {
-  if (r < 0) return arr(COLS, null); const i = worldAt(r), W = WORLDS[i % WN], q = rowSeed(r), h = hpAt(r); if (r >= wEnd(i) - BH) return i < S.bk ? arr(COLS, null) : arr(COLS, () => ({ t: 'B', w: i }));
+  if (r < 0) return arr(COLS, null); const i = worldAt(r), W = WORLDS[i % WN], q = rowSeed(r), h = hpAt(r) * (r < 6 ? .55 : i ? 1 : min(5, 1 + (r - 6) / 6)); if (r >= wEnd(i) - BH) return i < S.bk ? arr(COLS, null) : arr(COLS, () => ({ t: 'B', w: i }));
   const near = r >= wEnd(i) - BH - 2 || r === wStart(i), k = floor(r / 20), cr = chestRow(k) === r ? floor(q() * COLS) : -1, geo = S.falls && r % 45 === (S.seed + floor(r / 45) * 17) % 45 ? floor(q() * COLS) : -1;
   return arr(COLS, c => {
     const a = q(), v = floor(q() * 4); let t = 'n', H = h, m = 1; if (c === cr) return { t: 'c', hp: h, mh: h, m: 3, v }; if (c === geo) return { t: 's', hp: h * 2, mh: h * 2, m: 5, v };
@@ -100,7 +100,7 @@ let rubT = 2, deepT = 0, deepD = 0; function rubble(dt) {
 }
 // pohyb: míří na zvláštní kostky a tam, kde je díra nejhlubší
 function surf(c, r) { for (let j = r - 3; j < r + 14; j++) if (cell(j, c)) return j; return r + 14 }
-function aim(b) { const r = floor(b.y / TL), c0 = clamp(floor(b.x / TL), 0, COLS - 1); let best = c0, bs = -1e9; for (let c = 0; c < COLS; c++) { const s = surf(c, r), q = cell(s, c); let v = (s - r) * .55 + random() * 2.6 - abs(c - c0) * .22; if (q) v += ({ c: 7, s: 6, g: 2.2, t: 2.4, k: 1.4, b: 1.2, l: .8, h: -.8 }[q.t] || 0); if (q && q.t === 'B') { const e = bossEye(); v = -abs(c * TL + 8 - e.x) * .02 + random() * 2.2 } if (v > bs) { bs = v; best = c } } return best * TL + 8 + rnd(-3, 3) }
+function aim(b) { const r = floor(b.y / TL), c0 = clamp(floor(b.x / TL), 0, COLS - 1); let best = c0, bs = -1e9; for (let c = 0; c < COLS; c++) { const s = surf(c, r), q = cell(s, c); let v = (s - r) * .55 + random() * 2.6 - abs(c - c0) * .22; if (q) v += ({ c: 7, s: 6, g: 2.2, t: 2.4, k: 1.4, b: 1.2, l: .8, h: -.8 }[q.t] || 0) + (q.mh ? (1 - q.hp / q.mh) * 3.6 : 0); if (q && q.t === 'B') { const e = bossEye(); v = -abs(c * TL + 8 - e.x) * .02 + random() * 2.2 } if (v > bs) { bs = v; best = c } } return best * TL + 8 + rnd(-3, 3) }
 const GR = 640, JUMP = 215;
 function launch(b, k = 1) { b.vy = -JUMP * rnd(.86, 1.08) * k; const T = 2 * -b.vy / GR + .08, tx = aim(b); b.vx = clamp((tx - b.x) / T, -190, 190); power(b, b.boost || 1); b.boost = 0; b.sq = 1; b.fall = 0; if (b.main) { S.st.jump++; jumpN++; if (itn('spu') && jumpN % 5 === 0) { b.en *= 2 + itn('spu'); b.sup = 1 } else b.sup = 0 } }
 function touch(b, r, c, side) { // vrací true, když kulička kostkou proletí
