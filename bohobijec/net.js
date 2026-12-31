@@ -1,6 +1,7 @@
 // Společný cloud pro hry na tomhle webu: uložená hra podle kódu hráče + kámoši v žebříčku a přímo ve hře.
-// Adresa není tajná. Návod a kód serveru: cogs-to-cosmos/cloud/README.md. Stejný soubor používá Cogs to Cosmos i Bohobijec.
+// Adresa není tajná. Návod a kód serveru: cogs-to-cosmos/cloud/README.md. Stejný soubor používají všechny hry s cloudem.
 const CLOUD_URL = 'https://script.google.com/macros/s/AKfycbySr46F8qRrAFl2BtZ0pfMl-crlkIwNyPdwFbtc2Ylpi0_XZGHqIQoUsvsDIzVXy7hV/exec';
+const HRY = ['ctc', 'boho', 'dno'];
 const Net = {
   on: !!CLOUD_URL, g: '', me: { code: '', name: '' }, list: {}, st: '', at: 0, busy: 0, hooks: null,
   get(k) { try { return JSON.parse(localStorage.getItem(k)) } catch (e) { return null } }, put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } },
@@ -12,7 +13,7 @@ const Net = {
   async call(o) { const c = new AbortController(), t = setTimeout(() => c.abort(), 20000); try { const r = await fetch(CLOUD_URL, { method: 'POST', body: JSON.stringify({ g: this.g, ...o }), signal: c.signal }); return await r.json() } finally { clearTimeout(t) } },
   keep(l, g) { if (Array.isArray(l)) { this.list[g || this.g] = l; this.put('stentik-kamosi', this.list); const m = l.find(p => p.id === this.pid(this.me.code)); if (m && !this.me.name) this.setName(m.name) } }, // po načtení kódem se vrátí i nick
   // jméno musí mít každý: chybí = hra se zeptá. Vrací '' (v pořádku), 'kratky' nebo 'obsazeny'
-  noName() { return this.on && !this.me.name }, badName(n) { n = String(n).trim().slice(0, 16).toLowerCase(); return n.length < 2 ? 'kratky' : ['ctc', 'boho'].some(g => this.friends(g).some(p => String(p.name).trim().toLowerCase() === n)) ? 'obsazeny' : '' },
+  noName() { return this.on && !this.me.name }, badName(n) { n = String(n).trim().slice(0, 16).toLowerCase(); return n.length < 2 ? 'kratky' : HRY.some(g => this.friends(g).some(p => String(p.name).trim().toLowerCase() === n)) ? 'obsazeny' : '' },
   // nikdy nevyhazuje chybu; vrací { ok } | { newer } | null. Když už jedno ukládání běží, počká na něj a uloží nejnovější stav.
   push() { if (!this.on) return Promise.resolve(null); if (this.next) return this.next; const run = async () => { this.next = null; this.busy = 1; try { return await this.send() } finally { this.busy = 0 } }; const p = this.last ? (this.next = this.last.then(run)) : run(); this.last = p; p.then(() => { if (this.last === p) this.last = null }); return p },
   async send() {
@@ -25,5 +26,5 @@ const Net = {
   async board(g) { const r = await this.call({ a: 'board', g: g || this.g }); if (r.ok) this.keep(r.list, g); return this.list[g || this.g] || [] },
   friends(g) { const m = this.pid(this.me.code); return (this.list[g || this.g] || []).filter(p => p.id !== m) },
   // při startu: když je v cloudu delší hra stejného hráče (třeba z počítače), nabídni ji
-  async sync() { if (!this.on) return null; try { const bs = Promise.all(['ctc', 'boho'].map(g => this.board(g).catch(() => { }))); if (this.noName()) await bs; const o = await this.pull(this.me.code); return o && this.hooks.pt(o) > this.hooks.pt() + 60 ? o : null } catch (e) { return null } },
+  async sync() { if (!this.on) return null; try { const bs = Promise.all(HRY.map(g => this.board(g).catch(() => { }))); if (this.noName()) await bs; const o = await this.pull(this.me.code); return o && this.hooks.pt(o) > this.hooks.pt() + 60 ? o : null } catch (e) { return null } },
 };

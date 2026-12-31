@@ -1,5 +1,5 @@
 /**
- * CLOUD PRO HRY (Cogs to Cosmos: Idle, Bohobijec) – ukládání a žebříček, Google Apps Script.
+ * CLOUD PRO HRY (Cogs to Cosmos: Idle, Bohobijec, Až na dno) – ukládání a žebříček, Google Apps Script.
  * Samostatný projekt, se server panelem nemá nic společného. Neotvírá tabulky, Disk ani mail,
  * všechno drží ve "Script Properties".
  *
@@ -10,7 +10,8 @@
 var SMAZAT_JMENO = '';
 
 var P = PropertiesService.getScriptProperties();
-var GAMES = { ctc: 1, boho: 1 }, MAX_DATA = 24000, CHUNK = 8000, MAX_PLAYERS = 40, STARY = 60 * 864e5;
+// hra5 až hra8 jsou volná místa pro další hry, aby se kvůli nim nemusel cloud nahrávat znovu
+var GAMES = { ctc: 1, boho: 1, dno: 1, brany: 1, hra5: 1, hra6: 1, hra7: 1, hra8: 1 }, MAX_DATA = 24000, CHUNK = 8000, MAX_PLAYERS = 40, STARY = 60 * 864e5;
 
 function doGet() { return out_({ ok: true, hry: Object.keys(GAMES) }); }
 
