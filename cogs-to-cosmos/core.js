@@ -152,6 +152,8 @@ tr('tot', 'cog', [1e6, 1e9, 1e12, 1e15, 1e18, 1e21, 1e24, 1e27, 1e30, 1e35, 1e40
 tr('lvl', 'it0', [50, 100, 150, 200, 250, 300], () => max(...S.lv), v => [`Patro na úrovni ${v}`, `A floor at level ${v}`]);
 tr('flo', 'it5', [3, 6, 8, 10, 12], () => floors(), v => [`${v} pater najednou`, `${v} floors at once`]);
 tr('fly', 'lod', [1, 10, 50, 200], () => S.st.fly, v => [`Počet letů: ${v}`, `Flights: ${v}`]);
+tr('bos', 'truhla', [1, 10, 50], () => S.st.boss || 0, v => [`Poražení strážci: ${v}`, `Guardians beaten: ${v}`]);
+tr('ser', 'velkolo', [30, 80, 150], () => S.st.ser || 0, v => [`Série ${v} v jednom letu`, `A streak of ${v} in one flight`]);
 ALTS.forEach((a, i) => TROPHY.push({ id: 'alt' + i, ic: 'lod', v: a[0], f: () => S.alt, n: () => [`Doleť: ${a[1][0]}`, `Reach: ${a[1][1]}`] }));
 tr('ord', 'zakazka', [10, 50, 200, 1000], () => S.st.ord, v => [`Splněné zakázky: ${v}`, `Orders completed: ${v}`]);
 tr('chp', 'c_iron', [10, 50, 250, 1000], () => S.st.chips, v => [`Získané čipy: ${v}`, `Chips found: ${v}`]);

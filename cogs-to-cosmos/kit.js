@@ -33,6 +33,13 @@ const SND = {
       case 'world': [98, 131, 165, 196, 262, 330, 392, 523].forEach((f, i) => this.tone(f, 1.1, 'triangle', .3, 0, i * .11)); this.noise(1.4, 200, .7, 3000); break;
       case 'hit': this.noise(.3, 500, .9, 90); this.tone(160, .25, 'sawtooth', .3, 45); break;
       case 'fuel': this.tone(330, .25, 'triangle', .35, 990); this.noise(.3, 800, .35, 4000); break;
+      case 'zap': this.noise(.35, 5200, .9, 300); this.tone(90, .3, 'sawtooth', .35, 40); break;
+      case 'boom': this.noise(.35, 420, .9, 70); this.tone(120, .3, 'triangle', .5, 34); break;
+      case 'shot': this.noise(.1, 1400, .5, 400); this.tone(300, .12, 'square', .14, 90); break;
+      case 'beam': this.tone(1400, .9, 'sawtooth', .12, 200); this.noise(.9, 2600, .3, 900); break;
+      case 'roar': this.tone(98, .7, 'sawtooth', .28, 48); this.tone(147, .6, 'sawtooth', .16, 62, .05); this.noise(.6, 300, .5, 120); break;
+      case 'wind': this.noise(1.1, 500, .5, 1800); break;
+      case 'ring': this.tone(523 * 2 ** (a * 2 / 12), .22, 'triangle', .3); this.tone(1046 * 2 ** (a * 2 / 12), .16, 'square', .07, 0, .05); break;
       case 'launch': this.noise(1.2, 180, .8, 900); this.tone(82, 1, 'triangle', .4, 220); break;
       case 'quest': up([659, 784, 988, 1319], 'triangle', .26, .07); break;
     }
