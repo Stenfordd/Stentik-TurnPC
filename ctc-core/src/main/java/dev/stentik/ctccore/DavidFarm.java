@@ -124,7 +124,7 @@ public final class DavidFarm {
                     // as the cannon does it: shafts first, the belt over them at the end
                     n[0]++;
                     var part = st.getValue(com.simibubi.create.content.kinetics.belt.BeltBlock.PART);
-                    if (part != com.simibubi.create.content.kinetics.belt.BeltPart.MIDDLE) l.setBlock(p, com.simibubi.create.AllBlocks.SHAFT.getDefaultState().setValue(com.simibubi.create.content.kinetics.simpleRelays.AbstractSimpleShaftBlock.AXIS, net.minecraft.core.Direction.Axis.X), 3);
+                    if (part != com.simibubi.create.content.kinetics.belt.BeltPart.MIDDLE) l.setBlock(p, BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("create:shaft")).defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS, net.minecraft.core.Direction.Axis.X), 3);
                     if (part == com.simibubi.create.content.kinetics.belt.BeltPart.START) belts.add(new BlockPos[] { p.immutable(), null });
                     if (part == com.simibubi.create.content.kinetics.belt.BeltPart.END) for (var q : belts) if (q[0].getX() == p.getX()) q[1] = p.immutable();
                     return;
