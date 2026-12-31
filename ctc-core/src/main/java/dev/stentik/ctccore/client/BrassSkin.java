@@ -53,6 +53,11 @@ public final class BrassSkin {
         return painting && (color & 0xFFFFFF) == INK ? GOLD : color;
     }
 
+    /** The one box they fill without a picture: the search field. */
+    public static int box(int color) {
+        return painting && color == 0xFF777777 ? 0xFF1C191F : color;
+    }
+
     public static ResourceLocation swap(ResourceLocation tex) {
         if (!painting || !ours(tex)) return tex;
         if (!DONE.containsKey(tex)) DONE.put(tex, paint(tex));
@@ -63,7 +68,7 @@ public final class BrassSkin {
     private static boolean ours(ResourceLocation t) {
         String ns = t.getNamespace(), p = t.getPath();
         if (!p.startsWith("textures/gui/")) return false;
-        if (ns.startsWith("sophisticated")) return !p.endsWith("/icons.png");
+        if (ns.startsWith("sophisticated")) return true;
         return all && !ns.equals(CtcCore.MODID) && !ns.startsWith("jei") && !ns.startsWith("create") && !ns.equals("ae2");
     }
 
@@ -72,7 +77,13 @@ public final class BrassSkin {
         try (InputStream in = mc.getResourceManager().open(tex)) {
             NativeImage m = NativeImage.read(in);
             boolean slots = tex.getPath().endsWith("slots_background.png");
-            for (int y = 0; y < m.getHeight(); y++) for (int x = 0; x < m.getWidth(); x++) m.setPixelRGBA(x, y, shade(m.getPixelRGBA(x, y), x, y, slots));
+            boolean icons = tex.getPath().endsWith("icons.png");
+            int[] mark = signs(m, icons);
+            for (int y = 0; y < m.getHeight(); y++) for (int x = 0; x < m.getWidth(); x++) {
+                int k = mark[y * m.getWidth() + x], p = m.getPixelRGBA(x, y);
+                if (k == 1) m.setPixelRGBA(x, y, p & 0xFF000000 | (icons ? 0x5CB8E8 : 0x3C6EA0));   // an arrow, a letter: bright enough to be seen
+                else if (!icons) m.setPixelRGBA(x, y, shade(p, x, y, slots));
+            }
             ResourceLocation id = CtcCore.id("brass/" + tex.getNamespace() + "/" + tex.getPath());
             mc.getTextureManager().register(id, new DynamicTexture(m));
             return id;
@@ -80,6 +91,47 @@ public final class BrassSkin {
             com.mojang.logging.LogUtils.getLogger().warn("CtC brass screens: {} stays as it is ({})", tex, e.toString());
             return null;
         }
+    }
+
+    /**
+     * Signs drawn in one dark grey (arrows, plus signs, letters) would sink into the dark plate, and by colour alone they are the
+     * same as a slot's floor. A sign is a patch of such grey that stands on the bare plate, or in the icon sheet on nothing at all.
+     */
+    private static int[] signs(NativeImage m, boolean icons) {
+        int w = m.getWidth(), h = m.getHeight();
+        int[] out = new int[w * h];   // 0 = not looked at, 1 = sign, 2 = anything else
+        int[] stack = new int[w * h];
+        for (int i0 = 0; i0 < w * h; i0++) {
+            if (out[i0] != 0 || !sign(m.getPixelRGBA(i0 % w, i0 / w), icons)) continue;
+            java.util.ArrayList<Integer> patch = new java.util.ArrayList<>();
+            boolean ok = true;
+            int n = 0;
+            stack[n++] = i0;
+            out[i0] = 2;
+            while (n > 0) {
+                int i = stack[--n];
+                patch.add(i);
+                for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) {
+                    int x = i % w + dx, y = i / w + dy;
+                    if (dx == 0 && dy == 0 || x < 0 || y < 0 || x >= w || y >= h) continue;
+                    int q = m.getPixelRGBA(x, y), j = y * w + x;
+                    if (sign(q, icons)) {
+                        if (out[j] == 0) {
+                            out[j] = 2;
+                            stack[n++] = j;
+                        }
+                    } else if (icons ? q >>> 24 != 0 : (q & 0xFFFFFF) != 0xC6C6C6) ok = false;
+                }
+            }
+            if (ok && patch.size() < 420) for (int i : patch) out[i] = 1;
+        }
+        return out;
+    }
+
+    private static boolean sign(int abgr, boolean icons) {
+        int b = abgr >> 16 & 255, g = abgr >> 8 & 255, r = abgr & 255, l = (r + g + b) / 3;
+        if (abgr >>> 24 == 0 || Math.max(r, Math.max(g, b)) - Math.min(r, Math.min(g, b)) > 14) return false;
+        return icons ? l < 130 : l > 120 && l < 160;
     }
 
     // grey -> our colours: outline, slot shade, lines, slot floor, plate, light edge
