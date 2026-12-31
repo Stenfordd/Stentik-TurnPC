@@ -42,6 +42,17 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 public final class SteamScreens {
     private enum Kind { NONE, CRAFTING, FURNACE, SMOKER, BLAST, CHEST, SOPHISTICATED, INVENTORY }
 
+    /** 3.6.1: this screen keeps its own shape, only its grey pictures become brass ({@link BrassSkin}). */
+    static boolean repaints(AbstractContainerScreen<?> s) {
+        if (!ClientPrefs.steamUi() || !wearing()) return false;
+        Kind k = kind(s);
+        return sophisticated(s) || k == Kind.NONE && BrassSkin.everywhere;
+    }
+
+    static boolean sophisticated(AbstractContainerScreen<?> s) {
+        return kind(s) == Kind.SOPHISTICATED || s.getClass().getName().startsWith("net.p3pp3rf1y.");   // their settings screens too
+    }
+
     private static final Set<String> HELMETS = Set.of("steel_helmet", "titanium_helmet", "tungsten_helmet", "voidsteel_helmet", "cracked_voidsteel_helmet");
     private static final int TITLE = 0xFFFFE2A0, LABEL = 0xFFFFD68C, DIM = 0xFFC8AA6E, LINE = 0xFF785426;
     private static final int[][] FLAMES = {
@@ -186,13 +197,12 @@ public final class SteamScreens {
     // ------------------------------------------------------------------ Sophisticated Storage (frame only)
 
     private static java.lang.reflect.Field scrollField, countField, searchField;
-    private static java.lang.reflect.Method slotBgMethod, searchOpen, titleRoom;
+    private static java.lang.reflect.Method lineMethod, searchOpen, titleRoom;
     private static boolean sophisticatedBroken;
 
     /**
-     * Sophisticated chests and barrels: brass frame, header and player inventory sockets, then their own slot grid is drawn
-     * again on top (with filter stripes and remembered items), so nothing they show is lost. With a scroll panel (very big
-     * chests on a small screen) it stays their look.
+     * Sophisticated chests and barrels: brass frame, header and sockets for every slot; their filter stripes are drawn after
+     * this by their own code. 3.6.1: tabs, buttons and the scrolled view are repainted by BrassSkin.
      */
     public static void sophisticatedBg(AbstractContainerScreen<?> s, GuiGraphics g) {
         if (active(s) == Kind.SOPHISTICATED) sophisticated(s, g);
@@ -207,7 +217,8 @@ public final class SteamScreens {
                 scrollField.setAccessible(true);
                 countField = base.getDeclaredField("visibleSlotsCount");
                 countField.setAccessible(true);
-                slotBgMethod = base.getMethod("drawSlotBg", GuiGraphics.class, int.class);
+                lineMethod = base.getDeclaredMethod("getSlotsOnLine");
+                lineMethod.setAccessible(true);
                 searchField = base.getDeclaredField("searchBox");
                 searchField.setAccessible(true);
                 searchOpen = searchField.getType().getDeclaredMethod("isExpandedOrFocused");
@@ -223,7 +234,8 @@ public final class SteamScreens {
             for (Slot sl : s.getMenu().slots)
                 if (sl.isActive() && sl.container instanceof net.minecraft.world.entity.player.Inventory)
                     CtcUi.socket(g, left + sl.x - 1, top + sl.y - 1, 18, 0);
-            slotBgMethod.invoke(s, g, countField.getInt(s));
+            int n = countField.getInt(s), line = Math.max(1, (Integer) lineMethod.invoke(s));
+            for (int i = 0; i < n; i++) CtcUi.socket(g, left + 7 + i % line * 18, top + 17 + i / line * 18, 18, 0);   // 3.6.1: ours, theirs were white
             g.pose().popPose();
         } catch (Throwable e) {
             sophisticatedBroken = true;   // their screen changed: stay with their look, never crash
@@ -347,13 +359,31 @@ public final class SteamScreens {
 
     // ------------------------------------------------------------------ tooltips for the furnace extras
 
+    private static boolean drawingTip;
+
     @SubscribeEvent
     public static void tips(ScreenEvent.Render.Post event) {
-        if (!(event.getScreen() instanceof AbstractContainerScreen<?> s) || !furnace(active(s))) return;
-        FurnaceInfo.Data d = info(s);
-        if (d == null || !s.getMenu().getCarried().isEmpty()) return;
-        int mx = event.getMouseX() - s.getGuiLeft(), my = event.getMouseY() - s.getGuiTop();
+        if (!(event.getScreen() instanceof AbstractContainerScreen<?> s)) return;
+        List<Component> tip = tip(s, event.getMouseX(), event.getMouseY());
+        if (tip.isEmpty()) return;
+        drawingTip = true;
+        event.getGuiGraphics().renderComponentTooltip(Minecraft.getInstance().font, tip, event.getMouseX(), event.getMouseY());
+        drawingTip = false;
+    }
+
+    /** 3.6.1: JEI's "Show Recipes" over the middle of the furnace lay on top of our tooltips; ours says it in its last line. */
+    @SubscribeEvent
+    public static void onlyOurs(net.neoforged.neoforge.client.event.RenderTooltipEvent.Pre event) {
+        if (drawingTip || !(Minecraft.getInstance().screen instanceof AbstractContainerScreen<?> s)) return;
+        if (event.getItemStack().isEmpty() && !tip(s, event.getX(), event.getY()).isEmpty()) event.setCanceled(true);
+    }
+
+    private static List<Component> tip(AbstractContainerScreen<?> s, int mouseX, int mouseY) {
         List<Component> tip = new ArrayList<>();
+        if (!furnace(active(s))) return tip;
+        FurnaceInfo.Data d = info(s);
+        if (d == null || !s.getMenu().getCarried().isEmpty()) return tip;
+        int mx = mouseX - s.getGuiLeft(), my = mouseY - s.getGuiTop();
         if (in(mx, my, 79, 49, 28, 8) || in(mx, my, 76, 59, 68, 11)) {
             int l = Math.max(1, d.level());
             tip.add(Component.literal("Furnace Mastery Lv" + l).withStyle(ChatFormatting.GOLD));
@@ -369,7 +399,9 @@ public final class SteamScreens {
         }
         else if (d.power() > 0 && !s.getMenu().getSlot(1).hasItem() && in(mx, my, 55, 52, 18, 18))
             tip.add(Component.literal("Runs on FE, no fuel needed").withStyle(ChatFormatting.AQUA));
-        if (!tip.isEmpty()) event.getGuiGraphics().renderComponentTooltip(Minecraft.getInstance().font, tip, event.getMouseX(), event.getMouseY());
+        if (!tip.isEmpty() && in(mx, my, 78, 32, 28, 23) && net.neoforged.fml.ModList.get().isLoaded("jei"))   // their click area
+            tip.add(Component.literal("Click: show recipes").withStyle(ChatFormatting.DARK_GRAY));
+        return tip;
     }
 
     private static boolean in(int mx, int my, int x, int y, int w, int h) {

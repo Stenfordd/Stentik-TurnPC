@@ -20,6 +20,7 @@
     "JetpackCapeMixin",
     "FurnaceSmokeMixin",
     "SteamScreenMixin",
-    "SophisticatedScreenMixin"
+    "SophisticatedScreenMixin",
+    "BrassSkinMixin"
   ]
 }

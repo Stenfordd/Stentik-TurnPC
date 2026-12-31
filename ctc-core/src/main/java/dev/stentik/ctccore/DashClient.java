@@ -14,6 +14,7 @@ public class DashClient {
     private static int used;
     private static long lastDash = -10_000;
     private static int lastCd = 1;
+    private static long kick = -100;   // 3.6.1: when the view last opened up for a dash
 
     /** 2.9.1: how far the Kinetic boots' dash has charged again (0..1), for the bar in place of the XP bar. */
     public static float charge() {
@@ -47,6 +48,16 @@ public class DashClient {
             used++;
             released = false;   // the second dash needs another press
             PacketDistributor.sendToServer(DashPayload.INSTANCE);
+            kick = now;
         }
+    }
+
+    /** 3.6.1: the view opens for a moment, as far as the player allows it (FOV Effects in the options). */
+    @SubscribeEvent
+    public static void fov(net.neoforged.neoforge.client.event.ComputeFovModifierEvent event) {
+        long n = event.getPlayer().level().getGameTime() - kick;
+        if (n < 0 || n > 8) return;
+        float k = 0.14f * (1 - n / 9f) * Minecraft.getInstance().options.fovEffectScale().get().floatValue();
+        event.setNewFovModifier(event.getNewFovModifier() * (1 + k));
     }
 }
