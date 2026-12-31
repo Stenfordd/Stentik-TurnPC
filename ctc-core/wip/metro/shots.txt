@@ -1,1 +1,1 @@
-(gui_00|gui_2[45]|gui_85|worn_[01]|mac_[bghjrs]).*
+(gui_00|gui_2[45]|gui_85|mac_[bghijnrs]|mfs_.).*

@@ -595,6 +595,13 @@ public final class ClientSelfTest {
         if (mc.player == null || mc.level == null) {
             if (++waiting % 60 != 0 || mc.screen == null) return;
             LOG.info("waiting on {}", mc.screen.getClass().getName());
+            if (mc.screen instanceof net.minecraft.client.gui.screens.DisconnectedScreen ds) {
+                try {
+                    for (var fl : ds.getClass().getDeclaredFields()) { fl.setAccessible(true); LOG.info("clienttest disconnected: {} = {}", fl.getName(), fl.get(ds)); }
+                } catch (Exception e) { LOG.error("clienttest", e); }
+                mc.stop();
+                return;
+            }
             if (mc.screen instanceof TitleScreen && !made) {
                 made = true;
                 mc.createWorldOpenFlows().createFreshLevel("metro", new LevelSettings("metro", GameType.CREATIVE, false, Difficulty.EASY, true, new GameRules(), WorldDataConfiguration.DEFAULT),
