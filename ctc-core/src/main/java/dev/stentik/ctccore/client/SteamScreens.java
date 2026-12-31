@@ -171,7 +171,6 @@ public final class SteamScreens {
                 g.fill(left + 26, top + 8, left + 75, top + 78, 0xFF101218);
                 boolean result = s.getMenu().getSlot(0).hasItem();
                 CtcUi.bar(g, left + 134, top + 32, 18, 8, result ? 1 : 0, 0xFFB040);
-                big = 0;
             }
             case CHEST -> {
                 int rows = s.getMenu() instanceof ChestMenu c ? c.getRowCount() : 3;
