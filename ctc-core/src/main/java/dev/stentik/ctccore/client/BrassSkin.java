@@ -23,16 +23,14 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 /**
  * 3.6.1: other mods' grey screens in our brass and dark iron. Nothing of theirs is shipped: while such a screen is drawn its
  * own grey pictures are repainted in memory (grey shades only, everything coloured stays), and their dark grey writing turns gold.
- * The Sophisticated chests and backpacks have it everywhere: slots, side tabs, buttons, upgrades, the scrolled view.
+ * It takes every container screen with a plain grey plate: anvil, enchanting, brewing, villagers, Farmer's Delight, the Sophisticated
+ * chests and backpacks with all their tabs. A screen that has a look of its own (Create, AE2) has no such plate and is left alone.
  */
 @EventBusSubscriber(modid = CtcCore.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.GAME)
 public final class BrassSkin {
-    /** Pictures only: also the plain workstations and every other mod's grey screen. */
-    public static boolean everywhere;
-
     private static final int INK = 0x404040, GOLD = 0xFFFFD68C;
     private static final Map<ResourceLocation, ResourceLocation> DONE = new HashMap<>();   // null value = leave it alone
-    private static boolean painting, all;
+    private static boolean painting, all, plate;   // plate: a grey plate was swapped in this frame
 
     private BrassSkin() {
     }
@@ -40,6 +38,7 @@ public final class BrassSkin {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void before(ScreenEvent.Render.Pre e) {
         painting = e.getScreen() instanceof AbstractContainerScreen<?> s && SteamScreens.repaints(s);
+        plate = false;
         all = painting && !SteamScreens.sophisticated((AbstractContainerScreen<?>) e.getScreen());
     }
 
@@ -50,7 +49,7 @@ public final class BrassSkin {
 
     /** Dark grey writing on our dark plates would not be readable. */
     public static int ink(int color) {
-        return painting && (color & 0xFFFFFF) == INK ? GOLD : color;
+        return plate && painting && (color & 0xFFFFFF) == INK ? GOLD : color;
     }
 
     /** The one box they fill without a picture: the search field. */
@@ -62,14 +61,16 @@ public final class BrassSkin {
         if (!painting || !ours(tex)) return tex;
         if (!DONE.containsKey(tex)) DONE.put(tex, paint(tex));
         ResourceLocation r = DONE.get(tex);
-        return r == null ? tex : r;
+        if (r == null) return tex;
+        plate = true;
+        return r;
     }
 
     private static boolean ours(ResourceLocation t) {
         String ns = t.getNamespace(), p = t.getPath();
         if (!p.startsWith("textures/gui/")) return false;
         if (ns.startsWith("sophisticated")) return true;
-        return all && !ns.equals(CtcCore.MODID) && !ns.startsWith("jei") && !ns.startsWith("create") && !ns.equals("ae2");
+        return all && !ns.equals(CtcCore.MODID) && !ns.startsWith("jei");
     }
 
     private static ResourceLocation paint(ResourceLocation tex) {
@@ -78,11 +79,16 @@ public final class BrassSkin {
             NativeImage m = NativeImage.read(in);
             boolean slots = tex.getPath().endsWith("slots_background.png");
             boolean icons = tex.getPath().endsWith("icons.png");
+            if (!tex.getNamespace().startsWith("sophisticated") && !plain(m)) {
+                m.close();
+                return null;
+            }
             int[] mark = signs(m, icons);
+            boolean[] edge = edges(m);
             for (int y = 0; y < m.getHeight(); y++) for (int x = 0; x < m.getWidth(); x++) {
                 int k = mark[y * m.getWidth() + x], p = m.getPixelRGBA(x, y);
                 if (k == 1) m.setPixelRGBA(x, y, p & 0xFF000000 | (icons ? 0x5CB8E8 : 0x3C6EA0));   // an arrow, a letter: bright enough to be seen
-                else if (!icons) m.setPixelRGBA(x, y, shade(p, x, y, slots));
+                else if (!icons) m.setPixelRGBA(x, y, shade(p, x, y, slots || edge[y * m.getWidth() + x]));
             }
             ResourceLocation id = CtcCore.id("brass/" + tex.getNamespace() + "/" + tex.getPath());
             mc.getTextureManager().register(id, new DynamicTexture(m));
@@ -135,7 +141,33 @@ public final class BrassSkin {
     }
 
     // grey -> our colours: outline, slot shade, lines, slot floor, plate, light edge
-    private static final int[][] RAMP = { { 0, 0x0D0B0F }, { 55, 0x120F14 }, { 85, 0x5E3C16 }, { 112, 0x4A3420 }, { 139, 0x1C191F }, { 165, 0x25222A }, { 198, 0x2B2830 }, { 225, 0x8A5E26 }, { 255, 0xC98F38 } };
+    private static final int[][] RAMP = { { 0, 0x0D0B0F }, { 55, 0x120F14 }, { 85, 0x5E3C16 }, { 112, 0x4A3420 }, { 139, 0x1C191F }, { 165, 0x25222A }, { 198, 0x2B2830 }, { 225, 0x8A5E26 }, { 255, 0xB07C30 } };
+
+    /** The plain grey plate of the game's own screens fills a good part of the picture. */
+    private static boolean plain(NativeImage m) {
+        int n = 0, seen = 0;
+        for (int y = 0; y < m.getHeight(); y++) for (int x = 0; x < m.getWidth(); x++) {
+            int p = m.getPixelRGBA(x, y);
+            if (p >>> 24 == 0) continue;
+            seen++;
+            if ((p & 0xFFFFFF) == 0xC6C6C6) n++;
+        }
+        return n * 5 > seen;
+    }
+
+    /** Light pixels that touch a slot's floor. */
+    private static boolean[] edges(NativeImage m) {
+        int w = m.getWidth(), h = m.getHeight();
+        boolean[] out = new boolean[w * h];
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+            if ((m.getPixelRGBA(x, y) & 255) < 225) continue;
+            for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) {
+                int i = x + dx, j = y + dy;
+                if (i >= 0 && j >= 0 && i < w && j < h && sign(m.getPixelRGBA(i, j), false)) out[y * w + x] = true;
+            }
+        }
+        return out;
+    }
 
     /** One pixel, ABGR as NativeImage keeps it. */
     static int shade(int abgr, int x, int y, boolean slots) {
@@ -146,7 +178,7 @@ public final class BrassSkin {
         int[] p = RAMP[i - 1], q = RAMP[i];
         float t = Math.max(0, Math.min(1, (l - p[0]) / (float) (q[0] - p[0])));
         int cr = mix(p[1] >> 16, q[1] >> 16, t), cg = mix(p[1] >> 8, q[1] >> 8, t), cb = mix(p[1], q[1], t);
-        if (slots && l > 200) { cr = 0x7A; cg = 0x52; cb = 0x22; }   // a hundred slots with bright edges would glare
+        if (slots && l > 200) { cr = 0x8A; cg = 0x5E; cb = 0x26; }   // slot edges stay behind the frame
         if (l >= 190 && l < 206) {   // the plate is not one flat colour
             int n = ((x * 73 ^ y * 151) >> 3 & 3) - 1;
             cr += n; cg += n; cb += n;

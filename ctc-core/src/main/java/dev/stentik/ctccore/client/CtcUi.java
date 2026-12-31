@@ -4,7 +4,7 @@ import dev.stentik.ctccore.CtcCore;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 
-/** 2.8 steampunk UI pieces (brass frames on dark iron), nine-sliced GUI sprites from tools/gen_ui_steampunk.py. */
+/** 2.8 steampunk UI pieces (3.6.1: thin brass lines on dark iron), nine-sliced GUI sprites from tools/gen_ui_thin.py. */
 public final class CtcUi {
     private static final ResourceLocation PANEL = CtcCore.id("ui/panel"), INSET = CtcCore.id("ui/inset"), ROW = CtcCore.id("ui/row"),
             TAB_ON = CtcCore.id("ui/tab_on"), TAB_OFF = CtcCore.id("ui/tab_off"), BUTTON = CtcCore.id("ui/button"),
@@ -15,7 +15,7 @@ public final class CtcUi {
 
     public static void panel(GuiGraphics g, int x, int y, int w, int h) {
         g.blitSprite(PANEL, x, y, w, h);
-        g.blitSprite(BG, x + 7, y + 7, w - 14, h - 14);   // riveted dark plates, tiled
+        g.blitSprite(BG, x + 3, y + 3, w - 6, h - 6);   // riveted dark plates, tiled
     }
 
     public static void inset(GuiGraphics g, int x, int y, int w, int h) {
@@ -49,10 +49,10 @@ public final class CtcUi {
         g.blitSprite(SOCKET, x, y, size, size);
         if (col != 0) {
             int c = (col & 0xFFFFFF) | 0xC0000000;
-            g.fill(x + 3, y + 3, x + size - 3, y + 4, c);
-            g.fill(x + 3, y + size - 4, x + size - 3, y + size - 3, c);
-            g.fill(x + 3, y + 4, x + 4, y + size - 4, c);
-            g.fill(x + size - 4, y + 4, x + size - 3, y + size - 4, c);
+            g.fill(x + 1, y + 1, x + size - 1, y + 2, c);
+            g.fill(x + 1, y + size - 2, x + size - 1, y + size - 1, c);
+            g.fill(x + 1, y + 2, x + 2, y + size - 2, c);
+            g.fill(x + size - 2, y + 2, x + size - 1, y + size - 2, c);
         }
     }
 
