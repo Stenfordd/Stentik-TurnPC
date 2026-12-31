@@ -18,7 +18,7 @@ const HPG = 1.036, JMP = 4, VP = .95, HP0 = 4, bossK = i => min(120, 8 + 4 * i);
 const HARD = 40, RMP = .8, stepAt = r => HPG ** max(0, r) * JMP ** worldAt(r), hpAt = r => HP0 * stepAt(r) * (r < 4 ? .75 : min(HARD, 1 + (r - 4) * RMP)), valAt = r => stepAt(r) ** VP, bossHP = i => hpAt(wEnd(i) - 1) * bossK(i);
 const NEW = () => ({
   v: 2, t: Date.now(), pt: 0, seed: floor(random() * 1e9), coins: 0, life: 0, total: 0, up: { pow: 0, spd: 0, val: 0, das: 0, crt: 0, bal: 0 }, items: {}, il: {}, chests: 0, offer: null, ct: 0, cn: 0, d: 0, best: 0, bk: 0, bhp: null, heat: 0, heatT: 0,
-  sp: 0, spT: 0, perk: {}, falls: 0, asc: 0, wr: 0, tro: {}, rel: {}, cmb: {}, seen: {}, skin: 'bila', q: 0, rate: 0, mr: 0, rt: 0, st: { blk: 0, dash: 0, chest: 0, boss: 0, tnt: 0, geo: 0, heat: 0, items: 0 }, set: { en: 0, snd: 1, mus: 1, fx: 1, buy: 1, ups: 1 },
+  sp: 0, spT: 0, perk: {}, falls: 0, asc: 0, wr: 0, x2: 0, tro: {}, rel: {}, cmb: {}, seen: {}, skin: 'bila', q: 0, rate: 0, mr: 0, rt: 0, st: { blk: 0, dash: 0, chest: 0, boss: 0, tnt: 0, geo: 0, heat: 0, items: 0 }, set: { en: 0, snd: 1, mus: 1, fx: 1, buy: 1, ups: 1, fast: 0 },
 });
 const perk = id => S.perk[id] || 0, itn = id => S.items[id] || 0, itemSum = () => Object.values(S.items).reduce((a, b) => a + b, 0), kinds = () => Object.keys(S.items).length, slots = () => 5 + perk('slot');
 const tier = (id, n = itn(id)) => n >= 25 ? 3 : n >= 10 ? 2 : n >= 5 ? 1 : 0;
