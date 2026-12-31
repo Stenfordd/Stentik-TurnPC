@@ -23,6 +23,12 @@ const Net = {
     }
   },
   async pull(code) { const r = await this.call({ a: 'load', code }); return r.ok && r.data ? this.hooks.load(r.data) : null },
+  norm(c) { c = String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return (c.match(/.{1,4}/g) || []).join('-') }, // bere kód i s mezerami, bez pomlček nebo malými písmeny
+  // Kód z jiné hry na webu: tady pod ním ještě nic není, ale hráč existuje. Převezme kód i nick, rozehraná hra zůstane. Vrací nick, nebo null.
+  async join(code) {
+    let ok = 0, err = null; for (const g of HRY) if (g !== this.g) try { const r = await this.call({ a: 'load', g, code }); if (r.ok && r.data) { ok = 1; await this.board(g).catch(() => { }) } } catch (e) { err = e }
+    if (!ok) { if (err) throw err; return null } this.setCode(code); return this.me.name;
+  },
   async board(g) { const r = await this.call({ a: 'board', g: g || this.g }); if (r.ok) this.keep(r.list, g); return this.list[g || this.g] || [] },
   friends(g) { const m = this.pid(this.me.code); return (this.list[g || this.g] || []).filter(p => p.id !== m) },
   // při startu: když je v cloudu delší hra stejného hráče (třeba z počítače), nabídni ji
