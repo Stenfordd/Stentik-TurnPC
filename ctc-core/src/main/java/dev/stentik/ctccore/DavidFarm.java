@@ -171,7 +171,7 @@ public final class DavidFarm {
 
     static float sp(int x, int y, int z) { return be(x, y, z) instanceof KineticBlockEntity k ? k.getSpeed() : Float.NaN; }
 
-    static void speeds() {
+    public static void speeds() {
         say("speeds: base " + sp(7, 12, 45) + " A " + sp(10, 14, 20) + " B " + sp(12, 14, 8) + " C " + sp(23, 14, 22) + " controller " + sp(10, 9, 22) + " cog " + sp(10, 10, 22)
                 + " nether shaft " + sp(9, 10, 10) + " wood shaft " + sp(16, 10, 10) + " deployers " + sp(20, 10, 25) + " " + sp(22, 10, 25));
     }
