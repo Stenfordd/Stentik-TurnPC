@@ -279,7 +279,7 @@ public final class DavidFarm {
         sw("fungus", 17, 11, 20, 24, 14, 19);
         StringBuilder t = new StringBuilder("nylium ");
         for (int z = 19; z <= 21; z++) for (int x = 19; x <= 23; x++) t.append(BuiltInRegistries.BLOCK.getKey(l.getBlockState(o.offset(x, 12, z)).getBlock()).getPath().charAt(0));
-        say(t );
+        say(t.toString());
         int core = 0, floor = 0;
         for (int z = -30; z <= 34; z++) for (int x = -5; x <= 30; x++) for (int y = 9; y <= 15; y++) { BlockState s = l.getBlockState(o.offset(x, y, z)); if (x >= 11 && x <= 13 && s.is(BlockTags.LOGS)) core++; if (s.toString().contains("planks")) floor++; if (s.is(net.minecraft.world.level.block.Blocks.FIRE)) say("FIRE at " + x + " " + y + " " + z); }
         say("corridor logs " + core + ", planks " + floor);
