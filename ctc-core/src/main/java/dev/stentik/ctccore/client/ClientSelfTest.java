@@ -426,14 +426,14 @@ public final class ClientSelfTest {
         SHOTS.add(new Shot("tre_04", 160, p -> aim(p, tfo, 13, 13, 19, 21, 11, 24)));
         SHOTS.add(new Shot("tre_05", 160, p -> { dev.stentik.ctccore.DavidFarm.report("20 rpm speed"); p.server.tickRateManager().setTickRate(100); aim(p, tfo, 13, 12, 6, 14, 11, 16); }));
         double[][] cams = { { 13, 14, 23, 8, 12, 14 }, { 13, 13, 5, 14, 11, 14 }, { 27, 17, 21, 21, 12, 25 }, { 13, 24, 30, 13, 9, 4 } };
-        for (int i = 0; i < 22; i++) {
+        for (int i = 0; i < 19; i++) {
             int n = i;
             String q = String.format("%02d_", i);
             SHOTS.add(new Shot("tre_1" + q + "1", 30, p -> { dev.stentik.ctccore.DavidFarm.report("round " + n); dev.stentik.ctccore.DavidFarm.base(n); dev.stentik.ctccore.DavidFarm.clear(); dev.stentik.ctccore.DavidFarm.grow();
-                if (n % 5 == 4) dev.stentik.ctccore.DavidFarm.order("minecraft:oak_log", "biomeswevegone:zelkova_log", "minecraft:crimson_stem", "minecraft:warped_stem", "minecraft:oak_sapling", "minecraft:crimson_fungus", "minecraft:crimson_roots");
+                if (n % 5 == 4) dev.stentik.ctccore.DavidFarm.order("minecraft:oak_log", "biomeswevegone:zelkova_log", "minecraft:crimson_stem", "minecraft:warped_stem", "minecraft:oak_sapling", "minecraft:crimson_roots");
                 aim(p, tfo, cams[3][0], cams[3][1], cams[3][2], cams[3][3], cams[3][4], cams[3][5]); dev.stentik.ctccore.TreeFarm.writeLog(tf); }));
             SHOTS.add(new Shot("tre_1" + q + "2", 240, p -> { double[] v = cams[n % 3]; aim(p, tfo, v[0], v[1], v[2], v[3], v[4], v[5]); }));
-            SHOTS.add(new Shot("tre_1" + q + "3", 280, p -> { double[] v = cams[(n + 1) % 3]; aim(p, tfo, v[0], v[1], v[2], v[3], v[4], v[5]); }));
+            SHOTS.add(new Shot("tre_1" + q + "3", 260, p -> { double[] v = cams[(n + 1) % 3]; aim(p, tfo, v[0], v[1], v[2], v[3], v[4], v[5]); }));
         }
         SHOTS.add(new Shot("tre_90", 40, p -> { dev.stentik.ctccore.DavidFarm.report("end"); dev.stentik.ctccore.DavidFarm.speeds(); p.server.tickRateManager().setTickRate(20); dev.stentik.ctccore.TreeFarm.writeLog(tf); }));
         BlockPos gp = new BlockPos(14000, -58, 0);

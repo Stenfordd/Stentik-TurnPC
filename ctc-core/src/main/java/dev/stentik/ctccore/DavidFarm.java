@@ -143,6 +143,7 @@ public final class DavidFarm {
         port(15, 12, 16, "", B, A, 7);
         port(18, 12, 22, "", C, A, 4);
         port(21, 12, 22, "Fungus Farm", C, null, 180);
+        port(19, 15, 23, "Compost", C, A, 3.5f);
         for (int z = 23; z <= 25; z++) set(18, 9, z, "lava");
         set(17, 9, 24, "lava");
         give(24, 13, 25, "minecraft:water_bucket", 1);
@@ -159,7 +160,7 @@ public final class DavidFarm {
         for (int i = 0; i < 8; i++) if (!w.insertItem(i * 4, TreeFarm.item(kinds[i], 32), false).isEmpty()) say("wood toolbox refused " + kinds[i]);
         var h = l.getCapability(Capabilities.ItemHandler.BLOCK, o.offset(7, 12, 16), null);
         String[] nk = { TreeFarm.CRIMSON, TreeFarm.WARPED, TreeFarm.BONE, TreeFarm.BONE, TreeFarm.BONE, TreeFarm.BONE, TreeFarm.BONE, TreeFarm.BONE };
-        for (int i = 0; i < 8; i++) if (!h.insertItem(i * 4, TreeFarm.item(nk[i], 1), false).isEmpty()) say("nether toolbox refused " + nk[i]);
+        for (int i = 0; i < 8; i++) if (!h.insertItem(i * 4, TreeFarm.item(nk[i], i < 2 ? 16 : 64), false).isEmpty()) say("nether toolbox refused " + nk[i]);
         nbt(15, 10, 21, t -> t.putInt("ScrollValue", 2600));
         nbt(10, 10, 19, t -> t.putInt("ScrollValue", 2900));
         for (int x = -6; x <= 34; x++) for (int z = -16; z <= 28; z++) for (int y = 9; y <= 15; y++) {
@@ -173,7 +174,7 @@ public final class DavidFarm {
 
     public static void speeds() {
         say("speeds: base " + sp(7, 12, 45) + " A " + sp(10, 14, 20) + " B " + sp(12, 14, 8) + " C " + sp(23, 14, 22) + " controller " + sp(10, 9, 22) + " cog " + sp(10, 10, 22)
-                + " nether shaft " + sp(9, 10, 10) + " wood shaft " + sp(16, 10, 10) + " deployers " + sp(20, 10, 25) + " " + sp(22, 10, 25));
+                + " nether shaft " + sp(9, 10, 10) + " wood shaft " + sp(16, 10, 10) + " deployers " + sp(19, 10, 25) + " " + sp(22, 10, 25));
     }
 
     static String inv(int x, int y, int z) {
@@ -231,8 +232,8 @@ public final class DavidFarm {
         say("== " + what + " t " + l.getGameTime() + ":" + where + "\n    nether side " + nether + "\n    wood side " + wood + "\n    pad " + pad
                 + "\n    nether toolbox " + inv(7, 12, 16) + " hopper " + inv(7, 13, 16) + " packager " + inv(7, 14, 16) + " frogport " + inv(7, 15, 16)
                 + "\n    wood toolbox " + inv(18, 12, 18)
-                + "\n    vaults: wood " + inv(15, 10, 13) + " saplings " + inv(15, 10, 16) + " nether " + inv(10, 10, 13) + "\n    fungus " + inv(18, 11, 24) + " bone meal " + inv(21, 11, 23)
-                + " deployers " + inv(20, 10, 25) + inv(22, 10, 25) + "\n    base chest " + inv(9, 9, 48) + "; delivered to the base " + inv(5, 11, 45) + "\n    on the ground " + ground);
+                + "\n    vaults: wood " + inv(15, 10, 13) + " saplings " + inv(15, 10, 16) + " nether " + inv(10, 10, 13) + "\n    fungus " + inv(18, 11, 24) + " bone meal " + inv(21, 11, 23) + " compost hopper " + inv(19, 13, 23)
+                + " deployers " + inv(19, 10, 25) + inv(22, 10, 25) + "\n    base chest " + inv(9, 9, 48) + "; delivered to the base " + inv(5, 11, 45) + "\n    on the ground " + ground);
     }
 
     static void sw(String n, int x, int y, int z, int tx, int ty, int tz) {
@@ -250,7 +251,7 @@ public final class DavidFarm {
     public static void base(int n) {
         sw("wood", 15, 10, 10, 15, 10, 21);
         sw("nether", 10, 10, 10, 10, 10, 19);
-        sw("fungus", 19, 11, 25, 24, 14, 24);
+        sw("fungus", 17, 11, 25, 24, 14, 24);
         StringBuilder t = new StringBuilder("nylium ");
         for (int z = 24; z <= 26; z++) for (int x = 19; x <= 23; x++) t.append(BuiltInRegistries.BLOCK.getKey(l.getBlockState(o.offset(x, 12, z)).getBlock()).getPath().charAt(0));
         say(t + "; lava " + l.getBlockState(o.offset(18, 9, 24)).getBlock());
@@ -261,7 +262,7 @@ public final class DavidFarm {
         used += 1280 - had;
         give2(1280 - had);
         say("bone meal used so far " + used);
-        if (n == 17) { empty(15, 10, 13); empty(10, 10, 13); empty(18, 11, 24); say("stores emptied"); }
+        if (n == 15) { empty(15, 10, 13); empty(10, 10, 13); empty(18, 11, 24); say("stores emptied"); }
     }
 
     static int used;
