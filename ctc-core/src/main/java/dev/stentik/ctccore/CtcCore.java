@@ -272,6 +272,7 @@ public class CtcCore {
         FoundryRecipes.TYPES.register(modBus);
         ENTITY_TYPES.register(modBus);
         NoTemplateLoot.SERIALIZERS.register(modBus);
+        DashFx.init();
         Vfx.TYPES.register(modBus);
         modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) ->
                 e.put(VOID_HERALD.get(), VoidHerald.attributes().build()));
