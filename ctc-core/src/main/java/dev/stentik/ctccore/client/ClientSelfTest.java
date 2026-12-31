@@ -430,7 +430,7 @@ public final class ClientSelfTest {
             int n = i;
             String q = String.format("%02d_", i);
             SHOTS.add(new Shot("tre_1" + q + "1", 30, p -> { dev.stentik.ctccore.DavidFarm.report("round " + n); dev.stentik.ctccore.DavidFarm.base(n); dev.stentik.ctccore.DavidFarm.clear(); dev.stentik.ctccore.DavidFarm.grow();
-                if (n % 5 == 4) dev.stentik.ctccore.DavidFarm.order("minecraft:oak_log", "biomeswevegone:zelkova_log", "minecraft:crimson_stem", "minecraft:warped_stem", "minecraft:oak_sapling", "minecraft:crimson_roots");
+                if (n % 5 == 4) dev.stentik.ctccore.DavidFarm.order("minecraft:oak_log", "biomeswevegone:zelkova_log", "minecraft:crimson_stem", "minecraft:warped_stem", "minecraft:oak_sapling");
                 aim(p, tfo, cams[3][0], cams[3][1], cams[3][2], cams[3][3], cams[3][4], cams[3][5]); dev.stentik.ctccore.TreeFarm.writeLog(tf); }));
             SHOTS.add(new Shot("tre_1" + q + "2", 240, p -> { double[] v = cams[n % 3]; aim(p, tfo, v[0], v[1], v[2], v[3], v[4], v[5]); }));
             SHOTS.add(new Shot("tre_1" + q + "3", 260, p -> { double[] v = cams[(n + 1) % 3]; aim(p, tfo, v[0], v[1], v[2], v[3], v[4], v[5]); }));

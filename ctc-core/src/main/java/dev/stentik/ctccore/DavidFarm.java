@@ -93,8 +93,8 @@ public final class DavidFarm {
         for (int cx = -2; cx <= 4; cx++) for (int cz = -4; cz <= 6; cz++) { l.setChunkForced((o.getX() >> 4) + cx, (o.getZ() >> 4) + cz, true); l.getChunk((o.getX() >> 4) + cx, (o.getZ() >> 4) + cz); }
         var rock = net.minecraft.world.level.block.Blocks.ANDESITE.defaultBlockState();
         var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
-        for (int x = -10; x <= 36; x++) for (int z = -32; z <= 50; z++) for (int y = 6; y <= 16; y++) l.setBlock(o.offset(x, y, z), rock, 2 | 16);
-        for (int x = -3; x <= 28; x++) for (int z = -24; z <= 22; z++) for (int y = 10; y <= 40; y++) if (z <= 2 || x <= 26) l.setBlock(o.offset(x, y, z), air, 2 | 16);
+        for (int x = -10; x <= 36; x++) for (int z = -36; z <= 50; z++) for (int y = 6; y <= 16; y++) l.setBlock(o.offset(x, y, z), rock, 2 | 16);
+        for (int x = -3; x <= 28; x++) for (int z = -27; z <= 22; z++) for (int y = 10; y <= 40; y++) if (z <= 2 || x <= 26) l.setBlock(o.offset(x, y, z), air, 2 | 16);
         // a stand-in for the corridor the hall is joined to
         for (int z = 23; z <= 34; z++) for (int x = 11; x <= 13; x++) {
             for (int y = 11; y <= 13; y++) l.setBlock(o.offset(x, y, z), air, 2 | 16);
@@ -107,7 +107,7 @@ public final class DavidFarm {
         Files.createDirectories(dir);
         try (var in = DavidFarm.class.getResourceAsStream("/ctc_test/" + FILE)) { Files.write(dir.resolve(FILE), in.readAllBytes()); }
         ItemStack bp = com.simibubi.create.content.schematics.SchematicItem.create(l, FILE, "ctc");
-        bp.set(AllDataComponents.SCHEMATIC_ANCHOR, o.offset(-5, 8, -26));
+        bp.set(AllDataComponents.SCHEMATIC_ANCHOR, o.offset(-5, 8, -29));
         bp.set(AllDataComponents.SCHEMATIC_DEPLOYED, true);
         var pr = new com.simibubi.create.content.schematics.SchematicPrinter();
         pr.loadSchematic(bp, l, true);
@@ -167,11 +167,10 @@ public final class DavidFarm {
         port(6, 15, 8, "Nether Farm", A, B, 9);
         port(9, 15, 18, "", A, null, 0);
         port(15, 15, 18, "", A, C, 8);
-        port(18, 12, 17, "", A, C, 11);
-        port(21, 12, 17, "Fungus Farm", A, C, 14);
-        port(19, 15, 18, "Compost", A, C, 12);
-        for (int z = 18; z <= 20; z++) set(18, 9, z, "lava");
-        set(17, 9, 19, "lava");
+        port(18, 12, 17, "", A, C, 10);
+        port(21, 12, 17, "Fungus Farm", A, C, 13);
+        port(18, 15, 18, "Compost", A, C, 11);
+        
         give(24, 13, 20, "minecraft:water_bucket", 1);
         TreeFarm.me = 0;
         TreeFarm.filter(l, 15, 11, 5, TreeFarm.list(true), 64, true);
@@ -189,7 +188,7 @@ public final class DavidFarm {
         for (int i = 0; i < 8; i++) if (!h.insertItem(i * 4, TreeFarm.item(nk[i], i < 2 ? 16 : 64), false).isEmpty()) say("nether toolbox refused " + nk[i]);
         nbt(18, 10, 13, t -> t.putInt("ScrollValue", 2600));
         nbt(6, 10, 11, t -> t.putInt("ScrollValue", 2900));
-        for (int x = -3; x <= 28; x++) for (int z = -26; z <= 23; z++) for (int y = 8; y <= 16; y++) {
+        for (int x = -3; x <= 28; x++) for (int z = -29; z <= 23; z++) for (int y = 8; y <= 16; y++) {
             BlockPos p = o.offset(x, y, z);
             if (!l.getBlockState(p).isAir()) l.updateNeighborsAt(p, l.getBlockState(p).getBlock());
         }
@@ -244,7 +243,7 @@ public final class DavidFarm {
     public static void report(String what) {
         Map<String, Integer> wood = new TreeMap<>(), nether = new TreeMap<>(), pad = new TreeMap<>(), ground = new TreeMap<>();
         String where = "";
-        for (int x = -3; x <= 28; x++) for (int z = -24; z <= 22; z++) for (int y = 9; y < 40; y++) {
+        for (int x = -3; x <= 28; x++) for (int z = -27; z <= 22; z++) for (int y = 9; y < 40; y++) {
             BlockState s = l.getBlockState(o.offset(x, y, z));
             String id = BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath();
             if (id.equals("gantry_carriage")) where += (x < 12 ? " nether" : " wood") + " machine parked at z " + z + ";";
@@ -258,7 +257,7 @@ public final class DavidFarm {
         say("== " + what + " t " + l.getGameTime() + ":" + where + "\n    nether side " + nether + "\n    wood side " + wood + "\n    pad " + pad
                 + "\n    nether toolbox " + inv(6, 12, 8) + " hopper " + inv(6, 13, 8) + " belt " + inv(9, 10, 12)
                 + "\n    wood toolbox " + inv(18, 12, 10)
-                + "\n    vaults: wood " + inv(15, 11, 18) + " belt " + inv(15, 10, 10) + " nether " + inv(9, 11, 18) + "\n    fungus " + inv(18, 11, 19) + " bone meal " + inv(21, 11, 18) + " compost hopper " + inv(19, 13, 18)
+                + "\n    vaults: wood " + inv(15, 11, 18) + " belt " + inv(15, 10, 10) + " nether " + inv(9, 11, 18) + "\n    fungus " + inv(18, 11, 19) + " bone meal " + inv(21, 11, 18) + " compost barrel " + inv(19, 14, 18)
                 + " deployers " + inv(19, 10, 20) + inv(22, 10, 20) + "\n    base chest " + inv(9, 9, 48) + "; delivered to the base " + inv(5, 11, 45) + "\n    on the ground " + ground);
     }
 
@@ -280,7 +279,10 @@ public final class DavidFarm {
         sw("fungus", 17, 11, 20, 24, 14, 19);
         StringBuilder t = new StringBuilder("nylium ");
         for (int z = 19; z <= 21; z++) for (int x = 19; x <= 23; x++) t.append(BuiltInRegistries.BLOCK.getKey(l.getBlockState(o.offset(x, 12, z)).getBlock()).getPath().charAt(0));
-        say(t + "; lava " + l.getBlockState(o.offset(18, 9, 19)).getBlock());
+        say(t );
+        int core = 0, floor = 0;
+        for (int z = -30; z <= 34; z++) for (int x = -5; x <= 30; x++) for (int y = 9; y <= 15; y++) { BlockState s = l.getBlockState(o.offset(x, y, z)); if (x >= 11 && x <= 13 && s.is(BlockTags.LOGS)) core++; if (s.toString().contains("planks")) floor++; if (s.is(net.minecraft.world.level.block.Blocks.FIRE)) say("FIRE at " + x + " " + y + " " + z); }
+        say("corridor logs " + core + ", planks " + floor);
         if (be(5, 11, 45) instanceof com.simibubi.create.content.logistics.packagePort.PackagePortBlockEntity q) for (int i = 0; i < q.inventory.getSlots(); i++) q.inventory.setStackInSlot(i, ItemStack.EMPTY);
         var c = l.getCapability(Capabilities.ItemHandler.BLOCK, o.offset(9, 9, 48), null);
         int had = 0;
