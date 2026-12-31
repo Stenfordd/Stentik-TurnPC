@@ -1,7 +1,7 @@
 // Hra jde hrát i bez internetu. S internetem se vždy bere nejnovější verze, jinak uložená kopie.
-const C = 'az-na-dno', F = ['./', 'atlas.js', 'atlas.png', 'data.js', 'core.js', 'kit.js', 'net.js', 'art.js', 'draw.js', 'ui.js', 'icon.png', 'jersey.woff2', 'jersey-ext.woff2', 'manifest.webmanifest'];
+const C = 'az-na-dno2', F = ['./', 'data.js', 'core.js', 'icons.js', 'kit.js', 'net.js', 'draw.js', 'ui.js', 'icon.png', 'cp500.woff2', 'cp500-ext.woff2', 'cp600.woff2', 'cp600-ext.woff2', 'manifest.webmanifest'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(F))) });
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', e => e.waitUntil(caches.delete('az-na-dno').then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || !e.request.url.startsWith(self.registration.scope)) return;
   e.respondWith((async () => {
