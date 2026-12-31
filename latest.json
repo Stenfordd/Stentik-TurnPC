@@ -1,1 +1,1 @@
-{"version": "3.6.1", "sha256": "7564ed4305743544617bcb5071bedc7486a9fae6c38834c80502e245e6d4d8b8", "size": 28078108, "notes": "Building works again in the Nether, the End and on planets. New look for the screens, the Kinetic dash, boss bars and the Wall. Create Propulsion thruster recipes fixed."}
+{"version": "3.6.2", "sha256": "c8eb5ff790c7d73698dc4e3905bb8cde903516d5ab1ecde7cf6e99c6a663ccf8", "size": 28079132, "notes": "The metro schematics moved to a folder of their own, so the Schematic Table shows only a few files."}
