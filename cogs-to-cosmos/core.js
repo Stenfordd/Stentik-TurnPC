@@ -15,7 +15,7 @@ const dur = s => { s = max(0, ceil(s)); const h = floor(s / 3600), m = floor(s %
 const arr = (n, f) => Array.from({ length: n }, (_, i) => typeof f === 'function' ? f(i) : f);
 const NEW = () => ({
   v: 1, t: Date.now(), pt: 0, cogs: 0, life: 0, total: 0, lv: arr(LN, 0), cs: arr(LN, 0), it: arr(LN, 0), pw: arr(POWERS.length, 0), fw: 0, hot: 0, vault: 0,
-  res: {}, inv: {}, sl: arr(LN, () => []), scrap: 0, ship: { engine: 0, hull: 0, cargo: 0 }, alt: 0, cd: 0, crates: 0, crT: 0, ord: [], ordT: 0, q: 0, bp: 0, bpT: 0, perk: {}, worlds: 0, wheel: 0, stars: 0, tro: {},
+  res: {}, inv: {}, sl: arr(LN, () => []), scrap: 0, ship: { engine: 0, hull: 0, cargo: 0 }, alt: 0, cd: 0, crates: 0, crT: 0, ord: [], ordT: 0, q: 0, bp: 0, bpT: 0, perk: {}, worlds: 0, wheel: 0, stars: 0, asc: 0, tro: {},
   st: { turns: 0, fly: 0, ord: 0, chips: 0, best: 0, boxes: 0, hits: 0, merge: 0 }, name: '', code: '', set: { e2: 1, en: 0, snd: 1, mus: 1, buy: 1, float: 1 },
 });
 const own = i => S.lv[i] > 0, floors = () => { let n = 0; while (n < LN && S.lv[n] > 0) n++; return n }, has = id => !!S.res[id], perk = id => S.perk[id] || 0;
@@ -71,19 +71,25 @@ const A = {
   vault() { const [c, it] = vaultC(); if (!pay(c, it)) return false; S.vault++; return 'mile' },
   res(id) { const r = RES.find(r => r.id === id); if (has(id) || !own(r.need) || !pay(resC(r), r.it)) return false; S.res[id] = 1; calc(); return 'res' },
   ship(k) { const [c, it] = shipC(k); if (S.ship[k] >= SHIP[k].max || !pay(c, it)) return false; S.ship[k]++; return 'mile' },
-  perk(id) { const p = PERKS.find(p => p.id === id), l = perk(id); if (l >= p.max || S.bp < p.c(l)) return false; S.bp -= p.c(l); S.perk[id] = l + 1; if (id === 'vault') S.vault = max(S.vault, l + 1); calc(); return 'mile' },
+  perk(id) { const p = PERKS.find(p => p.id === id), l = perk(id); if (l >= p.max || S.bp < p.c(l)) return false; S.bp -= p.c(l); S.perk[id] = l + 1; if (!S.asc && (id === 'vault' || id === 'start')) startLines(); calc(); return 'mile' },
   socket(i, k, key) { const old = S.sl[i][k]; if (key) { if (!S.inv[key]) return false; add(key, -1); const [t, l] = key.split(':'); S.sl[i][k] = [t, +l] } else S.sl[i][k] = null; if (old) add(old[0] + ':' + old[1], 1); calc(); return true },
   merge(key) { if ((S.inv[key] || 0) < 3) return false; const [t, l] = key.split(':'); add(key, -3); add(t + ':' + (+l + 1), 1); S.st.merge++; S.st.best = max(S.st.best, +l + 1); return 'mile' },
+  // sloučení přímo do patra: čip v patře + dva stejné ze zásoby (chybějící se složí z nižších úrovní)
+  upslot(i, k) { const s = S.sl[i][k]; if (!s || chipAv(s[0], s[1]) < 2) return false; makeChips(s[0], s[1], 2); add(s[0] + ':' + s[1], -2); s[1]++; S.st.merge++; S.st.best = max(S.st.best, s[1]); calc(); return 'mile' },
+  upall() { let n = 0; for (let g = 0; g < 300; g++) { let hit = 0; for (let i = LN - 1; i >= 0; i--) for (let k = 0; k < S.sl[i].length; k++) if (A.upslot(i, k)) { n++; hit = 1 } if (!hit) break } return n },
   craft() { if (S.scrap < 20) return false; S.scrap -= 20; return rollChip() },
   crate() { if (S.crates < 1) return null; S.crates--; return openCrate() },
   order(k) { const o = S.ord[k]; if (!o || S.it[o.i] < o.n) return false; S.it[o.i] -= o.n; S.st.ord++; const r = { ...o.r }; give(r); S.ord[k] = null; S.ordT = S.ordT || 0; return r },
   skip(k) { S.ord[k] = null; return true },
   wheel() { const w = WHEEL[S.wheel]; if (!w || !own(11) || !pay(wheelC(w), w.it)) return false; S.wheel++; calc(); return S.wheel === 5 ? 'end' : 'mile' },
-  world() { const g = bpGain(); if (g < 1) return false; const keep = S; const n = NEW(); for (const k of ['pt', 'total', 'res', 'inv', 'scrap', 'ship', 'alt', 'cd', 'crates', 'crT', 'q', 'perk', 'stars', 'tro', 'st', 'name', 'code', 'set', 'sl', 'wheel']) n[k] = keep[k]; n.sl = keep.sl.map(a => { a.slice(1).forEach(s => s && add(s[0] + ':' + s[1], 1)); return a.slice(0, 1) }); n.inv = keep.inv; n.bp = keep.bp + g; n.bpT = keep.bpT + g; n.worlds = keep.worlds + 1; S = n; startLines(); calc(); return g },
+  world() { const g = bpGain(); if (g < 1) return false; const keep = S; const n = NEW(); for (const k of ['pt', 'total', 'res', 'inv', 'scrap', 'ship', 'alt', 'cd', 'crates', 'crT', 'q', 'perk', 'stars', 'tro', 'st', 'name', 'code', 'set', 'sl', 'wheel']) n[k] = keep[k]; n.sl = keep.sl.map(a => { a.slice(1).forEach(s => s && add(s[0] + ':' + s[1], 1)); return a.slice(0, 1) }); n.inv = keep.inv; n.bp = keep.bp + g; n.bpT = keep.bpT + g; n.worlds = keep.worlds + 1; n.asc = g; S = n; calc(); return g }, // asc: mezi světy, hráč nejdřív utratí schémata
+  begin() { if (!S.asc) return false; S.asc = 0; startLines(); calc(); return true },
   galaxy() { if (S.wheel < 5) return false; const k0 = S, n = NEW(); for (const k of ['pt', 'total', 'inv', 'scrap', 'crates', 'tro', 'st', 'name', 'code', 'set', 'q']) n[k] = k0[k]; k0.sl.flat().forEach(s => s && add(s[0] + ':' + s[1], 1)); n.inv = k0.inv; n.stars = k0.stars + 1; n.worlds = k0.worlds + 1; S = n; startLines(); calc(); return true },
 };
 const add = (key, n) => { S.inv[key] = (S.inv[key] || 0) + n; if (S.inv[key] <= 0) delete S.inv[key] };
-function startLines() { S.vault = perk('vault'); for (let i = 0; i < perk('start'); i++) S.lv[i] = 10; if (perk('start')) S.pw[0] = 12, S.pw[1] = perk('start') > 2 ? 10 : 0 }
+const chipAv = (t, l) => (S.inv[t + ':' + l] || 0) + (l > 1 ? floor(chipAv(t, l - 1) / 3) : 0), canUp = (i, k) => { const s = S.sl[i][k]; return !!s && chipAv(s[0], s[1]) >= 2 };
+function makeChips(t, l, n) { while ((S.inv[t + ':' + l] || 0) < n) { makeChips(t, l - 1, 3); if (!A.merge(t + ':' + (l - 1))) return } }
+function startLines() { S.vault = max(S.vault, perk('vault')); const p = perk('start'); for (let i = 0; i < p; i++) S.lv[i] = max(S.lv[i], 10); if (p) { S.pw[0] = max(S.pw[0], 12); if (p > 2) S.pw[1] = max(S.pw[1], 10) } }
 const caseC = i => LINES[i].c * CASES[S.cs[i] + 1].c * (i < 3 && S.cs[i] === 0 ? 40 : 1);
 const vaultC = (l = S.vault) => [LINES[min(l, 11)].c * (l ? 20 : 12), [[min(l, 11), round(144 * 4 ** l * .75)], ...(l ? [[l - 1, round(144 * 4 ** l * .75)]] : [])]];
 // loď: suroviny na pohon se posouvají s tím, kam už doletíš

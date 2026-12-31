@@ -74,11 +74,12 @@ const RES = [ // need = postavené patro, c cena v násobcích prvního stroje t
   { id: 'prazd', n: ['Paměť prázdnoty', 'Void Memory'], d: ['Všechno vydělává ×10.', 'Everything earns ×10.'], need: 11, c: 15, it: [[11, 12e4]] },
 ];
 const AFKX = [1, 2, 4, 8]; // Noční směna: kolikrát déle vydrží továrna bez hráče
+const PERKIC = { out: 'i_it5', pow: 'i_su', cheap: 'i_cog', start: 'm_mixer', auto: 'x_bot0', fly: 'klika', item: 'i_it2', vault: 'i_vault', crate: 'bedna', off: 'i_c_night' };
 const PERKS = [ // za schémata; zůstávají ve všech světech
   { id: 'out', max: 25, c: l => ceil(3 * 1.9 ** l), n: ['Lepší plány', 'Better Plans'], d: l => [`Všechno vydělává ×${num(1.6 ** l)}.`, `Everything earns ×${num(1.6 ** l)}.`] },
   { id: 'pow', max: 15, c: l => ceil(2 * 2 ** l), n: ['Silnější hřídel', 'Stronger Shaft'], d: l => [`Energie ×${num(1.5 ** l)}.`, `Power ×${num(1.5 ** l)}.`] },
   { id: 'cheap', max: 12, c: l => ceil(3 * 2.1 ** l), n: ['Levné díly', 'Cheap Parts'], d: l => [`Stroje a zdroje −${pct(1 - .92 ** l)} z ceny.`, `Machines and power cost −${pct(1 - .92 ** l)}.`] },
-  { id: 'start', max: 6, c: l => ceil(2 * 2.4 ** l), n: ['Základní kámen', 'Head Start'], d: l => [`Nový svět začne s ${l} ${l === 1 ? 'patrem' : 'patry'} na úrovni 10.`, `A new world starts with ${l} floor${l === 1 ? '' : 's'} at level 10.`] },
+  { id: 'start', max: 6, c: l => ceil(2 * 2.4 ** l), n: ['Základní kámen', 'Head Start'], d: l => [`Svět začíná s ${l} ${l === 1 ? 'patrem' : 'patry'} na úrovni 10. Platí hned.`, `A world starts with ${l} floor${l === 1 ? '' : 's'} at level 10. Works right away.`] },
   { id: 'auto', max: 3, c: l => [4, 14, 50][l], n: ['Stavitel', 'Builder'], d: l => [['Nic.', 'Sám kupuje zdroje, když je málo energie.', 'Kupuje zdroje i stroje.', 'Kupuje zdroje, stroje i patra.'][l], ['Nothing.', 'Buys power when you run short.', 'Buys power and machines.', 'Buys power, machines and floors.'][l]] },
   { id: 'fly', max: 8, c: l => ceil(2 * 2 ** l), n: ['Těžší klika', 'Heavier Crank'], d: l => [`Klika naplno zrychlí továrnu o ${pct(1 + .5 * l)}.`, `A crank at full speed speeds the factory up by ${pct(1 + .5 * l)}.`] },
   { id: 'item', max: 8, c: l => ceil(3 * 2 ** l), n: ['Třídírna', 'Sorting Hall'], d: l => [`Surovin ×${num(1.5 ** l)}.`, `Items ×${num(1.5 ** l)}.`] },
