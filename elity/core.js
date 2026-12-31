@@ -11,7 +11,7 @@ function num(v, d) {
 const dur = s => { s = max(0, ceil(s)); const h = floor(s / 3600), m = floor(s % 3600 / 60); return h >= 48 ? floor(h / 24) + ' d ' + h % 24 + ' h' : h ? h + ' h ' + m + ' min' : m ? m + ' min' : s + ' s' };
 const NEW = () => ({
   v: 1, t: Date.now(), pt: 0, z: 1, top: 1, best: 1, k: 0, gold: 0, life: 0, tap: 1, sl: arr(8, 0), pa: arr(8, ''), ro: {}, ch: {}, gv: {}, gs: ['', '', ''], pity: 0, adv: 1,
-  core: 0, coreT: 0, perk: {}, doc: '', runs: 0, asc: 0, rel: {}, tro: {}, seen: {}, q: 0, w: 0, st: { tap: 0, kill: 0, elite: 0, chip: 0, boss: 0, thr: 0, act: 0, combo: 0 }, cd: {}, run: {}, way: null, offer: null, wn: 0, set: { way: 0, en: 0, snd: 1, mus: 1, fx: 1, buy: 1 },
+  core: 0, coreT: 0, perk: {}, doc: '', runs: 0, asc: 0, rel: {}, tro: {}, seen: {}, q: 0, w: 0, st: { tap: 0, kill: 0, elite: 0, chip: 0, boss: 0, thr: 0, act: 0, combo: 0 }, cd: {}, run: {}, way: null, offer: null, wn: 0, af: 0, fn: 0, ft: 0, fp: 0, set: { way: 0, en: 0, snd: 1, mus: 1, fx: 1, buy: 1 },
 });
 // ---- čísla ----
 const HG = 1.58, H0 = 20, GR = .32, BHP = 10, SG = 1.07, TG = 1.066; // růst výdrže na zónu, základ, kola z výdrže, násobek bosse, zdražování
@@ -74,7 +74,7 @@ function die() {
   if (e.boss) { S.st.boss++; const q = BOSS[e.boss], first = !S.rel[e.boss]; if (first || random() < .12) { S.rel[e.boss] = (S.rel[e.boss] || 0) + 1; EV('relic', e.boss, first) } if (q.chip) chipGet(q.chip, first ? 3 : 1, e); calc() }
   E = null; threats = []; fx.lunarB = 0; wait = C.next * (e.B ? 3 : 1); S.k += e.sw && S.k < need(S.z) ? 1 : 1;
   if (pullN > 0 && !e.B) { pullN--; wait = .06 }
-  if (S.z === S.top || S.k >= need(S.z)) if (S.k >= need(S.z)) { if (S.z === S.top) { if (e.B) wayDone(); S.top++; if (S.top > S.best) S.best = S.top; if (e.B) wayOffer(); EV('zone') } S.k = 0; if (S.adv) S.z++; const w = floor((S.z - 1) / 25); if (S.z > 1 && inW(S.z) === 1 && S.adv && w > S.w) { S.w = w; EV('world', worldOf(S.z)) } }
+  if (S.z === S.top || S.k >= need(S.z)) if (S.k >= need(S.z)) { if (S.z === S.top) { if (e.B) { wayDone(); S.fn = S.af = 0 } S.top++; if (S.top > S.best) S.best = S.top; if (e.B) wayOffer(); EV('zone') } S.k = 0; if (S.adv) S.z++; const w = floor((S.z - 1) / 25); if (S.z > 1 && inW(S.z) === 1 && S.adv && w > S.w) { S.w = w; EV('world', worldOf(S.z)) } }
 }
 function drop(e) { // čip z elity; když ho ještě nemáš v partě, elita se přidá
   const ch = C.drop + S.pity * .2; if (random() > ch && Object.keys(S.ro).length) { S.pity++; return } S.pity = 0; const key = keyOf(e.chips);
@@ -133,7 +133,7 @@ function bossStep(dt) {
   bAge += dt; if (fx.terra > 0) { } else bT -= dt; for (const t of threats) if (t.heal && t.d <= 0) E.hp = min(E.mhp, E.hp + E.mhp * t.heal * dt);
   for (const t of threats.slice()) { if (t.d > 0) { t.d -= dt; continue } t.t -= dt; const q = 1 - t.t / t.T; if (t.x1 !== undefined) t.x = t.x0 + (t.x1 - t.x0) * q; if (t.y1 !== undefined) t.y = t.y0 + (t.y1 - t.y0) * q; if (t.t <= 0) { threats = threats.filter(q => q !== t); if (t.fail && (t.ok || !t.grp)) { if (t.grp) threats = threats.filter(q => !q.grp); if (random() < C.defl) won(t); else hitParty(t) } else if (t.k === 'mirror') won(t) } }
   if (E.boss) { const q = BOSS[E.boss], ph = q.ph ? min(3, floor((1 - E.hp / E.mhp) * 4)) : 0, a = q.ph ? q.ph[ph] : q.a; if (q.ph && ph !== E.ph) { E.ph = ph; if (bAge > .5) { threats = []; atkT = 1.4; EV('phase', ph) } } if (!threats.length) { atkT -= dt; if (atkT <= 0) { const k = a[atkI++ % a.length]; ATK[k](); atkT = q.every / HZ() * .55 / (E.rk === 'zuri' ? 1.5 : 1); if (E.rk === 'zuri') for (const t of threats) t.t = t.T *= .8; EV('attack', k) } } }
-  if (bT <= 0 && alive()) { failed = S.z; EV('fail', E); E = null; threats = []; stun = 0; wait = 1; if (S.z > 1) { S.z--; S.k = 0 } S.adv = 0 }
+  if (bT <= 0 && alive()) { failed = S.z; EV('fail', E); E = null; threats = []; stun = 0; wait = 1; if (S.z > 1) { S.z--; S.k = 0 } S.adv = 0; autoFail() }
 }
 // ---- cesty ----
 function wayOffer() { // lehká, střední, těžká; odměny se neopakují
@@ -142,6 +142,12 @@ function wayOffer() { // lehká, střední, těžká; odměny se neopakují
 function wayPick(i) { const o = S.offer && S.offer[i]; if (!o) return false; S.way = o; S.offer = null; S.wn++; EV('waypick', o); return true }
 function wayDone() { // boss padl, odměna platí do konce výpravy
   const w = S.way; S.way = null; if (!w) return; const b = BOONS[w.b], v = b.v[w.l - 1]; if (w.b === 'chip') { const cs = WORLDS[worldOf(S.top)].chips; for (let i = 0; i < v; i++) chipGet(pick(cs), 1, E || { m: pick(WORLDS[worldOf(S.top)].mobs) }) } else S.run[w.b] = b.add ? (S.run[w.b] || 0) + v : (S.run[w.b] || 1) * v; calc(); EV('boon', w)
+}
+// ---- automatické cestování (S.set.way 1–3): po prohře sbírá v zóně před bossem a pak to zkusí znovu ----
+const might = () => C.dps * C.boss + C.tapB; // podle čeho pozná, že je parta silnější
+function autoFail() { if (!S.set.way) return; S.af = 1; S.fn++; S.ft = S.pt + min(240, 30 * 2 ** (S.fn - 1)); S.fp = might() }
+function autoGo() { // znovu po odpočtu, nebo hned jak parta zesílí o čtvrtinu; po čtyřech prohrách ubere na obtížnosti
+  if (!S.af || !S.set.way || S.adv || S.pt < S.ft && might() < S.fp * 1.25) return; if (S.fn > 3 && S.way && S.way.l > 1) { S.way = null; S.fn = 0; EV('wayeasy') } S.af = 0; S.adv = 1; if (S.z !== S.top) A.zone(S.top); EV('autogo')
 }
 // ---- schopnosti ----
 const actOf = k => chipsOf(k)[0], ready = k => !(S.cd[k] > 0);
@@ -167,7 +173,7 @@ function step(dt) {
   if (MOBS[E.m] && MOBS[E.m].tr === 'leci' && E.hp < E.mhp) E.hp = min(E.mhp, E.hp + E.mhp * .025 * dt);
   if (burnT > 0) { const d = burn / burnT * dt; burnT -= dt; burn -= d; if (burnT <= 0) burn = 0; hurt(d * enemyMul(), 'burn'); if (!alive()) return } if (poolT > 0) { const d = pool / poolT * dt; poolT -= dt; pool -= d; if (poolT <= 0) pool = 0; hurt(d * enemyMul(), 'burn'); if (!alive()) return }
   if (fx.kin > 0) { kinA += dt * fx.kinV; while (kinA >= 1 && alive()) { kinA--; tap(undefined, undefined, 1) } }
-  autoT += dt; if (autoT > .5) { autoT = 0; auto() }
+  autoT += dt; if (autoT > .5) { autoT = 0; auto(); autoGo() }
 }
 function auto() {
   if (C.auto > 0 && alive() && (bossK() || E.hp > C.dps * 5)) for (const k of S.pa) if (k && ready(k)) { const c = chipsOf(k); if (c.includes('iron') && !(E.B && threats.length)) continue; if (c.includes('terra') && !E.B) continue; act(k); break }
@@ -179,11 +185,13 @@ const A = {
   star(k) { if (!S.ro[k] || !starOk(k)) return false; const n = starC(k); for (const c of chipsOf(k)) S.ch[c] -= n; S.ro[k].s++; calc(); return true },
   glove(c) { const n = gvC(c); if ((S.ch[c] || 0) < n) return false; S.ch[c] -= n; S.gv[c] = n; if (!S.gs.includes(c)) { const i = S.gs.indexOf(''); if (i >= 0) S.gs[i] = c } calc(); return true },
   sock(i, c) { const j = c ? S.gs.indexOf(c) : -1; if (j >= 0) S.gs[j] = S.gs[i]; S.gs[i] = c; calc(); return true },
+  auto(i) { // 0 = vybírám sám, 1–3 = lehké, střední, těžké
+    S.set.way = i; S.af = S.fn = 0; if (!i) return; if (S.offer) wayPick(i - 1); if (!S.adv) { S.adv = 1; if (S.z !== S.top) A.zone(S.top) } },
   wayQuit() { if (!S.way || S.way.r === 'klid') return false; S.way = null; if (E && seg(S.z) === seg(S.top)) { E = null; threats = []; wait = .4 } return true },
   zone(z) { if (z < 1 || z > S.top || z === S.z) return false; S.z = z; S.k = 0; E = null; threats = []; stun = 0; wait = .3; return true },
   perk(id) { const p = PERKS.find(p => p.id === id), l = perk(id); if (l >= p.max || S.core < p.c(l)) return false; S.core -= p.c(l); S.perk[id] = l + 1; calc(); return true },
   reset() { const g = floor(coreGain() * (1 + (S.run.core || 0))); if (g < 1) return false; S.core += g; S.coreT += g; S.runs++; S.asc = g; E = null; threats = []; return g },
-  begin(doc) { if (!S.asc || !DOCS[doc]) return false; S.asc = 0; S.doc = doc; const z = max(1, min(1 + 5 * perk('start'), floor(S.best * .6))); Object.assign(S, { run: {}, way: null, offer: null, wn: 0, z, top: z, k: 0, gold: 0, life: 0, tap: 1, sl: arr(8, 0), adv: 1, cd: {}, w: floor((z - 1) / 25) }); calc(); const n = slotN(); if (S.pa[0]) S.sl[0] = 1; S.gold = zHP(z) * GR * 60 * (z > 1 ? 1 : 0); calc(); fx = {}; burn = pool = combo = 0; wait = .5; E = null; return true },
+  begin(doc) { if (!S.asc || !DOCS[doc]) return false; S.asc = 0; S.doc = doc; const z = max(1, min(1 + 5 * perk('start'), floor(S.best * .6))); Object.assign(S, { run: {}, way: null, offer: null, wn: 0, af: 0, fn: 0, z, top: z, k: 0, gold: 0, life: 0, tap: 1, sl: arr(8, 0), adv: 1, cd: {}, w: floor((z - 1) / 25) }); calc(); const n = slotN(); if (S.pa[0]) S.sl[0] = 1; S.gold = zHP(z) * GR * 60 * (z > 1 ? 1 : 0); calc(); fx = {}; burn = pool = combo = 0; wait = .5; E = null; return true },
 };
 function offline(sec) { // bez hráče: jen kola podle party, zóny nepřibývají
   if (sec < 60 || S.asc || C.dps <= 0) return null; const h = (4 + 4 * perk('off')) * 3600, q = .25 + .15 * perk('off'), z = isBoss(S.z) ? max(1, S.z - 1) : S.z, hp = zHP(z), per = hp / C.dps + C.next, v = hp * GR * C.gold / 1.6 ** (floor((z - 1) / 25) * .35) / per * min(sec, h) * q; earn(v); for (const k in S.cd) S.cd[k] = 0; return { v, real: sec, stop: sec > h };
