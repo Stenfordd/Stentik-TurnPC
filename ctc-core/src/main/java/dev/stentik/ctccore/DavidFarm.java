@@ -55,7 +55,7 @@ public final class DavidFarm {
     }
 
     static void port(int x, int y, int z, String address, int[] conveyor, int[] to, float at) {
-        set(x, y, z, "create:package_frogport");
+        set(x, y, z, "create_vibrant_vaults:red_package_frogport");
         nbt(x, y, z, t -> {
             CompoundTag g = new CompoundTag();
             g.putString("type", "create:chain_conveyor");
@@ -221,7 +221,7 @@ public final class DavidFarm {
             BlockState s = l.getBlockState(o.offset(x, y, z));
             String id = BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath();
             if (id.equals("gantry_carriage")) where += (x < 13 ? " nether" : " wood") + " machine parked at z " + z + ";";
-            if (z >= 23 && x >= 17 && x <= 24) { if (y >= 13 && !s.isAir() && !id.contains("bricks")) pad.merge(id, 1, Integer::sum); continue; }
+            if (z >= 23 && x >= 17 && x <= 24) { if (y >= 13 && !s.isAir() && !id.contains("glass") && !id.contains("sakura")) pad.merge(id, 1, Integer::sum); continue; }
             if (s.is(BlockTags.LOGS) || s.is(BlockTags.SAPLINGS) || s.getBlock() instanceof net.minecraft.world.level.block.FungusBlock) (x < 13 ? nether : wood).merge(id, 1, Integer::sum);
         }
         for (Entity e : l.getEntities((Entity) null, new AABB(o.offset(-6, 5, -24).getCenter(), o.offset(34, 45, 52).getCenter()), q -> true)) {
