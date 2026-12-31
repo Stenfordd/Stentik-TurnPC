@@ -1,1 +1,1 @@
-(gui_00|gui_2[45]|gui_85|mac_[bghijnrs]|mfs_.).*
+(tre).*
