@@ -367,7 +367,7 @@ if (k == 0) for (int i = 0; i < 5; i++) box.insertItem(i * 4, item(OWN[i], i == 
         for (Entity e : l.getEntities((Entity) null, new AABB(o).inflate(12, 30, 40), q -> q instanceof ItemEntity)) e.discard();
     }
 
-    static void say(String s) {
+    public static void say(String s) {
         OUT.append(s).append('\n');
         org.slf4j.LoggerFactory.getLogger("ctccore/clienttest").info("treefarm {}", s.replace("\n", " "));
     }
