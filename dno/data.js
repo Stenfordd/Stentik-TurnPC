@@ -104,7 +104,34 @@ const COMBOS = [
   { id: 'vybum', a: 'bum', b: 'roz', n: ['Výbušný bumerang', 'Explosive Boomerang'], d: ['Šestina zásahů bumerangu vybuchne.', 'A sixth of boomerang hits explode.'] },
   { id: 'zlbaz', a: 'baz', b: 'pra', n: ['Zlaté bahno', 'Golden Mud'], d: ['Kostky rozleptané bažinou dají čtyřnásobek mincí.', 'Blocks dissolved by a swamp give four times the coins.'] },
   { id: 'propad', a: 'baz', b: 'tez', n: ['Propadliště', 'Sinkhole'], d: ['Bažina leptá dvakrát rychleji.', 'The swamp corrodes twice as fast.'] },
+  { id: 'pohled', a: 'lup', b: 'zon', n: ['Zlatý pohled', 'Golden Glance'], d: ['Kritik sem tam promění kostku vedle ve zlato.', 'Crits sometimes turn a nearby block to gold.'] },
+  { id: 'presdom', a: 'lup', b: 'dom', n: ['Přesné domino', 'Precise Domino'], d: ['Domino může dát kritik.', 'Domino can crit.'] },
+  { id: 'zldest', a: 'zon', b: 'met', n: ['Zlatý déšť', 'Golden Rain'], d: ['Meteorit po dopadu nechá zlatou zónu.', 'A meteor leaves a golden zone where it lands.'] },
+  { id: 'hvezda', a: 'met', b: 'kos', n: ['Padající hvězda', 'Shooting Star'], d: ['Každý meteorit si hodí zvlášť: dá 1× až 6×.', 'Every meteor rolls its own die: 1× to 6×.'] },
+  { id: 'sestka', a: 'kos', b: 'dom', n: ['Šestka', 'Lucky Six'], d: ['Šestina úderů domina dá šestinásobek.', 'A sixth of domino slams deal six times more.'] },
+  { id: 'strapil', a: 'pil', b: 'duc', n: ['Strašidelná pila', 'Haunted Saw'], d: ['Duchové řežou i kostky kolem sebe.', 'Ghosts also cut the blocks around them.'] },
+  { id: 'jadrohv', a: 'ohn', b: 'gra', n: ['Hvězdné jádro', 'Stellar Core'], d: ['Černá díra zapálí všechno, co vtáhne.', 'The black hole ignites everything it pulls in.'] },
+  { id: 'strobo', a: 'las', b: 'hod', n: ['Stroboskop', 'Strobe'], d: ['Laser vystřelí pokaždé třikrát.', 'The laser fires three times.'] },
+  { id: 'ledstr', a: 'led', b: 'dro', n: ['Ledové střely', 'Ice Rounds'], d: ['Střely dronů zmrazují.', 'Drone shots freeze.'] },
+  { id: 'propast', a: 'ech', b: 'gra', n: ['Ozvěna propasti', 'Echo of the Abyss'], d: ['Černá díra se po zhroucení ještě jednou otevře.', 'The black hole opens once more after it collapses.'] },
 ];
+// SLOUČENÍ: jednou za pád ze dvou itemů jeden. Jméno = začátek prvního + konec druhého.
+const PRE = { ble: ['Blesko', 'Thunder'], bum: ['Bumero', 'Boomer'], baz: ['Baheno', 'Swamp'], min: ['Mino', 'Mine'], roz: ['Výbucho', 'Blast'], pru: ['Pružino', 'Spring'], tez: ['Těžko', 'Heavy'], pra: ['Praseto', 'Piggy'], pil: ['Pilo', 'Saw'], ohn: ['Ohňo', 'Fire'], lup: ['Lupo', 'Lens'], las: ['Lasero', 'Laser'], led: ['Mrazo', 'Frost'], duc: ['Ducho', 'Ghost'], zon: ['Zlato', 'Gold'], dom: ['Domino', 'Domino'], dro: ['Drono', 'Drone'], met: ['Meteoro', 'Meteor'], gra: ['Temno', 'Void'], ech: ['Ozvěno', 'Echo'], kos: ['Kostko', 'Dice'], hod: ['Hodino', 'Clock'] };
+const SUF = { zon: ['zóna', 'zone'], gra: ['díra', 'hole'], kos: ['kostka', 'dice'], pra: ['prasátko', 'pig'] };
+const fName = (a, b) => [0, 1].map(i => PRE[a][i] + (SUF[b] ? SUF[b][i] : ITEMS[b].n[i].toLowerCase()));
+// vlastnosti sloučeného itemu, hra nabídne tři; n = kolik kusů mají oba dohromady
+const FUS = {
+  slitina: { ic: 'dmg', n: ['Čistá slitina', 'Pure Alloy'], d: () => ['Oba itemy mají trojnásobnou sílu.', 'Both items have triple power.'] },
+  nova: { ic: 'roz', n: ['Nova', 'Nova'], d: n => ['Každých 6 s obrovský výbuch kolem kuličky, který dá sílu obou itemů naráz.', 'A huge blast around the ball every 6 s with the power of both items at once.'] },
+  obeh: { ic: 'jiskra', n: ['Dvojhvězda', 'Binary Star'], d: n => ['Kolem kuličky krouží dvě hvězdy a drtí všechno, čeho se dotknou.', 'Two stars circle the ball and grind everything they touch.'] },
+  retez: { ic: 'ble', n: ['Spoušť', 'Trigger'], d: n => ['Každá osmá rozbitá kostka spustí oba itemy naráz.', 'Every eighth broken block triggers both items at once.'] },
+  tize: { ic: 'tez', n: ['Těžiště', 'Centre of Mass'], d: n => [`Za každý jejich kus +6 % ke všemu poškození. Teď +${pctN(.06 * n)}.`, `+6% to all damage for each of their copies. Now +${pctN(.06 * n)}.`] },
+  zlato: { ic: 'coin', n: ['Zlatá slitina', 'Golden Alloy'], d: n => [`Za každý jejich kus +10 % mincí. Teď +${pctN(.1 * n)}.`, `+10% coins for each of their copies. Now +${pctN(.1 * n)}.`] },
+  ostri: { ic: 'crt', n: ['Ostří', 'Keen Edge'], d: n => [`Za každý jejich kus +6 % šance na kritik. Teď +${pctN(.06 * n)}.`, `+6% crit chance for each of their copies. Now +${pctN(.06 * n)}.`] },
+  magnet: { ic: 'truhla', n: ['Přitažlivost', 'Attraction'], d: n => ['Truhly chodí dvakrát častěji a vždycky nabídnou i tenhle item.', 'Chests come twice as often and always offer this item too.'] },
+  rodina: { ic: 'bal', n: ['Rodina', 'Family'], d: n => [`Za každých 5 jejich kusů parťák navíc. Teď +${1 + Math.floor(n / 5)}.`, `One more buddy for every 5 of their copies. Now +${1 + Math.floor(n / 5)}.`] },
+  smycka: { ic: 'hod', n: ['Časová smyčka', 'Time Loop'], d: n => ['Všechny itemy s odpočtem se spouštějí třikrát rychleji.', 'All timed items trigger three times as fast.'] },
+}, FK = Object.keys(FUS), MERGE = 3; // kolik kusů musí mít každý z nich
 // RELIKVIE: každá jen jednou, zůstanou navždy. f = co zvyšuje, v = o kolik. První dvě každého světa patří jeho strážci.
 const RELICS = [
   ['klic', 0, 'dmg', .05, ['Rezavý klíč', 'Rusty Key']], ['zub', 0, 'coin', .05, ['Mléčný zub', 'Baby Tooth']], ['lucer', 1, 'crit', .02, ['Lucerna bez dna', 'Bottomless Lantern']], ['musle', 1, 'spd', .03, ['Mušle s vlastním mořem', 'Shell With Its Own Sea']],
