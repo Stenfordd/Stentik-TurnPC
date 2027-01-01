@@ -57,7 +57,7 @@ public final class GuideLines {
         if (LIVE.isEmpty()) return;
         Vec3 cam = e.getCamera().getPosition();
         PoseStack pose = e.getPoseStack();
-        var buf = mc.renderBuffers().bufferSource();
+        var buf = Through.BUFFERS;
         VertexConsumer v = buf.getBuffer(Ribbon.TYPE);
         Matrix4f m = pose.last().pose();
         for (Live l : LIVE) {

@@ -353,7 +353,7 @@ public final class Combos {
     static boolean fullMomentum(Player p, ItemStack tool) {
         int k = Chips.level(tool, ChipType.KINETIC);
         var d = p.getPersistentData();
-        return k > 0 && d.getInt("ctcMomentum") >= Kinetic.RIP_1 && p.level().getGameTime() - d.getLong("ctcMined") < 40;   // 2.9.1: from Ore Rip I
+        return k > 0 && d.getInt("ctcMomentum") >= Kinetic.RIP_1 && p.level().getGameTime() - d.getLong("ctcMined") < Kinetic.HOLD;   // 2.9.1: from Ore Rip I
     }
 
     /** Terra + Kinetic: a vein (or tree) on full momentum takes no durability. */
@@ -370,7 +370,7 @@ public final class Combos {
         int k = Chips.level(tool, ChipType.KINETIC);
         if (k <= 0 || !tool(tool, ChipType.IRON, ChipType.KINETIC)) return base;
         var d = p.getPersistentData();
-        if (p.level().getGameTime() - d.getLong("ctcMined") > 100) return base;
+        if (p.level().getGameTime() - d.getLong("ctcMined") > Kinetic.HOLD) return base;
         float part = Math.min(1f, d.getInt("ctcMomentum") / (float) Kinetic.RIP_2);
         return base + Math.round(part * (16 - base));
     }

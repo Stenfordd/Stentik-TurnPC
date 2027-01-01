@@ -352,7 +352,7 @@ public final class Chips22 {
         if (!(p instanceof ServerPlayer sp)) return false;
         var data = p.getPersistentData();
         long now = p.level().getGameTime();
-        if (now - data.getLong("ctcProspect") < 200) return true;
+        if (now - data.getLong("ctcProspect") < 30) return true;   // soon again, so a scan at the next spot always answers
         data.putLong("ctcProspect", now);
         java.util.List<BlockPos> found = new java.util.ArrayList<>();
         BlockPos c = p.blockPosition();

@@ -59,7 +59,7 @@ public final class ToolChips {
         int n;
         if ((n = c.getOrDefault(ChipType.COPPER, 0)) > 0) speed *= 1 + 0.15f * n;
         if ((n = c.getOrDefault(ChipType.KINETIC, 0)) > 0 && Kinetic.works(p, p.getMainHandItem())
-                && p.level().getGameTime() - p.getPersistentData().getLong("ctcMined") < 40)
+                && p.level().getGameTime() - p.getPersistentData().getLong("ctcMined") < Kinetic.HOLD)
             speed *= 1 + Kinetic.speedPerStack(n) * p.getPersistentData().getInt("ctcMomentum");
         // 2.7: Mercury, Gravity, Lunar, Dust and Acid do nothing in tools any more, their old effects are Mastery perks
         event.setNewSpeed(speed);

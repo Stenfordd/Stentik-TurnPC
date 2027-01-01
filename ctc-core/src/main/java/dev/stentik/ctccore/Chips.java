@@ -38,7 +38,12 @@ public final class Chips {
 
     /** 0 = not in this piece, else 1 + its Amplifiers. */
     public static int level(ItemStack stack, ChipType type) {
-        if (!ChipType.has(stack, type)) return 0;
+        return ChipType.has(stack, type) ? full(stack, type) : 0;
+    }
+
+    /** The same for a chip that may be switched off right now: what the Chip panel shows and lets you choose. */
+    public static int full(ItemStack stack, ChipType type) {
+        if (!ChipType.implanted(stack, type)) return 0;
         int l = rawLevel(stack, type) + Mastery.focusBonus(stack, type)   // 2.7 Chip Focus: one chip of a level 5 tool +1
                 + (relic(stack, type) ? 1 : 0);                             // 2.8 Relic chip: +1
         return Math.min(type == ChipType.QUARRY ? type.maxLevel() : Chips.MAX_LEVEL + 1, l);

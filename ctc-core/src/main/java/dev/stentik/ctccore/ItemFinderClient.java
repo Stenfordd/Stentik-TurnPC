@@ -5,14 +5,12 @@ import java.util.List;
 import org.lwjgl.glfw.GLFW;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.RenderType;
+import dev.stentik.ctccore.client.Through;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -80,25 +78,6 @@ public final class ItemFinderClient {
                 : "Found " + total + " in " + where.size() + " storages (highlighted), nearest: " + at + "."), true);
     }
 
-    /** Lines without a depth test, so the boxes show through walls. */
-    static final class XRayLines extends RenderType {
-        static final RenderType TYPE = create("ctccore_xray_lines", com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR_NORMAL,
-                com.mojang.blaze3d.vertex.VertexFormat.Mode.LINES, 1536, false, false,
-                CompositeState.builder()
-                        .setShaderState(RENDERTYPE_LINES_SHADER)
-                        .setLineState(new LineStateShard(java.util.OptionalDouble.of(3.0)))
-                        .setLayeringState(VIEW_OFFSET_Z_LAYERING)
-                        .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
-                        .setWriteMaskState(COLOR_WRITE)
-                        .setCullState(NO_CULL)
-                        .setDepthTestState(NO_DEPTH_TEST)
-                        .createCompositeState(false));
-
-        private XRayLines(String n, com.mojang.blaze3d.vertex.VertexFormat f, com.mojang.blaze3d.vertex.VertexFormat.Mode m, int b, boolean c, boolean d, Runnable a, Runnable e) {
-            super(n, f, m, b, c, d, a, e);
-        }
-    }
-
     @EventBusSubscriber(modid = CtcCore.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
     public static final class Keys {
         @SubscribeEvent
@@ -131,39 +110,37 @@ public final class ItemFinderClient {
             Minecraft mc = Minecraft.getInstance();
             Vec3 cam = event.getCamera().getPosition();
             PoseStack pose = event.getPoseStack();
-            var buffers = mc.renderBuffers().bufferSource();
-            var lines = buffers.getBuffer(XRayLines.TYPE);
+            if (mc.level == null) return;
+            var m = pose.last().pose();
             float pulse = 0.6f + 0.4f * (float) Math.sin(System.currentTimeMillis() / 150.0);
             for (BlockPos pos : shown) {
                 var state = mc.level.getBlockState(pos);
                 String path = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
                 boolean moving = path.matches(".*(hopper|chute|belt|funnel|tunnel|depot|conveyor|pipe|deployer|basin).*");
-                float r = moving ? 0.35f : 1f, g = moving ? 0.75f : 0.85f, b = moving ? 1f : 0.2f;
+                int rgb = moving ? 0x59BFFF : 0xFFD933;
                 // the block's own shape, so a belt shows as a belt and a hopper as a hopper
                 var shape = state.getShape(mc.level, pos);
                 java.util.List<AABB> boxes = shape.isEmpty() ? java.util.List.of(new AABB(0, 0, 0, 1, 1, 1)) : shape.toAabbs();
                 for (AABB box : boxes)
-                    LevelRenderer.renderLineBox(pose, lines, box.move(pos).inflate(0.02).move(-cam.x, -cam.y, -cam.z), r, g, b, pulse);
+                    Through.box(m, box.move(pos).inflate(0.02).move(-cam.x, -cam.y, -cam.z), 0.05f, rgb, pulse);
             }
-            buffers.endBatch(XRayLines.TYPE);
+            Through.draw();
         }
-    
+
         private static void renderOres(RenderLevelStageEvent event) {
             if (ores.isEmpty()) return;
-            if (System.currentTimeMillis() > oresUntil) { ores = List.of(); return; }
+            long left = oresUntil - System.currentTimeMillis();
+            if (left < 0) { ores = List.of(); return; }
             Minecraft mc = Minecraft.getInstance();
             if (mc.level == null) return;
             Vec3 cam = event.getCamera().getPosition();
-            var buffers = mc.renderBuffers().bufferSource();
-            var lines = buffers.getBuffer(XRayLines.TYPE);
+            var m = event.getPoseStack().last().pose();
             for (BlockPos pos : ores) {
                 var state = mc.level.getBlockState(pos);
                 if (!state.is(net.neoforged.neoforge.common.Tags.Blocks.ORES)) continue;   // already mined
-                int c = oreColor(state, mc.level, pos);
-                LevelRenderer.renderLineBox(event.getPoseStack(), lines, new AABB(pos).inflate(0.01).move(-cam.x, -cam.y, -cam.z),
-                        (c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f, 0.9f);
+                Through.box(m, new AABB(pos).inflate(0.01).move(-cam.x, -cam.y, -cam.z), 0.05f, oreColor(state, mc.level, pos), 0.95f * Math.min(1, left / 800f));
             }
-            buffers.endBatch(XRayLines.TYPE);
+            Through.draw();
         }
     }
 }
