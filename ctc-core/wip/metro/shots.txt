@@ -1,1 +1,1 @@
-(shb_.*|sha_0|sha_b.*)
+shb_.*
