@@ -51,7 +51,7 @@ public final class Guide {
         PacketDistributor.sendToPlayer(p, new Lines(pts, 0.14f, color, ticks));
     }
 
-    static void boxes(ServerPlayer p, List<AABB> boxes, int color, int ticks) {
+    public static void boxes(ServerPlayer p, List<AABB> boxes, int color, int ticks) {
         List<Float> o = new ArrayList<>();
         for (AABB b : boxes) {
             for (double y : new double[] { b.minY, b.maxY }) {
