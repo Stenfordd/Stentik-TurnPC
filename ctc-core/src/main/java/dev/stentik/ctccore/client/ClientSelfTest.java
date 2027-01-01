@@ -349,7 +349,7 @@ public final class ClientSelfTest {
                 if (!shaders) Minecraft.getInstance().execute(() -> { try { Object api = Class.forName("net.irisshaders.iris.api.v0.IrisApi").getMethod("getInstance").invoke(null); Object c = Class.forName("net.irisshaders.iris.api.v0.IrisApi").getMethod("getConfig").invoke(api); Class.forName("net.irisshaders.iris.api.v0.IrisApiConfig").getMethod("setShadersEnabledAndApply", boolean.class).invoke(c, false); } catch (Throwable t) { LOG.error("clienttest no iris switch", t); } });
                 found.set(dev.stentik.ctccore.OldOres.mine(p.serverLevel(), mo)); p.setGameMode(GameType.CREATIVE); aim(p, mo, 0.5, 6.62, 1.5, 0.5, 6.2, 12);
             }));
-            for (int mode = 0; mode < 5; mode++) for (int i = 0; i < 4; i++) {
+            for (int mode : new int[] { 0, 5, 6, 7, 8 }) for (int i = 0; i < 4; i++) {
                 int n = i, md = mode;
                 SHOTS.add(new Shot(q + "m" + md + n, 25, p -> {
                     aim(p, mo, 0.5, 6.62, 1.5 + 2.5 * n, 0.5 + (n % 2) * 2, 6.2, 12);
