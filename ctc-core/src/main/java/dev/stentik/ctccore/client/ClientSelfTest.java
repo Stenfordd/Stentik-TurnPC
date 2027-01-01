@@ -342,12 +342,23 @@ public final class ClientSelfTest {
             p.setShiftKeyDown(false);
             dev.stentik.ctccore.TreeFarm.say("click at z " + (p.getZ() - mo.getZ()) + ", last scan " + (p.level().getGameTime() - p.getPersistentData().getLong("ctcProspect")) + " ticks ago");
         };
-        SHOTS.add(new Shot("shb_0", 200, p -> { found.set(dev.stentik.ctccore.OldOres.mine(p.serverLevel(), mo)); p.setGameMode(GameType.CREATIVE); aim(p, mo, 0.5, 6.62, 1.5, 0.5, 6.2, 12); }));
-        for (int i = 0; i < 3; i++) { int n = i; SHOTS.add(new Shot("shb_a" + n, 20, p -> { dev.stentik.ctccore.OldOres.ores = found.get(); aim(p, mo, 0.5, 6.62, 1.5 + n, 0.5 + n, 6.2, 12); })); }
-        SHOTS.add(new Shot("shb_b", 20, p -> dev.stentik.ctccore.OldOres.ores = java.util.List.of()));
-        for (int i = 0; i < 4; i++) { int n = i; SHOTS.add(new Shot("shb_c" + n, 40, p -> { aim(p, mo, 0.5, 6.62, 1.5 + 2.5 * n, 0.5 + (n % 2) * 2, 6.2, 12); click.accept(p); })); }
-        SHOTS.add(new Shot("shb_d0", 100, p -> dev.stentik.ctccore.TreeFarm.writeLog(java.nio.file.Path.of("screenshots"))));
-        SHOTS.add(new Shot("shb_d1", 160, p -> { }));
+        for (int pass = 0; pass < 2; pass++) {
+            boolean shaders = pass == 0;
+            String q = shaders ? "shc_" : "shd_";
+            SHOTS.add(new Shot(q + "00", 240, p -> {
+                if (!shaders) Minecraft.getInstance().execute(() -> { try { Object api = Class.forName("net.irisshaders.iris.api.v0.IrisApi").getMethod("getInstance").invoke(null); Object c = Class.forName("net.irisshaders.iris.api.v0.IrisApi").getMethod("getConfig").invoke(api); Class.forName("net.irisshaders.iris.api.v0.IrisApiConfig").getMethod("setShadersEnabledAndApply", boolean.class).invoke(c, false); } catch (Throwable t) { LOG.error("clienttest no iris switch", t); } });
+                found.set(dev.stentik.ctccore.OldOres.mine(p.serverLevel(), mo)); p.setGameMode(GameType.CREATIVE); aim(p, mo, 0.5, 6.62, 1.5, 0.5, 6.2, 12);
+            }));
+            for (int old = 0; old < 2; old++) for (int i = 0; i < 4; i++) for (int k = 0; k < 4; k++) {
+                int n = i, kk = k; boolean was = old == 1;
+                SHOTS.add(new Shot(q + (was ? "old" : "new") + n + k, k == 0 ? 25 : 7, p -> {
+                    if (kk != 0) return;
+                    aim(p, mo, 0.5, 6.62, 1.5 + 2.5 * n, 0.5 + (n % 2) * 2, 6.2, 12);
+                    if (was) dev.stentik.ctccore.OldOres.ores = found.get(); else click.accept(p);
+                }));
+            }
+            SHOTS.add(new Shot(q + "99", 260, p -> { dev.stentik.ctccore.OldOres.ores = java.util.List.of(); dev.stentik.ctccore.TreeFarm.writeLog(java.nio.file.Path.of("screenshots")); }));
+        }
         SHOTS.add(new Shot("flo_0", 60, p -> { var l = p.serverLevel(); p.setGameMode(GameType.SPECTATOR); p.server.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, p.server); l.setDayTime(18000); aim(p, new BlockPos(3000, -60, 3000), -60, 70, -60, 10, 0, 10); dev.stentik.ctccore.TreeFarm.writeLog(java.nio.file.Path.of("screenshots")); }));
         SHOTS.add(new Shot("flo_1", 200, p -> { var l = p.serverLevel(); dev.stentik.ctccore.FloodTest.place(l, new BlockPos(3000, -60, 3000)); dev.stentik.ctccore.TreeFarm.writeLog(java.nio.file.Path.of("screenshots")); }));
         SHOTS.add(new Shot("flo_2", 400, p -> { var l = p.serverLevel(); dev.stentik.ctccore.FloodTest.report(l, "after 10 s"); dev.stentik.ctccore.FloodTest.fill(l); dev.stentik.ctccore.TreeFarm.writeLog(java.nio.file.Path.of("screenshots")); }));
