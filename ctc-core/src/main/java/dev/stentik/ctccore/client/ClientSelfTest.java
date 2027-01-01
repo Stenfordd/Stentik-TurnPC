@@ -309,7 +309,7 @@ public final class ClientSelfTest {
                 aim(p, dev.stentik.ctccore.MachinePictures.at((int) a[0]), v[0] + .5, v[1], v[2] + .5, v[3] + .5, v[4], v[5] + .5);
             }));
         }
-        SHOTS.add(new Shot("zon_1", 200, p -> { p.setGameMode(GameType.SPECTATOR); p.serverLevel().setDayTime(6000); var q = new net.minecraft.core.BlockPos(600, 100, 600); p.serverLevel().getChunk(37, 37);
+        SHOTS.add(new Shot("zon_1", 200, p -> { p.setGameMode(GameType.SPECTATOR); p.serverLevel().setDayTime(6000); p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 99999)); var q = new net.minecraft.core.BlockPos(600, 100, 600); p.serverLevel().getChunk(37, 37);
             for (int x = -8; x <= 20; x++) for (int y = -4; y <= 8; y++) for (int z = -8; z <= 20; z++) p.serverLevel().setBlock(q.offset(x, y, z), (x > 1 && x < 5 && y > 0 && y < 5 && z < 12 ? net.minecraft.world.level.block.Blocks.AIR : net.minecraft.world.level.block.Blocks.STONE).defaultBlockState(), 2);
             Minecraft.getInstance().execute(() -> { Minecraft.getInstance().setScreen(null); int n = Zones.read("dig|Nether hall|ff7a3c|600 101 600|606 105 608\ndig|Corridor|4fc3f7|607 101 600|609 104 614\nkeep|Piston rod|ff0000|601 102 606|605 102 606\nmark|Frogport: Compost|7ed957|603 101 596|603 101 596\nnonsense"); System.out.println("CTC ZONES READ " + n); });
             aim(p, q, 3.5, 3.2, -6, 3.5, 2, 8); }));
