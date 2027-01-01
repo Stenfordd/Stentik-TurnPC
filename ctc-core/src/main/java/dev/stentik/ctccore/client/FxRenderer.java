@@ -52,14 +52,14 @@ public final class FxRenderer {
 
     @SubscribeEvent
     public static void render(RenderLevelStageEvent e) {
-        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || LIVE.isEmpty()) return;
+        if (e.getStage() != Through.STAGE || LIVE.isEmpty()) return;
         var mc = Minecraft.getInstance();
         if (mc.level == null) return;
         Vec3 cam = e.getCamera().getPosition();
         PoseStack pose = e.getPoseStack();
         pose.pushPose();
         pose.translate(-cam.x, -cam.y, -cam.z);
-        MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
+        MultiBufferSource.BufferSource buf = Through.BUFFERS;
         VertexConsumer v = buf.getBuffer(RenderType.lightning());
         Matrix4f m = pose.last().pose();
         float partial = e.getPartialTick().getGameTimeDeltaPartialTick(false);
