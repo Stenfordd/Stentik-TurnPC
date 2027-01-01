@@ -49,7 +49,6 @@ public final class BayModel extends MachineModel {
 
     public BayModel walls() {
         lights(0);
-        shadow(6.6, 6.6);
         box("dark", -4.5, 0, -4.5, 4.5, .32, 4.5); box("tread", -4.5, .32, -4.5, 4.5, .4, 4.5, false, 1);
         for (int s = 0; s < 4; s++) { push(); ry(Math.PI / 2 * s); box("hazard", -4.54, .3, 4.22, 4.22, .42, 4.54); pop(); }
         // the turning plate in the middle
