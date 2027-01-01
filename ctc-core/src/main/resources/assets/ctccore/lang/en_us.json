@@ -1,4 +1,6 @@
 {
+  "sidebar_button.ctccore.zones": "Zone Selector",
+  "sidebar_button.ctccore.zones.tooltip": "Show areas to dig out, in colour",
   "itemGroup.ctccore": "CtC Core",
   "block.ctccore.research_station": "Research Station",
   "block.ctccore.research_casing": "Research Casing",

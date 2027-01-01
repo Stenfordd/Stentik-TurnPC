@@ -73,7 +73,7 @@ public final class GuideLines {
         buf.endBatch(Ribbon.TYPE);
     }
 
-    private static void ribbon(VertexConsumer v, Matrix4f m, Vec3 a, Vec3 b, float width, int color, float alpha) {
+    static void ribbon(VertexConsumer v, Matrix4f m, Vec3 a, Vec3 b, float width, int color, float alpha) {
         Vec3 mid = a.add(b).scale(0.5), side = b.subtract(a).cross(mid);
         if (side.lengthSqr() < 1e-8) return;
         // never thinner than a few pixels, however far away it is

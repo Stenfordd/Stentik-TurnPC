@@ -1,0 +1,5 @@
+{
+  "icon": "ctccore:textures/gui/zones.png",
+  "sort_index": 590,
+  "click": ["static_method:dev.stentik.ctccore.client.ZoneScreen:open"]
+}
