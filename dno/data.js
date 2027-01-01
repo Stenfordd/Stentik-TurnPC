@@ -95,6 +95,15 @@ const COMBOS = [
   { id: 'zlatk', a: 'zon', b: 'pil', n: ['Zlatokop', 'Gold Digger'], d: ['Kostky rozřezané pilou dají čtyřnásobek mincí.', 'Blocks cut by the saw give four times the coins.'] },
   { id: 'dozvuk', a: 'ech', b: 'roz', n: ['Dozvuk', 'Aftershock'], d: ['Každý výbuch se za chvíli zopakuje v poloviční síle.', 'Every explosion repeats a moment later at half the power.'] },
   { id: 'kyvadlo', a: 'hod', b: 'tez', n: ['Kyvadlo', 'Pendulum'], d: ['Každých 5 s dá jedna rána kuličky desetkrát víc.', 'Every 5 s one hit of the ball deals ten times more.'] },
+  { id: 'stat', a: 'ble', b: 'pru', n: ['Statická elektřina', 'Static Charge'], d: ['Každý pátý skok určitě vyšle blesk.', 'Every fifth bounce always sends a bolt.'] },
+  { id: 'buchar', a: 'tez', b: 'pru', n: ['Buchar', 'Steam Hammer'], d: ['Čím rychleji kulička padá, tím větší dá ránu, až dvojnásobnou.', 'The faster the ball falls, the harder it hits, up to double.'] },
+  { id: 'pokl', a: 'duc', b: 'pra', n: ['Poklad duchů', 'Ghost Treasure'], d: ['Kostky rozbité duchem dají pětinásobek mincí.', 'Blocks broken by a ghost give five times the coins.'] },
+  { id: 'naloz', a: 'tez', b: 'min', n: ['Hloubková nálož', 'Depth Charge'], d: ['Miny mají o kostku větší dosah.', 'Mines reach one block further.'] },
+  { id: 'rozbl', a: 'ble', b: 'min', n: ['Jiskra v dole', 'Spark in the Mine'], d: ['Blesk, který trefí minu, ji odpálí za trojnásobek.', 'A bolt that hits a mine sets it off for triple.'] },
+  { id: 'nabum', a: 'ble', b: 'bum', n: ['Nabitý bumerang', 'Charged Boomerang'], d: ['Šestina zásahů bumerangu vyšle blesk.', 'A sixth of boomerang hits send a bolt.'] },
+  { id: 'vybum', a: 'bum', b: 'roz', n: ['Výbušný bumerang', 'Explosive Boomerang'], d: ['Šestina zásahů bumerangu vybuchne.', 'A sixth of boomerang hits explode.'] },
+  { id: 'zlbaz', a: 'baz', b: 'pra', n: ['Zlaté bahno', 'Golden Mud'], d: ['Kostky rozleptané bažinou dají čtyřnásobek mincí.', 'Blocks dissolved by a swamp give four times the coins.'] },
+  { id: 'propad', a: 'baz', b: 'tez', n: ['Propadliště', 'Sinkhole'], d: ['Bažina leptá dvakrát rychleji.', 'The swamp corrodes twice as fast.'] },
 ];
 // RELIKVIE: každá jen jednou, zůstanou navždy. f = co zvyšuje, v = o kolik. První dvě každého světa patří jeho strážci.
 const RELICS = [
