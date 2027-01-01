@@ -42,7 +42,7 @@ function calc() {
 const upOpen = u => S.best >= u.at || S.falls > 0;
 const upCost = (id, l = S.up[id]) => UPI[id].c * UPI[id].g ** l;
 function upBuy(id, mode = S.set.buy) { // [kolik úrovní, cena]
-  const u = UPI[id], l = S.up[id], left = (u.max ?? 1e9) - l; if (left < 1) return [0, 0]; let n = mode === 'max' ? max(1, floor(Math.log(1 + S.coins * (u.g - 1) / upCost(id)) / Math.log(u.g) + 1e-9)) : mode === 10 && u.g < 1.7 ? 10 - l % 10 : 1; n = min(n, left);
+  const u = UPI[id], l = S.up[id], left = (u.max ?? 1e9) - l; if (left < 1) return [0, 0]; let n = mode === 'max' ? max(1, floor(Math.log(1 + S.coins * (u.g - 1) / upCost(id)) / Math.log(u.g) + 1e-9)) : mode === 10 && u.g < 100 ? 10 - l % 10 : 1; n = min(n, left);
   return [n, upCost(id) * (u.g ** n - 1) / (u.g - 1)];
 }
 const ilCost = k => 120 * 2.4 ** (S.il[k] || 0);
