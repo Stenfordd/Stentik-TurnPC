@@ -334,6 +334,16 @@ public final class SelfTest31 {
         }
         for (int y = -2; y <= 1; y++) l.removeBlock(dig.above(y), false);
         digger.setShiftKeyDown(false);
+        check(digger.getInventory().countItem(net.minecraft.world.item.Items.COBBLESTONE) == 2, "Ore Rip does not put its blocks into the inventory: " + digger.getInventory().countItem(net.minecraft.world.item.Items.COBBLESTONE));
+        digger.getInventory().clearContent();
+        // a raised Quarry (Chip Focus, Relic) counts in the Chip panel too, and while the chip is switched off
+        var big = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE);
+        big.set(CtcCore.CHIPS.get(), java.util.List.of(ChipType.QUARRY.id));
+        check(Chips.full(big, ChipType.QUARRY) == 1, "a plain Quarry is not level 1");
+        big.set(CtcCore.RELIC_CHIPS.get(), java.util.List.of(ChipType.QUARRY.id));
+        check(Chips.full(big, ChipType.QUARRY) == 2 && GatherEvents.quarryRadius(big) == 2, "a raised Quarry is not level 2");
+        big.set(CtcCore.CHIPS_DISABLED.get(), java.util.List.of(ChipType.QUARRY.id));
+        check(Chips.full(big, ChipType.QUARRY) == 2 && Chips.level(big, ChipType.QUARRY) == 0, "a raised Quarry changes its level while it is off");
         digger.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
         LOG.info("ore rip digs two high ok");
         digger.getPersistentData().remove("ctcMomentum");

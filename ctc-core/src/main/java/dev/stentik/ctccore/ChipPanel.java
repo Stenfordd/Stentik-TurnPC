@@ -94,7 +94,7 @@ public final class ChipPanel {
     }
 
     private static Component quarry(ItemStack gear, int size) {
-        int lvl = Chips.rawLevel(gear, ChipType.QUARRY);
+        int lvl = Chips.full(gear, ChipType.QUARRY);   // with Chip Focus and a Relic chip, as it digs
         if (lvl <= 0 || size < 1 || size > lvl) return null;
         if (size == lvl) gear.remove(CtcCore.QUARRY_SIZE.get());   // the biggest one is the default, so a new level is used right away
         else gear.set(CtcCore.QUARRY_SIZE.get(), size);

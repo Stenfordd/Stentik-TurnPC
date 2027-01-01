@@ -168,8 +168,7 @@ public class ChipPanelScreen extends Screen {
                 final int slot = i, ord = t.ordinal();
                 CtcUi.socket(g, x, y + 1, 20, on ? 0xFF3FB950 : 0xFFD0402F);
                 g.renderItem(new ItemStack(CtcCore.CHIP_ITEMS.get(t).get()), x + 2, y + 3);
-                int lvl = Chips.rawLevel(s, t) + Mastery.focusBonus(s, t);
-                if (t == ChipType.QUARRY) lvl = Math.min(lvl, t.maxLevel());
+                int lvl = Chips.full(s, t);
                 if (t.leveled() && lvl > 0) {
                     g.pose().pushPose();
                     g.pose().translate(0, 0, 200);
@@ -260,7 +259,7 @@ public class ChipPanelScreen extends Screen {
             x = button(g, x, y, Component.literal(what + (off ? " OFF" : " ON")), off ? 0xFFD0402F : 0xFF3FB950, () -> send(slot, ChipPanel.WIDE, 0),
                     Component.translatable("ctccore.panel.wide_tip"));
         }
-        int q = Chips.rawLevel(s, ChipType.QUARRY);
+        int q = Chips.full(s, ChipType.QUARRY);
         if (q > 0) {
             Integer pick = s.get(CtcCore.QUARRY_SIZE.get());
             int sel = pick == null ? q : Math.min(q, pick);

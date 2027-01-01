@@ -122,9 +122,37 @@ public class GatherEvents {
         }
     }
 
-    /** 2.7: Mastery abilities break their blocks the same way (chips, drops, claims), without starting veins or quarries. */
+    /** Who gets the drops of the blocks that are being broken right now straight into the inventory. */
+    private static ServerPlayer collector;
+    private static boolean collected;
+
+    /**
+     * 2.7: Mastery abilities and Ore Rip break their blocks the same way (chips, drops, claims), without starting veins or quarries.
+     * What they drop goes straight into the inventory: the blocks are inside the rock, where nobody can pick anything up.
+     */
     public static boolean breakAs(ServerPlayer player, ItemStack tool, List<BlockPos> blocks) {
-        return breakAll(player, tool, blocks);
+        ServerPlayer was = collector;
+        collector = player;
+        collected = false;
+        try {
+            return breakAll(player, tool, blocks);
+        } finally {
+            collector = was;
+            if (collected) player.level().playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.ITEM_PICKUP, net.minecraft.sounds.SoundSource.PLAYERS, 0.25f, 1.6f);
+        }
+    }
+
+    /** After every chip and filter had its say about the drops: a normal pickup, so backpacks with a pickup upgrade get theirs too. */
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
+    public static void collect(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
+        ServerPlayer p = collector;
+        if (p == null || event.getLevel().isClientSide() || !(event.getEntity() instanceof ItemEntity item) || item.level() != p.level()) return;
+        item.setPos(p.getX(), p.getY() + 0.2, p.getZ());   // no room left: it lies at your feet
+        item.setNoPickUpDelay();
+        int before = item.getItem().getCount();
+        item.playerTouch(p);
+        if (item.isRemoved() || item.getItem().isEmpty()) event.setCanceled(true);
+        if (item.isRemoved() || item.getItem().getCount() < before) collected = true;
     }
 
     /** True while lumber/vein/quarry break their extra blocks (2.6: Steel wide digging stays out of it). */
