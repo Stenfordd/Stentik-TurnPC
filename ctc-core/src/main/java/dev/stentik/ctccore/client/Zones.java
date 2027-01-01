@@ -256,7 +256,7 @@ public final class Zones {
     public static void render(RenderLevelStageEvent e) {
         if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
         var mc = Minecraft.getInstance();
-        if (mc.level == null || mc.player == null) return;
+        if (mc.level == null || mc.player == null || mc.options.hideGui) return;
         List<Zone> zones = here();
         if (zones.isEmpty()) return;
         String dim = dim();

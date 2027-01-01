@@ -64,3 +64,13 @@ if 'gui' in open('wip/metro/shots.txt').read():
     for p in ('sophisticated-storage','sophisticated-backpacks','farmers-delight','ae2','jei','createaddition','create-ore-excavation'):
         try: mod(p)
         except Exception as e: print('FAILED',p,e)
+
+# the ore scan with shaders, as David plays
+if 'sha' in open('wip/metro/shots.txt').read():
+    for p in ('sodium','iris','immediatelyfast','iris-flw-compat'):
+        try: mod(p)
+        except Exception as e: print('FAILED',p,e)
+    vs=json.loads(get('https://api.modrinth.com/v2/project/complementary-reimagined/version')); v=next((v for v in vs if '5.9.3' in v['version_number']),vs[0]); f=v['files'][0]
+    os.makedirs(out+'/../shaderpacks',exist_ok=True); os.makedirs(out+'/../config',exist_ok=True)
+    open(out+'/../shaderpacks/'+f['filename'],'wb').write(get(f['url'])); print('shader',f['filename'])
+    open(out+'/../config/iris.properties','w').write('enableShaders=true\nshaderPack='+f['filename']+'\nmaxShadowRenderDistance=4\ndisableUpdateMessage=true\n')

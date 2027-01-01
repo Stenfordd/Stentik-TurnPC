@@ -301,6 +301,17 @@ public class CtcCore {
                     Class.forName("net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity");   // FurnaceMixin applies here
                     var recipes = e.getServer().getRecipeManager();
                     long ours = recipes.getRecipes().stream().filter(r -> r.id().getNamespace().equals(MODID)).count();
+                    // repairs: an item with another mod's tier takes its own metal too, in the anvil and by a click
+                    for (var gear : java.util.List.of(net.minecraft.world.item.Items.IRON_SWORD, Ranged.TITANIUM_BOW.get())) {
+                        var stick = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STICK);
+                        String key = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(gear).toString(), was = Repairs.METAL.get(key);
+                        boolean before = gear.isValidRepairItem(gear.getDefaultInstance(), stick);
+                        Repairs.METAL.put(key, "minecraft:stick");
+                        boolean after = gear.isValidRepairItem(gear.getDefaultInstance(), stick);
+                        if (was == null) Repairs.METAL.remove(key); else Repairs.METAL.put(key, was);
+                        if (before || !after) throw new IllegalStateException("repair of " + key + ": " + before + " " + after);
+                    }
+                    if (!net.minecraft.world.item.Items.IRON_SWORD.isValidRepairItem(net.minecraft.world.item.Items.IRON_SWORD.getDefaultInstance(), net.minecraft.world.item.Items.IRON_INGOT.getDefaultInstance())) throw new IllegalStateException("iron no longer repairs iron");
                     if (e.getServer().getLevel(CreativeWorld.DIM) == null) throw new IllegalStateException("creative dimension missing");
                     org.slf4j.LoggerFactory.getLogger(MODID).info("CTC BOOT OK: {} ctccore recipes, creative world loaded", ours);
                 } catch (Throwable t) {

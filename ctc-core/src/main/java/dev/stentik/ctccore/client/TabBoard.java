@@ -59,7 +59,7 @@ public final class TabBoard {
         while (high > 20) high = (n + ++cols - 1) / cols;
         int y = mc.isLocalServer() && n <= 1 ? 10 : 10 + high * 9 + 8;
         int best = 60;
-        for (var r : rows) best = Math.max(best, mc.font.width(text(r)) + 4);
+        for (var r : rows) best = Math.max(best, mc.font.width(text(r)) + 10);
         int w = NAME + 4 * NUM + 12 + best, h = 26 + rows.size() * ROW + 6;
         int x = (g.guiWidth() - w) / 2;
         float k = Math.min(1, Math.min((g.guiWidth() - 8f) / w, (g.guiHeight() - y - 30f) / h));   // small windows

@@ -324,6 +324,14 @@ public final class ClientSelfTest {
         SHOTS.add(new Shot("tab_2", 30, p -> { var B = dev.stentik.ctccore.StatBoard.Best.values(); Object[][] q = { { "KingStentik", true, 84210, 51230, 23110, 9120, 9, 88421L, 1 }, { "Gabunka", true, 22110, 8123, 120, 15400, 8, 41200L, 1 }, { "Buchta", true, 40212, 60120, 1200, 3100, 12, 1234567890L / 10, 1 }, { "Someone_Longname", false, 812, 0, 0, 90, 11, 77L, 1 }, { "NewFriend", false, 90, 4, 0, 30, 24, 800000L, 3 } };
             var rows = new java.util.ArrayList<dev.stentik.ctccore.StatBoard.Row>(); for (int i = 0; i < q.length; i++) rows.add(new dev.stentik.ctccore.StatBoard.Row(i == 0 ? p.getUUID() : new java.util.UUID(3, i * 77), (String) q[i][0], (boolean) q[i][1], new int[] { (int) q[i][2], (int) q[i][3], (int) q[i][4], (int) q[i][5] }, (int) q[i][6], (long) q[i][7], (int) q[i][8]));
             Minecraft.getInstance().execute(() -> { TabBoard.asked = System.currentTimeMillis() + 60000; TabBoard.show(new dev.stentik.ctccore.StatBoard.Board(rows)); }); }));
+        // the ore scan under a shader pack: old way (sha_a), new way (sha_b), through the real click (sha_c)
+        BlockPos mo = new BlockPos(5000, -60, 5000);
+        var found = new java.util.concurrent.atomic.AtomicReference<java.util.List<BlockPos>>(java.util.List.of());
+        SHOTS.add(new Shot("sha_0", 200, p -> { found.set(dev.stentik.ctccore.OldOres.mine(p.serverLevel(), mo)); p.setGameMode(GameType.CREATIVE); aim(p, mo, 0.5, 6.62, 1.5, 0.5, 6.2, 12); }));
+        for (int i = 0; i < 5; i++) { int n = i; SHOTS.add(new Shot("sha_a" + n, n == 0 ? 20 : 13, p -> dev.stentik.ctccore.OldOres.ores = found.get())); }
+        SHOTS.add(new Shot("sha_b", 20, p -> dev.stentik.ctccore.OldOres.ores = java.util.List.of()));
+        for (int i = 0; i < 5; i++) { int n = i; SHOTS.add(new Shot("sha_b" + n, n == 0 ? 20 : 13, p -> { if (n == 0) net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new dev.stentik.ctccore.ChipPanel.OreScan(found.get())); })); }
+        SHOTS.add(new Shot("sha_c", 260, p -> { }));
         SHOTS.add(new Shot("flo_0", 60, p -> { var l = p.serverLevel(); p.setGameMode(GameType.SPECTATOR); p.server.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, p.server); l.setDayTime(18000); aim(p, new BlockPos(3000, -60, 3000), -60, 70, -60, 10, 0, 10); dev.stentik.ctccore.TreeFarm.writeLog(java.nio.file.Path.of("screenshots")); }));
         SHOTS.add(new Shot("flo_1", 200, p -> { var l = p.serverLevel(); dev.stentik.ctccore.FloodTest.place(l, new BlockPos(3000, -60, 3000)); dev.stentik.ctccore.TreeFarm.writeLog(java.nio.file.Path.of("screenshots")); }));
         SHOTS.add(new Shot("flo_2", 400, p -> { var l = p.serverLevel(); dev.stentik.ctccore.FloodTest.report(l, "after 10 s"); dev.stentik.ctccore.FloodTest.fill(l); dev.stentik.ctccore.TreeFarm.writeLog(java.nio.file.Path.of("screenshots")); }));
