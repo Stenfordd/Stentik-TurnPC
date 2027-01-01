@@ -42,11 +42,22 @@ public final class OldOres {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || ores.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
         Vec3 cam = event.getCamera().getPosition();
-        var buffers = mc.renderBuffers().bufferSource();
-        var lines = buffers.getBuffer(XRayLines.TYPE);
-        for (BlockPos pos : ores) LevelRenderer.renderLineBox(event.getPoseStack(), lines, new AABB(pos).inflate(0.01).move(-cam.x, -cam.y, -cam.z), 0.37f, 0.91f, 0.88f, 0.9f);
-        buffers.endBatch(XRayLines.TYPE);
+        var game = mc.renderBuffers().bufferSource();
+        int md = mode;
+        if (md == 0 || md == 1 || md == 3) {   // lines: as it was / everything flushed / own buffers
+            var bf = md == 3 ? OWN : game;
+            var lines = bf.getBuffer(XRayLines.TYPE);
+            for (BlockPos pos : ores) LevelRenderer.renderLineBox(event.getPoseStack(), lines, new AABB(pos).inflate(0.01).move(-cam.x, -cam.y, -cam.z), 0.37f, 0.91f, 0.88f, 0.9f);
+            if (md == 1) bf.endBatch(); else bf.endBatch(XRayLines.TYPE);
+        } else {   // ribbons: everything flushed / own buffers
+            var bf = md == 4 ? OWN : game;
+            dev.stentik.ctccore.client.OldRibbon.boxes(bf, event.getPoseStack().last().pose(), ores, cam);
+            bf.endBatch();
+        }
     }
+
+    public static volatile int mode;
+    private static final net.minecraft.client.renderer.MultiBufferSource.BufferSource OWN = net.minecraft.client.renderer.MultiBufferSource.immediate(new com.mojang.blaze3d.vertex.ByteBufferBuilder(1 << 16));
 
     public static List<BlockPos> mine(net.minecraft.server.level.ServerLevel l, BlockPos o) {
         var out = new java.util.ArrayList<BlockPos>();

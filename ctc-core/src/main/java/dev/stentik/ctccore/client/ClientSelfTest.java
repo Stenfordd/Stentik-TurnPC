@@ -349,12 +349,12 @@ public final class ClientSelfTest {
                 if (!shaders) Minecraft.getInstance().execute(() -> { try { Object api = Class.forName("net.irisshaders.iris.api.v0.IrisApi").getMethod("getInstance").invoke(null); Object c = Class.forName("net.irisshaders.iris.api.v0.IrisApi").getMethod("getConfig").invoke(api); Class.forName("net.irisshaders.iris.api.v0.IrisApiConfig").getMethod("setShadersEnabledAndApply", boolean.class).invoke(c, false); } catch (Throwable t) { LOG.error("clienttest no iris switch", t); } });
                 found.set(dev.stentik.ctccore.OldOres.mine(p.serverLevel(), mo)); p.setGameMode(GameType.CREATIVE); aim(p, mo, 0.5, 6.62, 1.5, 0.5, 6.2, 12);
             }));
-            for (int old = 0; old < 2; old++) for (int i = 0; i < 4; i++) for (int k = 0; k < 4; k++) {
-                int n = i, kk = k; boolean was = old == 1;
-                SHOTS.add(new Shot(q + (was ? "old" : "new") + n + k, k == 0 ? 25 : 7, p -> {
-                    if (kk != 0) return;
+            for (int mode = 0; mode < 5; mode++) for (int i = 0; i < 4; i++) {
+                int n = i, md = mode;
+                SHOTS.add(new Shot(q + "m" + md + n, 25, p -> {
                     aim(p, mo, 0.5, 6.62, 1.5 + 2.5 * n, 0.5 + (n % 2) * 2, 6.2, 12);
-                    if (was) dev.stentik.ctccore.OldOres.ores = found.get(); else click.accept(p);
+                    dev.stentik.ctccore.OldOres.mode = md;
+                    dev.stentik.ctccore.OldOres.ores = found.get();
                 }));
             }
             SHOTS.add(new Shot(q + "99", 260, p -> { dev.stentik.ctccore.OldOres.ores = java.util.List.of(); dev.stentik.ctccore.TreeFarm.writeLog(java.nio.file.Path.of("screenshots")); }));

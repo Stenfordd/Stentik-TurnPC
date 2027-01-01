@@ -73,4 +73,4 @@ if 'sh' in open('wip/metro/shots.txt').read():
     vs=json.loads(get('https://api.modrinth.com/v2/project/complementary-reimagined/version')); v=next((v for v in vs if '5.9.3' in v['version_number']),vs[0]); f=v['files'][0]
     os.makedirs(out+'/../shaderpacks',exist_ok=True); os.makedirs(out+'/../config',exist_ok=True)
     open(out+'/../shaderpacks/'+f['filename'],'wb').write(get(f['url'])); print('shader',f['filename'])
-    open(out+'/../config/iris.properties','w').write('enableShaders='+str('shc_' in open('wip/metro/shots.txt').read()).lower()+'\nshaderPack='+f['filename']+'\nmaxShadowRenderDistance=4\ndisableUpdateMessage=true\n')
+    open(out+'/../config/iris.properties','w').write('enableShaders='+str('shc' in open('wip/metro/shots.txt').read()).lower()+'\nshaderPack='+f['filename']+'\nmaxShadowRenderDistance=4\ndisableUpdateMessage=true\n')
