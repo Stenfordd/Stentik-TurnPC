@@ -106,6 +106,11 @@ public final class Ranged {
         }
 
         @Override
+        public boolean isValidRepairItem(ItemStack bow, ItemStack metal) {
+            return Repairs.fits(bow, metal);
+        }
+
+        @Override
         public int getEnchantmentValue() {
             return 12;
         }
@@ -140,6 +145,11 @@ public final class Ranged {
             }
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARROW_SHOOT, SoundSource.PLAYERS, 1.0f,
                     1.0f / (level.getRandom().nextFloat() * 0.4f + 1.2f) + power * 0.5f);
+        }
+
+        @Override
+        public boolean isValidRepairItem(ItemStack bow, ItemStack metal) {
+            return Repairs.fits(bow, metal);
         }
 
         @Override

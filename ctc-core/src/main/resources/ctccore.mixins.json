@@ -8,6 +8,7 @@
     "PowderSnowMixin",
     "LivingEntityMixin",
     "ItemStackMixin",
+    "TieredItemMixin",
     "FurnaceAccessor",
     "StatsAccessor",
     "FurnaceMixin",
