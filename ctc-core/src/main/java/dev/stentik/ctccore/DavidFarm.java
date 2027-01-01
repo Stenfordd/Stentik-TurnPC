@@ -146,6 +146,31 @@ public final class DavidFarm {
         say("hall printed: loaded " + pr.isLoaded() + " error " + pr.isErrored() + ", blocks " + n[0] + " entities " + n[1] + " invalid " + n[2] + " skipped " + n[3] + "\n    needs " + need);
     }
 
+    static final Map<String, Integer> NEED = new TreeMap<>();
+    static final Map<BlockPos, BlockState> STYLE = new java.util.HashMap<>();
+
+    /** Every wall, floor and ceiling of both schematics is remembered once it stands, and looked at again later. */
+    public static void remember() {
+        STYLE.clear();
+        for (int x = -6; x <= 31; x++) for (int z = -30; z <= 25; z++) for (int y = 8; y <= 43; y++) {
+            BlockState s = l.getBlockState(o.offset(x, y, z));
+            String id = BuiltInRegistries.BLOCK.getKey(s.getBlock()).toString();
+            boolean in = x >= 15 && x <= 28 && z >= -24 && z <= 3 && y >= 10 && y <= 40 && !(x == 15 || x == 28) || x >= -3 && x <= 9 && y >= 10;
+            if (!in && (id.contains("zelkova") || id.contains("sakura") || id.contains("copycat") || id.contains("deepslate") || id.contains("glass") || id.contains("lamp"))) STYLE.put(o.offset(x, y, z), s);
+        }
+        int cc = 0;
+        for (var e : STYLE.entrySet()) if (BuiltInRegistries.BLOCK.getKey(e.getValue().getBlock()).getPath().contains("copycat")) { cc++; if (cc == 1) say("a copycat: " + l.getBlockEntity(e.getKey()).saveWithFullMetadata(l.registryAccess())); }
+        say("style: remembered " + STYLE.size() + ", copycats " + cc);
+    }
+
+    public static void compare(String when) {
+        int gone = 0, leaves = 0;
+        String first = "";
+        for (var e : STYLE.entrySet()) if (l.getBlockState(e.getKey()).getBlock() != e.getValue().getBlock()) { gone++; if (gone < 6) first += " " + e.getValue().getBlock() + " at " + e.getKey().subtract(o) + " now " + l.getBlockState(e.getKey()).getBlock(); }
+        for (int x = 14; x <= 29; x++) for (int z = -28; z <= 23; z++) for (int y = 10; y <= 41; y++) if (l.getBlockState(o.offset(x, y, z)).is(BlockTags.LEAVES)) leaves++;
+        say("style " + when + ": missing " + gone + first + ", leaves hanging " + leaves);
+    }
+
     /** The room for the trees: rock around it, then the second schematic printed over that, as the cannon does it. */
     public static void deko() {
         try {
@@ -156,16 +181,16 @@ public final class DavidFarm {
             Files.createDirectories(dir);
             try (var in = DavidFarm.class.getResourceAsStream("/ctc_test/strop-test.nbt")) { Files.write(dir.resolve("strop-test.nbt"), in.readAllBytes()); }
             ItemStack bp = com.simibubi.create.content.schematics.SchematicItem.create(l, "strop-test.nbt", "ctc");
-            bp.set(AllDataComponents.SCHEMATIC_ANCHOR, o.offset(13, 15, -28));
+            bp.set(AllDataComponents.SCHEMATIC_ANCHOR, o.offset(13, 17, -27));
             bp.set(AllDataComponents.SCHEMATIC_DEPLOYED, true);
             var pr = new com.simibubi.create.content.schematics.SchematicPrinter();
             pr.loadSchematic(bp, l, true);
             int[] n = new int[3];
             while (pr.advanceCurrentPos()) {
                 if (pr.getCurrentRequirement().isInvalid()) { n[1]++; continue; }
-                pr.handleCurrentTarget((p, st, be) -> { if (st.isAir()) return; n[0]++; if (!l.getBlockState(p).isAir() && !l.getBlockState(p).is(rock.getBlock())) { n[2]++; say("over " + l.getBlockState(p) + " at " + p.subtract(o)); } com.simibubi.create.foundation.utility.BlockHelper.placeSchematicBlock(l, st, p, ItemStack.EMPTY, null); }, (p, e) -> {});
+                pr.handleCurrentTarget((p, st, be) -> { if (st.isAir()) return; n[0]++; if (!l.getBlockState(p).isAir() && !l.getBlockState(p).is(rock.getBlock())) { n[2]++; say("over " + l.getBlockState(p) + " at " + p.subtract(o)); } com.simibubi.create.foundation.utility.BlockHelper.placeSchematicBlock(l, st, p, ItemStack.EMPTY, com.simibubi.create.foundation.utility.BlockHelper.prepareBlockEntityData(l, st, be)); for (var q : pr.getCurrentRequirement().getRequiredItems()) NEED.merge(BuiltInRegistries.ITEM.getKey(q.stack.getItem()).getPath(), q.stack.getCount(), Integer::sum); }, (p, e) -> {});
             }
-            say("roof printed: blocks " + n[0] + " invalid " + n[1] + " over something " + n[2]);
+            say("roof needs " + NEED); say("roof printed: blocks " + n[0] + " invalid " + n[1] + " over something " + n[2]);
         } catch (Exception e) { say("roof failed " + e); }
     }
 
