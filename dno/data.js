@@ -80,6 +80,21 @@ const COMBOS = [
   { id: 'dest', a: 'met', b: 'gra', n: ['Hvězdný déšť', 'Starfall'], d: ['Do černé díry spadnou tři meteority.', 'Three meteors fall into the black hole.'] },
   { id: 'roj', a: 'dro', b: 'ble', n: ['Elektrický roj', 'Electric Swarm'], d: ['Pětina střel dronů spustí blesk.', 'A fifth of drone shots trigger lightning.'] },
   { id: 'retez', a: 'dom', b: 'roz', n: ['Řetězová reakce', 'Chain Reaction'], d: ['Domino dává trojnásobek kostkám, které předtím zasáhl výbuch.', 'Domino deals triple while explosions are going off.'] },
+  { id: 'rezon', a: 'pru', b: 'ech', n: ['Rezonance', 'Resonance'], d: ['Ozvěny sílí s rychlostí kuličky.', 'Echoes grow stronger with the speed of the ball.'] },
+  { id: 'prescas', a: 'hod', b: 'kos', n: ['Přesčas', 'Overtime'], d: ['Hod kostkou spustí všechny ostatní itemy s odpočtem.', 'Every dice roll triggers all your other timed items.'] },
+  { id: 'ohyb', a: 'hod', b: 'gra', n: ['Ohyb času', 'Time Warp'], d: ['Černá díra vydrží dvakrát déle.', 'The black hole lasts twice as long.'] },
+  { id: 'zubr', a: 'pil', b: 'bum', n: ['Ozubený bumerang', 'Toothed Boomerang'], d: ['Bumerang dává trojnásobek.', 'The boomerang deals triple.'] },
+  { id: 'nebe', a: 'tez', b: 'met', n: ['Těžká obloha', 'Heavy Sky'], d: ['Meteority dají dvojnásobek a mají větší dosah.', 'Meteors deal double in a larger radius.'] },
+  { id: 'dech', a: 'duc', b: 'led', n: ['Mrazivý dech', 'Cold Breath'], d: ['Duchové zmrazí všechno, čím projdou.', 'Ghosts freeze everything they pass through.'] },
+  { id: 'bomb', a: 'dro', b: 'min', n: ['Bombardér', 'Bomber'], d: ['Čtvrtina střel dronů shodí i minu.', 'A quarter of drone shots also drop a mine.'] },
+  { id: 'znalec', a: 'pra', b: 'lup', n: ['Znalec', 'Connoisseur'], d: ['Kostka rozbitá kritikem dá mincí podle síly kritiku.', 'A block broken by a crit gives coins to match the crit.'] },
+  { id: 'plyn', a: 'ohn', b: 'baz', n: ['Bahenní plyn', 'Swamp Gas'], d: ['Hořící kostky v bažině vybuchují.', 'Burning blocks in a swamp explode.'] },
+  { id: 'perodom', a: 'pru', b: 'dom', n: ['Domino na pérku', 'Spring Domino'], d: ['Domino praští i o kostku dál.', 'Domino also hits one block further.'] },
+  { id: 'vyhra', a: 'kos', b: 'pra', n: ['Hlavní výhra', 'Jackpot'], d: ['Jedna kostka ze sta dá padesátkrát víc mincí.', 'One block in a hundred gives fifty times the coins.'] },
+  { id: 'zamer', a: 'las', b: 'dro', n: ['Zaměřovač', 'Laser Sight'], d: ['Střely dronů prorazí osm kostek.', 'Drone shots pierce eight blocks.'] },
+  { id: 'zlatk', a: 'zon', b: 'pil', n: ['Zlatokop', 'Gold Digger'], d: ['Kostky rozřezané pilou dají čtyřnásobek mincí.', 'Blocks cut by the saw give four times the coins.'] },
+  { id: 'dozvuk', a: 'ech', b: 'roz', n: ['Dozvuk', 'Aftershock'], d: ['Každý výbuch se za chvíli zopakuje v poloviční síle.', 'Every explosion repeats a moment later at half the power.'] },
+  { id: 'kyvadlo', a: 'hod', b: 'tez', n: ['Kyvadlo', 'Pendulum'], d: ['Každých 5 s dá jedna rána kuličky desetkrát víc.', 'Every 5 s one hit of the ball deals ten times more.'] },
 ];
 // RELIKVIE: každá jen jednou, zůstanou navždy. f = co zvyšuje, v = o kolik. První dvě každého světa patří jeho strážci.
 const RELICS = [
