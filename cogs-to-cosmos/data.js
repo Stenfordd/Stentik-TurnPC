@@ -9,9 +9,9 @@ const LINES = [ // c cena prvního stroje, v výdělek/s, su odběr energie (s k
   { n: ['Titan', 'Titanium'], k: ['Vrt v Divočině', 'Wilds Drill'], m: 'drill', c: 3e23, g: 1.135, su: 1.2e6, bg: 2, alt: 10, first: 1 / 6, build: [[4, 2e3], [5, 1e3]] },
   { n: ['Selenit', 'Selenite'], k: ['Měsíční vrt', 'Moon Drill'], m: 'moon', c: 4.9e33, g: 1.138, su: 1.5e8, bg: 3, alt: 384, build: [[5, 4e3], [6, 3e3]] },
   { n: ['Rubrium', 'Rubrium'], k: ['Marsovské vozítko', 'Mars Rover'], m: 'mars', c: 3.2e47, g: 1.140, su: 1.2e11, bg: 4, alt: 2e3, build: [[6, 9e3], [7, 7e3]] },
-  { n: ['Sulfurit', 'Sulfurite'], k: ['Destilace na Venuši', 'Venus Still'], m: 'venus', c: 2.9e62, g: 1.143, su: 1e13, bg: 5, alt: 8e3, first: 2.5, build: [[7, 2.2e4], [8, 1.6e4]] },
-  { n: ['Solarit', 'Solarite'], k: ['Sluneční sběrač', 'Solar Collector'], m: 'merc', c: 3e78, g: 1.145, su: 3e15, bg: 6, alt: 3.2e4, first: 3.5, build: [[8, 5e4], [9, 4e4]] },
-  { n: ['Voidsteel', 'Voidsteel'], k: ['Voidforge', 'Voidforge'], m: 'void', c: 5e95, g: 1.148, su: 1e18, bg: 7, alt: 1.5e5, first: 4, build: [[9, 1.2e5], [10, 1e5]] },
+  { n: ['Sulfurit', 'Sulfurite'], k: ['Destilace na Venuši', 'Venus Still'], m: 'venus', c: 5e63, g: 1.143, su: 1e13, bg: 5, alt: 8e3, first: 2.5, build: [[7, 2.2e4], [8, 1.6e4]] },
+  { n: ['Solarit', 'Solarite'], k: ['Sluneční sběrač', 'Solar Collector'], m: 'merc', c: 3e86, g: 1.145, su: 3e15, bg: 6, alt: 3.2e4, first: 3.5, build: [[8, 5e4], [9, 4e4]] },
+  { n: ['Voidsteel', 'Voidsteel'], k: ['Voidforge', 'Voidforge'], m: 'void', c: 1e114, g: 1.148, su: 1e18, bg: 7, alt: 1.5e5, first: 4, build: [[9, 1.2e5], [10, 1e5]] },
 ];
 const LN = LINES.length;
 const PAY = [20, 60, 200, 700, 2500, 9e3, 3e4, 1e5, 3.5e5, 1.2e6, 4e6, 1.4e7]; // za kolik sekund se zaplatí první stroj bez násobičů
@@ -45,6 +45,9 @@ const CHIPS = {
   acid: { r: 1, n: ['Kyselinový čip', 'Acid Chip'], d: k => [`Stroje v patře jsou o ${pct(1 - 1 / (1 + .35 * k))} levnější.`, `Machines on this floor cost ${pct(1 - 1 / (1 + .35 * k))} less.`] },
   lunar: { r: 2, alt: 384, n: ['Měsíční čip', 'Lunar Chip'], d: k => [`Všechna patra NAD ním: výdělek +${pct(.35 * k)}.`, `All floors ABOVE it: income +${pct(.35 * k)}.`] },
   martian: { r: 2, alt: 2e3, n: ['Marsovský čip', 'Martian Chip'], d: k => [`Sousední patra: výdělek +${pct(1.1 * k)}.`, `Neighbouring floors: income +${pct(1.1 * k)}.`] },
+  gravity: { r: 2, alt: 384, n: ['Gravitační čip', 'Gravity Chip'], d: k => [`Když má patro nebo soused plný sklad, přebytek promění v kola: výdělek +${pct(.5 * k)}.`, `When this floor or a neighbour has a full vault, the excess turns into cogs: income +${pct(.5 * k)}.`] },
+  dust: { r: 2, alt: 2e3, n: ['Prachový čip', 'Dust Chip'], d: k => [`Výdělek +${pct(.6 * k)}. Když chybí energie, patro žádnou nebere a jede naplno.`, `Income +${pct(.6 * k)}. When power runs short, this floor needs none and keeps full speed.`] },
+  flare: { r: 2, alt: 3.2e4, n: ['Erupční čip', 'Flare Chip'], d: k => [`Označí patro: dostane navíc ${pct(.06 * k)} z výdělku všech ostatních pater.`, `Marks the floor: it also gets ${pct(.06 * k)} of the income of every other floor.`] },
   mercury: { r: 2, alt: 3.2e4, n: ['Merkurský čip', 'Mercury Chip'], d: k => [`Výdělek +${pct(3.5 * k)}, ale patro nedává suroviny.`, `Income +${pct(3.5 * k)}, but the floor makes no items.`] },
   void: { r: 3, alt: 1.5e5, n: ['Voidový čip', 'Void Chip'], d: k => [`Výdělek +${pct(7 * k)}, sousední patra −25 %.`, `Income +${pct(7 * k)}, neighbouring floors −25%.`] },
 };

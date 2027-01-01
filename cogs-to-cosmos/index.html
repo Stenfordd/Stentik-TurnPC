@@ -55,6 +55,9 @@ button.mini{min-height:38px;font-size:20px;padding:3px 10px 5px}.det{position:st
 #toast{position:absolute;left:50%;top:calc(134px + env(safe-area-inset-top));translate:-50% 0;background:var(--brass);color:#3a200c;border:3px solid var(--edge);padding:6px 12px 8px;z-index:7;width:max-content;max-width:94%;display:flex;gap:8px;align-items:center;transform:translateY(-240px);transition:transform .22s;pointer-events:none}#toast.go{transform:none}
 #kur{position:absolute;z-index:3;padding:0;border:0;background:none;box-shadow:none;width:84px;height:110px;display:grid;place-items:center;animation:kur 15s linear forwards}@keyframes kur{from{left:-90px;transform:translateY(0)}25%{transform:translateY(-16px)}50%{transform:translateY(0)}75%{transform:translateY(-16px)}to{left:100%;transform:translateY(0)}}
 #fly{position:absolute;inset:0;z-index:9;background:#6db7e0;touch-action:none}#fly canvas{width:100%;height:100%;touch-action:none}#fly button{position:absolute;right:8px;top:calc(8px + env(safe-area-inset-top))}
+#plan{flex:none;display:flex;gap:3px;padding:4px 5px;background:#241a16;border-bottom:3px solid var(--edge);z-index:1}#plan button{flex:1;max-width:96px;min-height:46px;padding:2px 2px 4px;display:flex;align-items:center;justify-content:center;gap:3px;position:relative;font-size:21px}#plan button b{font-weight:400;color:var(--teal)}#plan button.on{background:var(--br2)}#plan .dot::after{right:auto;left:2px;top:2px;width:9px;height:9px}
+#mini{position:absolute;inset:0;z-index:7;background:#120c0a;touch-action:none}#mini canvas{width:100%;height:100%;touch-action:none}#mini header{position:absolute;left:0;right:0;top:calc(8px + env(safe-area-inset-top));padding:0 104px 0 12px;pointer-events:none;text-shadow:2px 2px #120c0a,-1px -1px #120c0a,1px -1px #120c0a,-1px 1px #120c0a}#mini h2{margin:0;font:28px/1 Jersey,sans-serif;color:var(--brass)}#mini p{font-size:19px;line-height:1}#mini>button{position:absolute;right:8px;top:calc(8px + env(safe-area-inset-top))}
+.pips{display:flex;gap:3px}.pips i{width:13px;height:13px;border:2px solid #6d5a4c}.seld{outline:3px solid var(--teal);outline-offset:-3px}button.card{width:100%;color:var(--ink)}.bsl{display:flex;justify-content:center;align-items:center;gap:10px}.bsl .chs{width:66px;height:66px;min-height:66px}.bsl i{font-style:normal;font-size:28px;color:var(--dim)}.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.tl{min-height:62px;padding:4px 2px 7px;position:relative;font-size:19px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;overflow:hidden}.tl small{font-size:17px;color:#fff;opacity:.75}.tl em{font-style:normal;color:var(--red);font-size:26px;line-height:.7}.tl i{position:absolute;left:0;bottom:0;height:5px;background:var(--teal)}.tl.sel{outline:3px solid var(--teal);outline-offset:-3px}.t0{background:#5a4230}.t1{background:#1a1626}.t2{background:#7a2c14}.t3{background:#3a3462}
 input,textarea{font:24px/1.2 Jersey,sans-serif;color:var(--ink);background:var(--edge);border:3px solid var(--br2);padding:8px;width:100%;border-radius:0;user-select:text;-webkit-user-select:text}textarea{font-size:17px;height:92px;word-break:break-all}.code{font-size:27px;letter-spacing:1px;user-select:text;-webkit-user-select:text;color:var(--teal);text-align:center}
 .bd{display:flex;justify-content:space-between;gap:8px;padding:6px 4px;border-bottom:2px solid var(--pan2)}.bd.me{color:var(--brass)}.red{color:var(--red)}.grn{color:var(--green)}
 @media(max-width:385px){#nav button{font-size:17px}}
@@ -65,15 +68,17 @@ input,textarea{font:24px/1.2 Jersey,sans-serif;color:var(--ink);background:var(-
 <div id="app">
  <div id="hud"><div><span id="cic"></span><span id="cogs">0</span><span id="inc"></span><button id="mbtn" data-a="buy"></button></div><button class="meter" id="su" data-a="open:energie"><i></i><b></b></button></div>
  <button id="quest" data-a="quest"><span></span><b></b><i></i></button>
+ <div id="plan" hidden></div>
  <main id="tower"></main>
  <nav id="nav"></nav>
  <section id="sheet" hidden><header><h2></h2><button data-a="close" id="x"></button></header><div id="body"></div></section>
  <div id="asc" hidden><canvas id="ascC"></canvas><div id="aS"><div id="aIn"><div id="aTop"></div><div id="aTree"></div><div id="aDet"></div></div></div></div>
  <div id="toast" role="status"></div>
+ <div id="mini" hidden><canvas></canvas><header><h2></h2><p></p></header><button data-a="mgx"></button></div>
  <div id="modal" hidden><div role="dialog" aria-modal="true"></div></div>
  <div id="fly" hidden><canvas></canvas><button data-a="land"></button></div>
 </div>
-<script src="../hry/games.js"></script><script src="atlas.js"></script><script src="data.js"></script><script src="core.js"></script><script src="kit.js"></script><script src="scene.js"></script><script src="draw.js"></script><script src="net.js"></script><script src="cloud.js"></script><script src="ship.js"></script><script src="ui.js"></script>
+<script src="../hry/games.js"></script><script src="atlas.js"></script><script src="data.js"></script><script src="core.js"></script><script src="planet.js"></script><script src="kit.js"></script><script src="scene.js"></script><script src="draw.js"></script><script src="net.js"></script><script src="cloud.js"></script><script src="ship.js"></script><script src="ui.js"></script><script src="mini.js"></script><script src="pui.js"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 </body>
 </html>
