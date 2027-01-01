@@ -64,7 +64,7 @@ public final class OmenRenderer {
                 float age = mc.level.getGameTime() - l.born + partial;
                 Entity f = l.m.follow() < 0 ? null : mc.level.getEntity(l.m.follow());
                 Vec3 at = f == null ? new Vec3(l.m.x(), l.m.y(), l.m.z()) : new Vec3(Mth.lerp(partial, f.xo, f.getX()), l.m.y(), Mth.lerp(partial, f.zo, f.getZ()));
-                draw(v, m, l.m, at.add(0, y, 0), age, pass);
+                draw(v, m, l.m, at.add(0, y + pass * 0.02f, 0), age, pass);   // the edge a little higher, or the two tear
                 y += 0.004f;
                 if (y > 0.12f) y = 0.03f;
             }
