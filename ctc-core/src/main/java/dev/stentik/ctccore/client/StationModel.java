@@ -22,7 +22,6 @@ public final class StationModel extends MachineModel {
 
     public StationModel walls(boolean on) {
         lights(on ? 1 : 0, 0);
-        shadow(4.4, 4.4);
         box("dark", -2.65, 0, -2.65, 2.65, .3, 2.65);
         for (int s = 0; s < 4; s++) {
             push(); ry(Math.PI / 2 * s);
