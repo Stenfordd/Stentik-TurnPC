@@ -1,7 +1,6 @@
 package dev.stentik.ctccore;
 
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import com.mojang.serialization.MapCodec;
@@ -9,12 +8,18 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -23,21 +28,23 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.energy.EnergyStorage;
 import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
 
 /**
- * 2.3 Floodlight: while powered it lights up its surroundings for real. It puts invisible light blocks on dark air
- * spots within 32 blocks (like a Feral Flare, but bigger and on FE) and takes them away again when the power runs out
- * or the floodlight is broken. Cost: 4 FE/t plus a little per light. No monster spawns naturally within 64 blocks.
+ * 2.3 Floodlight: while powered it lights up its surroundings for real. It puts invisible light blocks over dark floors (like a
+ * Feral Flare, but bigger and on FE) and takes them away again when the power runs out or the floodlight is broken. Cost: 4 FE/t
+ * plus a little per light. 3.8: three times everything: lights within 96 blocks, no natural monsters within 192, up to 1200
+ * lights, the near ones first. A right-click changes the range (32, 64 or 96), for a mob farm close by.
  */
 public class Floodlight extends BaseEntityBlock {
     public static final MapCodec<Floodlight> CODEC = simpleCodec(Floodlight::new);
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
-    public static final int RADIUS = 64, COST = 4, CAPACITY = 40_000, LIGHT_RADIUS = 32, MAX_LIGHTS = 400;
-    private static final Map<ResourceKey<Level>, Set<BlockPos>> ON = new ConcurrentHashMap<>();
+    public static final int RADIUS = 64, COST = 4, CAPACITY = 120_000, LIGHT_RADIUS = 32, MAX_LIGHTS = 400, SIZES = 3;   // for each of the three sizes
+    private static final Map<ResourceKey<Level>, Map<BlockPos, Integer>> ON = new ConcurrentHashMap<>();
 
     public Floodlight(Properties p) {
         super(p);
@@ -58,6 +65,19 @@ public class Floodlight extends BaseEntityBlock {
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
         if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof BE be) be.clearLights(level);
         super.onRemove(state, level, pos, newState, moved);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (level.getBlockEntity(pos) instanceof BE be && !level.isClientSide) {
+            be.size = be.size % SIZES + 1;
+            be.reach = 16;
+            be.fails = 0;
+            be.fitLights(level);
+            be.setChanged();
+            player.displayClientMessage(Component.translatable("ctccore.floodlight.range", LIGHT_RADIUS * be.size, RADIUS * be.size), true);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override
@@ -85,36 +105,80 @@ public class Floodlight extends BaseEntityBlock {
         /** Light blocks this floodlight placed. */
         final java.util.Set<BlockPos> lights = new java.util.HashSet<>();
 
+        int size = SIZES;
+        /** How far out it is already, and how many tries in a row found nothing dark there. */
+        int reach = 16, fails;
+
         void tick(Level level, BlockPos pos, BlockState state) {
             int cost = COST + lights.size() / 20;
             boolean on = energy.getEnergyStored() >= cost;
             if (on) {
                 energy.take(cost);
-                if (lights.size() < MAX_LIGHTS) placeLights(level, pos);
+                if (level.getGameTime() % 100 == 0) lights.removeIf(p -> level.isLoaded(p) && !level.getBlockState(p).is(Blocks.LIGHT));   // built over
+                if (lights.size() < MAX_LIGHTS * size) placeLights(level, pos);
             } else if (!lights.isEmpty()) {
-                clearLights(level);
+                // a few at a time: a thousand lights going out at once would be felt
+                int n = 0;
+                for (var it = lights.iterator(); it.hasNext() && n < 40; n++) {
+                    put(level, it.next());
+                    it.remove();
+                }
+                reach = 16;
+                fails = 0;
+                setChanged();
             }
-            Set<BlockPos> set = ON.computeIfAbsent(level.dimension(), k -> ConcurrentHashMap.newKeySet());
-            if (on) set.add(pos.immutable()); else set.remove(pos);
+            Map<BlockPos, Integer> map = ON.computeIfAbsent(level.dimension(), k -> new ConcurrentHashMap<>());
+            if (on) map.put(pos.immutable(), size); else map.remove(pos);
             if (state.getValue(LIT) != on) level.setBlock(pos, state.setValue(LIT, on), 3);
         }
 
+        /** Looks for dark floors: first close by, further out once everything there is lit. */
         private void placeLights(Level level, BlockPos center) {
             var rnd = level.getRandom();
-            for (int i = 0; i < 6; i++) {
-                BlockPos p = center.offset(rnd.nextInt(LIGHT_RADIUS * 2 + 1) - LIGHT_RADIUS, rnd.nextInt(33) - 16, rnd.nextInt(LIGHT_RADIUS * 2 + 1) - LIGHT_RADIUS);
-                if (p.distSqr(center) > LIGHT_RADIUS * LIGHT_RADIUS || !level.isLoaded(p)) continue;
-                if (!level.getBlockState(p).isAir() || level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, p) >= 8) continue;
-                level.setBlock(p, net.minecraft.world.level.block.Blocks.LIGHT.defaultBlockState()
-                        .setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 15), 3);
+            int far = LIGHT_RADIUS * size, tries = fails > 2000 ? 2 : 24, placed = 0;
+            for (int i = 0; i < tries && placed < 3; i++) {
+                fails++;
+                double a = rnd.nextDouble() * Math.PI * 2, d = Math.min(reach, far) * Math.sqrt(rnd.nextDouble());
+                BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(center.getX() + (int) Math.round(Math.cos(a) * d), center.getY() + rnd.nextInt(32 * size + 1) - 16 * size,
+                        center.getZ() + (int) Math.round(Math.sin(a) * d));
+                if (!level.isLoaded(p) || !level.getBlockState(p).isAir()) continue;
+                int down = 0;
+                while (down++ < 24 && level.getBlockState(p.move(0, -1, 0)).isAir()) ;
+                if (down > 24 || p.getY() < level.getMinBuildHeight()) continue;   // nothing but air down there
+                p.move(0, 1, 0);
+                if (!level.getBlockState(p).isAir() || level.getBrightness(LightLayer.BLOCK, p) >= 7) continue;
+                if (level.getBlockState(p.above()).isAir()) p.move(0, 1, 0);
+                level.setBlock(p, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 15), 3);
                 lights.add(p.immutable());
+                fails = 0;
+                placed++;
                 setChanged();
+            }
+            if (fails > 400 && reach < far) {
+                reach += 8;
+                fails = 0;
+            }
+        }
+
+        private static void put(Level level, BlockPos p) {
+            if (level.isLoaded(p) && level.getBlockState(p).is(Blocks.LIGHT)) level.removeBlock(p, false);
+        }
+
+        /** After a change of the range: lights too far out or too many go. */
+        void fitLights(Level level) {
+            int far = LIGHT_RADIUS * size + 1;
+            for (var it = lights.iterator(); it.hasNext();) {
+                BlockPos p = it.next();
+                double dx = p.getX() - worldPosition.getX(), dz = p.getZ() - worldPosition.getZ();
+                if (dx * dx + dz * dz > far * far || lights.size() > MAX_LIGHTS * size) {
+                    put(level, p);
+                    it.remove();
+                }
             }
         }
 
         void clearLights(Level level) {
-            for (BlockPos p : lights)
-                if (level.isLoaded(p) && level.getBlockState(p).is(net.minecraft.world.level.block.Blocks.LIGHT)) level.removeBlock(p, false);
+            for (BlockPos p : lights) put(level, p);
             lights.clear();
             setChanged();
         }
@@ -123,8 +187,8 @@ public class Floodlight extends BaseEntityBlock {
         public void setRemoved() {
             super.setRemoved();
             if (level != null) {
-                Set<BlockPos> set = ON.get(level.dimension());
-                if (set != null) set.remove(worldPosition);
+                Map<BlockPos, Integer> map = ON.get(level.dimension());
+                if (map != null) map.remove(worldPosition);
             }
         }
 
@@ -132,6 +196,7 @@ public class Floodlight extends BaseEntityBlock {
         protected void saveAdditional(CompoundTag tag, HolderLookup.Provider reg) {
             super.saveAdditional(tag, reg);
             tag.put("energy", energy.serializeNBT(reg));
+            tag.putInt("size", size);
             tag.putLongArray("lights", lights.stream().mapToLong(BlockPos::asLong).toArray());
         }
 
@@ -139,6 +204,7 @@ public class Floodlight extends BaseEntityBlock {
         protected void loadAdditional(CompoundTag tag, HolderLookup.Provider reg) {
             super.loadAdditional(tag, reg);
             if (tag.contains("energy")) energy.deserializeNBT(reg, tag.get("energy"));
+            size = tag.contains("size") ? Math.max(1, Math.min(SIZES, tag.getInt("size"))) : SIZES;
             lights.clear();
             for (long l : tag.getLongArray("lights")) lights.add(BlockPos.of(l));
         }
@@ -149,7 +215,7 @@ public class Floodlight extends BaseEntityBlock {
         private final BlockEntity owner;
 
         Buffer(BlockEntity owner) {
-            super(CAPACITY, 1000, 0);
+            super(CAPACITY, 3000, 0);
             this.owner = owner;
         }
 
@@ -171,12 +237,12 @@ public class Floodlight extends BaseEntityBlock {
         @SubscribeEvent
         public static void spawn(MobSpawnEvent.PositionCheck event) {
             if (!(event.getEntity() instanceof Enemy) || event.getSpawnType() != MobSpawnType.NATURAL) return;
-            Set<BlockPos> set = ON.get(event.getEntity().level().dimension());
-            if (set == null || set.isEmpty()) return;
+            Map<BlockPos, Integer> map = ON.get(event.getEntity().level().dimension());
+            if (map == null || map.isEmpty()) return;
             double x = event.getX(), z = event.getZ();
-            for (BlockPos p : set) {
-                double dx = p.getX() + 0.5 - x, dz = p.getZ() + 0.5 - z;
-                if (dx * dx + dz * dz <= RADIUS * RADIUS) {
+            for (var e : map.entrySet()) {
+                double dx = e.getKey().getX() + 0.5 - x, dz = e.getKey().getZ() + 0.5 - z, r = RADIUS * e.getValue();
+                if (dx * dx + dz * dz <= r * r) {
                     event.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
                     return;
                 }
