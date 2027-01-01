@@ -25,7 +25,6 @@ abstract class MachineModel extends Mesh {
         if (cr + cg + cb < 0.02) return;
         mode = "a"; shine(cr * 1.9, cg * 1.9, cb * 1.9); sprite("glow", x, y, z, r); plain();
     }
-    void shadow(double w, double d) { mode = "t"; shine(1, 1, 1); box("shadow", -w, 0, -d, w, 0.008, d, true, 1); plain(); }
 
     /** Sparks that fly from a point: worked out from the time, so every picture is the same each run. */
     void sparks(double x, double y, double z, double from, double to, int rate, double speed, double up, int seed, double r, double g, double b) {

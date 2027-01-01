@@ -49,7 +49,6 @@ public final class FoundryModel extends Mesh {
     public FoundryModel walls(int floors, double[] age) {
         this.age = age;
         lights(floors, 0, hot && floors > 1 ? .5 : 0, floors > 2 ? .8 : 0);
-        mode = "t"; shine(1, 1, 1); box("shadow", -4.2, 0, -4.2, 4.2, .008, 5.2, true, 1); plain();
         push(); move(0, -drop(1, 0, 0), 0);
         box("dark", -2.72, 0, -2.72, 2.72, .25, 2.5);
         for (int s = 0; s < 4; s++) {
