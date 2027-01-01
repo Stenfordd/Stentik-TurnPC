@@ -326,6 +326,7 @@ public class CtcCore {
     private static void registerPayloads(net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent event) {
         var r = event.registrar("1");
         if (Seismic.CREATE) TunnelBore.payloads(r);
+        StatBoard.payloads(r);
         r.playToServer(DashPayload.TYPE, DashPayload.CODEC, DashPayload::handle);
         r.playToServer(Jetpack.Thrust.TYPE, Jetpack.Thrust.CODEC, Jetpack::handle);
         r.playToServer(ThrownAxe.Recall.TYPE, ThrownAxe.Recall.CODEC, ThrownAxe::handle);

@@ -298,7 +298,10 @@ public final class Zones {
         pose.mulPose(e.getCamera().rotation());
         float k = 0.022f * (float) Math.max(1, Math.sqrt(x * x + y * y + z * z) / 9);
         pose.scale(k, -k, k);
-        font.drawInBatch(s, -font.width(s) / 2f, 0, 0xFF000000 | rgb, false, pose.last().pose(), buf, Font.DisplayMode.SEE_THROUGH, 0x90101014, LightTexture.FULL_BRIGHT);
+        var at = pose.last().pose();
+        font.drawInBatch(s, -font.width(s) / 2f, 0, 0x01000000 | rgb, false, at, buf, Font.DisplayMode.SEE_THROUGH, 0x90101014, LightTexture.FULL_BRIGHT);
+        if (buf instanceof net.minecraft.client.renderer.MultiBufferSource.BufferSource b) b.endBatch();   // the box first, then the letters over it
+        font.drawInBatch(s, -font.width(s) / 2f, 0, 0xFF000000 | rgb, false, at, buf, Font.DisplayMode.SEE_THROUGH, 0, LightTexture.FULL_BRIGHT);
         pose.popPose();
     }
 

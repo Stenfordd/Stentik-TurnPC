@@ -315,6 +315,15 @@ public final class ClientSelfTest {
             aim(p, q, 3.5, 3.2, -6, 3.5, 2, 8); }));
         SHOTS.add(new Shot("zon_2", 60, p -> aim(p, new net.minecraft.core.BlockPos(600, 100, 600), -12, 16, -14, 5, 2, 7)));
         SHOTS.add(new Shot("zon_3", 40, p -> Minecraft.getInstance().execute(() -> { try { Class.forName("dev.stentik.ctccore.client.ZoneScreen"); java.lang.invoke.MethodHandles.publicLookup().findStatic(ZoneScreen.class, "open", java.lang.invoke.MethodType.methodType(void.class)).invoke(); } catch (Throwable t) { System.out.println("CTC ZONES OPEN FAILED " + t); } })));
+        SHOTS.add(new Shot("tab_1", 120, p -> {
+            p.awardStat(net.minecraft.stats.Stats.BLOCK_MINED.get(net.minecraft.world.level.block.Blocks.STONE), 1234); p.awardStat(net.minecraft.stats.Stats.BLOCK_MINED.get(net.minecraft.world.level.block.Blocks.GRASS_BLOCK), 77); p.awardStat(net.minecraft.stats.Stats.BLOCK_MINED.get(net.minecraft.world.level.block.Blocks.OAK_LOG), 777);
+            try { var dir = p.server.getWorldPath(net.minecraft.world.level.storage.LevelResource.PLAYER_STATS_DIR); java.nio.file.Files.createDirectories(dir); var id = new java.util.UUID(5, 7); p.server.getProfileCache().add(new com.mojang.authlib.GameProfile(id, "AwayFriend"));
+                java.nio.file.Files.writeString(dir.resolve(id + ".json"), "{\"stats\":{\"minecraft:mined\":{\"minecraft:deepslate\":5000,\"minecraft:dirt\":10,\"minecraft:grass_block\":5},\"minecraft:custom\":{\"minecraft:play_time\":900000,\"minecraft:deaths\":42}},\"DataVersion\":3955}"); } catch (Exception e) { System.out.println("CTC TAB " + e); }
+            for (var r : dev.stentik.ctccore.StatBoard.board(p.server).rows()) System.out.println("CTC TAB " + r.name() + " " + r.online() + " " + java.util.Arrays.toString(r.dug()) + " " + (r.best() < 0 ? "-" : dev.stentik.ctccore.StatBoard.Best.values()[r.best()].title + " " + dev.stentik.ctccore.StatBoard.Best.values()[r.best()].write(r.value())) + " #" + r.place());
+            TabBoard.always = true; }));
+        SHOTS.add(new Shot("tab_2", 30, p -> { var B = dev.stentik.ctccore.StatBoard.Best.values(); Object[][] q = { { "KingStentik", true, 84210, 51230, 23110, 9120, 9, 88421L, 1 }, { "Gabunka", true, 22110, 8123, 120, 15400, 8, 41200L, 1 }, { "Buchta", true, 40212, 60120, 1200, 3100, 12, 1234567890L / 10, 1 }, { "Someone_Longname", false, 812, 0, 0, 90, 11, 77L, 1 }, { "NewFriend", false, 90, 4, 0, 30, 24, 800000L, 3 } };
+            var rows = new java.util.ArrayList<dev.stentik.ctccore.StatBoard.Row>(); for (int i = 0; i < q.length; i++) rows.add(new dev.stentik.ctccore.StatBoard.Row(i == 0 ? p.getUUID() : new java.util.UUID(3, i * 77), (String) q[i][0], (boolean) q[i][1], new int[] { (int) q[i][2], (int) q[i][3], (int) q[i][4], (int) q[i][5] }, (int) q[i][6], (long) q[i][7], (int) q[i][8]));
+            Minecraft.getInstance().execute(() -> { TabBoard.asked = System.currentTimeMillis() + 60000; TabBoard.show(new dev.stentik.ctccore.StatBoard.Board(rows)); }); }));
         SHOTS.add(new Shot("mbn_1", 100, p -> { p.setGameMode(GameType.SPECTATOR); ponder("research_station", 0); }));
         for (int i = 2; i <= 7; i++) SHOTS.add(new Shot("mbn_" + i, 100, p -> { }));
         SHOTS.add(new Shot("mbo_1", 100, p -> ponder("chip_socket", 0)));
@@ -621,7 +630,7 @@ public final class ClientSelfTest {
             return;
         }
         if (mc.screen != null && !(shot < SHOTS.size() && SHOTS.get(shot).name.matches("pwf_[45].*|cub_t|gui_.*")) && !(mc.screen instanceof ZoneScreen || mc.screen instanceof BoreScreen || mc.screen instanceof FoundryScreen || mc.screen instanceof BayScreen || mc.screen instanceof dev.stentik.ctccore.StationScreen || mc.screen instanceof ChipPanelScreen || mc.screen instanceof net.createmod.ponder.foundation.ui.PonderUI)) mc.setScreen(null);
-        mc.options.hideGui = !DrillHud.hold && !hand && !(shot < SHOTS.size() && SHOTS.get(shot).name.startsWith("hux"));
+        mc.options.hideGui = !DrillHud.hold && !hand && !(shot < SHOTS.size() && SHOTS.get(shot).name.matches("(hux|tab_).*"));
         var server = mc.getSingleplayerServer();
         if (server == null || ConceptView.filming()) return;
         SHOTS.removeIf(q -> !q.name.matches(System.getenv("CTC_SHOTS")));

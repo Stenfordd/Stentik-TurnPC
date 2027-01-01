@@ -9,6 +9,7 @@
     "LivingEntityMixin",
     "ItemStackMixin",
     "FurnaceAccessor",
+    "StatsAccessor",
     "FurnaceMixin",
     "EntityUnloadMixin"
   ],
