@@ -309,6 +309,12 @@ public final class ClientSelfTest {
                 aim(p, dev.stentik.ctccore.MachinePictures.at((int) a[0]), v[0] + .5, v[1], v[2] + .5, v[3] + .5, v[4], v[5] + .5);
             }));
         }
+        SHOTS.add(new Shot("zon_1", 200, p -> { p.setGameMode(GameType.SPECTATOR); p.serverLevel().setDayTime(6000); var q = new net.minecraft.core.BlockPos(600, 100, 600); p.serverLevel().getChunk(37, 37);
+            for (int x = -8; x <= 20; x++) for (int y = -4; y <= 8; y++) for (int z = -8; z <= 20; z++) p.serverLevel().setBlock(q.offset(x, y, z), (x > 1 && x < 5 && y > 0 && y < 5 && z < 12 ? net.minecraft.world.level.block.Blocks.AIR : net.minecraft.world.level.block.Blocks.STONE).defaultBlockState(), 2);
+            Minecraft.getInstance().execute(() -> { Minecraft.getInstance().setScreen(null); int n = Zones.read("dig|Nether hall|ff7a3c|600 101 600|606 105 608\ndig|Corridor|4fc3f7|607 101 600|609 104 614\nkeep|Piston rod|ff0000|601 102 606|605 102 606\nmark|Frogport: Compost|7ed957|603 101 596|603 101 596\nnonsense"); System.out.println("CTC ZONES READ " + n); });
+            aim(p, q, 3.5, 3.2, -6, 3.5, 2, 8); }));
+        SHOTS.add(new Shot("zon_2", 60, p -> aim(p, new net.minecraft.core.BlockPos(600, 100, 600), -12, 16, -14, 5, 2, 7)));
+        SHOTS.add(new Shot("zon_3", 40, p -> Minecraft.getInstance().execute(() -> { try { Class.forName("dev.stentik.ctccore.client.ZoneScreen"); java.lang.invoke.MethodHandles.publicLookup().findStatic(ZoneScreen.class, "open", java.lang.invoke.MethodType.methodType(void.class)).invoke(); } catch (Throwable t) { System.out.println("CTC ZONES OPEN FAILED " + t); } })));
         SHOTS.add(new Shot("mbn_1", 100, p -> { p.setGameMode(GameType.SPECTATOR); ponder("research_station", 0); }));
         for (int i = 2; i <= 7; i++) SHOTS.add(new Shot("mbn_" + i, 100, p -> { }));
         SHOTS.add(new Shot("mbo_1", 100, p -> ponder("chip_socket", 0)));
@@ -614,7 +620,7 @@ public final class ClientSelfTest {
             }
             return;
         }
-        if (mc.screen != null && !(shot < SHOTS.size() && SHOTS.get(shot).name.matches("pwf_[45].*|cub_t|gui_.*")) && !(mc.screen instanceof BoreScreen || mc.screen instanceof FoundryScreen || mc.screen instanceof BayScreen || mc.screen instanceof dev.stentik.ctccore.StationScreen || mc.screen instanceof ChipPanelScreen || mc.screen instanceof net.createmod.ponder.foundation.ui.PonderUI)) mc.setScreen(null);
+        if (mc.screen != null && !(shot < SHOTS.size() && SHOTS.get(shot).name.matches("pwf_[45].*|cub_t|gui_.*")) && !(mc.screen instanceof ZoneScreen || mc.screen instanceof BoreScreen || mc.screen instanceof FoundryScreen || mc.screen instanceof BayScreen || mc.screen instanceof dev.stentik.ctccore.StationScreen || mc.screen instanceof ChipPanelScreen || mc.screen instanceof net.createmod.ponder.foundation.ui.PonderUI)) mc.setScreen(null);
         mc.options.hideGui = !DrillHud.hold && !hand && !(shot < SHOTS.size() && SHOTS.get(shot).name.startsWith("hux"));
         var server = mc.getSingleplayerServer();
         if (server == null || ConceptView.filming()) return;
