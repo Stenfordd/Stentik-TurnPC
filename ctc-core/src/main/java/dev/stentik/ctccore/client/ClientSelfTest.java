@@ -436,6 +436,7 @@ public final class ClientSelfTest {
         SHOTS.add(new Shot("tre_00", 160, p -> { hudKeep = new Object[0]; hudRoots = false; p.setGameMode(GameType.SPECTATOR); p.serverLevel().setDayTime(4000); p.server.setDifficulty(Difficulty.PEACEFUL, true);
             p.server.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, p.server); aim(p, tfo, 13, 34, 40, 13, 9, 8); dev.stentik.ctccore.DavidFarm.place(p.serverLevel(), tfo); }));
         SHOTS.add(new Shot("tre_01", 160, p -> { dev.stentik.ctccore.DavidFarm.ready(); aim(p, tfo, 13, 14, 32, 13, 11, 10); dev.stentik.ctccore.TreeFarm.writeLog(tf); }));
+        SHOTS.add(new Shot("dek_0", 120, p -> { dev.stentik.ctccore.DavidFarm.deko(); dev.stentik.ctccore.TreeFarm.writeLog(tf); aim(p, tfo, 21, 12, 14, 21, 24, -6); }));
         double[][] look = { { 12.5, 12.6, 33, 12.5, 12.2, 10 }, { 12.5, 12.6, 21, 12.5, 12.2, 0 }, { 12.2, 12.6, 14, 4, 11.5, 6 }, { 12.8, 12.6, 14.5, 21, 11.5, 7 }, { 12.5, 12.6, 1, 22, 13, -6 }, { 12.5, 12.6, -20, 12.5, 12.2, 10 }, { 11.4, 12.6, 15, 22, 12, 21 },
                 { 24, 15, 3, 14, 11, 12 }, { 0, 14, 14, 9, 11, 4 }, { 13, 40, 44, 13, 9, 2 }, { 25, 13.5, 16, 19, 12, 21 }, { 1, 14, 21, 9, 11, 14 } };
         for (int i = 0; i < look.length; i++) { double[] v = look[i]; int n = i; SHOTS.add(new Shot(String.format("tre_02_%02d", i), i == 0 ? 200 : 60, p -> { if (n == 0) dev.stentik.ctccore.DavidFarm.speeds(); aim(p, tfo, v[0], v[1], v[2], v[3], v[4], v[5]); })); }
@@ -450,6 +451,8 @@ public final class ClientSelfTest {
             SHOTS.add(new Shot("tre_1" + q + "2", 240, p -> { double[] v = cams[n % 3]; aim(p, tfo, v[0], v[1], v[2], v[3], v[4], v[5]); }));
             SHOTS.add(new Shot("tre_1" + q + "3", 260, p -> { double[] v = cams[(n + 1) % 3]; aim(p, tfo, v[0], v[1], v[2], v[3], v[4], v[5]); }));
         }
+        double[][] dek = { { 21, 11.6, 16, 21.5, 19, -8 }, { 17.5, 27, 2, 23, 28, -20 }, { 26, 38, 2.5, 19, 22, -20 }, { 22, 18, 2, 22, 37, -14 } };
+        for (int i = 0; i < 4; i++) { double[] v = dek[i]; SHOTS.add(new Shot("dek_" + (i + 1), 40, p -> aim(p, tfo, v[0], v[1], v[2], v[3], v[4], v[5]))); }
         SHOTS.add(new Shot("tre_90", 40, p -> { dev.stentik.ctccore.DavidFarm.report("end"); dev.stentik.ctccore.DavidFarm.speeds(); p.server.tickRateManager().setTickRate(20); dev.stentik.ctccore.TreeFarm.writeLog(tf); }));
         BlockPos gp = new BlockPos(14000, -58, 0);
         String[] gui = { "sophisticatedstorage:iron_chest", "sophisticatedstorage:netherite_chest", "sophisticatedstorage:barrel", "sophisticatedbackpacks:backpack", "minecraft:furnace",

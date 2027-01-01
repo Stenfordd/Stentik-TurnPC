@@ -146,6 +146,29 @@ public final class DavidFarm {
         say("hall printed: loaded " + pr.isLoaded() + " error " + pr.isErrored() + ", blocks " + n[0] + " entities " + n[1] + " invalid " + n[2] + " skipped " + n[3] + "\n    needs " + need);
     }
 
+    /** The room for the trees: rock around it, then the second schematic printed over that, as the cannon does it. */
+    public static void deko() {
+        try {
+            var rock = net.minecraft.world.level.block.Blocks.ANDESITE.defaultBlockState();
+            for (int x = 8; x <= 34; x++) for (int z = -31; z <= 28; z++) for (int y = 17; y <= 44; y++)
+                if (!(x >= 16 && x <= 27 && z >= -24 && z <= 3 && y <= 40)) l.setBlock(o.offset(x, y, z), rock, 2 | 16);
+            Path dir = com.simibubi.create.foundation.utility.CreatePaths.UPLOADED_SCHEMATICS_DIR.resolve("ctc");
+            Files.createDirectories(dir);
+            try (var in = DavidFarm.class.getResourceAsStream("/ctc_test/strop-test.nbt")) { Files.write(dir.resolve("strop-test.nbt"), in.readAllBytes()); }
+            ItemStack bp = com.simibubi.create.content.schematics.SchematicItem.create(l, "strop-test.nbt", "ctc");
+            bp.set(AllDataComponents.SCHEMATIC_ANCHOR, o.offset(13, 15, -28));
+            bp.set(AllDataComponents.SCHEMATIC_DEPLOYED, true);
+            var pr = new com.simibubi.create.content.schematics.SchematicPrinter();
+            pr.loadSchematic(bp, l, true);
+            int[] n = new int[3];
+            while (pr.advanceCurrentPos()) {
+                if (pr.getCurrentRequirement().isInvalid()) { n[1]++; continue; }
+                pr.handleCurrentTarget((p, st, be) -> { if (st.isAir()) return; n[0]++; if (!l.getBlockState(p).isAir() && !l.getBlockState(p).is(rock.getBlock())) { n[2]++; say("over " + l.getBlockState(p) + " at " + p.subtract(o)); } com.simibubi.create.foundation.utility.BlockHelper.placeSchematicBlock(l, st, p, ItemStack.EMPTY, null); }, (p, e) -> {});
+            }
+            say("roof printed: blocks " + n[0] + " invalid " + n[1] + " over something " + n[2]);
+        } catch (Exception e) { say("roof failed " + e); }
+    }
+
     static final int[] H = { 7, 12, 45 }, A = { 7, 16, 17 }, B = { 7, 16, 4 }, C = { 23, 16, 17 };
 
     /** What stands in the base already, then what the player does by hand. */
