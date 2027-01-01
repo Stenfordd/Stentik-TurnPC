@@ -14,6 +14,10 @@ public final class Through {
     public static final RenderLevelStageEvent.Stage STAGE = RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS;
     public static final MultiBufferSource.BufferSource BUFFERS = MultiBufferSource.immediate(new ByteBufferBuilder(1 << 16));
 
+    public static volatile boolean old;
+    public static RenderLevelStageEvent.Stage stage() { return old ? RenderLevelStageEvent.Stage.AFTER_PARTICLES : STAGE; }
+    public static MultiBufferSource.BufferSource buffers() { return old ? net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource() : BUFFERS; }
+
     private Through() {
     }
 }

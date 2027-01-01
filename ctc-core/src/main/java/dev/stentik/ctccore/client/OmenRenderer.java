@@ -46,14 +46,14 @@ public final class OmenRenderer {
 
     @SubscribeEvent
     public static void render(RenderLevelStageEvent e) {
-        if (e.getStage() != Through.STAGE || LIVE.isEmpty()) return;
+        if (e.getStage() != Through.stage() || LIVE.isEmpty()) return;
         var mc = Minecraft.getInstance();
         if (mc.level == null) return;
         Vec3 cam = e.getCamera().getPosition();
         PoseStack pose = e.getPoseStack();
         pose.pushPose();
         pose.translate(-cam.x, -cam.y, -cam.z);
-        MultiBufferSource.BufferSource buf = Through.BUFFERS;
+        MultiBufferSource.BufferSource buf = Through.buffers();
         Matrix4f m = pose.last().pose();
         float partial = e.getPartialTick().getGameTimeDeltaPartialTick(false);
         for (int pass = 0; pass < 2; pass++) {   // fills first, then the edges glow over them

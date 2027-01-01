@@ -1,1 +1,1 @@
-(shc|shd)_.*
+(tab_shc.*|tab_shd.*|shc_00|shd_00)
