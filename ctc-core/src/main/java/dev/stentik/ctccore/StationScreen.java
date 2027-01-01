@@ -117,7 +117,7 @@ public class StationScreen extends AbstractContainerScreen<StationMenu> {
             if (gear != Gear.NONE) {
                 List<ChipType> chips = ChipType.of(gearStack);
                 lines.add(Component.translatable("ctccore.chips", chips.size(), Gear.slots(gearStack))
-                        .append("  ").append(Component.translatable("ctccore.upgrades", Chips.amps(gearStack).size(), Gear.upgradeSlots(gearStack)))); colors.add(TEXT);
+                        .append("  ").append(Component.translatable("ctccore.upgrades.short", Chips.amps(gearStack).size(), Gear.upgradeSlots(gearStack)))); colors.add(TEXT);
                 boolean extract = ResearchStationBlockEntity.extractor(menu.chip());
                 boolean amp = menu.chip().getItem() instanceof AmplifierItem || extract;
                 for (int i = 0; i < chips.size(); i++) {
