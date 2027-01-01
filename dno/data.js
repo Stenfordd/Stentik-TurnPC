@@ -23,11 +23,15 @@ const wName = i => T(WORLDS[i % WN].n) + (i >= WN ? ROM[Math.floor(i / WN)] || '
 // vylepšení za mince, do dalšího pádu; d = od jaké (rekordní) hloubky se ukážou
 const UPS = [
   { id: 'pow', at: 0, n: ['Síla', 'Power'], c: 10, g: 1.18, d: ['Každých 10 úrovní navíc zdvojnásobí poškození.', 'Every 10 levels also double the damage.'] },
-  { id: 'spd', at: 0, n: ['Rychlost', 'Speed'], c: 30, g: 1.8, max: 30, d: ['Kulička skáče rychleji.', 'The ball bounces faster.'] },
+  { id: 'spd', at: 0, n: ['Rychlost', 'Speed'], c: 30, g: 1.8, d: ['Kulička skáče rychleji.', 'The ball bounces faster.'] },
   { id: 'val', at: 12, n: ['Hodnota', 'Value'], c: 60, g: 1.6, d: ['Kostky dají víc mincí. Každých 10 úrovní dvakrát tolik.', 'Blocks give more coins. Every 10 levels double it.'] },
-  { id: 'das', at: 25, n: ['Výpad', 'Dash'], c: 150, g: 2, max: 25, d: ['Ťukni do šachty a kulička tam vletí.', 'Tap the shaft and the ball darts there.'] },
-  { id: 'crt', at: 40, n: ['Kritik', 'Crit'], c: 300, g: 2.2, max: 25, d: ['Šance na zásah za trojnásobek.', 'Chance for a hit worth three times more.'] },
-  { id: 'bal', at: 60, n: ['Kuličky', 'Balls'], c: 4000, g: 600, max: 4, d: ['Další parťák. Umí všechny tvoje itemy, ale jen na třetinu.', 'One more buddy. It uses all your items at a third of the power.'] },
+  { id: 'das', at: 25, n: ['Výpad', 'Dash'], c: 150, g: 2, d: ['Ťukni do šachty a kulička tam vletí.', 'Tap the shaft and the ball darts there.'] },
+  { id: 'crt', at: 40, n: ['Kritik', 'Crit'], c: 300, g: 2.2, d: ['Šance na zásah za trojnásobek.', 'Chance for a hit worth three times more.'] },
+  { id: 'bal', at: 60, n: ['Kuličky', 'Balls'], c: 4000, g: 600, d: ['Další parťák. Umí všechny tvoje itemy, ale za třetinu, dokud je nevycvičíš.', 'One more buddy. It uses all your items at a third of the power until you train them.'] },
+  { id: 'dbl', at: 90, n: ['Dvojskok', 'Double Jump'], c: 2e4, g: 2, d: ['Šance, že kulička po zásahu hned spadne znovu. Nad 100 % i víckrát po sobě.', 'Chance that the ball drops again right after a hit. Above 100% several times in a row.'] },
+  { id: 'cdm', at: 120, n: ['Síla kritiku', 'Crit Damage'], c: 5e4, g: 2, d: ['Kritik dá o čtvrtinu základu víc.', 'Crits deal another quarter of the base more.'] },
+  { id: 'tra', at: 160, n: ['Výcvik', 'Training'], c: 1e6, g: 2.2, d: ['Parťáci dávají o 3 % víc z tvé síly, klidně i přes 100 %.', 'Buddies deal 3% more of your power, even past 100%.'] },
+  { id: 'chg', at: 230, n: ['Nabíječka', 'Charger'], c: 1e7, g: 2, d: ['Itemy s odpočtem se spouštějí o 5 % rychleji.', 'Items on a timer trigger 5% faster.'] },
 ];
 const UPI = Object.fromEntries(UPS.map(u => [u.id, u]));
 
@@ -58,7 +62,7 @@ const ITEMS = {
   hod: { w: 7, c: '#ffe0a0', n: ['Hodiny', 'Clock'], d: p => [`Vše, co má odpočet, běží o ${pc(.06 * p)} rychleji.`, `Everything on a timer runs ${pc(.06 * p)} faster.`], m: [['Truhly chodí o pětinu častěji.', 'Chests come a fifth more often.'], ['Odpočty ještě o 30 % rychleji.', 'Timers another 30% faster.'], ['Desetina zbraní se spustí dvakrát.', 'A tenth of weapons trigger twice.']] },
 };
 const IK = Object.keys(ITEMS), MILE = [5, 10, 25];
-const hyper = (a, n) => 1 - 1 / (1 + a * n), pc = v => pctN(v);
+const hyper = (a, n) => a * n ** .8, pc = v => pctN(v);
 
 // KOMBA: oba itemy aspoň 3×. Dokud je neobjevíš, jsou v knížce jako ???
 const COMBOS = [
@@ -89,20 +93,21 @@ const RELICS = [
 const RTX = { dmg: ['Poškození', 'Damage'], coin: ['Mince', 'Coins'], crit: ['Šance na kritik', 'Crit chance'], spd: ['Rychlost', 'Speed'], boss: ['Poškození strážcům', 'Damage to guardians'], item: ['Síla itemů', 'Item power'], heat: ['Délka Žáru', 'Heat duration'], time: ['Rychlost odpočtů', 'Timer speed'], chest: ['Častější truhly', 'Chest frequency'], spark: ['Jiskry', 'Sparks'], all: ['Poškození, mince i jiskry', 'Damage, coins and sparks'] };
 
 // strom za jiskry, platí navždy; f = od kolikátého pádu jde koupit
-const IDLE = [[0, 0], [.1, 1], [.2, 2], [.35, 4], [.5, 8]];
+const IDLE = [[0, 0], [.1, 1], [.2, 2], [.35, 4], [.5, 8]], idle = l => IDLE[l] || [.5 + .1 * (l - 4), 8 + 4 * (l - 4)];
+const cs = (a, g) => l => a[l] ?? Math.ceil(a[a.length - 1] * g ** (l - a.length + 1)); // ceník: nejdřív tabulka, pak roste dál
 const PERKS = [
-  { id: 'dmg', max: 99, c: l => Math.ceil(3 * 1.75 ** l), n: ['Žhavé jádro', 'Hot Core'], d: l => [`Poškození ×${num(1.5 ** l)}.`, `Damage ×${num(1.5 ** l)}.`] },
-  { id: 'coin', max: 99, c: l => Math.ceil(3 * 1.75 ** l), n: ['Zlatá žíla', 'Gold Vein'], d: l => [`Mince ×${num(1.5 ** l)}.`, `Coins ×${num(1.5 ** l)}.`] },
-  { id: 'spd', max: 10, c: l => Math.ceil(4 * 2 ** l), n: ['Lehké nohy', 'Light Feet'], d: l => [`Kulička skáče o ${4 * l} % rychleji.`, `The ball bounces ${4 * l}% faster.`] },
-  { id: 'slot', max: 5, c: l => [8, 40, 200, 1500, 12000][l], n: ['Větší kapsa', 'Bigger Pocket'], d: l => [`Uneseš ${5 + l} druhů itemů.`, `You can carry ${5 + l} kinds of items.`] },
-  { id: 'item', max: 10, c: l => Math.ceil(6 * 2.1 ** l), n: ['Dědictví', 'Heirloom'], d: l => [`Každý pád začneš s ${l} ${l === 1 ? 'truhlou' : 'truhlami'}.`, `Every fall starts with ${l} chest${l === 1 ? '' : 's'}.`] },
-  { id: 'nos', max: 8, c: l => Math.ceil(6 * 2.2 ** l), n: ['Čich na truhly', 'Chest Nose'], d: l => [`Truhly chodí o ${6 * l} % častěji.`, `Chests come ${6 * l}% more often.`] },
-  { id: 'luck', max: 10, c: l => Math.ceil(7 * 2.2 ** l), n: ['Šťastná ruka', 'Lucky Hand'], d: l => [`Častěji dostaneš víc kusů najednou: ${pctN(.15 * (1 + .25 * l))} dva, ${pctN(.03 * (1 + .25 * l), 1)} pět.`, `More often several copies at once: ${pctN(.15 * (1 + .25 * l))} two, ${pctN(.03 * (1 + .25 * l), 1)} five.`] },
-  { id: 'pick', max: 1, c: l => 150, n: ['Velký výběr', 'Big Choice'], d: l => [`Z truhly vybíráš ze ${l ? 'čtyř' : 'tří'} itemů.`, `Chests let you choose from ${l ? 'four' : 'three'} items.`] },
-  { id: 'fire', max: 8, c: l => Math.ceil(5 * 2.2 ** l), n: ['Přetopeno', 'Overheat'], d: l => [`Žár trvá o ${2 * l} s déle.`, `Heat lasts ${2 * l} s longer.`] },
-  { id: 'ball', max: 3, c: l => [12, 150, 2000][l], n: ['Parťák', 'Buddy'], d: l => [`Každý pád začneš s ${l} parťáky. Umí tvoje itemy na třetinu.`, `Every fall starts with ${l} buddies. They use your items at a third of the power.`] },
-  { id: 'boss', max: 15, c: l => Math.ceil(5 * 2 ** l), n: ['Lovec strážců', 'Guardian Hunter'], d: l => [`Strážcům dáváš ×${num(1 + .3 * l, 1)}.`, `You deal ×${num(1 + .3 * l, 1)} to guardians.`] },
-  { id: 'lift', max: 30, c: l => Math.ceil(6 * 1.8 ** l), n: ['Výtah', 'Elevator'], d: l => [`Začneš v hloubce ${20 * l} m i s mincemi z cesty.`, `You start ${20 * l} m deep with the coins from the way.`] },
-  { id: 'off', max: 4, f: 3, c: l => [30, 150, 900, 6000][l], n: ['Kope i beze mě', 'Digs Without Me'], d: l => [l ? `Když hru zavřeš, kope se dál na ${pctN(IDLE[l][0])}, nejdéle ${IDLE[l][1]} h.` : 'Když hru zavřeš, nic se neděje.', l ? `With the game closed, digging goes on at ${pctN(IDLE[l][0])} for up to ${IDLE[l][1]} h.` : 'Nothing happens while the game is closed.'] },
+  { id: 'dmg', c: l => Math.ceil(3 * 1.75 ** l), n: ['Žhavé jádro', 'Hot Core'], d: l => [`Poškození ×${num(1.5 ** l)}.`, `Damage ×${num(1.5 ** l)}.`] },
+  { id: 'coin', c: l => Math.ceil(3 * 1.75 ** l), n: ['Zlatá žíla', 'Gold Vein'], d: l => [`Mince ×${num(1.5 ** l)}.`, `Coins ×${num(1.5 ** l)}.`] },
+  { id: 'spd', c: l => Math.ceil(4 * 2 ** l), n: ['Lehké nohy', 'Light Feet'], d: l => [`Kulička skáče o ${4 * l} % rychleji.`, `The ball bounces ${4 * l}% faster.`] },
+  { id: 'slot', max: IK.length - 5, c: cs([8, 40, 200, 1500, 12000], 6), n: ['Větší kapsa', 'Bigger Pocket'], d: l => [`Uneseš ${5 + l} druhů itemů.`, `You can carry ${5 + l} kinds of items.`] },
+  { id: 'item', c: l => Math.ceil(6 * 2.1 ** l), n: ['Dědictví', 'Heirloom'], d: l => [`Každý pád začneš s ${l} ${l === 1 ? 'truhlou' : 'truhlami'}.`, `Every fall starts with ${l} chest${l === 1 ? '' : 's'}.`] },
+  { id: 'nos', c: l => Math.ceil(6 * 2.2 ** l), n: ['Čich na truhly', 'Chest Nose'], d: l => [`Truhly chodí o ${6 * l} % častěji.`, `Chests come ${6 * l}% more often.`] },
+  { id: 'luck', c: l => Math.ceil(7 * 2.2 ** l), n: ['Šťastná ruka', 'Lucky Hand'], d: l => [`Častěji dostaneš víc kusů najednou: ${pctN(Math.min(1, .15 * (1 + .25 * l)))} dva, ${pctN(Math.min(1, .03 * (1 + .25 * l)), 1)} pět.`, `More often several copies at once: ${pctN(Math.min(1, .15 * (1 + .25 * l)))} two, ${pctN(Math.min(1, .03 * (1 + .25 * l)), 1)} five.`] },
+  { id: 'pick', max: IK.length - 3, c: cs([150], 12), n: ['Velký výběr', 'Big Choice'], d: l => [`Z truhly vybíráš z ${3 + l} itemů.`, `Chests let you choose from ${3 + l} items.`] },
+  { id: 'fire', c: l => Math.ceil(5 * 2.2 ** l), n: ['Přetopeno', 'Overheat'], d: l => [`Žár trvá o ${2 * l} s déle.`, `Heat lasts ${2 * l} s longer.`] },
+  { id: 'ball', c: cs([12, 150, 2000], 9), n: ['Parťák', 'Buddy'], d: l => [`Každý pád začneš s ${l} parťáky. Umí tvoje itemy za třetinu.`, `Every fall starts with ${l} buddies. They use your items at a third of the power.`] },
+  { id: 'boss', c: l => Math.ceil(5 * 2 ** l), n: ['Lovec strážců', 'Guardian Hunter'], d: l => [`Strážcům dáváš ×${num(1 + .3 * l, 1)}.`, `You deal ×${num(1 + .3 * l, 1)} to guardians.`] },
+  { id: 'lift', c: l => Math.ceil(6 * 1.8 ** l), n: ['Výtah', 'Elevator'], d: l => [`Začneš v hloubce ${20 * l} m i s mincemi z cesty.`, `You start ${20 * l} m deep with the coins from the way.`] },
+  { id: 'off', f: 3, c: cs([30, 150, 900, 6000], 5), n: ['Kope i beze mě', 'Digs Without Me'], d: l => [l ? `Když hru zavřeš, kope se dál na ${pctN(idle(l)[0])}, nejdéle ${idle(l)[1]} h.` : 'Když hru zavřeš, nic se neděje.', l ? `With the game closed, digging goes on at ${pctN(idle(l)[0])} for up to ${idle(l)[1]} h.` : 'Nothing happens while the game is closed.'] },
   { id: 'auto', max: 2, f: 3, c: l => [40, 400][l], n: ['Pomocník', 'Helper'], d: l => [['Nic.', 'Sám kupuje Sílu a Hodnotu.', 'Sám kupuje všechno a pouští Žár.'][l], ['Nothing.', 'Buys Power and Value by itself.', 'Buys everything and starts Heat.'][l]] },
 ];
