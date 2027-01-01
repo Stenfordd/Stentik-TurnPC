@@ -59,7 +59,7 @@ public final class FxRenderer {
         PoseStack pose = e.getPoseStack();
         pose.pushPose();
         pose.translate(-cam.x, -cam.y, -cam.z);
-        MultiBufferSource.BufferSource buf = Through.BUFFERS;
+        MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
         VertexConsumer v = buf.getBuffer(RenderType.lightning());
         Matrix4f m = pose.last().pose();
         float partial = e.getPartialTick().getGameTimeDeltaPartialTick(false);

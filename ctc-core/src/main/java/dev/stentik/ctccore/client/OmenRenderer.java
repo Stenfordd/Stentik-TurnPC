@@ -53,7 +53,7 @@ public final class OmenRenderer {
         PoseStack pose = e.getPoseStack();
         pose.pushPose();
         pose.translate(-cam.x, -cam.y, -cam.z);
-        MultiBufferSource.BufferSource buf = Through.BUFFERS;
+        MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
         Matrix4f m = pose.last().pose();
         float partial = e.getPartialTick().getGameTimeDeltaPartialTick(false);
         for (int pass = 0; pass < 2; pass++) {   // fills first, then the edges glow over them
