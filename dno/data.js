@@ -25,13 +25,13 @@ const UPS = [
   { id: 'pow', at: 0, n: ['Síla', 'Power'], c: 10, g: 1.18, d: ['Každých 10 úrovní navíc zdvojnásobí poškození.', 'Every 10 levels also double the damage.'] },
   { id: 'spd', at: 0, n: ['Rychlost', 'Speed'], c: 30, g: 1.8, d: ['Kulička skáče rychleji.', 'The ball bounces faster.'] },
   { id: 'val', at: 12, n: ['Hodnota', 'Value'], c: 60, g: 1.6, d: ['Kostky dají víc mincí. Každých 10 úrovní dvakrát tolik.', 'Blocks give more coins. Every 10 levels double it.'] },
-  { id: 'das', at: 25, n: ['Výpad', 'Dash'], c: 150, g: 2, d: ['Ťukni do šachty a kulička tam vletí.', 'Tap the shaft and the ball darts there.'] },
+  { id: 'das', at: 25, n: ['Výpad', 'Dash'], c: 150, g: 2, d: ['Ťukni do šachty a kulička tam vletí. Každých 10 úrovní dvojnásobná rána.', 'Tap the shaft and the ball darts there. Every 10 levels double the hit.'] },
   { id: 'crt', at: 40, n: ['Kritik', 'Crit'], c: 300, g: 2.2, d: ['Šance na zásah za trojnásobek.', 'Chance for a hit worth three times more.'] },
   { id: 'bal', at: 60, n: ['Kuličky', 'Balls'], c: 4000, g: 600, d: ['Další parťák. Umí všechny tvoje itemy, ale za třetinu, dokud je nevycvičíš.', 'One more buddy. It uses all your items at a third of the power until you train them.'] },
   { id: 'dbl', at: 90, n: ['Dvojskok', 'Double Jump'], c: 2e4, g: 2, d: ['Šance, že kulička po zásahu hned spadne znovu. Nad 100 % i víckrát po sobě.', 'Chance that the ball drops again right after a hit. Above 100% several times in a row.'] },
-  { id: 'cdm', at: 120, n: ['Síla kritiku', 'Crit Damage'], c: 5e4, g: 2, d: ['Kritik dá o čtvrtinu základu víc.', 'Crits deal another quarter of the base more.'] },
-  { id: 'tra', at: 160, n: ['Výcvik', 'Training'], c: 1e6, g: 2.2, d: ['Parťáci dávají o 3 % víc z tvé síly, klidně i přes 100 %.', 'Buddies deal 3% more of your power, even past 100%.'] },
-  { id: 'chg', at: 230, n: ['Nabíječka', 'Charger'], c: 1e7, g: 2, d: ['Itemy s odpočtem se spouštějí o 5 % rychleji.', 'Items on a timer trigger 5% faster.'] },
+  { id: 'cdm', at: 120, n: ['Síla kritiku', 'Crit Damage'], c: 5e4, g: 2, d: ['Kritik dá o čtvrtinu základu víc. Každých 10 úrovní navíc 1,5×.', 'Crits deal another quarter of the base more. Every 10 levels another 1.5×.'] },
+  { id: 'tra', at: 160, n: ['Výcvik', 'Training'], c: 1e6, g: 2.2, d: ['Parťáci dávají o 3 % víc z tvé síly, klidně i přes 100 %. Každých 10 úrovní navíc 1,5×.', 'Buddies deal 3% more of your power, even past 100%. Every 10 levels another 1.5×.'] },
+  { id: 'chg', at: 230, n: ['Nabíječka', 'Charger'], c: 1e7, g: 2, d: ['Itemy s odpočtem se spouštějí o 5 % rychleji. Každých 10 úrovní navíc 1,5×.', 'Items on a timer trigger 5% faster. Every 10 levels another 1.5×.'] },
 ];
 const UPI = Object.fromEntries(UPS.map(u => [u.id, u]));
 
