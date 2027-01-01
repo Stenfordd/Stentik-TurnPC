@@ -285,6 +285,7 @@
   "ctccore.gear.legs": "Leggings",
   "ctccore.gear.boots": "Boots",
   "ctccore.upgrades": "Amplifiers %s/%s",
+  "ctccore.upgrades.short": "Amps %s/%s",
   "ctccore.station.status.9": "Can't amplify: pick another chip, a higher-tier Amplifier or free an upgrade slot",
   "ctccore.station.amplify": "Amplify",
   "ctccore.station.status.15": "This gear has no chip to take out",
