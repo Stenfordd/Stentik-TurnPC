@@ -1,1 +1,1 @@
-(fnd_[abi]|mac_[ijkm]).*
+(mac_[abcg]).*

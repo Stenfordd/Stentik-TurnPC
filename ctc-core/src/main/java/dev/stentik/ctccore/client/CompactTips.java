@@ -99,6 +99,11 @@ public final class CompactTips {
             return r.chips().size() + r.freeChips();
         }
 
+        /** Written out: "+0/2 amp" next to four chip slots read like a wrong count of the slots. */
+        private String amps() {
+            return "Amplifiers " + r.amps() + "/" + r.ampSlots();
+        }
+
         @Override
         public int getHeight() {
             return 15;
@@ -106,7 +111,7 @@ public final class CompactTips {
 
         @Override
         public int getWidth(Font font) {
-            return slots() * 14 + (r.ampSlots() > 0 ? 6 + font.width("+" + r.amps() + "/" + r.ampSlots() + " amp") : 0);
+            return slots() * 14 + (r.ampSlots() > 0 ? 6 + font.width(amps()) : 0);
         }
 
         @Override
@@ -140,7 +145,7 @@ public final class CompactTips {
                 cx += 14;
             }
             if (r.ampSlots() > 0)
-                g.drawString(font, "+" + r.amps() + "/" + r.ampSlots() + " amp", cx + 6, y + 3, r.amps() > 0 ? 0xFFC77DFF : 0xFF6A6C78, false);
+                g.drawString(font, amps(), cx + 6, y + 3, r.amps() > 0 ? 0xFFC77DFF : 0xFF6A6C78, false);
         }
     }
 
