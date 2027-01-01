@@ -1,1 +1,1 @@
-{"version": "3.6.2", "sha256": "ab04a72473c9d9afbf2b35e5a36ccea9cba03f81666495fb83e2dd3144a9fed8", "size": 28106780, "notes": "The metro schematics moved to a folder of their own, so the Schematic Table shows only a few files."}
+{"version": "3.7.0", "sha256": "e17ff23674a67ae4db16a369e4368db6e73c7bfbfc2ded7d5128b1cddad3ecca", "size": 30108188, "notes": "Zone Selector: mark what to dig out, in colour. New quest backgrounds, launcher shows booting"}
