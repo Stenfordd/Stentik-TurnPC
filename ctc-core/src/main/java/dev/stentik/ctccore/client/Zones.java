@@ -254,7 +254,7 @@ public final class Zones {
 
     @SubscribeEvent
     public static void render(RenderLevelStageEvent e) {
-        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
+        if (e.getStage() != Through.STAGE) return;
         var mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null || mc.options.hideGui) return;
         List<Zone> zones = here();
@@ -263,7 +263,7 @@ public final class Zones {
         Vec3 cam = e.getCamera().getPosition();
         PoseStack pose = e.getPoseStack();
         Matrix4f m = pose.last().pose();
-        var buf = mc.renderBuffers().bufferSource();
+        var buf = Through.BUFFERS;
 
         if (!faces.isEmpty()) {
             VertexConsumer v = buf.getBuffer(Fill.TYPE);

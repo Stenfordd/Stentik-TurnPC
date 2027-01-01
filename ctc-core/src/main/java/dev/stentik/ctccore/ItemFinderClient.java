@@ -80,13 +80,6 @@ public final class ItemFinderClient {
                 : "Found " + total + " in " + where.size() + " storages (highlighted), nearest: " + at + "."), true);
     }
 
-    /**
-     * Drawn at once, out of buffers of our own. Iris (with or without a shader pack) swaps the game's buffers and ignores
-     * endBatch(type): the boxes came a frame later, often under the ground, so they flickered or never showed.
-     */
-    private static final net.minecraft.client.renderer.MultiBufferSource.BufferSource OWN =
-            net.minecraft.client.renderer.MultiBufferSource.immediate(new com.mojang.blaze3d.vertex.ByteBufferBuilder(1 << 16));
-
     /** Lines without a depth test, so the boxes show through walls. */
     static final class XRayLines extends RenderType {
         static final RenderType TYPE = create("ctccore_xray_lines", com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR_NORMAL,
@@ -129,16 +122,14 @@ public final class ItemFinderClient {
 
         @SubscribeEvent
         public static void render(RenderLevelStageEvent event) {
-            // AFTER_PARTICLES runs inside the level render, where the camera rotation is already applied
-            // (AFTER_LEVEL comes after it has been popped, which drew the boxes in the wrong place)
-            if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
+            if (event.getStage() != dev.stentik.ctccore.client.Through.STAGE) return;
             renderOres(event);
             if (shown.isEmpty()) return;
             if (System.currentTimeMillis() > until) { shown = List.of(); return; }
             Minecraft mc = Minecraft.getInstance();
             Vec3 cam = event.getCamera().getPosition();
             PoseStack pose = event.getPoseStack();
-            var buffers = OWN;
+            var buffers = dev.stentik.ctccore.client.Through.BUFFERS;
             var lines = buffers.getBuffer(XRayLines.TYPE);
             float pulse = 0.6f + 0.4f * (float) Math.sin(System.currentTimeMillis() / 150.0);
             for (BlockPos pos : shown) {
@@ -161,7 +152,7 @@ public final class ItemFinderClient {
             Minecraft mc = Minecraft.getInstance();
             if (mc.level == null) return;
             Vec3 cam = event.getCamera().getPosition();
-            var buffers = OWN;
+            var buffers = dev.stentik.ctccore.client.Through.BUFFERS;
             var lines = buffers.getBuffer(XRayLines.TYPE);
             for (BlockPos pos : ores) {
                 var state = mc.level.getBlockState(pos);
