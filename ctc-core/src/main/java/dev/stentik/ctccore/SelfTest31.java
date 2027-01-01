@@ -305,12 +305,12 @@ public final class SelfTest31 {
             check(!WallWorks.noBuild(l.getServer().getLevel(key), line), "the Wall forbids building in " + key.location());
         var digger = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(l);
         digger.getPersistentData().putInt("ctcMomentum", 200);
-        digger.getPersistentData().putLong("ctcMined", l.getGameTime() - 60);
+        digger.getPersistentData().putLong("ctcMined", l.getGameTime() - 190);
         Kinetic.keep(digger);
         check(digger.getPersistentData().getLong("ctcMined") == l.getGameTime(), "placing a block does not keep the Momentum");
-        digger.getPersistentData().putLong("ctcMined", l.getGameTime() - 150);
+        digger.getPersistentData().putLong("ctcMined", l.getGameTime() - 250);
         Kinetic.keep(digger);
-        check(digger.getPersistentData().getLong("ctcMined") == l.getGameTime() - 150, "Momentum never ends");
+        check(digger.getPersistentData().getLong("ctcMined") == l.getGameTime() - 250, "Momentum never ends");
         // from Ore Rip I two blocks high, one while sneaking, never a chest
         var pick = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE);
         pick.set(CtcCore.CHIPS.get(), java.util.List.of(ChipType.KINETIC.id));

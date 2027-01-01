@@ -14,13 +14,15 @@ import net.neoforged.neoforge.common.Tags;
 
 /**
  * 2.9.1 Kinetic in a tool = the tunnelling chip, the opposite of Quarry.
- * Momentum grows by one per block mined in a row (no cap) and speeds mining up; a pause of 2 s halves it, 20 s resets it.
+ * Momentum grows by one per block mined in a row (no cap) and speeds mining up; a pause of 10 s halves it, 30 s resets it.
  * From 32 stacks it digs two blocks high (3.6.1) and every mined block also rips the ores around it out of the rock (Ore Rip I: 3x3x3, from 128 II: 5x5x5
  * plus the block behind, from 512 III: 7x7x7). It does nothing while Quarry digs (sneak or switch Quarry off in H).
  */
 @net.neoforged.fml.common.EventBusSubscriber(modid = CtcCore.MODID, bus = net.neoforged.fml.common.EventBusSubscriber.Bus.GAME)
 public final class Kinetic {
     public static final int RIP_1 = 32, RIP_2 = 128, RIP_3 = 512;
+    /** Ticks without a block until half of it is gone, and until all of it is: enough to sort the inventory in between. */
+    public static final int HOLD = 200, END = 600;
     private static final int MAX_RIP = 24;
 
     private Kinetic() {
@@ -44,7 +46,7 @@ public final class Kinetic {
         if (p == null || p.level().isClientSide || GatherEvents.busy()) return;
         if (Chips.level(p.getMainHandItem(), ChipType.KINETIC) > 0) return;   // the Kinetic tool counts on its own
         var d = p.getPersistentData();
-        if (d.getInt("ctcMomentum") > 0 && p.level().getGameTime() - d.getLong("ctcMined") < 40) d.putLong("ctcMined", p.level().getGameTime());
+        if (d.getInt("ctcMomentum") > 0 && p.level().getGameTime() - d.getLong("ctcMined") < HOLD) d.putLong("ctcMined", p.level().getGameTime());
     }
 
     /** 3.6.1: placing blocks in between (a bridge, a torch) keeps the chain alive too; it used to be cut in half. */
@@ -57,7 +59,7 @@ public final class Kinetic {
         var d = p.getPersistentData();
         long now = p.level().getGameTime();
         int m = d.getInt("ctcMomentum");
-        if (m <= 0 || now - d.getLong("ctcMined") >= 100) return;   // 5 s to change to the blocks and back
+        if (m <= 0 || now - d.getLong("ctcMined") >= HOLD) return;
         d.putLong("ctcMined", now);
         Momentum.show(p, "Momentum", m, 0x7FD4FF);
     }
@@ -89,7 +91,7 @@ public final class Kinetic {
         var data = p.getPersistentData();
         long now = world.getGameTime(), gap = now - data.getLong("ctcMined");
         int before = data.getInt("ctcMomentum");
-        int m = gap < 40 ? before : gap < 400 ? before / 2 : 0;
+        int m = gap < HOLD ? before : gap < END ? before / 2 : 0;
         m += Combos.momentumGain(tool);
         data.putInt("ctcMomentum", m);
         data.putLong("ctcMined", now);

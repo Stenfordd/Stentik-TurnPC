@@ -8,6 +8,7 @@ import java.util.Map;
 import dev.stentik.ctccore.ChipType;
 import dev.stentik.ctccore.CtcCore;
 import dev.stentik.ctccore.Fx;
+import dev.stentik.ctccore.Kinetic;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.ItemStack;
@@ -34,7 +35,7 @@ public final class ChipHud {
     /** 3.6.1: everything that is charging, the oldest first: chip|label -> {stacks (-2 = ready), max (0 = no end), color, time}. */
     public static Map<String, long[]> charges() {
         long now = System.currentTimeMillis();
-        CHARGES.values().removeIf(c -> now - c[3] > (c[0] == -2 ? 1500 : 3000));
+        CHARGES.entrySet().removeIf(c -> now - c.getValue()[3] > (c.getValue()[0] == -2 ? 1500 : c.getKey().endsWith("|Momentum") ? Kinetic.HOLD * 50L : 3000));
         return CHARGES;
     }
 
