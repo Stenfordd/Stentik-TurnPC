@@ -279,7 +279,7 @@ public final class Machines {
                 BlockPos p = at(s.x, s.y, s.z);
                 BlockState st = level.getBlockState(p);
                 Big owner = Machines.at(level, p);
-                if (st.is(s.block) && st.getValue(FORMED) != on && (on || owner == this || owner == null)) level.setBlock(p, st.setValue(FORMED, on), 2 | 16);
+                if (st.is(s.block) && st.hasProperty(FORMED) && st.getValue(FORMED) != on && (on || owner == this || owner == null)) level.setBlock(p, st.setValue(FORMED, on), 2 | 16);
             }
             if (core && getBlockState().getValue(FORMED) != on) level.setBlock(worldPosition, getBlockState().setValue(FORMED, on), 3);
             register(this, on);

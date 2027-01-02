@@ -233,6 +233,7 @@ public class CtcCore {
         WallBreach.init();
         Foundry.init();   // 3.6
         Bay.init();   // 3.7
+        GrandCog.init();   // 3.8
         if (Seismic.CREATE) CreateMachines.init();
     }
 
