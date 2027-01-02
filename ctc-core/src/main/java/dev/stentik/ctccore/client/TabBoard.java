@@ -21,8 +21,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /** 3.8: {@link StatBoard} under the player list while TAB is held. */
 @EventBusSubscriber(modid = CtcCore.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public final class TabBoard {
-    private static final int ROW = 12, NUM = 42, NAME = 96, GOLD = 0xFFFFD45E, WHITE = 0xFFF2F0E6, GREY = 0xFF8A8C98;
+    private static final int ROW = 12, NUM = 42, NAME = 96, TIME = 44, GOLD = 0xFFFFD45E, WHITE = 0xFFF2F0E6, GREY = 0xFF8A8C98;
     private static final ItemStack[] ICONS = { new ItemStack(Items.STONE), new ItemStack(Items.DEEPSLATE), new ItemStack(Items.NETHERRACK), new ItemStack(Items.GRASS_BLOCK) };
+    private static final ItemStack CLOCK = new ItemStack(Items.CLOCK);
     private static StatBoard.Board board = new StatBoard.Board(List.of());
     static long asked;
     /** Pictures: shown without the key. */
@@ -44,6 +45,11 @@ public final class TabBoard {
         return n < 10_000 ? String.format(java.util.Locale.US, "%,d", n) : n < 1_000_000 ? String.format(java.util.Locale.US, "%.1fk", n / 1000.0) : String.format(java.util.Locale.US, "%.2fM", n / 1_000_000.0);
     }
 
+    /** Time played: "45 min", "132 h". */
+    private static String time(int min) {
+        return min < 60 ? min + " min" : String.format(java.util.Locale.US, "%,d h", min / 60);
+    }
+
     private static void draw(GuiGraphics g, DeltaTracker delta) {
         var mc = Minecraft.getInstance();
         if (mc.player == null || mc.getConnection() == null || !always && !mc.options.keyPlayerList.isDown()) return;
@@ -60,7 +66,7 @@ public final class TabBoard {
         int y = mc.isLocalServer() && n <= 1 ? 10 : 10 + high * 9 + 8;
         int best = 60;
         for (var r : rows) best = Math.max(best, mc.font.width(text(r)) + 10);
-        int w = NAME + 4 * NUM + 12 + best, h = 26 + rows.size() * ROW + 6;
+        int w = NAME + 4 * NUM + TIME + 12 + best, h = 26 + rows.size() * ROW + 6;
         int x = (g.guiWidth() - w) / 2;
         float k = Math.min(1, Math.min((g.guiWidth() - 8f) / w, (g.guiHeight() - y - 30f) / h));   // small windows
         g.pose().pushPose();
@@ -72,8 +78,11 @@ public final class TabBoard {
         CtcUi.panel(g, x, y, w, h);
         g.drawString(mc.font, "Who dug the most", x + 9, y + 10, 0xFFE8C860, false);
         for (int i = 0; i < 4; i++) g.renderItem(ICONS[i], x + NAME + (i + 1) * NUM - 16, y + 5);
-        g.drawString(mc.font, "Best at", x + NAME + 4 * NUM + 12, y + 10, 0xFFE8C860, false);
+        g.renderItem(CLOCK, x + NAME + 4 * NUM + TIME - 16, y + 5);
+        g.drawString(mc.font, "Best at", x + NAME + 4 * NUM + TIME + 12, y + 10, 0xFFE8C860, false);
         int[] top = new int[4];
+        int longest = 0;
+        for (var r : rows) longest = Math.max(longest, r.played());
         for (var r : rows) for (int i = 0; i < 4; i++) top[i] = Math.max(top[i], r.dug()[i]);
         int ry = y + 25;
         for (var r : rows) {
@@ -87,9 +96,11 @@ public final class TabBoard {
                 String s = number(v);
                 g.drawString(mc.font, s, x + NAME + (i + 1) * NUM - mc.font.width(s), ry, v == 0 ? 0xFF565863 : v == top[i] ? GOLD : r.online() ? WHITE : GREY, false);
             }
+            String t = time(r.played());
+            g.drawString(mc.font, t, x + NAME + 4 * NUM + TIME - mc.font.width(t), ry, r.played() == longest ? GOLD : r.online() ? WHITE : GREY, false);
             if (r.best() >= 0 && r.best() < StatBoard.Best.values().length) {
                 var b = StatBoard.Best.values()[r.best()];
-                int bx = x + NAME + 4 * NUM + 12;
+                int bx = x + NAME + 4 * NUM + TIME + 12;
                 g.drawString(mc.font, b.title, bx, ry, r.place() == 1 ? GOLD : 0xFFC9CBD6, false);
                 g.drawString(mc.font, " " + b.write(r.value()), bx + mc.font.width(b.title), ry, GREY, false);
             }

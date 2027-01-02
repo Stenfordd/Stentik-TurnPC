@@ -40,7 +40,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 public final class StatBoard {
     /** The client holds TAB and asks for fresh numbers. */
     public record Ask() implements CustomPacketPayload {
-        public static final Type<Ask> TYPE = new Type<>(CtcCore.id("stat_board_ask"));
+        public static final Type<Ask> TYPE = new Type<>(CtcCore.id("stat_board_ask2"));
         public static final StreamCodec<FriendlyByteBuf, Ask> CODEC = StreamCodec.unit(new Ask());
 
         @Override
@@ -49,24 +49,25 @@ public final class StatBoard {
         }
     }
 
-    /** dug: stone, deepslate, netherrack, dirt. best: a {@link Best} or -1, its value and the place the player holds in it. */
-    public record Row(UUID id, String name, boolean online, int[] dug, int best, long value, int place) {
+    /** dug: stone, deepslate, netherrack, dirt. best: a {@link Best} or -1, its value and the place the player holds in it. played: minutes. */
+    public record Row(UUID id, String name, boolean online, int[] dug, int played, int best, long value, int place) {
         int total() {
             return dug[0] + dug[1] + dug[2] + dug[3];
         }
     }
 
     public record Board(List<Row> rows) implements CustomPacketPayload {
-        public static final Type<Board> TYPE = new Type<>(CtcCore.id("stat_board"));
+        public static final Type<Board> TYPE = new Type<>(CtcCore.id("stat_board2"));
         private static final StreamCodec<FriendlyByteBuf, Row> ROW = StreamCodec.of((b, r) -> {
             b.writeUUID(r.id);
             b.writeUtf(r.name, 40);
             b.writeBoolean(r.online);
             b.writeVarIntArray(r.dug);
+            b.writeVarInt(r.played);
             b.writeVarInt(r.best + 1);
             b.writeVarLong(r.value);
             b.writeVarInt(r.place);
-        }, b -> new Row(b.readUUID(), b.readUtf(40), b.readBoolean(), b.readVarIntArray(4), b.readVarInt() - 1, b.readVarLong(), b.readVarInt()));
+        }, b -> new Row(b.readUUID(), b.readUtf(40), b.readBoolean(), b.readVarIntArray(4), b.readVarInt(), b.readVarInt() - 1, b.readVarLong(), b.readVarInt()));
         public static final StreamCodec<FriendlyByteBuf, Board> CODEC = ROW.apply(ByteBufCodecs.list(64)).map(Board::new, Board::rows);
 
         @Override
@@ -124,7 +125,7 @@ public final class StatBoard {
 
     private static void asked(Ask a, IPayloadContext c) {
         c.enqueueWork(() -> {
-            if (c.player() instanceof ServerPlayer p) PacketDistributor.sendToPlayer(p, board(p.server));
+            if (c.player() instanceof ServerPlayer p && p.connection.hasChannel(Board.TYPE)) PacketDistributor.sendToPlayer(p, board(p.server));
         });
     }
 
@@ -198,7 +199,7 @@ public final class StatBoard {
             long v = got[i] == null ? 0 : w.best[got[i].ordinal()];
             int place = 1;
             if (got[i] != null) for (Who o : who) if (o.best[got[i].ordinal()] > v) place++;
-            rows.add(new Row(w.id, w.name, w.online, w.dug, got[i] == null ? -1 : got[i].ordinal(), v, place));
+            rows.add(new Row(w.id, w.name, w.online, w.dug, (int) (w.best[Best.TIME.ordinal()] / 1200), got[i] == null ? -1 : got[i].ordinal(), v, place));
         }
         rows.sort(Comparator.comparingInt(Row::total).reversed());
         return rows.size() > 16 ? new ArrayList<>(rows.subList(0, 16)) : rows;
