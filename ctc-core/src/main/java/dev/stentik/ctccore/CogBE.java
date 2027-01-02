@@ -96,7 +96,9 @@ public class CogBE extends Machines.Big {
     public double made, others, takes, fromFe, making;
     /** The most it could take right now; FE only count as fast as they come in. Decides which goods it can make. */
     public double could;
-    private double income;
+    /** FE that come in a tick. With a full battery nobody can tell, then it believes the last number, and every five minutes it tries again whether there is more. */
+    private double income = 1e9, flow;
+    private int believed;
     /** Why no order is worked on, a translation key, or empty. */
     public String status = "";
     public boolean second;
@@ -329,7 +331,11 @@ public class CogBE extends Machines.Big {
         return 16_384.0 / CogConfig.FE_MOTOR.get();
     }
 
+    /** Pictures: it looks the way it was told to. */
+    public static boolean held;
+
     private void power() {
+        if (held) return;
         CogShaft d = level.getBlockEntity(at(-7, 2, 0)) instanceof CogShaft s ? s : null;
         made = others = 0;
         double free = 0;
@@ -344,9 +350,15 @@ public class CogBE extends Machines.Big {
             free = 0;
         }
         // whatever is in the upper half of the battery flows out within five seconds or so: in the end as much as comes in
-        income += (energy.got - income) / 200;
+        double fe = Math.max(0, energy.getEnergyStored() - energy.getMaxEnergyStored() / 2) / 100.0;
+        flow += (energy.got - flow) / 200;
         energy.got = 0;
-        double fe = Math.max(0, energy.getEnergyStored() - energy.getMaxEnergyStored() / 2) / 200.0, avail = free + fe * perFe();
+        if (energy.getEnergyStored() < energy.getMaxEnergyStored() * .95) income = income > 1e8 ? Math.max(fe, flow) : income + (flow - income) / 40;
+        else {
+            income = Math.max(income, flow);
+            if (++believed > 6000) { income = 1e9; believed = 0; }
+        }
+        double avail = free + fe * perFe();
         could = free + Math.min(fe, income * 1.02) * perFe();
         if (limit > 0) { avail = Math.min(avail, limit); could = Math.min(could, limit); }
         double left = avail, sum = 0;
