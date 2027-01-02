@@ -19,6 +19,10 @@ public class CtcPonderPlugin implements PonderPlugin {
 
     @Override
     public void registerScenes(PonderSceneRegistrationHelper<ResourceLocation> helper) {
+        helper.forComponents(rl("ctccore:grand_cog"), rl("ctccore:grand_casing"), rl("ctccore:grand_glass"), rl("ctccore:grand_ring"), rl("ctccore:grand_bearing"))
+                .addStoryBoard("grand_cog", CogScenes::building)
+                .addStoryBoard("grand_cog", CogScenes::goods)
+                .addStoryBoard("grand_cog", CogScenes::base);
         helper.forComponents(rl("ctccore:assembly_bay"), rl("ctccore:bay_plate"), rl("ctccore:bay_girder"), rl("ctccore:assembly_arm"), rl("ctccore:bay_crane"))
                 .addStoryBoard("assembly_bay", BayScenes::building)
                 .addStoryBoard("assembly_bay", BayScenes::using);

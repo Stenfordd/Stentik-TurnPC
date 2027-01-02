@@ -62,7 +62,7 @@ public class CogScreen extends AbstractContainerScreen<CogMenu> {
         skins = new SkinPanel(menu.containerId, menu.skins, () -> be().skin(), 13, 15, (skin, t) -> {
             CogModel m = new CogModel(skin);
             m.camera(t, 0, 0, 60);
-            m.cull = false;   // the picture turns, the model does not know about it
+            m.free = true;
             m.moving(1, t * 1.4, .6, .4, .5, false);
             return List.of(CogRenderer.still(skin), m);
         }).cog();
@@ -167,7 +167,7 @@ public class CogScreen extends AbstractContainerScreen<CogMenu> {
         row(g, bx + 128, y + 72, tr("from_fe"), be.fromFe, 0x7FC8FF);
         text(g, tr("battery", k(be.energy.getEnergyStored()), k(CogConfig.BATTERY.get())), bx + 128, y + 82, .75f, 0x7FC8FF);
         Component s = state();
-        text(g, s, bx, y + 91, .75f, be.second || be.takes < 1 ? BAD : GOOD);
+        text(g, s, bx, y + 91, .75f, be.second || be.takes < 1 && be.made < 1 ? BAD : waiting() ? 0xFFB060 : GOOD);
         // what it may take
         boolean auto = be.limit == 0;
         button(g, x + 9, y + 104, 84, 16, tr(auto ? "auto" : "manual"), 0xFF6FE39B, true, mx, my, q -> send(CogMenu.LIMIT, auto ? 10_000 : 0, 0), tr("auto.tip"), tr("manual.tip"));
@@ -176,8 +176,8 @@ public class CogScreen extends AbstractContainerScreen<CogMenu> {
             button(g, x + 96, y + 104, 16, 16, Component.literal("-"), 0, true, mx, my, q -> send(CogMenu.LIMIT, Math.max(1000, be.limit - step), 0), tr("step.tip"));
             g.drawCenteredString(font, n(be.limit), x + 140, y + 108, WHITE);
             button(g, x + 168, y + 104, 16, 16, Component.literal("+"), 0, true, mx, my, q -> send(CogMenu.LIMIT, be.limit + step, 0), tr("step.tip"));
-        } else text(g, tr("auto.short"), x + 98, y + 109, .75f, DIM);
-        text(g, tr("reserve", be.reserve), x + 192, y + 109, .75f, DIM);
+        } else text(g, tr("auto.short"), x + 98, y + 109, .7f, DIM);
+        right(g, tr("reserve", be.reserve), x + 231, y + 109, .7f, DIM);
         button(g, x + 234, y + 104, 16, 16, Component.literal("-"), 0, true, mx, my, q -> send(CogMenu.RESERVE, be.reserve - 5, 0), tr("reserve.tip"));
         button(g, x + 251, y + 104, 16, 16, Component.literal("+"), 0, true, mx, my, q -> send(CogMenu.RESERVE, be.reserve + 5, 0), tr("reserve.tip"));
         // Matter
@@ -204,13 +204,16 @@ public class CogScreen extends AbstractContainerScreen<CogMenu> {
         button(g, x + 187, y + 207, 80, 20, tr(be.tier < 3 ? "upgrade" : "highest"), be.tier < 3 && pays(CogBE.price(be.tier + 1)) ? 0xFF6FE39B : 0, be.tier < 3, mx, my, q -> send(CogMenu.TIER, 0, 0), tr("tier.tip"), tr("tier.tip2"));
     }
 
+    private boolean waiting() {
+        for (Bonus b : Bonus.ALL) if (be().want[b.ordinal()] > 0 && be().live[b.ordinal()] == 0) return true;
+        return false;
+    }
+
     private Component state() {
         CogBE be = be();
         if (be.second) return tr("second");
         if (be.made < 1 && be.fromFe < 1) return tr("no_power");
-        boolean paused = false;
-        for (Bonus b : Bonus.ALL) paused |= be.want[b.ordinal()] > 0 && be.live[b.ordinal()] == 0;
-        if (paused) return tr("paused");
+        if (waiting()) return tr("paused");
         return tr(be.takes < 1 ? "idle" : "runs", be.covered);
     }
 
@@ -264,7 +267,7 @@ public class CogScreen extends AbstractContainerScreen<CogMenu> {
             hots.add(new Hot(cx, cy, 128, 25, can ? q -> send(CogMenu.BONUS, i, 0) : null, tip));
         }
         text(g, be.second ? tr("second") : tr("covers", be.covered), x + 12, y + 213, .75f, be.second ? BAD : DIM);
-        text(g, tr("covers.tip"), x + 12, y + 222, .65f, OFF);
+        text(g, tr("covers.tip"), x + 12, y + 222, .6f, OFF);
     }
 
     private void orders(GuiGraphics g, int x, int y, int mx, int my) {

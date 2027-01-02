@@ -32,6 +32,7 @@ public class CogRenderer extends MachineRenderer<CogBE> {
         double on = Mth.lerp(partial, be.onOld, be.on), turn = Mth.lerp(partial, be.turnOld, be.turn), power = Mth.lerp(partial, be.shownOld, be.shown);
         if (FoundryRenderer.clock >= 0) { on = be.power > 0 ? 1 : 0; power = be.power; turn = l.time() * 1.4; }
         CogModel m = new CogModel(l.skin());
+        m.free = be.getLevel() != Minecraft.getInstance().level;
         m.camera(l.time(), l.cam().x, l.cam().y, l.cam().z);
         m.moving(on, turn, be.charged(), power, be.gauge, l.near());
         boolean lit = on > .5;

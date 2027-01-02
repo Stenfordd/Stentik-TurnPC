@@ -15,6 +15,8 @@ public final class CogModel extends MachineModel {
     private int piece;
     /** Which sides of the walls can be seen at all, found out once. */
     private static boolean[] seen;
+    /** Seen from a side it does not know: a Ponder scene, the picture of a skin. */
+    boolean free;
     /** The lamps: 1 = on. */
     private double lit = 1;
 
@@ -277,7 +279,7 @@ public final class CogModel extends MachineModel {
     /** on 0..1 = it has power, turn = angle of the shaft, charge 0..1 = Overdrive, power 0..1 = from a few SU to millions, gauge 0..1. */
     public CogModel moving(double on, double turn, double charge, double power, double gauge, boolean near) {
         lights(on, power);
-        if (cull) eye = new double[] { camX, camY, camZ };
+        if (!free) eye = new double[] { camX, camY, camZ };
         double t = T;
         // the big cog and the shaft on the left
         push(); move(-6.5, DRIVE_Y, 0); ry(Math.PI / 2); rz(turn); gear(BRASS, BRONZE, 1.98, 18, .5); box(STEEL, -.14, -.14, -1.0, .14, .14, 1.0); pop();

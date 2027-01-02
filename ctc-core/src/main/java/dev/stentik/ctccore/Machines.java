@@ -125,7 +125,11 @@ public final class Machines {
 
     private static int inTheWay(Big be) {
         int n = 0;
-        for (int[] a : be.shape().air()) if (!be.getLevel().getBlockState(be.at(a[0], a[1], a[2])).isAir()) n++;
+        if (be.formed && be.loose()) return 0;
+        for (int[] a : be.shape().air()) {
+            BlockState s = be.getLevel().getBlockState(be.at(a[0], a[1], a[2]));
+            if (!s.isAir() && !s.is(Blocks.LIGHT)) n++;   // a Floodlight puts its light everywhere
+        }
         return n;
     }
 
@@ -201,6 +205,11 @@ public final class Machines {
 
         /** A click on one of its blocks, true = something was taken and the screen stays closed. */
         protected boolean take(Player p, BlockPos where) {
+            return false;
+        }
+
+        /** Once it stands, something else may stand in it. */
+        protected boolean loose() {
             return false;
         }
 
