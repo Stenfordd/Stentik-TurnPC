@@ -298,6 +298,19 @@ public final class ClientSelfTest {
                 dev.stentik.ctccore.CogPictures.go(p, (float) a[1], (float) a[2], (float) a[3], first);
             }));
         }
+        for (int i = 0; i < cog.length; i++) {
+            Object[] a = cog[i];
+            
+            SHOTS.add(new Shot("gcogd_" + i, 60, p -> {
+                p.setGameMode(GameType.SPECTATOR);
+                p.serverLevel().setDayTime((int) a[4] == 1 ? 18000 : 6000);
+                double[] v = new double[6];
+                for (int k = 0; k < 6; k++) v[k] = ((Number) a[k + 5]).doubleValue();
+                aim(p, dev.stentik.ctccore.CogPictures.AT, v[0] + .5, v[1], v[2] + .5, v[3] + .5, v[4], v[5] + .5);
+                dev.stentik.ctccore.CogPictures.go(p, (float) a[1], (float) a[2], (float) a[3], false);
+                dev.stentik.ctccore.CogPictures.skin(p, 1);
+            }));
+        }
         Object[][] mac = {   // which one, wait, what, camera, look at (middle of the machine), skin tab
             { 0, 200, "hint", 7.0, 4.6, 9.4, 0, 1.8, 0, -1 }, { 0, 60, "build", 6.2, 4.0, 8.4, 0, 2.2, 0, -1 },
             { 0, 110, "gear=ctccore:titanium_chestplate chip=ctccore:void_chip start", 3.6, 3.0, 6.6, 0, 2.3, 0, -1 }, { 0, 70, "", 1.2, 2.9, 4.6, 0, 2.4, 0, -1 },

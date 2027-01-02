@@ -14,6 +14,10 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 public final class CogPictures {
     public static final BlockPos AT = new BlockPos(8200, -60, 0);
 
+    public static void skin(ServerPlayer p, int i) {
+        ((CogBE) p.serverLevel().getBlockEntity(AT.offset(0, 0, 7))).skin(i);
+    }
+
     public static void go(ServerPlayer p, float power, float charge, float gauge, boolean build) {
         ServerLevel l = p.serverLevel();
         BlockPos core = AT.offset(0, 0, 7);

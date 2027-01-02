@@ -94,7 +94,7 @@ public class Mesh {
     }
 
     /** 3.7: the materials that every skin has its own picture of (tools/machines/skins.py); the rest looks the same in all of them. */
-    private static final java.util.Set<String> SKINNED = java.util.Set.of("navy", "navy_s", "steel", "steel_s", "tungsten", "tungsten_s", "tung_trim", "void", "void_s", "dark", "brass", "copper", "brick", "hazard", "tread",
+    private static final java.util.Set<String> SKINNED = java.util.Set.of("grand", "grand_dark", "grand_brass", "grand_bronze", "grand_copper", "grand_patina", "grand_brick", "grand_wood", "grand_tread", "grand_floor", "navy", "navy_s", "steel", "steel_s", "tungsten", "tungsten_s", "tung_trim", "void", "void_s", "dark", "brass", "copper", "brick", "hazard", "tread",
             "glass_warm", "glass_cold", "glass_violet");
     /** Folder of the skin, empty = the machine as it is built. */
     public String skin = "";
