@@ -316,7 +316,7 @@ public final class ClientSelfTest {
             SHOTS.add(new Shot("gcor_" + (char) ('a' + i), i == 0 ? 500 : i < 7 || i == 14 || i == 13 ? 130 : 60, p -> {
                 Minecraft.getInstance().execute(() -> { if (!(Minecraft.getInstance().screen instanceof CogScreen) || n < 7 || n > 12) Minecraft.getInstance().setScreen(null); });
                 dev.stentik.ctccore.CogPictures.real(p, n);
-                if (n >= 7 && n < 13) Minecraft.getInstance().execute(() -> { CogScreen.page = (n - 7) % 4; CogScreen.nextSkins = n == 12; });
+                if (n >= 7 && n < 13) Minecraft.getInstance().execute(() -> { CogScreen.page = (n - 7) % 4; CogScreen.nextSkins = n == 12; if (n == 12) { CogScreen.page = 2; Minecraft.getInstance().setScreen(null); } });
                 if (n < 7 || n > 12) { p.setGameMode(GameType.SPECTATOR); aim(p, dev.stentik.ctccore.CogPictures.AT, n == 13 ? 6.5 : n > 13 ? .5 : -5.5, n == 13 ? 6 : n > 13 ? 3.4 : 8, n == 13 ? -14 : n == 14 ? 4 : n == 15 ? 30 : 15, .5, n == 13 ? 2 : n > 13 ? 5 : 5, n == 14 ? 40 : n == 15 ? 45 : 0); }
             }));
         }
