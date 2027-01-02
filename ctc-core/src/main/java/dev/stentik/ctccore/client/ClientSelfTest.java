@@ -283,6 +283,21 @@ public final class ClientSelfTest {
         for (int i = 2; i <= 9; i++) SHOTS.add(new Shot("fpon_" + i, 105, p -> { }));
         SHOTS.add(new Shot("fpoo_1", 140, p -> ponder("blank_mold", 0)));
         for (int i = 2; i <= 9; i++) SHOTS.add(new Shot("fpoo_" + i, 105, p -> { }));
+        Object[][] cog = {   // wait, power, charge, gauge, night, camera, look at
+            { 500, 0f, 0f, 0f, 0, 2.6, 8.6, 15.5, 0, 4.9, 0 }, { 80, .3f, .62f, .5f, 0, 2.6, 8.6, 15.5, 0, 4.9, 0 }, { 80, 1f, 1f, .9f, 1, 2.6, 8.6, 15.5, 0, 5.2, 0 },
+            { 60, .3f, .62f, .5f, 0, -13.5, 7.5, 5.5, 0, 4.4, 0 }, { 60, .3f, .62f, .5f, 0, 6, 9.5, -13.0, 0, 4.4, 0 }, { 60, .3f, .62f, .5f, 0, 1, 19.5, 7, 0, 2, 0 }, { 60, .7f, .62f, .5f, 0, 1.2, 2.62, 4.0, .1, 4.6, -1 }, { 60, .3f, .62f, .5f, 0, 2.3, 2.9, 7.2, 2.2, 2.4, 4.8 }, { 60, .5f, 1f, .7f, 1, 9, 3.2, 12, 0, 5.0, 0 } };
+        for (int i = 0; i < cog.length; i++) {
+            Object[] a = cog[i];
+            boolean first = i == 0;
+            SHOTS.add(new Shot("gcog_" + i, (int) a[0], p -> {
+                p.setGameMode(GameType.SPECTATOR);
+                p.serverLevel().setDayTime((int) a[4] == 1 ? 18000 : 6000);
+                double[] v = new double[6];
+                for (int k = 0; k < 6; k++) v[k] = ((Number) a[k + 5]).doubleValue();
+                aim(p, dev.stentik.ctccore.CogPictures.AT, v[0] + .5, v[1], v[2] + .5, v[3] + .5, v[4], v[5] + .5);
+                dev.stentik.ctccore.CogPictures.go(p, (float) a[1], (float) a[2], (float) a[3], first);
+            }));
+        }
         Object[][] mac = {   // which one, wait, what, camera, look at (middle of the machine), skin tab
             { 0, 200, "hint", 7.0, 4.6, 9.4, 0, 1.8, 0, -1 }, { 0, 60, "build", 6.2, 4.0, 8.4, 0, 2.2, 0, -1 },
             { 0, 110, "gear=ctccore:titanium_chestplate chip=ctccore:void_chip start", 3.6, 3.0, 6.6, 0, 2.3, 0, -1 }, { 0, 70, "", 1.2, 2.9, 4.6, 0, 2.4, 0, -1 },

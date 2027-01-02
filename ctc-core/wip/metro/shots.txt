@@ -1,1 +1,1 @@
-(tab_sh[cd]_0.*|shc_00|shd_00)
+gcog_.*
