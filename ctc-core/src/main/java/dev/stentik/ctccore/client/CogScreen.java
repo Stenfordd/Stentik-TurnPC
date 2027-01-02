@@ -125,6 +125,7 @@ public class CogScreen extends AbstractContainerScreen<CogMenu> {
     protected void renderBg(GuiGraphics g, float partial, int mx, int my) {
         int x = leftPos, y = topPos;
         hots.clear();
+        menu.open = page == 2;
         CtcUi.panel(g, x, y, imageWidth, imageHeight);
         CtcUi.inset(g, x + 5, y + 3, imageWidth - 10, 13);
         skins.tab(g, font, x + imageWidth - 45, y + 3, mx, my);
