@@ -9,8 +9,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
 import net.minecraft.client.resources.DefaultPlayerSkin;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.api.distmarker.Dist;
@@ -23,8 +21,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /** 3.8: {@link StatBoard} under the player list while TAB is held. */
 @EventBusSubscriber(modid = CtcCore.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public final class TabBoard {
-    private static final int LINE = 11, NUM = 50, NAME = 100, TIME = 44, FAR = 52, TOP = 38, DIM = 0xFF9A9CA8, GOLD = 0xFFFFD45E, WHITE = 0xFFF2F0E6, GREY = 0xFF8A8C98;
-    private static final ItemStack[] ICONS = { new ItemStack(Items.GRASS_BLOCK), new ItemStack(Items.STONE), new ItemStack(Items.DEEPSLATE), new ItemStack(Items.NETHERRACK), null };
+    private static final int LINE = 11, NUM = 54, NAME = 100, TIME = 44, FAR = 52, TOP = 38, DIM = 0xFF9A9CA8, GOLD = 0xFFFFD45E, WHITE = 0xFFF2F0E6, GREY = 0xFF8A8C98;
+    private static final ItemStack[] ICONS = { new ItemStack(Items.GRASS_BLOCK), new ItemStack(Items.STONE), new ItemStack(Items.DEEPSLATE), new ItemStack(Items.NETHERRACK), new ItemStack(Items.END_STONE) };
     private static final String[] NAMES = { "Surface", "Stone", "Deepslate", "Nether", "Beyond" };
     private static final ItemStack CLOCK = new ItemStack(Items.CLOCK), COMPASS = new ItemStack(Items.COMPASS);
     private static StatBoard.Board board = new StatBoard.Board(false, List.of());
@@ -86,7 +84,7 @@ public final class TabBoard {
         }
         CtcUi.panel(g, x, y, w, h);
         g.drawString(mc.font, "Who dug the most", x + 9, y + 10, 0xFFE8C860, false);
-        for (int i = 0; i < layers; i++) head(g, mc, i == 4 ? space() : ICONS[i], NAMES[i], x + NAME + (i + 1) * NUM, y);
+        for (int i = 0; i < layers; i++) head(g, mc, ICONS[i], NAMES[i], x + NAME + (i + 1) * NUM, y);
         head(g, mc, CLOCK, "Time", x + NAME + layers * NUM + TIME, y);
         head(g, mc, COMPASS, "Distance", x + right, y);
         g.drawString(mc.font, "Best at", x + right + 14, y + 24, 0xFFE8C860, false);
@@ -135,14 +133,6 @@ public final class TabBoard {
 
     private static void right(GuiGraphics g, Minecraft mc, String s, int x, int y, int color) {
         g.drawString(mc.font, s, x - mc.font.width(s), y, color, false);
-    }
-
-    private static ItemStack space() {
-        if (ICONS[4] == null) {
-            var i = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("northstar", "moon_stone"));
-            ICONS[4] = new ItemStack(i == Items.AIR ? Items.END_STONE : i);
-        }
-        return ICONS[4];
     }
 
     private static String text(StatBoard.Title t) {

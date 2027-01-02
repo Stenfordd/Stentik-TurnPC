@@ -396,7 +396,7 @@ public final class StatBoard {
         Object[][] want = { { "minecraft:grass_block", 0 }, { "minecraft:oak_log", 0 }, { "minecraft:stripped_oak_log", -1 }, { "minecraft:oak_planks", -1 }, { "minecraft:sand", 0 }, { "minecraft:clay", 0 }, { "minecraft:packed_ice", 0 },
                 { "minecraft:stone", 1 }, { "minecraft:andesite", 1 }, { "minecraft:polished_andesite", -1 }, { "minecraft:iron_ore", 1 }, { "create:zinc_ore", 1 }, { "create:asurine", 1 }, { "create:cut_asurine", -1 }, { "create:shaft", -1 },
                 { "minecraft:deepslate", 2 }, { "minecraft:tuff", 2 }, { "minecraft:deepslate_diamond_ore", 2 }, { "minecraft:deepslate_bricks", -1 }, { "minecraft:netherrack", 3 }, { "minecraft:crimson_stem", 3 }, { "minecraft:nether_quartz_ore", 3 },
-                { "minecraft:ancient_debris", 3 }, { "minecraft:basalt", 3 }, { "minecraft:end_stone", 4 }, { "northstar:moon_stone", 4 }, { "northstar:mars_deep_iron_ore", 4 }, { "northstar:moon_stone_bricks", -1 }, { "ctccore:selenite_ore", 4 }, { "ctccore:deepslate_platinum_ore", 2 } };
+                { "minecraft:ancient_debris", 3 }, { "minecraft:basalt", 3 }, { "minecraft:end_stone", 4 }, { "northstar:moon_stone", 4 }, { "northstar:mars_deep_iron_ore", 4 }, { "northstar:moon_stone_bricks", -1 }, { "ctccore:selenite_ore", 4 }, { "ctccore:rubrium_ore", 4 } };
         for (Object[] w : want) {
             var id = ResourceLocation.parse((String) w[0]);
             if (!net.minecraft.core.registries.BuiltInRegistries.BLOCK.containsKey(id)) {
