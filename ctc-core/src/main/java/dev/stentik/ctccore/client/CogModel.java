@@ -18,8 +18,8 @@ public final class CogModel extends MachineModel {
         lights.clear();
         ambient = .98;
         light(0, MID, 0, (.25 + .75 * on) * (.8 + .4 * power), (.18 + .55 * on) * (.8 + .4 * power), (.35 + 1.05 * on) * (.8 + .4 * power), 7);
-        light(0, 1.5, 0, .1 + .25 * on, .25 + .65 * on, .3 + .7 * on, 3.6);
-        for (int s = 0; s < 4; s++) { double q = Math.PI / 2 * s + Math.PI / 4; light(Math.sin(q) * 4.0, 4.6, Math.cos(q) * 4.0, .05 * on, .3 * on, .34 * on, 3); light(Math.sin(q) * 5.9, 8.4, Math.cos(q) * 5.9, .5, .34, .14, 2.4); }
+        light(0, 1.5, 0, .14 + .3 * on, .25 + .6 * on, .3 + .62 * on, 4.6);
+        for (int s = 0; s < 4; s++) { double q = Math.PI / 2 * s + Math.PI / 4; light(Math.sin(q) * 4.0, 4.6, Math.cos(q) * 4.0, .05 * on, .3 * on, .34 * on, 3); light(Math.sin(q) * 5.6, 8.3, Math.cos(q) * 5.6, .1 + .5 * on, .07 + .33 * on, .03 + .12 * on, 2.6); }
     }
 
     // ------------------------------------------------------------------ the platform
@@ -44,7 +44,11 @@ public final class CogModel extends MachineModel {
         }
     }
 
+    /** The lamps: 1 = on. */
+    private double lit = 1;
+
     public CogModel walls(boolean on) {
+        lit = on ? 1 : .3;
         lights(on ? 1 : 0, .3);
         floor("grand_floor", FLOOR, R - .1);
         for (int s = 0; s < 8; s++) {
@@ -73,7 +77,7 @@ public final class CogModel extends MachineModel {
 
     /** One side of the platform from x0 to x1: panels between thin ribs, a thin brass line on top and at the bottom. */
     private void side(double x0, double x1, int panels) {
-        box("grand_dark", x0, 0, R - .5, x1, .16, R + .02); box("grand", x0, .16, R - .5, x1, .9, R - .06); box("grand_dark", x0, .88, R - .6, x1, 1.0, R);
+        box("grand_dark", x0, 0, R - .5, x1, .16, R + .02); box("grand", x0, .16, R - .5, x1, .9, R - .06); box("grand_dark", x0, .88, R - .6, x1, .985, R);
         box("grand_brass", x0, .985, R - .14, x1, 1.05, R + .03); box("grand_brass", x0, .15, R - .1, x1, .19, R + .03);
         double w = (x1 - x0) / panels;
         for (int i = 0; i <= panels; i++) { double x = x0 + i * w; if (i > 0 && i < panels) box("grand_dark", x - .06, .18, R - .2, x + .06, .9, R); }
@@ -98,7 +102,7 @@ public final class CogModel extends MachineModel {
         for (double y : new double[] { 3.7, 6.0 }) { box(D, -.55, y, -.55, .55, y + .36, .55); box(B, -.57, y + .15, -.57, .57, y + .21, .57); }
         // the head with a lamp on every side
         box(D, -.6, 7.1, -.6, .6, 7.4, .6); box(B, -.64, 7.4, -.64, .64, 7.47, .64); box(G, -.62, 7.47, -.62, .62, 8.75, .62); box(D, -.72, 8.75, -.72, .72, 8.95, .72); box(B, -.66, 8.95, -.66, .66, 9.01, .66);
-        for (int s = 0; s < 4; s++) { push(); ry(Math.PI / 2 * s); frame(.36, 7.7, 8.5, .62); shine(1, .8, .47); box("white", -.3, 7.76, .6, .3, 8.44, .64, true, 8); plain(); box(B, -.03, 7.76, .62, .03, 8.44, .67); pop(); }
+        for (int s = 0; s < 4; s++) { push(); ry(Math.PI / 2 * s); frame(.36, 7.7, 8.5, .62); shine(lit, .8 * lit, .47 * lit); box("white", -.3, 7.76, .6, .3, 8.44, .64, true, 8); plain(); box(B, -.03, 7.76, .62, .03, 8.44, .67); pop(); }
         // the arm up to the crown
         box(G, -.4, 9.01, -.4, .4, 9.3, .4);
         beam(G, 0, 9.18, .22, 0, 10.24, -1.3, .56, .46);
@@ -226,7 +230,7 @@ public final class CogModel extends MachineModel {
         double t = T, sway = .05 * Math.sin(t * .6) * on;
         for (int k = 0; k < 2; k++) {
             double r = k == 0 ? 2.85 : 2.3;
-            push(); move(0, MID, 0); ry(k == 0 ? .35 + turn * .05 : -.75 - turn * .08); rx(k == 0 ? .36 + sway : -.58 - sway); ry(k == 0 ? turn * .32 : -turn * .45);
+            push(); move(0, MID, 0); ry((k == 0 ? .5 : 2.5) + turn * .05); rx(k == 0 ? .34 + sway : .62 - sway); ry(k == 0 ? turn * .32 : -turn * .45);
             int n = k == 0 ? 48 : 40;
             for (int i = 0; i < n; i++) {
                 push(); ry(Math.PI * 2 * i / n);
@@ -258,8 +262,8 @@ public final class CogModel extends MachineModel {
             plain(); pop();
         }
         pop();
-        halo(0, MID, 0, 1.5 + .7 * power, .34 * on, .22 * on, .46 * on);
-        halo(0, MID, 0, 2.9 + .6 * power, .08 * on, .05 * on, .14 * on);
+        halo(0, MID, 0, 1.7 + .8 * power, .5 * on, .34 * on, .68 * on);
+        halo(0, MID, 0, 3.6 + .8 * power, .17 * on, .11 * on, .3 * on);
     }
 
     /** Thin light from the four claws into the ball. */
@@ -277,7 +281,7 @@ public final class CogModel extends MachineModel {
     private void ray(double k) {
         mode = "a";
         for (int j = 0; j < 3; j++) {
-            double r = .26 + j * .42, q = (j == 0 ? .34 : .11) * k;
+            double r = .26 + j * .42, q = (j == 0 ? .6 : .2) * k;
             for (int i = 0; i < 10; i++) { double a = MID + .2 + i * i * .42, b = MID + .2 + (i + 1) * (i + 1) * .42, f = q * (1 - i / 10.0) * (.9 + .1 * Math.sin(T * 5 + i)); shine(.42 * f, .95 * f, f); push(); ry(T * .2 * (j % 2 == 0 ? 1 : -1)); box("white", -r, a, -r, r, b, r, true, 60); pop(); }
         }
         plain();
