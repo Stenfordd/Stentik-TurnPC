@@ -1,1 +1,1 @@
-gcogd?_.*
+(gcor_.*|tab_1|tab_board.*)

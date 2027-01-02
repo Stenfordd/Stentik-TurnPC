@@ -308,7 +308,16 @@ public final class ClientSelfTest {
                 for (int k = 0; k < 6; k++) v[k] = ((Number) a[k + 5]).doubleValue();
                 aim(p, dev.stentik.ctccore.CogPictures.AT, v[0] + .5, v[1], v[2] + .5, v[3] + .5, v[4], v[5] + .5);
                 dev.stentik.ctccore.CogPictures.go(p, (float) a[1], (float) a[2], (float) a[3], false);
-                dev.stentik.ctccore.CogPictures.skin(p, 1);
+                dev.stentik.ctccore.CogPictures.skin(p, 10);
+            }));
+        }
+        for (int i = 0; i < 16; i++) {
+            int n = i;
+            SHOTS.add(new Shot("gcor_" + (char) ('a' + i), i == 0 ? 500 : i < 7 ? 130 : 60, p -> {
+                Minecraft.getInstance().execute(() -> { if (!(Minecraft.getInstance().screen instanceof CogScreen) || n < 7 || n > 12) Minecraft.getInstance().setScreen(null); });
+                dev.stentik.ctccore.CogPictures.real(p, n);
+                if (n >= 7 && n < 13) Minecraft.getInstance().execute(() -> { CogScreen.page = (n - 7) % 4; CogScreen.nextSkins = n == 12; });
+                if (n < 7 || n > 12) { p.setGameMode(GameType.SPECTATOR); aim(p, dev.stentik.ctccore.CogPictures.AT, n == 13 ? 6.5 : n > 13 ? .5 : -5.5, n == 13 ? 6 : n > 13 ? 3.4 : 8, n == 13 ? -14 : n == 14 ? 4 : n == 15 ? 30 : 15, .5, n == 13 ? 2 : n > 13 ? 5 : 5, n == 14 ? 40 : n == 15 ? 45 : 0); }
             }));
         }
         Object[][] mac = {   // which one, wait, what, camera, look at (middle of the machine), skin tab
@@ -350,7 +359,7 @@ public final class ClientSelfTest {
             for (var r : dev.stentik.ctccore.StatBoard.board(p.server).rows()) System.out.println("CTC TAB " + r.name() + " " + r.online() + " " + java.util.Arrays.toString(r.dug()) + " " + (r.best() < 0 ? "-" : dev.stentik.ctccore.StatBoard.Best.values()[r.best()].title + " " + dev.stentik.ctccore.StatBoard.Best.values()[r.best()].write(r.value())) + " #" + r.place());
             TabBoard.always = true; }));
         SHOTS.add(new Shot("tab_2", 30, p -> { var B = dev.stentik.ctccore.StatBoard.Best.values(); Object[][] q = { { "KingStentik", true, 84210, 51230, 23110, 9120, 9, 88421L, 1 }, { "Gabunka", true, 22110, 8123, 120, 15400, 8, 41200L, 1 }, { "Buchta", true, 40212, 60120, 1200, 3100, 12, 1234567890L / 10, 1 }, { "Someone_Longname", false, 812, 0, 0, 90, 11, 77L, 1 }, { "NewFriend", false, 90, 4, 0, 30, 24, 800000L, 3 } };
-            var rows = new java.util.ArrayList<dev.stentik.ctccore.StatBoard.Row>(); for (int i = 0; i < q.length; i++) rows.add(new dev.stentik.ctccore.StatBoard.Row(i == 0 ? p.getUUID() : new java.util.UUID(3, i * 77), (String) q[i][0], (boolean) q[i][1], new int[] { (int) q[i][2], (int) q[i][3], (int) q[i][4], (int) q[i][5] }, (int) q[i][6], (long) q[i][7], (int) q[i][8]));
+            var rows = new java.util.ArrayList<dev.stentik.ctccore.StatBoard.Row>(); for (int i = 0; i < q.length; i++) rows.add(new dev.stentik.ctccore.StatBoard.Row(i == 0 ? p.getUUID() : new java.util.UUID(3, i * 77), (String) q[i][0], (boolean) q[i][1], new int[] { (int) q[i][2], (int) q[i][3], (int) q[i][4], (int) q[i][5], 1000 + i * 73_500 }, 90 + i * 4000, (int) q[i][6], (long) q[i][7], (int) q[i][8]));
             Minecraft.getInstance().execute(() -> { TabBoard.asked = System.currentTimeMillis() + 60000; TabBoard.show(new dev.stentik.ctccore.StatBoard.Board(rows)); }); }));
         // the ore scan under a shader pack: old way (sha_a), new way (sha_b), through the real click (sha_c)
         BlockPos mo = new BlockPos(5000, -60, 5000);
@@ -710,7 +719,7 @@ public final class ClientSelfTest {
             }
             return;
         }
-        if (mc.screen != null && !(shot < SHOTS.size() && SHOTS.get(shot).name.matches("pwf_[45].*|cub_t|gui_.*")) && !(mc.screen instanceof ZoneScreen || mc.screen instanceof BoreScreen || mc.screen instanceof FoundryScreen || mc.screen instanceof BayScreen || mc.screen instanceof dev.stentik.ctccore.StationScreen || mc.screen instanceof ChipPanelScreen || mc.screen instanceof net.createmod.ponder.foundation.ui.PonderUI)) mc.setScreen(null);
+        if (mc.screen != null && !(shot < SHOTS.size() && SHOTS.get(shot).name.matches("pwf_[45].*|cub_t|gui_.*")) && !(mc.screen instanceof ZoneScreen || mc.screen instanceof BoreScreen || mc.screen instanceof FoundryScreen || mc.screen instanceof BayScreen || mc.screen instanceof CogScreen || mc.screen instanceof dev.stentik.ctccore.StationScreen || mc.screen instanceof ChipPanelScreen || mc.screen instanceof net.createmod.ponder.foundation.ui.PonderUI)) mc.setScreen(null);
         mc.options.hideGui = !DrillHud.hold && !hand && !(shot < SHOTS.size() && SHOTS.get(shot).name.matches("(hux|tab_).*"));
         var server = mc.getSingleplayerServer();
         if (server == null || ConceptView.filming()) return;
