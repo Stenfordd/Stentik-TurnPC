@@ -28,7 +28,7 @@ import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 
-/** 3.8 the Grand Cog: an eight-sided platform of 11 x 11 that turns SU into Matter, goods and help for the whole base. */
+/** 3.8 the Grand Cog: an eight-sided platform of 15 x 15 that turns SU into Matter, goods and help for the whole base. */
 public final class GrandCog {
     public static final DeferredBlock<Core> CORE = CtcCore.BLOCKS.register("grand_cog", () -> new Core(props()));
     public static final DeferredBlock<Machines.Part> CASING = CtcCore.BLOCKS.register("grand_casing", () -> new Machines.Part(props())),
@@ -48,16 +48,20 @@ public final class GrandCog {
     }
     public static final Supplier<BlockEntityType<CogBE>> BE = CtcCore.BLOCK_ENTITIES.register("grand_cog", () -> BlockEntityType.Builder.of(CogBE::new, CORE.get()).build(null));
 
-    /** The floor without its corners, glass around a Beacon in the middle, four pillars, a crown of sixteen rings on top, and what stands on the floor. */
-    public static final Machines.Shape SHAPE = new Machines.Shape(5, 11, l -> {
-        for (int z = 5; z >= -5; z--) for (int x = -5; x <= 5; x++) {
-            if (Math.abs(x) + Math.abs(z) > 7 || x == 0 && z == 5) continue;
+    /** The floor without its corners, glass around a Beacon in the middle, four pillars, a crown on top, and what stands on the floor. */
+    public static final Machines.Shape SHAPE = new Machines.Shape(7, 13, l -> {
+        for (int z = 7; z >= -7; z--) for (int x = -7; x <= 7; x++) {
+            if (Math.abs(x) + Math.abs(z) > 10 || x == 0 && z == 7) continue;
             l.add(new Machines.Spot(x, 0, z, x == 0 && z == 0 ? Blocks.BEACON : Math.max(Math.abs(x), Math.abs(z)) == 1 ? GLASS.get() : CASING.get()));
         }
-        for (int y = 1; y < 10; y++) for (int x = -3; x <= 3; x += 6) for (int z = -3; z <= 3; z += 6) l.add(new Machines.Spot(x, y, z, CASING.get()));
-        for (int q = -1; q <= 1; q += 2) { for (int z = -5; z <= -3; z++) l.add(new Machines.Spot(q, 1, z, CASING.get())); l.add(new Machines.Spot(q, 2, -3, CASING.get())); for (int x = 4; x <= 5; x++) l.add(new Machines.Spot(q * x, 1, 0, CASING.get())); }
-        l.add(new Machines.Spot(2, 1, 5, CASING.get()));
-        for (int z = -3; z <= 3; z++) for (int x = -3; x <= 3; x++) if (Math.max(Math.abs(x), Math.abs(z)) == 3 && Math.abs(x) + Math.abs(z) < 5 || Math.abs(x) == 2 && Math.abs(z) == 2) l.add(new Machines.Spot(x, 10, z, RING.get()));
+        for (int x = -1; x <= 1; x += 2) for (int z = -1; z <= 1; z += 2) {
+            for (int y = 1; y < 11; y++) l.add(new Machines.Spot(x * 4, y, z * 4, CASING.get()));   // the pillar
+            for (int y = 1; y < 3; y++) { l.add(new Machines.Spot(x * 5, y, z * 4, CASING.get())); l.add(new Machines.Spot(x * 4, y, z * 5, CASING.get())); l.add(new Machines.Spot(x * 5, y, z * 5, CASING.get())); }   // its foot
+        }
+        for (int q = -2; q <= 2; q += 4) { for (int z = -7; z <= -4; z++) l.add(new Machines.Spot(q, 1, z, CASING.get())); for (int z = -5; z <= -4; z++) l.add(new Machines.Spot(q, 2, z, CASING.get())); }   // the belts and their houses
+        for (int q = -7; q <= 7; q += q == -5 ? 10 : 1) if (Math.abs(q) >= 5) for (int y = 1; y < 3; y++) l.add(new Machines.Spot(q, y, 0, CASING.get()));   // shaft left, FE right
+        for (int x = 2; x <= 3; x++) l.add(new Machines.Spot(x, 1, 6, CASING.get()));   // the desk
+        for (int z = -5; z <= 5; z++) for (int x = -5; x <= 5; x++) { double d = Math.sqrt(x * x + z * z); if (d > 3.9 && d < 4.95) l.add(new Machines.Spot(x, 11, z, RING.get())); }
     });
 
     private GrandCog() {

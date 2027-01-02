@@ -125,7 +125,7 @@ public class FoundryRenderer implements BlockEntityRenderer<FoundryBE> {
             if (up < 0 && l.getKey().equals("tshadow")) continue;   // Ponder and screens: nothing to throw it on
             if (is == mode) {
                 VertexConsumer v = buffers.getBuffer(type(l.getKey()));
-                for (int i = 0; i < n; i += Mesh.Layer.QUAD) quad(v, pose.last(), d, i, block, sky, up);
+                for (int i = 0; i < n; i += Mesh.Layer.QUAD) if (!m.cull || Mesh.faces(d, i, cam.x, cam.y, cam.z)) quad(v, pose.last(), d, i, block, sky, up);
             } else if (is == 't' && mode == 'o') for (int i = 0; i < n; i += Mesh.Layer.QUAD) {
                 double x = 0, y = 0, z = 0;
                 for (int c = 0; c < Mesh.Layer.QUAD; c += Mesh.Layer.V) { x += d[i + c] / 4; y += d[i + c + 1] / 4; z += d[i + c + 2] / 4; }

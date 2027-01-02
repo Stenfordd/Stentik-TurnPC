@@ -1,269 +1,378 @@
 package dev.stentik.ctccore.client;
 
 /**
- * 3.8 the look of the Grand Cog: an eight-sided platform of 11 x 11 with four pillars, a crown and two cog rings that turn around a ball of Matter.
+ * 3.8 the look of the Grand Cog: an eight-sided platform of 15 x 15 with four pillars, a crown and two cog rings that turn around a ball of Matter.
  * Middle of the floor at 0, right +x, front +z. In the middle of the floor a glass of 3 x 3 over the Beacon.
+ * Many materials on purpose, and every box starts at another tile of its texture: nothing here is one flat colour.
  */
 public final class CogModel extends MachineModel {
-    private static final double R = 5.5, CUT = R * Math.tan(Math.PI / 8), FLOOR = 1, MID = 5.7, PILLAR = 3.18;
-    private static final String G = "grand", D = "grand_dark", B = "grand_brass";
+    private static final double R = 7.5, CUT = R * Math.tan(Math.PI / 8), FLOOR = 1, MID = 6.9, PILLAR = 6.2, CROWN = 4.7, TOP = 11.3;
+    /** grand_patina is the clean copper of pipes and wheels, grand_copper the one in plates. */
+    private static final String STEEL = "grand", DARK = "grand_dark", BRASS = "grand_brass", BRONZE = "grand_bronze", COPPER = "grand_copper", PATINA = "grand_patina", BRICK = "grand_brick", WOOD = "grand_wood", TREAD = "grand_tread";
     /** Where the shaft comes in: the middle of this block. */
-    public static final double DRIVE_Y = 1.5;
+    public static final double DRIVE_Y = 2.5;
+    /** Which of many equal pieces it is, so that they do not all look the same. */
+    private int piece;
+    /** Which sides of the walls can be seen at all, found out once. */
+    private static boolean[] seen;
+    /** The lamps: 1 = on. */
+    private double lit = 1;
 
     public CogModel(String skin) {
         this.skin = skin;
+        crisp = cull = true;
+    }
+
+    /** Another tile of the texture and a shade of its own for every box. */
+    @Override
+    void box(String tex, double x0, double y0, double z0, double x1, double y1, double z1, boolean fit, int sides) {
+        if (glow || !tex.startsWith("grand")) { super.box(tex, x0, y0, z0, x1, y1, z1, fit, sides); return; }
+        int a = (int) Math.round(x0 * 37 + z1 * 91) + piece * 7, b = (int) Math.round(y0 * 53 + x1 * 17);
+        double r = tr, g = tg, b2 = tb, w = .94 + .1 * hash(a, b, 3), k = .02 * (hash(a, b, 4) - .5);
+        ou = Math.floor(hash(a, b, 1) * 4) / 4; ov = Math.floor(hash(a, b, 2) * 4) / 4;
+        tint(r * (w + k), g * w, b2 * (w - k));
+        super.box(tex, x0, y0, z0, x1, y1, z1, false, sides);
+        tint(r, g, b2); ou = ov = 0;
     }
 
     private void lights(double on, double power) {
         lights.clear();
-        ambient = .98;
-        light(0, MID, 0, (.25 + .75 * on) * (.8 + .4 * power), (.18 + .55 * on) * (.8 + .4 * power), (.35 + 1.05 * on) * (.8 + .4 * power), 7);
-        light(0, 1.5, 0, .14 + .3 * on, .25 + .6 * on, .3 + .62 * on, 4.6);
-        for (int s = 0; s < 4; s++) { double q = Math.PI / 2 * s + Math.PI / 4; light(Math.sin(q) * 4.0, 4.6, Math.cos(q) * 4.0, .05 * on, .3 * on, .34 * on, 3); light(Math.sin(q) * 5.6, 8.3, Math.cos(q) * 5.6, .1 + .5 * on, .07 + .33 * on, .03 + .12 * on, 2.6); }
+        ambient = .96;
+        double k = .8 + .4 * power;
+        light(0, MID, 0, (.2 + .8 * on) * k, (.14 + .55 * on) * k, (.3 + 1.1 * on) * k, 8.5);
+        light(0, 1.6, 0, .14 + .2 * on, .25 + .55 * on, .3 + .6 * on, 4.8);
+        for (int s = 0; s < 4; s++) {
+            double q = Math.PI / 2 * s + Math.PI / 4;
+            light(Math.sin(q) * 5.2, 5.4, Math.cos(q) * 5.2, .04 * on, .26 * on, .3 * on, 3);
+            light(Math.sin(q) * 7.5, 9.5, Math.cos(q) * 7.5, .1 + .55 * on, .07 + .36 * on, .03 + .13 * on, 3.4);
+            light(Math.sin(q) * 5.0, 9.3, Math.cos(q) * 5.0, .05 + .4 * on, .03 + .27 * on, .02 + .1 * on, 3);
+        }
     }
 
     // ------------------------------------------------------------------ the platform
 
-    /** Half the width of the eight-sided floor at this depth. */
+    /** Half the width of an eight-sided plate of this size at this depth. */
     private static double wide(double z, double r) {
         return Math.min(r, r * Math.sqrt(2) - Math.abs(z));
     }
 
-    /** The eight-sided floor in tiles of a block; the glass and the stairs stay open. */
-    private void floor(String tex, double y, double r) {
+    /** An eight-sided plate with a hole of the same form (in = 0: the square of the glass), in tiles of a block. */
+    private void plate(String tex, double y, double r, double in) {
         Layer l = layer(tex);
-        double c = r * Math.tan(Math.PI / 8), k = unit(tex);
-        double[] zs = { -r, -4.5, -3.5, -2.5, -c, -1.5, -.5, .5, 1.5, c, 2.5, 3.5, 4.5, r };
-        for (int i = 0; i + 1 < zs.length; i++) for (double x = -5.5; x < 5.4; x++) {
-            double z0 = zs[i], z1 = zs[i + 1], mz = (z0 + z1) / 2, mx = x + .5;
-            if (Math.abs(mx) < 1.5 && (Math.abs(mz) < 1.5 || mz > 4.5)) continue;
-            double w0 = wide(z0, r), w1 = wide(z1, r);
-            double[] X = { Math.max(-w0, Math.min(w0, x)), Math.max(-w0, Math.min(w0, x + 1)), Math.max(-w1, Math.min(w1, x + 1)), Math.max(-w1, Math.min(w1, x)) }, Z = { z0, z0, z1, z1 };
-            if (X[1] - X[0] < 1e-6 && X[2] - X[3] < 1e-6) continue;
-            for (int q = 0; q < 4; q++) vertex(l, X[q], y, Z[q], 0, 1, 0, (X[q] + 5.5) * k, (Z[q] + 5.5) * k);
+        double k = unit(tex), c = r * Math.tan(Math.PI / 8), ci = in * Math.tan(Math.PI / 8);
+        java.util.TreeSet<Double> zs = new java.util.TreeSet<>(java.util.List.of(-r, r, -c, c, -in, in, -ci, ci, 1.5, -1.5, 6.5));
+        for (double z = -6.5; z < 7; z++) zs.add(z);
+        Double[] q = zs.stream().filter(z -> Math.abs(z) <= r).toArray(Double[]::new);
+        for (int i = 0; i + 1 < q.length; i++) {
+            double z0 = q[i], z1 = q[i + 1], m = (z0 + z1) / 2;
+            if (z1 - z0 < 1e-6) continue;
+            double h = in > 0 ? Math.abs(m) < in ? 1 : 0 : Math.abs(m) < 1.5 ? 2 : 0;
+            if (m > 6.5 && r > 7) h = 3;   // the stairs
+            double a0 = h == 0 ? 0 : h == 1 ? wide(z0, in) : 1.5, a1 = h == 0 ? 0 : h == 1 ? wide(z1, in) : 1.5;
+            for (int s = -1; s <= 1; s += 2) for (double x = 0; x < 8; x++) {
+                double x0 = x == 0 ? 0 : x - .5, x1 = x + .5, w0 = wide(z0, r), w1 = wide(z1, r);
+                double[] X = { Math.max(a0, Math.min(w0, x0)), Math.max(a0, Math.min(w0, x1)), Math.max(a1, Math.min(w1, x1)), Math.max(a1, Math.min(w1, x0)) }, Z = { z0, z0, z1, z1 };
+                if (X[1] - X[0] < 1e-6 && X[2] - X[3] < 1e-6) continue;
+                for (int n = 0; n < 4; n++) { int j = s > 0 ? n : 3 - n; vertex(l, X[j] * s, y, Z[j], 0, 1, 0, (X[j] * s + 8.5) * k, (Z[j] + 8.5) * k); }
+            }
         }
     }
 
-    /** The lamps: 1 = on. */
-    private double lit = 1;
+    /** An eight-sided band of boxes on the floor. */
+    private void band(String tex, double r, double w, double y0, double y1, int n, boolean shine) {
+        double h = r * Math.tan(Math.PI / n);
+        for (int i = 0; i < n; i++) { piece = i; push(); ry(Math.PI * 2 * i / n); if (shine) box(tex, -h, y0, r - w, h, y1, r, true, 1); else box(tex, -h, y0, r - w, h, y1, r); pop(); }
+        piece = 0;
+    }
 
     public CogModel walls(boolean on) {
         lit = on ? 1 : .3;
+        solids = new java.util.ArrayList<>();
         lights(on ? 1 : 0, .3);
-        floor("grand_floor", FLOOR, R - .1);
+        // the floor: diamond plate around the edge, a bronze line, flagstones, and an eight-sided field of dark plates around the glass
+        plate(TREAD, FLOOR, R - .1, 6.0); plate("grand_floor", FLOOR, 5.9, 3.5); plate(STEEL, FLOOR + .002, 3.4, 0);
+        band(BRONZE, 6.0, .12, .9, 1.04, 8, false); band(BRASS, 3.5, .12, .9, 1.03, 8, false);
         for (int s = 0; s < 8; s++) {
-            push(); ry(Math.PI / 4 * s);
-            double a = CUT, b = a - .05;
-            if (s == 0) for (int q = -1; q <= 1; q += 2) { double x0 = q > 0 ? 1.5 : -a, x1 = q > 0 ? a : -1.5; side(x0, x1, 2); }
-            else side(-a, a, 3);
-            // the seam where two sides meet
-            push(); move(a, 0, R); ry(Math.PI / 8); box("grand_dark", -.16, 0, -.2, .16, .98, .05, true, 63); box("grand_brass", -.18, .99, -.26, .18, 1.07, .07, true, 63); pop();
-            pop();
+            piece = s; push(); ry(Math.PI / 4 * s);
+            if (s == 0) for (int q = -1; q <= 1; q += 2) side(q > 0 ? 1.5 : -CUT, q > 0 ? CUT : -1.5, 1); else side(-CUT, CUT, 4);
+            // the post where two sides meet
+            push(); move(CUT, 0, R); ry(Math.PI / 8);
+            box(BRICK, -.3, 0, -.36, .3, .4, .1); box(STEEL, -.24, .4, -.3, .24, 1.06, .06); box(BRASS, -.28, 1.06, -.34, .28, 1.14, .1); box(BRONZE, -.12, .52, .06, .12, .84, .1); box(DARK, -.16, 1.14, -.22, .16, 1.26, -.02);
+            pop(); pop();
         }
-        // the stairs, let in so that nothing stands out of the 11 x 11
-        box("grand", -1.5, 0, 4.5, 1.5, .5, 5.5); box("grand_brass", -1.5, .46, 5.44, 1.5, .52, 5.52); box("grand_dark", -1.5, .5, 4.46, 1.5, .96, 4.5); box("grand_brass", -1.5, .95, 4.44, 1.5, 1.01, 4.52);
-        for (int q = -1; q <= 1; q += 2) box("grand_dark", q * 1.5 - .04, 0, 4.5, q * 1.5 + .04, 1, 5.46);
+        piece = 0;
+        stairs();
         // thin lines in the floor that lead to the pillars
-        for (int s = 0; s < 4; s++) { push(); ry(Math.PI / 4 + Math.PI / 2 * s); box("grand_brass", -.5, 1, 2.35, -.44, 1.012, 4.2); box("grand_brass", .44, 1, 2.35, .5, 1.012, 4.2); pop(); }
+        for (int s = 0; s < 4; s++) { push(); ry(Math.PI / 4 + Math.PI / 2 * s); for (int q = -1; q <= 1; q += 2) { box(COPPER, q * .6 - .05, 1, 3.45, q * .6 + .05, 1.03, 5.2); box(DARK, q * .6 - .12, 1, 4.2, q * .6 + .12, 1.06, 4.4); } pop(); }
         glass();
-        for (int s = 0; s < 4; s++) { push(); ry(Math.PI / 4 + Math.PI / 2 * s); move(0, 0, PILLAR * Math.sqrt(2)); pillar(); pop(); }
+        for (int s = 0; s < 4; s++) { piece = s * 11; push(); ry(Math.PI / 4 + Math.PI / 2 * s); move(0, 0, PILLAR); pillar(); pop(); }
+        piece = 0;
         crown();
         drive();
         power();
         for (int q = -1; q <= 1; q += 2) port(q);
         desk();
+        seen = hide(seen);
         return this;
     }
 
-    /** One side of the platform from x0 to x1: panels between thin ribs, a thin brass line on top and at the bottom. */
+    /** One side of the platform from x0 to x1: a base of bricks, steel panels between ribs, pipes, and a thin brass edge. */
     private void side(double x0, double x1, int panels) {
-        box("grand_dark", x0, 0, R - .5, x1, .16, R + .02); box("grand", x0, .16, R - .5, x1, .9, R - .06); box("grand_dark", x0, .88, R - .6, x1, .985, R);
-        box("grand_brass", x0, .985, R - .14, x1, 1.05, R + .03); box("grand_brass", x0, .15, R - .1, x1, .19, R + .03);
+        box(BRICK, x0, 0, R - .5, x1, .3, R + .04); box(BRONZE, x0, .3, R - .2, x1, .35, R + .02);
+        box(STEEL, x0, .35, R - .5, x1, .86, R - .1); box(DARK, x0, .86, R - .5, x1, .985, R); box(BRASS, x0, .96, R - .1, x1, 1.05, R + .04);
         double w = (x1 - x0) / panels;
-        for (int i = 0; i <= panels; i++) { double x = x0 + i * w; if (i > 0 && i < panels) box("grand_dark", x - .06, .18, R - .2, x + .06, .9, R); }
+        for (int i = 0; i < panels; i++) {
+            double a = x0 + i * w, b = a + w;
+            if (i > 0) { box(DARK, a - .09, .3, R - .2, a + .09, .88, R + .02); box(BRONZE, a - .04, .5, R, a + .04, .7, R + .05); }
+            if ((i + piece) % 3 == 1) { box(DARK, a + .3, .44, R - .12, b - .3, .78, R - .07); for (int k = 0; k < 3; k++) box(STEEL, a + .34, .49 + k * .1, R - .1, b - .34, .53 + k * .1, R - .04); }   // a vent
+            else if ((i + piece) % 3 == 2) box(COPPER, a + .09, .55, R - .12, b - .09, .67, R - .02);   // a pipe
+        }
+    }
+
+    /** Let in, so that nothing stands out of the 15 x 15. */
+    private void stairs() {
+        box(STEEL, -1.5, 0, 6.5, 1.5, .44, 7.44); box(TREAD, -1.5, .44, 6.5, 1.5, .5, 7.5); box(BRASS, -1.5, .4, 7.48, 1.5, .47, 7.53); box(BRICK, -1.5, .5, 6.4, 1.5, .95, 6.5); box(BRASS, -1.5, .95, 6.38, 1.5, 1.03, 6.54);
+        for (int q = -1; q <= 1; q += 2) { box(DARK, q * 1.56 - .07, 0, 6.5, q * 1.56 + .07, 1.1, 7.5); box(BRASS, q * 1.56 - .09, 1.1, 6.46, q * 1.56 + .09, 1.16, 7.54); }
     }
 
     private void glass() {
-        for (int s = 0; s < 4; s++) { push(); ry(Math.PI / 2 * s); box("grand_dark", -1.5, .1, 1.5, 1.5, 1, 1.54); box("grand_brass", -1.56, .98, 1.49, 1.56, 1.03, 1.57); pop(); }
-        box("grand_dark", -1.5, .05, -1.5, 1.5, .1, 1.5);
-        for (int s = -1; s <= 1; s += 2) { box("grand_brass", s * .5 - .02, .96, -1.5, s * .5 + .02, 1.005, 1.5); box("grand_brass", -1.5, .96, s * .5 - .02, 1.5, 1.005, s * .5 + .02); }
+        for (int s = 0; s < 4; s++) { piece = s; push(); ry(Math.PI / 2 * s); box(DARK, -1.7, .1, 1.5, 1.7, 1.03, 1.7); box(BRASS, -1.56, 1.0, 1.48, 1.56, 1.06, 1.58); box(BRONZE, 1.5, 1, 1.5, 1.74, 1.09, 1.74); pop(); }
+        piece = 0;
+        box(DARK, -1.5, .05, -1.5, 1.5, .1, 1.5);
+        for (int s = -1; s <= 1; s += 2) { box(BRASS, s * .5 - .03, .95, -1.5, s * .5 + .03, 1.01, 1.5); box(BRASS, -1.5, .95, s * .5 - .03, 1.5, 1.008, s * .5 + .03); }
         // the panes; the Beacon in the middle is the real block
         mode = "t"; for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) if (x != 0 || z != 0) box("glass_cold", x - .5, .985, z - .5, x + .5, .985, z + .5, false, 1); plain();
     }
 
     /** Stands with its face to the outside (+z), the middle of the machine behind it. */
     private void pillar() {
-        box(D, -.86, 1, -.86, .86, 1.16, .86); box(B, -.8, 1.16, -.8, .8, 1.22, .8);
-        box(G, -.7, 1.22, -.7, .7, 2.2, .7); box(D, -.78, 2.2, -.78, .78, 2.4, .78); box(B, -.72, 2.4, -.72, .72, 2.46, .72); box(D, -.58, 2.46, -.58, .58, 2.8, .58);
-        for (int s = 0; s < 4; s++) { push(); ry(Math.PI / 2 * s); frame(.34, 1.36, 2.06, .7); box(G, -.2, 1.5, .7, .2, 1.92, .78); box(B, -.08, 1.63, .78, .08, 1.79, .84); pop(); }
-        // the column: four edges around the line of light
-        box(D, -.28, 2.8, -.28, .28, 7.3, .28);
-        for (int x = -1; x <= 1; x += 2) for (int z = -1; z <= 1; z += 2) box(G, x * .3 - .17, 2.8, z * .3 - .17, x * .3 + .17, 7.3, z * .3 + .17);
-        for (double y : new double[] { 3.7, 6.0 }) { box(D, -.55, y, -.55, .55, y + .36, .55); box(B, -.57, y + .15, -.57, .57, y + .21, .57); }
+        // the foot: bricks, then steel corners with wooden panels in brass frames
+        box(BRICK, -1.14, .9, -1.14, 1.14, 1.4, 1.14); box(BRONZE, -1.08, 1.4, -1.08, 1.08, 1.47, 1.08);
+        box(WOOD, -.86, 1.47, -.86, .86, 2.75, .86);
+        for (int x = -1; x <= 1; x += 2) for (int z = -1; z <= 1; z += 2) { box(STEEL, x * .83 - .2, 1.47, z * .83 - .2, x * .83 + .2, 2.75, z * .83 + .2); box(BRASS, x * .83 - .23, 1.47, z * .83 - .23, x * .83 + .23, 1.66, z * .83 + .23); box(BRASS, x * .83 - .23, 2.56, z * .83 - .23, x * .83 + .23, 2.75, z * .83 + .23); }
+        box(DARK, -1.1, 2.75, -1.1, 1.1, 3.0, 1.1); box(BRASS, -1.02, 3.0, -1.02, 1.02, 3.07, 1.02); box(STEEL, -.82, 3.07, -.82, .82, 3.4, .82); box(BRONZE, -.74, 3.4, -.74, .74, 3.48, .74);
+        for (int s = 0; s < 4; s++) {
+            push(); ry(Math.PI / 2 * s); frame(BRASS, .56, 1.56, 2.68, .86);
+            // a small cogwheel as a badge on every panel, a slanted support above it
+            push(); move(0, 2.12, .9); badge(s); pop();
+            box(BRONZE, -.16, 3.07, .8, .16, 3.3, .98); box(BRONZE, -.16, 3.3, .7, .16, 3.5, .84);
+            pop();
+        }
+        // the column: a dark heart with the line of light, four edges, copper pipes between them
+        box(DARK, -.36, 3.4, -.36, .36, 8.5, .36);
+        for (int x = -1; x <= 1; x += 2) for (int z = -1; z <= 1; z += 2) for (int k = 0; k < 5; k++) { piece += k; box(k % 2 == 0 ? STEEL : DARK, x * .4 - .2, 3.48 + k, z * .4 - .2, x * .4 + .2, Math.min(8.5, 4.48 + k), z * .4 + .2); piece -= k; }
+        for (int q = -1; q <= 1; q += 2) { box(PATINA, q * .5 - .09, 3.48, -.1, q * .5 + .09, 8.5, .1); for (double y : new double[] { 4.0, 7.5 }) box(BRASS, q * .5 - .13, y, -.14, q * .5 + .13, y + .14, .14); }
+        for (double y : new double[] { 4.35, 7.0 }) { box(DARK, -.72, y, -.72, .72, y + .42, .72); box(BRASS, -.75, y + .14, -.75, .75, y + .26, .75); for (int x = -1; x <= 1; x += 2) for (int z = -1; z <= 1; z += 2) box(BRONZE, x * .68 - .13, y - .05, z * .68 - .13, x * .68 + .13, y + .47, z * .68 + .13); }
+        // the axle of the cogwheels
+        box(DARK, -1.02, 5.6, -.18, 1.02, 5.96, .18);
         // the head with a lamp on every side
-        box(D, -.6, 7.1, -.6, .6, 7.4, .6); box(B, -.64, 7.4, -.64, .64, 7.47, .64); box(G, -.62, 7.47, -.62, .62, 8.75, .62); box(D, -.72, 8.75, -.72, .72, 8.95, .72); box(B, -.66, 8.95, -.66, .66, 9.01, .66);
-        for (int s = 0; s < 4; s++) { push(); ry(Math.PI / 2 * s); frame(.36, 7.7, 8.5, .62); shine(lit, .8 * lit, .47 * lit); box("white", -.3, 7.76, .6, .3, 8.44, .64, true, 8); plain(); box(B, -.03, 7.76, .62, .03, 8.44, .67); pop(); }
-        // the arm up to the crown
-        box(G, -.4, 9.01, -.4, .4, 9.3, .4);
-        beam(G, 0, 9.18, .22, 0, 10.24, -1.3, .56, .46);
-        for (int q = -1; q <= 1; q += 2) beam(B, q * .26, 9.43, .28, q * .26, 10.45, -1.2, .1, .1);
+        box(BRONZE, -.66, 8.36, -.66, .66, 8.5, .66); box(DARK, -.9, 8.5, -.9, .9, 8.72, .9); box(BRASS, -.94, 8.72, -.94, .94, 8.8, .94); box(WOOD, -.74, 8.8, -.74, .74, 10.2, .74);
+        for (int x = -1; x <= 1; x += 2) for (int z = -1; z <= 1; z += 2) { box(STEEL, x * .72 - .18, 8.8, z * .72 - .18, x * .72 + .18, 10.2, z * .72 + .18); box(BRASS, x * .72 - .2, 9.94, z * .72 - .2, x * .72 + .2, 10.1, z * .72 + .2); box(BRASS, x * .72 - .2, 8.9, z * .72 - .2, x * .72 + .2, 9.06, z * .72 + .2); }
+        box(DARK, -1.0, 10.2, -1.0, 1.0, 10.42, 1.0); box(BRASS, -.9, 10.42, -.9, .9, 10.5, .9); box(STEEL, -.6, 10.5, -.6, .6, 10.78, .6); box(BRONZE, -.34, 10.78, -.34, .34, 10.9, .34);
+        for (int s = 0; s < 4; s++) {
+            push(); ry(Math.PI / 2 * s); frame(BRASS, .48, 8.98, 10.04, .74);
+            for (int a = 0; a < 4; a++) for (int b = 0; b < 4; b++) { double k = lit * (.93 + .07 * hash(a, b, s)); shine(k, .78 * k, .42 * k); box("white", -.4 + a * .2, 9.06 + b * .225, .7, -.2 + a * .2, 9.285 + b * .225, .78, true, 8); }
+            plain(); box(BRONZE, -.04, 9.06, .76, .04, 9.96, .82); box(BRONZE, -.4, 9.47, .76, .4, 9.54, .81);
+            pop();
+        }
+        // the arm up to the crown: steel with brass on its edges and a copper pipe below
+        beam(STEEL, 0, 10.3, -.3, 0, TOP + .35, PILLARTOCROWN, .7, .5);
+        for (int q = -1; q <= 1; q += 2) beam(BRASS, q * .34, 10.55, -.34, q * .34, TOP + .6, PILLARTOCROWN, .12, .12);
+        beam(PATINA, 0, 9.95, -.7, 0, TOP - .02, PILLARTOCROWN, .18, .18);
     }
 
-    /** A thin brass frame on a wall at z. */
-    private void frame(double w, double y0, double y1, double z) {
-        box(B, -w, y0, z, w, y0 + .06, z + .06); box(B, -w, y1 - .06, z, w, y1, z + .06); box(B, -w, y0 + .06, z, -w + .06, y1 - .06, z + .06); box(B, w - .06, y0 + .06, z, w, y1 - .06, z + .06);
+    private static final double PILLARTOCROWN = CROWN - PILLAR - .1;
+
+    private void badge(int s) {
+        for (int i = 0; i < 8; i++) { push(); rz(Math.PI / 4 * i + s * .2); box(i % 2 == 0 ? BRASS : BRONZE, -.1, .2, 0, .1, .4, .07); pop(); }
+        box(DARK, -.22, -.22, 0, .22, .22, .05); box(COPPER, -.11, -.11, 0, .11, .11, .12);
+    }
+
+    /** A thin frame on a wall at z. */
+    private void frame(String tex, double w, double y0, double y1, double z) {
+        box(tex, -w, y0, z, w, y0 + .08, z + .07); box(tex, -w, y1 - .08, z, w, y1, z + .07); box(tex, -w, y0 + .08, z, -w + .08, y1 - .08, z + .07); box(tex, w - .08, y0 + .08, z, w, y1 - .08, z + .07);
     }
 
     /** The crown, a round frame of 32 pieces, and four claws that point at the ball. */
     private void crown() {
-        double r = 3.3, y = 10.0;
+        double r = CROWN, y = TOP;
         int n = 32;
         for (int i = 0; i < n; i++) {
-            push(); ry(Math.PI * 2 * i / n);
+            piece = i; push(); ry(Math.PI * 2 * i / n);
             double h = r * Math.tan(Math.PI / n);
-            box(D, -h, y, r - .42, h, y + .46, r - .04, true, 63); box(B, -h, y + .46, r - .46, h, y + .53, r, true, 63); box(B, -h, y - .07, r - .46, h, y, r, true, 63);
-            if (i % 8 == 0) { box(G, -.42, y - .16, r - .56, .42, y + .64, r + .16, true, 63); box(B, -.46, y + .64, r - .6, .46, y + .71, r + .2, true, 63); box(B, -.46, y - .23, r - .6, .46, y - .16, r + .2, true, 63); box(B, -.1, y + .06, r + .16, .1, y + .42, r + .2, true, 63); }
-            else if (i % 4 == 0) { box(G, -.4, y - .1, r - .5, .4, y + .58, r + .08, true, 63); }
-            else if (i % 2 == 0) box(B, -.05, y, r - .05, .05, y + .46, r - .02, true, 63);
+            box(i % 2 == 0 ? STEEL : DARK, -h, y, r - .5, h, y + .6, r - .06); box(BRASS, -h, y + .6, r - .56, h, y + .69, r); box(BRONZE, -h, y - .09, r - .56, h, y, r); box(PATINA, -h, y + .2, r - .06, h, y + .36, r + .08); box(BRASS, -h, y + .18, r - .62, h, y + .3, r - .5);
+            if (i % 8 == 0) {
+                box(STEEL, -.62, y - .24, r - .74, .62, y + .86, r + .26); box(BRASS, -.68, y + .86, r - .8, .68, y + .95, r + .32); box(BRONZE, -.68, y - .32, r - .8, .68, y - .24, r + .32); box(DARK, -.4, y + .95, r - .56, .4, y + 1.12, r + .08);
+                push(); move(0, y + .31, r + .26); badge(i); pop();
+            } else if (i % 4 == 0) { box(DARK, -.5, y - .16, r - .66, .5, y + .78, r + .16); box(BRASS, -.54, y + .22, r - .7, .54, y + .36, r + .2); }
+            else if (i % 2 == 0) box(BRONZE, -.09, y - .04, r - .1, .09, y + .64, r + .12);
             pop();
         }
         for (int s = 0; s < 4; s++) {
-            push(); ry(Math.PI / 2 * s);
-            beam(G, 0, 9.95, 3.05, 0, 9.3, 2.4, .32, .32); beam(G, 0, 9.35, 2.42, 0, 8.6, 1.95, .26, .26); beam(B, 0, 8.66, 1.98, 0, 8.1, 1.5, .16, .16);
-            box(D, -.2, 9.14, 2.2, .2, 9.52, 2.58); box(B, -.22, 9.29, 2.18, .22, 9.37, 2.6);
+            piece = s * 5; push(); ry(Math.PI / 2 * s);
+            beam(STEEL, 0, 11.3, 4.3, 0, 10.6, 3.35, .44, .44); beam(DARK, 0, 10.65, 3.4, 0, 9.85, 2.8, .36, .36); beam(BRASS, 0, 9.9, 2.84, 0, 9.3, 2.3, .22, .22); beam(COPPER, 0, 9.4, 2.38, 0, 9.05, 2.06, .12, .12);
+            box(BRONZE, -.28, 10.38, 3.1, .28, 10.86, 3.62); box(BRASS, -.32, 10.54, 3.06, .32, 10.7, 3.66); beam(PATINA, .26, 11.2, 4.1, .26, 10.1, 2.95, .1, .1);
             pop();
         }
+        piece = 0;
     }
 
-    /** Left: the bearing of the shaft; the big cog itself turns in {@link #moving}, half of it in the floor. */
+    /** Left: the bearing of the shaft; the big cog itself turns in {@link #moving}, its lower part in the floor. */
     private void drive() {
-        box(D, -5.3, 1, -1.75, -4.4, 1.06, 1.75); for (int q = -1; q <= 1; q += 2) { box(B, -5.34, 1, q * 1.75 - .05, -4.36, 1.1, q * 1.75 + .05); }
-        box(B, -5.36, 1, -1.8, -5.28, 1.1, 1.8); box(B, -4.42, 1, -1.8, -4.34, 1.1, 1.8);
-        box(G, -4.36, 1, -.42, -3.7, 1.92, .42); box(D, -4.4, 1.92, -.48, -3.64, 2.06, .48); box(B, -4.42, 2.06, -.44, -3.68, 2.11, .44); box(B, -3.7, 1.28, -.22, -3.66, 1.72, .22);
-        box(G, -5.5, 1, -.36, -5.26, 1.9, .36); box(B, -5.52, 1.9, -.38, -5.24, 1.96, .38);
+        box(DARK, -7.0, 1, -2.2, -6.0, 1.08, 2.2); for (int q = -1; q <= 1; q += 2) { box(BRASS, -7.06, 1, q * 2.2 - .07, -5.94, 1.14, q * 2.2 + .07); box(BRONZE, q > 0 ? -6.04 : -7.06, 1, -2.2, q > 0 ? -5.94 : -6.96, 1.13, 2.2); }
+        // inside: a tall gear box; outside: the bearing
+        box(BRICK, -5.9, 1, -.8, -4.7, 1.4, .8); box(STEEL, -5.84, 1.4, -.68, -4.8, 3.0, .68); box(DARK, -5.92, 3.0, -.76, -4.72, 3.2, .76); box(BRASS, -5.88, 3.2, -.72, -4.76, 3.28, .72); box(COPPER, -5.6, 3.28, -.3, -5.0, 3.5, .3);
+        push(); move(-4.8, 2.25, 0); ry(Math.PI / 2); frame(BRASS, .5, -.62, .62, 0); badge(1); pop();
+        for (int q = -1; q <= 1; q += 2) { push(); move(-5.3, 0, q * .68); if (q < 0) ry(Math.PI); box(WOOD, -.38, 1.6, 0, .38, 2.8, .05); frame(BRONZE, .42, 1.55, 2.85, 0); pop(); }
+        for (int q = -1; q <= 1; q += 2) { box(STEEL, -7.48, 1, q * .42 - .16, -7.1, 2.9, q * .42 + .16); box(BRASS, -7.5, 1.5, q * .42 - .18, -7.08, 1.62, q * .42 + .18); }
+        box(DARK, -7.48, 2.86, -.6, -7.08, 3.08, .6); box(BRASS, -7.5, 3.08, -.62, -7.06, 3.16, .62); box(BRONZE, -7.46, 1.9, -.3, -7.12, 2.1, .3);
     }
 
-    /** Right: the copper port for FE. */
+    /** Right: the copper port for FE with its coils, and the pipes that lead into the floor. */
     private void power() {
-        box(D, 4.2, 1, -.66, 5.46, 1.14, .66); box("copper", 4.5, 1.14, -.5, 5.42, 1.92, .5); box(D, 4.44, 1.92, -.56, 5.46, 2.06, .56); box("copper", 5.4, 1.2, -.34, 5.5, 1.8, .34); box(D, 5.5, 1.32, -.2, 5.51, 1.68, .2, true, 32);
-        box(G, 4.2, 1.14, -.42, 4.5, 1.8, .42);
-        for (int i = 0; i < 3; i++) { box(D, 4.62 + i * .28, 2.06, -.3, 4.78 + i * .28, 2.16, .3); box("copper", 4.64 + i * .28, 2.16, -.26, 4.76 + i * .28, 2.34, .26); }
+        box(BRICK, 5.0, 1, -1.1, 7.4, 1.3, 1.1); box(BRONZE, 5.04, 1.3, -1.04, 7.36, 1.37, 1.04);
+        box(COPPER, 6.3, 1.37, -.62, 7.44, 2.6, .62); box(DARK, 6.24, 2.6, -.68, 7.46, 2.8, .68); box(BRASS, 6.28, 2.8, -.64, 7.42, 2.87, .64); box(DARK, 7.44, 1.6, -.4, 7.5, 2.4, .4); box(COPPER, 7.48, 1.76, -.24, 7.52, 2.24, .24);
+        for (int q = -1; q <= 1; q += 2) { box(STEEL, 6.22, 1.37, q * .62 - .1, 6.5, 2.6, q * .62 + .1); box(STEEL, 7.2, 1.37, q * .62 - .1, 7.47, 2.6, q * .62 + .1); }
+        for (int i = 0; i < 2; i++) { double x = 5.35 + i * .58; for (int k = 0; k < 6; k++) { piece = k; box(k % 2 == 0 ? COPPER : DARK, x - (k % 2 == 0 ? .24 : .17), 1.37 + k * .2, -.24, x + (k % 2 == 0 ? .24 : .17), 1.57 + k * .2, .24); } box(BRASS, x - .12, 2.57, -.12, x + .12, 2.8, .12); }
+        piece = 0;
+        for (int q = -1; q <= 1; q += 2) { box(PATINA, 5.1, 1.5, q * .8 - .09, 6.3, 1.68, q * .8 + .09); box(PATINA, 5.1, 1, q * .8 - .09, 5.28, 1.5, q * .8 + .09); box(BRASS, 5.7, 1.46, q * .8 - .13, 5.84, 1.72, q * .8 + .13); }
     }
 
-    /** Back: a belt in on the left for the stone, a belt out on the right, each with its hood. */
+    /** Back: a belt in on the left for the stone, a belt out on the right, each with its house. */
     private void port(int q) {
-        double x = q * 1.05;
-        box(D, x - .62, 1, -5.5, x + .62, 1.1, -2.5); box(G, x - .6, 1.1, -5.5, x - .42, 1.62, -2.6); box(G, x + .42, 1.1, -5.5, x + .6, 1.62, -2.6); box(B, x - .62, 1.62, -5.52, x - .4, 1.67, -3.8); box(B, x + .4, 1.62, -5.52, x + .62, 1.67, -3.8);
-        tint(.5, .5, .52); box(D, x - .42, 1.1, -5.46, x + .42, 1.46, -2.8); plain();
-        box(G, x - .7, 1.1, -3.8, x - .42, 2.5, -2.5); box(G, x + .42, 1.1, -3.8, x + .7, 2.5, -2.5); box(G, x - .42, 1.1, -2.9, x + .42, 2.5, -2.5); box(G, x - .42, 2.2, -3.8, x + .42, 2.5, -2.9);
-        box(D, x - .78, 2.5, -3.9, x + .78, 2.68, -2.42); box(D, x - .6, 2.68, -3.7, x + .6, 2.86, -2.6); box(B, x - .8, 2.56, -3.92, x + .8, 2.61, -2.4);
-        push(); move(x, 0, -3.8); ry(Math.PI); frame(.48, 1.46, 2.26, 0); pop();
-        push(); move(x, 0, -2.5); frame(.42, 1.35, 2.25, 0); pop();
+        double x = q * 1.7;
+        piece = q + 1;
+        box(BRICK, x - .72, 1, -7.4, x + .72, 1.24, -4.0); for (int k = -1; k <= 1; k += 2) { box(STEEL, x + k * .58 - .12, 1.24, -7.42, x + k * .58 + .12, 1.86, -5.6); box(BRASS, x + k * .58 - .15, 1.86, -7.46, x + k * .58 + .15, 1.94, -5.6); for (int i = 0; i < 3; i++) box(BRONZE, x + k * .58 - .15, 1.3, -7.3 + i * .62, x + k * .58 + .15, 1.8, -7.16 + i * .62); }
+        box(DARK, x - .46, 1.24, -7.4, x + .46, 1.66, -4.6);
+        // the house: steel corners, wood between them, a copper roof in steps
+        box(BRICK, x - .98, 1, -5.7, x - .46, 1.4, -3.9); box(BRICK, x + .46, 1, -5.7, x + .98, 1.4, -3.9); box(BRICK, x - .46, 1, -4.4, x + .46, 1.4, -3.9);
+        box(WOOD, x - .86, 1.4, -5.56, x - .5, 3.0, -4.02); box(WOOD, x + .5, 1.4, -5.56, x + .86, 3.0, -4.02); box(WOOD, x - .5, 1.4, -4.4, x + .5, 3.0, -4.02); box(DARK, x - .5, 2.7, -5.5, x + .5, 3.0, -4.4);
+        for (int k = -1; k <= 1; k += 2) for (double z : new double[] { -5.56, -4.06 }) { box(STEEL, x + k * .84 - .14, 1.4, z - .12, x + k * .84 + .14, 3.0, z + .12); box(BRASS, x + k * .84 - .16, 2.8, z - .14, x + k * .84 + .16, 2.92, z + .14); }
+        box(DARK, x - 1.06, 3.0, -5.8, x + 1.06, 3.18, -3.84); box(q < 0 ? STEEL : COPPER, x - .9, 3.18, -5.62, x + .9, 3.42, -4.0); box(q < 0 ? DARK : PATINA, x - .62, 3.42, -5.4, x + .62, 3.62, -4.24); box(BRASS, x - 1.09, 3.05, -5.83, x + 1.09, 3.12, -3.81);
+        if (q < 0) { box("grate", x - .5, 3.62, -5.3, x + .5, 3.66, -4.34, false, 61); } else { box(BRONZE, x - .2, 3.62, -5.1, x + .2, 4.1, -4.7); box(DARK, x - .28, 4.1, -5.18, x + .28, 4.22, -4.62); }
+        push(); move(x, 0, -5.6); ry(Math.PI); frame(BRASS, .56, 1.66, 2.78, 0); pop();
+        push(); move(x, 0, -4.02); frame(BRONZE, .56, 1.6, 2.8, 0); move(0, 2.2, 0); badge(q + 2); pop();
+        box(PATINA, x + q * 1.06 - .08, 1, -4.9, x + q * 1.06 + .08, 2.5, -4.74); box(PATINA, x + q * .96 - .1, 2.34, -4.9, x + q * .96 + .1, 2.5, -4.74);
+        piece = 0;
     }
 
-    /** The desk with the gauge at the right pillar in the front; the stairs stay free. */
+    /** The desk with the gauge at the right pillar in the front: a middle part and two wings. The stairs stay free. */
     private void desk() {
-        push(); move(2.25, 1, 4.72);
-        box("grand_dark", -.56, 0, -.34, .56, .12, .34); box("grand", -.48, .12, -.26, .48, .95, .22); box("grand_brass", -.52, .9, -.3, .52, .96, .27);
-        move(0, 1.33, .02); rx(-.28);
-        box("grand", -.6, -.42, -.16, .6, .46, .1); for (int q = -1; q <= 1; q += 2) { box("grand_brass", q * .6 - .03, -.44, -.17, q * .6 + .03, .48, .13); box("grand_brass", -.62, q > 0 ? .44 : -.46, -.17, .62, q > 0 ? .5 : -.4, .13); }
-        // the dial
-        for (int i = 0; i < 4; i++) { push(); rz(Math.PI / 4 * i); box("grand_dark", -.37 * .414, -.37, .1, .37 * .414, .37, .125 + i * .0004); tint(.93, .88, .74); box("white", -.31 * .414, -.31, .11, .31 * .414, .31, .132 + i * .0004); plain(); pop(); }
-        for (int i = 0; i <= 8; i++) { push(); rz(2.1 - i * 4.2 / 8); if (i > 6) tint(.75, .12, .08); else tint(.15, .13, .12); box("white", -.011, .225, .132, .011, .285, .138); plain(); pop(); }
-        box("grand_brass", -.53, -.3, .1, -.45, -.14, .16); box("grand_brass", .45, -.3, .1, .53, -.14, .16);
+        push(); move(2.85, 1, 6.3); ry(.12);
+        box(BRICK, -1.0, 0, -.38, 1.0, .2, .42); box(WOOD, -.9, .2, -.3, .9, .92, .3); for (int q = -1; q <= 1; q++) box(STEEL, q * .88 - .1, .2, -.34, q * .88 + .1, .94, .35); box(BRASS, -1.0, .92, -.38, 1.0, 1.0, .4);
+        for (int q = -1; q <= 1; q += 2) { box(BRONZE, q * .44 - .28, .32, .3, q * .44 + .28, .38, .33); box(BRONZE, q * .44 - .28, .76, .3, q * .44 + .28, .82, .33); }
+        // the wings with their levers
+        for (int q = -1; q <= 1; q += 2) {
+            push(); move(q * .78, 1.25, .04); rx(-.34); box(STEEL, -.26, -.28, -.16, .26, .24, .1); box(BRASS, -.28, .2, -.17, .28, .28, .13); box(BRASS, -.28, -.32, -.17, .28, -.24, .13); box(DARK, -.13, -.18, .1, .13, .14, .12); box(COPPER, -.05, q > 0 ? -.02 : -.14, .12, .05, q > 0 ? .1 : -.02, .26); pop();
+        }
+        move(0, 1.47, .04); rx(-.28);
+        box(DARK, -.56, -.5, -.18, .56, .52, .1); for (int q = -1; q <= 1; q += 2) { box(BRASS, q * .54 - .07, -.52, -.2, q * .54 + .07, .56, .15); box(BRASS, -.6, q > 0 ? .46 : -.54, -.2, .6, q > 0 ? .58 : -.42, .15); box(BRONZE, q * .54 - .1, .42, -.22, q * .54 + .1, .62, .18); }
+        for (int i = 0; i < 4; i++) { push(); rz(Math.PI / 4 * i); box(BRONZE, -.42 * .414, -.42, .1, .42 * .414, .42, .13 + i * .0004); tint(.93, .88, .74); box("white", -.35 * .414, -.35, .11, .35 * .414, .35, .138 + i * .0004); plain(); pop(); }
+        for (int i = 0; i <= 16; i++) { push(); rz(2.1 - i * 4.2 / 16); if (i > 12) tint(.75, .12, .08); else tint(.15, .13, .12); box("white", -.011, i % 2 == 0 ? .25 : .28, .138, .011, .325, .144); plain(); pop(); }
         pop();
     }
 
     // ------------------------------------------------------------------ what moves
 
-    /** on 0..1 = it has power, turn = angle of the shaft, load 0..1 = how much of what it may take, charge 0..1 = Overdrive, power 0..1 = from a few SU to millions, gauge 0..1. */
-    public CogModel moving(double on, double turn, double load, double charge, double power, double gauge, boolean near) {
+    /** on 0..1 = it has power, turn = angle of the shaft, charge 0..1 = Overdrive, power 0..1 = from a few SU to millions, gauge 0..1. */
+    public CogModel moving(double on, double turn, double charge, double power, double gauge, boolean near) {
         lights(on, power);
+        eye = new double[] { camX, camY, camZ };
         double t = T;
         // the big cog and the shaft on the left
-        push(); move(-4.85, DRIVE_Y, 0); ry(Math.PI / 2); rz(turn); gear(1.42, 16, .4); box(G, -.125, -.125, -.66, .125, .125, .6); pop();
-        // the cogs on the pillars, two of them against the other two
+        push(); move(-6.5, DRIVE_Y, 0); ry(Math.PI / 2); rz(turn); gear(BRASS, BRONZE, 1.98, 18, .5); box(STEEL, -.14, -.14, -1.0, .14, .14, 1.0); pop();
         for (int s = 0; s < 4; s++) {
-            push(); ry(Math.PI / 4 + Math.PI / 2 * s); move(0, 0, PILLAR * Math.sqrt(2));
-            for (int q = -1; q <= 1; q += 2) { push(); move(q * .64, 5.05, 0); ry(Math.PI / 2); rz((s % 2 == 0 ? 1 : -1) * turn * 1.5); gear(.74, 12, .2); pop(); }
+            push(); ry(Math.PI / 4 + Math.PI / 2 * s); move(0, 0, PILLAR);
+            // the cogs on the pillars, a large one and a small one that turn against each other
+            int w = s % 2 == 0 ? 1 : -1;
+            for (int q = -1; q <= 1; q += 2) {
+                push(); move(q * .92, 5.78, 0); ry(Math.PI / 2); rz(w * turn * 1.5); gear(BRASS, DARK, .98, 14, .24); pop();
+                push(); move(q * .9, 4.62, .62); ry(Math.PI / 2); rz(-w * turn * 1.5 * 14 / 8 + .2); gear(PATINA, BRONZE, .4, 8, .2); pop();
+            }
             // the line of light: each pillar is a quarter of the Overdrive
-            double f = clamp(charge * 4 - s), y0 = 2.82, y1 = 7.08, y = lerp(y0, y1, f);
+            double f = clamp(charge * 4 - s), y0 = 3.5, y1 = 8.34, y = lerp(y0, y1, f);
             for (int q = 0; q < 2; q++) {
                 push(); ry(Math.PI * q);
-                shine(.05 + .05 * on, .16 + .12 * on, .19 + .14 * on); box("white", -.075, y0, .28, .075, y1, .31, true, 8 | 16 | 32);
-                if (f > 0) for (int i = 0; i < 24; i++) { double a = lerp(y0, y1, i / 24.0), b = Math.min(y, lerp(y0, y1, (i + 1) / 24.0)), w = .8 + .2 * Math.sin(i * .6 - t * 4); if (b <= a) break; shine(.25 * w, .95 * w, w); box("white", -.075, a, .31, .075, b, .33, true, 8 | 16 | 32); }
+                shine(.05 + .05 * on, .16 + .12 * on, .19 + .14 * on); box("white", -.11, y0, .36, .11, y1, .39, true, 8 | 16 | 32);
+                if (f > 0) for (int i = 0; i < 24; i++) { double a = lerp(y0, y1, i / 24.0), b = Math.min(y, lerp(y0, y1, (i + 1) / 24.0)), k = .74 + .26 * Math.sin(i * .9 - t * 4); if (b <= a) break; shine(.28 * k, .95 * k, k); box("white", -.11, a, .39, .11, b, .42, true, 8 | 16 | 32); }
                 plain(); pop();
             }
-            if (f > 0 && f < 1) halo(0, y, .36, .3, .1, .35, .4);
+            if (f > 0 && f < 1) halo(0, y, .5, .42, .1, .35, .4);
             pop();
         }
         // light under the glass
         double b = .35 + .65 * on;
-        halo(0, 1.05, 0, 1.3, .08 * b, .24 * b, .28 * b);
-        for (int s = 0; s < 4; s++) { push(); ry(Math.PI / 2 * s); shine(.1 + .3 * on, .3 + .65 * on, .35 + .65 * on); box("white", -1.42, 1.004, 1.43, 1.42, 1.012, 1.46, true, 1); plain(); pop(); }
+        halo(0, 1.07, 0, 1.5, .08 * b, .24 * b, .28 * b);
+        for (int s = 0; s < 4; s++) { push(); ry(Math.PI / 2 * s); shine(.1 + .3 * on, .3 + .65 * on, .35 + .65 * on); box("white", -1.42, 1.012, 1.42, 1.42, 1.02, 1.46, true, 1); plain(); pop(); }
         // the needle
-        push(); move(2.25, 2.33, 4.74); rx(-.28); rz(2.1 - 4.2 * clamp(gauge + .006 * Math.sin(t * 9) * on)); tint(.7, .08, .05); box("white", -.014, -.06, .14, .014, .24, .15, true, 63); plain(); cube("grand_brass", 0, 0, .145, .03); pop();
+        push(); move(2.85, 1, 6.3); ry(.12); move(0, 1.47, .04); rx(-.28);
+        push(); rz(2.1 - 4.2 * clamp(gauge + .006 * Math.sin(t * 9) * on)); tint(.7, .08, .05); box("white", -.017, -.08, .15, .017, .28, .16, true, 63); plain(); pop(); tint(.3, .2, .1); cube("white", 0, 0, .155, .035); plain();
+        pop();
         // the belts run: stone in on the left, goods out on the right
-        for (int q = -1; q <= 1; q += 2) for (int i = 0; i < 9; i++) { double z = -5.44 + (i + (q < 0 ? t * 1.6 * on : 100 - t * 1.6 * on) % 1) * .29; tint(.72, .72, .75); box(D, q * 1.05 - .4, 1.46, z, q * 1.05 + .4, 1.475, z + .1, true, 61); plain(); }
+        for (int q = -1; q <= 1; q += 2) for (int i = 0; i < 9; i++) { double z = -7.38 + (i + (q < 0 ? t * 1.6 * on : 100 - t * 1.6 * on) % 1) * .31; tint(.5, .48, .5); box("white", q * 1.7 - .44, 1.66, z, q * 1.7 + .44, 1.68, z + .1, true, 61); plain(); }
         // FE port
-        shine(.2 + .8 * on, .25 + .2 * on, .1); box("white", 5.505, 1.42, -.1, 5.515, 1.58, .1, true, 32); plain();
-        rings(on, turn, power);
+        shine(.2 + .8 * on, .25 + .2 * on, .1); box("white", 7.515, 1.9, -.1, 7.53, 2.1, .1, true, 32); plain();
+        rings(on, turn);
         ball(on, power);
         if (near && on > 0) claws(on, power);
         if (power > .55) ray(clamp((power - .55) / .45) * on);
         return this;
     }
 
-    /** A cogwheel around z: rim, teeth, four spokes, hub. */
-    private void gear(double r, int teeth, double thick) {
+    /** A cogwheel around z: rim, inner rim, teeth, spokes, hub. */
+    private void gear(String tex, String in2, double r, int teeth, double thick) {
         double w = r * Math.tan(Math.PI / teeth), in = r * .74, t = thick / 2;
         for (int i = 0; i < teeth; i++) {
-            push(); rz(Math.PI * 2 * i / teeth);
-            box(B, -w, in, -t, w, r, t, true, 63); box("grand_bronze", -w * .78, in - .05, -t * .6, w * .78, in, t * .6, true, 63); box(B, -w * .5, r, -t * .9, w * .5, r * 1.16, t * .9, true, 63);
+            piece = i; push(); rz(Math.PI * 2 * i / teeth);
+            box(tex, -w, in, -t, w, r, t, false, 15); box(in2, -w * .8, in - r * .07, -t * .6, w * .8, in, t * .6, false, 14); box(tex, -w * .52, r, -t * .88, w * .52, r * 1.15, t * .88, false, 61);
+            if (i % 2 == 0 && r > .6) box("grand_dark", -r * .035, r * .84, -t * 1.12, r * .035, r * .91, t * 1.12);
             pop();
         }
-        for (int i = 0; i < 2; i++) { push(); rz(Math.PI / 2 * i); box(D, -in, -r * .1, -t * .5, in, r * .1, t * .5 + i * .002); pop(); }
-        box(D, -r * .28, -r * .28, -t * 1.3, r * .28, r * .28, t * 1.3, true, 63); box(B, -r * .15, -r * .15, -t * 1.5, r * .15, r * .15, t * 1.5, true, 63);
+        int n = r > 1.5 ? 3 : 2;
+        for (int i = 0; i < n; i++) { piece = i; push(); rz(Math.PI / n * i); box(i == 0 ? "grand_dark" : "grand", -in, -r * .09, -t * (.5 + i * .01), in, r * .09, t * (.5 + i * .01)); pop(); }
+        piece = 0;
+        box("grand_dark", -r * .27, -r * .27, -t * 1.25, r * .27, r * .27, t * 1.25); box("grand_bronze", -r * .16, -r * .16, -t * 1.5, r * .16, r * .16, t * 1.5);
     }
 
-    private void rings(double on, double turn, double power) {
+    private void rings(double on, double turn) {
         double t = T, sway = .05 * Math.sin(t * .6) * on;
         for (int k = 0; k < 2; k++) {
-            double r = k == 0 ? 2.85 : 2.3;
+            double r = k == 0 ? 3.95 : 3.15;
+            String tex = k == 0 ? BRASS : PATINA, in = k == 0 ? BRONZE : DARK;
             push(); move(0, MID, 0); ry((k == 0 ? .5 : 2.5) + turn * .05); rx(k == 0 ? .34 + sway : .62 - sway); ry(k == 0 ? turn * .32 : -turn * .45);
             int n = k == 0 ? 48 : 40;
             for (int i = 0; i < n; i++) {
-                push(); ry(Math.PI * 2 * i / n);
+                piece = i; push(); ry(Math.PI * 2 * i / n);
                 double h = r * Math.tan(Math.PI / n);
-                box(B, -h, -.15, r - .24, h, .15, r, true, 63); box("grand_bronze", -h, -.06, r - .28, h, .06, r - .24, true, 4);
-                if (i % 2 == 0) box(B, -h * .9, -.12, r, h * .9, .12, r + .17, true, 63);
-                if (i % 8 == 0) { box(D, -h * 1.25, -.2, r - .32, h * 1.25, .2, r + .05, true, 63); shine(.12 + .38 * on, .3 + .65 * on, .34 + .66 * on); box("white", -h * .6, .2, r - .2, h * .6, .215, r - .08, true, 63); box("white", -h * .6, -.215, r - .2, h * .6, -.2, r - .08, true, 63); plain(); }
+                box(tex, -h, -.2, r - .26, h, .2, r, false, 11); box(in, -h, -.1, r - .36, h, .1, r - .26, false, 7); box(in, -h, -.24, r - .17, h, .24, r - .08, false, 15);
+                if (i % 2 == 0) box(tex, -h * .9, -.16, r, h * .9, .16, r + .2, false, 59);
+                if (i % 8 == 0) { box(STEEL, -h * 1.3, -.3, r - .46, h * 1.3, .3, r + .07); box(k == 0 ? BRONZE : BRASS, -h * 1.38, -.12, r - .48, h * 1.38, .12, r + .1); shine(.12 + .38 * on, .3 + .65 * on, .34 + .66 * on); box("white", -h * .6, .3, r - .28, h * .6, .32, r - .1, true, 63); box("white", -h * .6, -.32, r - .28, h * .6, -.3, r - .1, true, 63); plain(); }
                 pop();
             }
+            piece = 0;
             pop();
         }
     }
 
     /** The ball of Matter: a white heart and cubes that fly around it; more of them the more SU it gets. */
     private void ball(double on, double power) {
-        double t = T, beat = 1 + .05 * Math.sin(t * 2.2) * on, s = (.30 + .16 * power) * beat;
+        double t = T, beat = 1 + .05 * Math.sin(t * 2.2) * on, s = (.4 + .2 * power) * beat;
         push(); move(0, MID, 0);
-        push(); ry(t * .5 * on); rx(.6 + t * .3 * on);
-        if (on > 0) { shine(.35 + .65 * on, .3 + .68 * on, .4 + .6 * on); cube("white", 0, 0, 0, s); plain(); } else cube("void_s", 0, 0, 0, s);
-        pop();
-        int n = 26 + (int) Math.round(34 * power);
+        for (int k = 0; k < (on > 0 ? 3 : 1); k++) {   // three cubes in each other: no plain white box
+            push(); ry(t * (.5 - k * .35) * on + k * .6); rx(.6 + k * .5 + t * .3 * on);
+            if (on > 0) { double v = k == 0 ? 1 : k == 1 ? .94 : .88; shine(.35 + .65 * on * v, .3 + .66 * on * v * v, .4 + .6 * on); cube("white", 0, 0, 0, s * (1 - k * .03)); plain(); } else cube("void_s", 0, 0, 0, s);
+            pop();
+        }
+        int n = 34 + (int) Math.round(40 * power);
         for (int i = 0; i < n; i++) {
-            double r = .78 + .42 * (i % 3) + .2 * hash(i, 3, 1), a = i * 2.39996 + t * (i % 3 == 1 ? -.5 : .4) * on, e = Math.asin(1 - 2 * (i + .5) / n) * .85 + .08 * Math.sin(t + i) * on, c = .075 + .085 * hash(i, 3, 4);
+            double r = 1.05 + .5 * (i % 3) + .3 * hash(i, 3, 1), a = i * 2.39996 + t * (i % 3 == 1 ? -.5 : .4) * on, e = Math.asin(1 - 2 * (i + .5) / n) * .85 + .08 * Math.sin(t + i) * on, c = .08 + .14 * hash(i, 3, 4);
             push(); move(Math.cos(a) * Math.cos(e) * r, Math.sin(e) * r, Math.sin(a) * Math.cos(e) * r); ry(i + t * .8 * on); rx(i * 1.7 + t * .6 * on);
-            double l = .35 + .65 * on;
-            if (i % 4 == 0) { shine(l, l, l); cube("matter_cyan", 0, 0, 0, c * .9); }
-            else if (i % 4 < 3) { shine(l, l, l); cube("matter", 0, 0, 0, c * 1.1); }
-            else { shine(l, l, l); cube("matter_dark", 0, 0, 0, c * 1.25); }
-            plain(); pop();
+            double l = (.35 + .65 * on) * (.8 + .2 * hash(i, 3, 5));
+            shine(l, l, l); cube(i % 4 == 0 ? "matter_cyan" : i % 4 < 3 ? "matter" : "matter_dark", 0, 0, 0, i % 4 == 0 ? c * .85 : c); plain(); pop();
         }
         pop();
-        halo(0, MID, 0, 1.7 + .8 * power, .5 * on, .34 * on, .68 * on);
-        halo(0, MID, 0, 3.6 + .8 * power, .17 * on, .11 * on, .3 * on);
+        halo(0, MID, 0, 2.3 + 1.0 * power, .5 * on, .34 * on, .68 * on);
+        halo(0, MID, 0, 4.8 + 1.0 * power, .17 * on, .11 * on, .3 * on);
     }
 
     /** Thin light from the four claws into the ball. */
@@ -272,7 +381,7 @@ public final class CogModel extends MachineModel {
             double w = .5 + .5 * Math.sin(T * 6 + s * 1.9);
             if (w < .25) continue;
             push(); ry(Math.PI / 2 * s);
-            mode = "a"; shine(.10 * w * on, .34 * w * on, .42 * w * on); beam("white", 0, 8.1, 1.55, .1 * Math.sin(T * 9 + s), MID + .3, .2, .05 + .04 * power, .05 + .04 * power); plain();
+            mode = "a"; shine(.10 * w * on, .34 * w * on, .42 * w * on); beam("white", 0, 9.05, 2.06, .1 * Math.sin(T * 9 + s), MID + .4, .25, .06 + .04 * power, .06 + .04 * power); plain();
             pop();
         }
     }
@@ -281,7 +390,7 @@ public final class CogModel extends MachineModel {
     private void ray(double k) {
         mode = "a";
         for (int j = 0; j < 3; j++) {
-            double r = .26 + j * .42, q = (j == 0 ? .6 : .2) * k;
+            double r = .34 + j * .5, q = (j == 0 ? .6 : .2) * k;
             for (int i = 0; i < 10; i++) { double a = MID + .2 + i * i * .42, b = MID + .2 + (i + 1) * (i + 1) * .42, f = q * (1 - i / 10.0) * (.9 + .1 * Math.sin(T * 5 + i)); shine(.42 * f, .95 * f, f); push(); ry(T * .2 * (j % 2 == 0 ? 1 : -1)); box("white", -r, a, -r, r, b, r, true, 60); pop(); }
         }
         plain();
