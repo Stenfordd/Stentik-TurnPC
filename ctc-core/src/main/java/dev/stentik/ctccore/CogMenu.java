@@ -15,7 +15,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /** 3.8 the Grand Cog: the goods that are ready and the player's own slots (both only on the Orders page), everything else goes by {@link Act}. */
 public class CogMenu extends AbstractContainerMenu {
-    public static final int W = 276, H = 236, OUT_X = 13, OUT_Y = 131, INV_X = 58, INV_Y = 152;
+    public static final int W = 318, H = 236, OUT_X = 60, OUT_Y = 132, INV_X = 78, INV_Y = 153;
     public static final int BONUS = 0, RESERVE = 1, LIMIT = 2, SHARE = 3, LEARN = 4, ORDER = 5, CANCEL = 6, PLATFORM = 7, TIER = 8;
     public final CogBE be;
     public final ContainerData skins;
