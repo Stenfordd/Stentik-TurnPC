@@ -48,6 +48,10 @@ final class MachinesTest {
                 no = bay(l, at, front, p);
                 if (no != null) return "bay " + front + ": " + no;
             }
+            for (Direction front : new Direction[] { Direction.SOUTH, Direction.EAST }) {
+                String no = cog(l, at, front, p);
+                if (no != null) return "cog " + front + ": " + no;
+            }
             return old(l, at);
         } finally {
             net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(ear);
@@ -170,6 +174,99 @@ final class MachinesTest {
         return clear(l, at);
     }
 
+    /** 3.8: built with what the texts say, fed with stone and FE, orders, learning, the Overdrive, bonuses, the platform, and taken down with everything kept. */
+    private static String cog(ServerLevel l, BlockPos at, Direction front, FakePlayer p) {
+        p.getInventory().clearContent();
+        give(p, GrandCog.CASING.get(), 264 + (GrandCog.drive() == GrandCog.CASING.get() ? 1 : 0));
+        give(p, GrandCog.GLASS.get(), 8);
+        give(p, GrandCog.RING.get(), 24);
+        give(p, Blocks.BEACON, 1);
+        if (GrandCog.drive() != GrandCog.CASING.get()) give(p, GrandCog.drive(), 1);
+        CogBE be = (CogBE) build(l, at, GrandCog.CORE.get(), front, p);
+        if (!Machines.missing(be).isEmpty() || !p.getInventory().isEmpty()) return "wrong number of blocks: " + Machines.missing(be) + " left " + p.getInventory().items.stream().filter(s -> !s.isEmpty()).toList();
+        tick(l, be, 2);
+        if (!be.formed || !l.getBlockState(be.at(4, 9, -4)).getValue(Machines.FORMED)) return "does not stand";
+        if (be.covered != 25 || be.second) return "covers " + be.covered;
+        var in = l.getCapability(Capabilities.ItemHandler.BLOCK, be.at(-2, 1, -7), front.getOpposite());
+        var fe = l.getCapability(Capabilities.EnergyStorage.BLOCK, be.at(7, 1, 0), Direction.UP);
+        if (in == null || fe == null) return "no ports";
+        if (!in.insertItem(0, new ItemStack(Items.DIRT), true).is(Items.DIRT)) return "takes dirt";
+        in.insertItem(0, new ItemStack(Items.COBBLESTONE, 64), false);
+        if (be.matter != 64) return "64 cobblestone are " + be.matter;
+        int gravel = -1, diamond = -1;
+        for (int i = 0; i < CogGoods.all().size(); i++) { if (CogGoods.all().get(i).item() == Items.GRAVEL) gravel = i; if (CogGoods.all().get(i).item() == Items.DIAMOND) diamond = i; }
+        be.act(p, CogMenu.ORDER, gravel, 5);
+        if (!be.orders.isEmpty()) return "makes what it does not know";
+        p.getInventory().add(new ItemStack(Items.GRAVEL, 40));
+        be.act(p, CogMenu.LEARN, gravel, 0);
+        p.getInventory().add(new ItemStack(Items.GRAVEL, 30));
+        be.act(p, CogMenu.LEARN, gravel, 0);
+        if (!be.knows(CogGoods.all().get(gravel)) || p.getInventory().countItem(Items.GRAVEL) != 6) return "learning: " + be.known + ", left " + p.getInventory().countItem(Items.GRAVEL);
+        // the Overdrive fills while nothing is ordered, out of FE only
+        be.act(p, CogMenu.SHARE, 50, 0);
+        for (int i = 0; i < 60; i++) { fe.receiveEnergy(8_000_000, false); tick(l, be, 20); }
+        if (be.takes < 100_000 || be.charge < 200) return "Overdrive: takes " + be.takes + ", has " + be.charge + " of " + be.chargeMax;
+        double had = be.charge;
+        be.act(p, CogMenu.ORDER, gravel, 5);
+        tick(l, be, 1);
+        int got = 0;
+        for (int i = 0; i < CogBE.OUT; i++) if (be.out.getStackInSlot(i).is(Items.GRAVEL)) got += be.out.getStackInSlot(i).getCount();
+        if (got != 5 || be.matter != 24 || Math.abs(had - be.charge - 40) > 1 || !be.orders.isEmpty()) return "5 gravel out of the Overdrive: " + got + ", Matter " + be.matter + ", " + had + " -> " + be.charge;
+        // without it the SU do the work: 4096 Matter at about 680 000 SU take a good half minute
+        be.act(p, CogMenu.SHARE, 0, 0);
+        be.known.put("minecraft:diamond", 64);
+        for (int i = 0; i < 80; i++) in.insertItem(0, new ItemStack(Items.COBBLESTONE, 64), false);
+        long before = be.matter;
+        be.act(p, CogMenu.ORDER, diamond, 1);
+        int ticks = 0;
+        for (; ticks < 4000 && !be.orders.isEmpty(); ticks += 10) { fe.receiveEnergy(8_000_000, false); tick(l, be, 10); }
+        if (!be.orders.isEmpty() || before - be.matter != 4096 || ticks < 200 || ticks > 2500) return "a diamond: " + ticks + " ticks, Matter " + before + " -> " + be.matter + ", " + be.status + ", takes " + be.takes;
+        // bonuses
+        be.act(p, CogMenu.BONUS, CogZone.Bonus.SHIELD.ordinal(), 0);
+        be.act(p, CogMenu.BONUS, CogZone.Bonus.SPEED.ordinal(), 0);
+        be.act(p, CogMenu.BONUS, CogZone.Bonus.HASTE.ordinal(), 0);
+        be.act(p, CogMenu.BONUS, CogZone.Bonus.JUMP.ordinal(), 0);
+        if (be.want[CogZone.Bonus.JUMP.ordinal()] != 0) return "three effects on tier I";
+        fe.receiveEnergy(8_000_000, false);
+        tick(l, be, 5);
+        BlockPos near = be.at(20, 0, 0), far = be.at(120, 0, 0);
+        if (CogZone.at(l, near, CogZone.Bonus.SHIELD) != 1 || CogZone.at(l, near, CogZone.Bonus.SPEED) != 1 || CogZone.at(l, far, CogZone.Bonus.SHIELD) != 0) return "no shield: " + be.takes + " " + java.util.Arrays.toString(be.live);
+        BlockPos wool = be.at(12, 1, 0);
+        l.setBlock(wool, Blocks.WHITE_WOOL.defaultBlockState(), 2);
+        l.explode(null, wool.getX() + 2, wool.getY(), wool.getZ(), 4, net.minecraft.world.level.Level.ExplosionInteraction.TNT);
+        if (!l.getBlockState(wool).is(Blocks.WHITE_WOOL)) return "the shield lets an explosion through";
+        l.setBlock(wool.above(), Blocks.FIRE.defaultBlockState(), 2);
+        l.getBlockState(wool.above()).tick(l, wool.above(), l.random);
+        if (!l.getBlockState(wool.above()).isAir()) return "fire burns under the shield";
+        l.setBlock(wool, Blocks.AIR.defaultBlockState(), 2);
+        be.energy.set(0);
+        tick(l, be, 2);
+        if (CogZone.at(l, near, CogZone.Bonus.SHIELD) != 0) return "bonuses without power";
+        // the platform
+        p.getInventory().clearContent();
+        ItemStack pick = new ItemStack(Items.IRON_PICKAXE);
+        pick.setDamageValue(200);
+        be.act(p, CogMenu.PLATFORM, CogBE.REPAIR, 0);
+        if (be.owned[CogBE.REPAIR]) return "unlocks for nothing";
+        // taken down and put up again: everything is still there
+        long matter = be.matter;
+        CompoundTag t = be.saveWithoutMetadata(l.registryAccess());
+        be.loadWithComponents(t, l.registryAccess());
+        if (be.matter != matter || !be.knows(CogGoods.all().get(gravel))) return "not saved";
+        DROPS.clear();
+        l.destroyBlock(at, true);
+        if (dropped(Items.DIAMOND) != 1 || dropped(Items.GRAVEL) != 5) return "the goods are lost: " + DROPS;
+        ItemStack core = DROPS.stream().filter(s -> s.is(GrandCog.CORE.get().asItem())).findFirst().orElse(ItemStack.EMPTY);
+        if (core.isEmpty() || dropped(GrandCog.CORE.get()) != 1) return "the core is lost or doubled: " + DROPS;
+        l.setBlock(at, GrandCog.CORE.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, front), 3);
+        net.minecraft.world.item.BlockItem.updateCustomBlockEntityTag(l, null, at, core);
+        if (!(l.getBlockEntity(at) instanceof CogBE again) || again.matter != matter || !again.knows(CogGoods.all().get(gravel))) return "the core forgets its Matter";
+        tick(l, (CogBE) l.getBlockEntity(at), 2);
+        for (BlockPos q : BlockPos.betweenClosed(at.offset(-16, -1, -16), at.offset(16, 13, 16))) l.setBlock(q, Blocks.AIR.defaultBlockState(), 2);
+        DROPS.clear();
+        return null;
+    }
+
     /** A station as version 3.6 saved it. */
     private static String old(ServerLevel l, BlockPos at) {
         BlockPos c = at.above();
@@ -192,6 +289,7 @@ final class MachinesTest {
     private static void tick(ServerLevel l, Machines.Big be, int n) {
         for (int i = 0; i < n; i++) {
             if (be instanceof BayBE b) b.tick();
+            else if (be instanceof CogBE c) c.tick();
             else ResearchStationBlockEntity.serverTick(l, be.getBlockPos(), be.getBlockState(), (ResearchStationBlockEntity) be);
         }
     }

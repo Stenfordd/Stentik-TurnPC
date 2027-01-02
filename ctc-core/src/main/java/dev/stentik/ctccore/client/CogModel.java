@@ -277,7 +277,7 @@ public final class CogModel extends MachineModel {
     /** on 0..1 = it has power, turn = angle of the shaft, charge 0..1 = Overdrive, power 0..1 = from a few SU to millions, gauge 0..1. */
     public CogModel moving(double on, double turn, double charge, double power, double gauge, boolean near) {
         lights(on, power);
-        eye = new double[] { camX, camY, camZ };
+        if (cull) eye = new double[] { camX, camY, camZ };
         double t = T;
         // the big cog and the shaft on the left
         push(); move(-6.5, DRIVE_Y, 0); ry(Math.PI / 2); rz(turn); gear(BRASS, BRONZE, 1.98, 18, .5); box(STEEL, -.14, -.14, -1.0, .14, .14, 1.0); pop();

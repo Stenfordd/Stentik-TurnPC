@@ -260,6 +260,7 @@ public class CtcCore {
             }).build());
 
     public CtcCore(IEventBus modBus) {
+        net.neoforged.fml.ModLoadingContext.get().getActiveContainer().registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, CogConfig.SPEC, "ctccore-grandcog.toml");   // 3.8
         ServerExit.watch();
         BLOCKS.register(modBus);
         GeoMobs.init(modBus);
@@ -339,6 +340,8 @@ public class CtcCore {
         var r = event.registrar("1");
         if (Seismic.CREATE) TunnelBore.payloads(r);
         StatBoard.payloads(r);
+        r.playToServer(CogMenu.Act.TYPE, CogMenu.Act.CODEC, CogMenu::handle);
+        r.playToClient(CogZone.Dry.TYPE, CogZone.Dry.CODEC, CogZone::handle);
         r.playToServer(DashPayload.TYPE, DashPayload.CODEC, DashPayload::handle);
         r.playToServer(Jetpack.Thrust.TYPE, Jetpack.Thrust.CODEC, Jetpack::handle);
         r.playToServer(ThrownAxe.Recall.TYPE, ThrownAxe.Recall.CODEC, ThrownAxe::handle);
@@ -381,6 +384,7 @@ public class CtcCore {
         event.registerBlock(Capabilities.EnergyStorage.BLOCK, (level, pos, state, be, side) -> Machines.at(level, pos) instanceof ResearchStationBlockEntity core ? core.energy : null, CASING.get(), RESEARCH_GLASS.get());
         event.registerBlock(Capabilities.ItemHandler.BLOCK, (level, pos, state, be, side) -> Machines.at(level, pos) instanceof ResearchStationBlockEntity core ? core.automation : null, CASING.get(), RESEARCH_GLASS.get());
         Bay.capabilities(event);
+        GrandCog.capabilities(event);
     }
 
     public static ResourceLocation id(String path) {

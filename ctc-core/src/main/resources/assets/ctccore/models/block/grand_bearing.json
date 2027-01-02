@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "ctccore:block/grand_casing",
+    "side": "ctccore:block/grand_casing",
+    "front": "ctccore:block/grand_bearing"
+  }
+}

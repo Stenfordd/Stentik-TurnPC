@@ -49,7 +49,7 @@ public final class StatBoard {
         }
     }
 
-    /** dug: stone, deepslate, netherrack, dirt. best: a {@link Best} or -1, its value and the place the player holds in it. played: minutes. */
+    /** dug: stone, deepslate, netherrack, dirt, and the metres travelled in any way. best: a {@link Best} or -1, its value and the place the player holds in it. played: minutes. */
     public record Row(UUID id, String name, boolean online, int[] dug, int played, int best, long value, int place) {
         int total() {
             return dug[0] + dug[1] + dug[2] + dug[3];
@@ -67,7 +67,7 @@ public final class StatBoard {
             b.writeVarInt(r.best + 1);
             b.writeVarLong(r.value);
             b.writeVarInt(r.place);
-        }, b -> new Row(b.readUUID(), b.readUtf(40), b.readBoolean(), b.readVarIntArray(4), b.readVarInt(), b.readVarInt() - 1, b.readVarLong(), b.readVarInt()));
+        }, b -> new Row(b.readUUID(), b.readUtf(40), b.readBoolean(), b.readVarIntArray(5), b.readVarInt(), b.readVarInt() - 1, b.readVarLong(), b.readVarInt()));
         public static final StreamCodec<FriendlyByteBuf, Board> CODEC = ROW.apply(ByteBufCodecs.list(64)).map(Board::new, Board::rows);
 
         @Override
@@ -152,7 +152,7 @@ public final class StatBoard {
         List<Who> who = new ArrayList<>();
         Set<UUID> here = new HashSet<>();
         for (ServerPlayer p : s.getPlayerList().getPlayers()) {
-            int[] dug = new int[4];
+            int[] dug = new int[5];
             here.add(p.getUUID());
             who.add(new Who(p.getUUID(), p.getGameProfile().getName(), true, dug, read(p.getStats(), dug)));
         }
@@ -169,7 +169,7 @@ public final class StatBoard {
             if (profile == null) continue;
             Away a = AWAY.get(id);
             if (a == null || a.changed != f.lastModified()) {
-                int[] dug = new int[4];
+                int[] dug = new int[5];
                 a = new Away(f.lastModified(), read(new ServerStatsCounter(s, f), dug), dug);
                 AWAY.put(id, a);
             }
@@ -207,6 +207,7 @@ public final class StatBoard {
 
     private static long[] read(StatsCounter c, int[] dug) {
         long[] n = new long[Best.values().length];
+        long far = 0;
         for (var e : ((StatsAccessor) c).ctc$stats().object2IntEntrySet()) {
             Stat<?> s = e.getKey();
             int v = e.getIntValue();
@@ -224,8 +225,10 @@ public final class StatBoard {
             else if (s.getType() == Stats.CUSTOM && s.getValue() instanceof ResourceLocation r) {
                 Best k = custom(r);
                 if (k != null) n[k.ordinal()] += v;
+                if (r.getPath().endsWith("_one_cm") && !r.getPath().equals("fall_one_cm")) far += v;
             }
         }
+        dug[4] = (int) Math.min(Integer.MAX_VALUE, far / 100);
         for (int i = 0; i < 4; i++) dug[i] = (int) Math.min(Integer.MAX_VALUE, n[i]);
         return n;
     }

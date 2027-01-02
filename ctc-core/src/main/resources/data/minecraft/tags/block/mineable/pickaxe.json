@@ -47,6 +47,11 @@
     "ctccore:bay_plate",
     "ctccore:bay_girder",
     "ctccore:assembly_arm",
-    "ctccore:bay_crane"
+    "ctccore:bay_crane",
+    "ctccore:grand_cog",
+    "ctccore:grand_casing",
+    "ctccore:grand_glass",
+    "ctccore:grand_ring",
+    "ctccore:grand_bearing"
   ]
 }

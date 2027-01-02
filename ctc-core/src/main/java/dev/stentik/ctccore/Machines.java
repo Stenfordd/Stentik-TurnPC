@@ -135,7 +135,7 @@ public final class Machines {
         int placed = 0;
         if (inTheWay(be) == 0) for (Spot s : be.shape().spots()) {
             BlockPos at = be.at(s.x, s.y, s.z);
-            BlockState now = l.getBlockState(at), put = s.block.defaultBlockState();
+            BlockState now = l.getBlockState(at), put = be.put(s);
             if (now.is(s.block) || !now.canBeReplaced() || !l.mayInteract(p, at) || !l.isUnobstructed(put, at, CollisionContext.empty())) continue;
             if (!p.getAbilities().instabuild) {
                 int slot = -1;
@@ -202,6 +202,11 @@ public final class Machines {
         /** A click on one of its blocks, true = something was taken and the screen stays closed. */
         protected boolean take(Player p, BlockPos where) {
             return false;
+        }
+
+        /** How this block is placed. */
+        protected BlockState put(Spot s) {
+            return s.block.defaultBlockState();
         }
 
         /** What falls out when the core is broken. */

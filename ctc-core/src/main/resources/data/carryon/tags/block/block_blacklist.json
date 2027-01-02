@@ -21,6 +21,11 @@
     {
       "id": "ctccore:foundry_drive",
       "required": false
-    }
+    },
+    "ctccore:grand_cog",
+    "ctccore:grand_casing",
+    "ctccore:grand_glass",
+    "ctccore:grand_ring",
+    "ctccore:grand_bearing"
   ]
 }

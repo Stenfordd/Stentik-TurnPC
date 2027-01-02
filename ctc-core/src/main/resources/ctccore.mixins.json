@@ -12,7 +12,9 @@
     "FurnaceAccessor",
     "StatsAccessor",
     "FurnaceMixin",
-    "EntityUnloadMixin"
+    "EntityUnloadMixin",
+    "FireMixin",
+    "RainMixin"
   ],
   "injectors": {
     "defaultRequire": 1
@@ -23,6 +25,7 @@
     "FurnaceSmokeMixin",
     "SteamScreenMixin",
     "SophisticatedScreenMixin",
-    "BrassSkinMixin"
+    "BrassSkinMixin",
+    "RainLookMixin"
   ]
 }

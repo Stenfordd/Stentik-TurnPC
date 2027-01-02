@@ -21,9 +21,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /** 3.8: {@link StatBoard} under the player list while TAB is held. */
 @EventBusSubscriber(modid = CtcCore.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public final class TabBoard {
-    private static final int ROW = 12, NUM = 42, NAME = 96, TIME = 44, GOLD = 0xFFFFD45E, WHITE = 0xFFF2F0E6, GREY = 0xFF8A8C98;
+    private static final int ROW = 12, NUM = 42, NAME = 96, TIME = 44, FAR = 48, GOLD = 0xFFFFD45E, WHITE = 0xFFF2F0E6, GREY = 0xFF8A8C98;
     private static final ItemStack[] ICONS = { new ItemStack(Items.STONE), new ItemStack(Items.DEEPSLATE), new ItemStack(Items.NETHERRACK), new ItemStack(Items.GRASS_BLOCK) };
-    private static final ItemStack CLOCK = new ItemStack(Items.CLOCK);
+    private static final ItemStack CLOCK = new ItemStack(Items.CLOCK), COMPASS = new ItemStack(Items.COMPASS);
     private static StatBoard.Board board = new StatBoard.Board(List.of());
     static long asked;
     /** Pictures: shown without the key. */
@@ -50,6 +50,11 @@ public final class TabBoard {
         return min < 60 ? min + " min" : String.format(java.util.Locale.US, "%,d h", min / 60);
     }
 
+    /** Distance: "850 m", "7.4 km", "1,204 km". */
+    private static String far(int m) {
+        return m < 1000 ? m + " m" : String.format(java.util.Locale.US, m < 100_000 ? "%,.1f km" : "%,.0f km", m / 1000.0);
+    }
+
     private static void draw(GuiGraphics g, DeltaTracker delta) {
         var mc = Minecraft.getInstance();
         if (mc.player == null || mc.getConnection() == null || !always && !mc.options.keyPlayerList.isDown()) return;
@@ -66,7 +71,7 @@ public final class TabBoard {
         int y = mc.isLocalServer() && n <= 1 ? 10 : 10 + high * 9 + 8;
         int best = 60;
         for (var r : rows) best = Math.max(best, mc.font.width(text(r)) + 10);
-        int w = NAME + 4 * NUM + TIME + 12 + best, h = 26 + rows.size() * ROW + 6;
+        int w = NAME + 4 * NUM + TIME + FAR + 12 + best, h = 26 + rows.size() * ROW + 6;
         int x = (g.guiWidth() - w) / 2;
         float k = Math.min(1, Math.min((g.guiWidth() - 8f) / w, (g.guiHeight() - y - 30f) / h));   // small windows
         g.pose().pushPose();
@@ -79,10 +84,11 @@ public final class TabBoard {
         g.drawString(mc.font, "Who dug the most", x + 9, y + 10, 0xFFE8C860, false);
         for (int i = 0; i < 4; i++) g.renderItem(ICONS[i], x + NAME + (i + 1) * NUM - 16, y + 5);
         g.renderItem(CLOCK, x + NAME + 4 * NUM + TIME - 16, y + 5);
-        g.drawString(mc.font, "Best at", x + NAME + 4 * NUM + TIME + 12, y + 10, 0xFFE8C860, false);
+        g.renderItem(COMPASS, x + NAME + 4 * NUM + TIME + FAR - 16, y + 5);
+        g.drawString(mc.font, "Best at", x + NAME + 4 * NUM + TIME + FAR + 12, y + 10, 0xFFE8C860, false);
         int[] top = new int[4];
-        int longest = 0;
-        for (var r : rows) longest = Math.max(longest, r.played());
+        int longest = 0, furthest = 0;
+        for (var r : rows) { longest = Math.max(longest, r.played()); furthest = Math.max(furthest, r.dug()[4]); }
         for (var r : rows) for (int i = 0; i < 4; i++) top[i] = Math.max(top[i], r.dug()[i]);
         int ry = y + 25;
         for (var r : rows) {
@@ -98,9 +104,11 @@ public final class TabBoard {
             }
             String t = time(r.played());
             g.drawString(mc.font, t, x + NAME + 4 * NUM + TIME - mc.font.width(t), ry, r.played() == longest ? GOLD : r.online() ? WHITE : GREY, false);
+            t = far(r.dug()[4]);
+            g.drawString(mc.font, t, x + NAME + 4 * NUM + TIME + FAR - mc.font.width(t), ry, r.dug()[4] == furthest ? GOLD : r.online() ? WHITE : GREY, false);
             if (r.best() >= 0 && r.best() < StatBoard.Best.values().length) {
                 var b = StatBoard.Best.values()[r.best()];
-                int bx = x + NAME + 4 * NUM + TIME + 12;
+                int bx = x + NAME + 4 * NUM + TIME + FAR + 12;
                 g.drawString(mc.font, b.title, bx, ry, r.place() == 1 ? GOLD : 0xFFC9CBD6, false);
                 g.drawString(mc.font, " " + b.write(r.value()), bx + mc.font.width(b.title), ry, GREY, false);
             }

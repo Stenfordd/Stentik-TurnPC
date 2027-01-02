@@ -6,8 +6,16 @@ import java.util.Map;
 
 import dev.stentik.ctccore.CogBE;
 import dev.stentik.ctccore.GrandCog;
+import com.mojang.blaze3d.vertex.PoseStack;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
@@ -25,10 +33,36 @@ public class CogRenderer extends MachineRenderer<CogBE> {
         if (FoundryRenderer.clock >= 0) { on = be.power > 0 ? 1 : 0; power = be.power; turn = l.time() * 1.4; }
         CogModel m = new CogModel(l.skin());
         m.camera(l.time(), l.cam().x, l.cam().y, l.cam().z);
-        m.moving(on, turn, be.charge, power, be.gauge, l.near());
+        m.moving(on, turn, be.charged(), power, be.gauge, l.near());
         boolean lit = on > .5;
         return List.of(WALLS.computeIfAbsent(l.skin() + lit, k -> new CogModel(l.skin()).walls(lit)), m);
     }
+
+    /** For the picture in the Skins tab. */
+    static CogModel still(String skin) {
+        return WALLS.computeIfAbsent(skin + true, k -> new CogModel(skin).walls(true));
+    }
+
+    /** Goods on the belts: cobblestone goes in, what was ordered comes out. */
+    @Override
+    void items(CogBE be, float partial, Look l, PoseStack pose, MultiBufferSource buffers) {
+        double t = l.time();
+        boolean busy = be.power > 0 && !be.orders.isEmpty() && be.status.isEmpty();
+        for (int q = -1; q <= 1; q += 2) {
+            if (q > 0 ? !busy : be.power <= 0 || be.matter <= 0) continue;
+            ItemStack s = q < 0 ? STONE : new ItemStack(be.orders.get(0).good.item());
+            for (int i = 0; i < 2; i++) {
+                double z = (i + t * .55) % 2 / 2;
+                pose.pushPose();
+                pose.translate(q * 1.7, 1.86, q < 0 ? -7.2 + z * 2.1 : -5.1 - z * 2.1);
+                pose.scale(.5f, .5f, .5f);
+                Minecraft.getInstance().getItemRenderer().renderStatic(s, ItemDisplayContext.FIXED, Math.max(l.block(), 120) | l.sky() << 16, OverlayTexture.NO_OVERLAY, pose, buffers, be.getLevel(), i);
+                pose.popPose();
+            }
+        }
+    }
+
+    private static final ItemStack STONE = new ItemStack(Items.COBBLESTONE);
 
     @Override
     int color(Block b) {
