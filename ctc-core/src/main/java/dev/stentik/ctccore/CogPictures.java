@@ -96,6 +96,8 @@ public final class CogPictures {
     /** What the sky and the service look like. */
     public static void sky(ServerPlayer p, int n) {
         CogBE be = (CogBE) p.serverLevel().getBlockEntity(AT.offset(0, 0, 7));
+        CogBE.held = n < 8;
+        org.slf4j.LoggerFactory.getLogger("ctccore/clienttest").info("clienttest COG sky {} formed {} state {} missing {} ticking {} removed {} dist {}", n, be.formed, be.getBlockState(), Machines.missing(be), p.serverLevel().isPositionEntityTicking(be.getBlockPos()), be.isRemoved(), Math.sqrt(p.distanceToSqr(be.getBlockPos().getCenter())));
         float[] su = { .6f, .8f, 1, 1, 1, .9f, 1, 1, 1 };
         p.serverLevel().setWeatherParameters(6000, 0, false, false);
         be.owned[0] = be.running[0] = true;
