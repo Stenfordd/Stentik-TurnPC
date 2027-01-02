@@ -80,7 +80,7 @@ public final class CogPictures {
             case 4 -> base.take(150_000);
             case 5 -> base.take(0);
             case 6 -> be.act(p, CogMenu.LIMIT, 90_000, 0);
-            case 7 -> { be.act(p, CogMenu.LIMIT, 0, 0); be.energy.receiveEnergy(5_000_000, false); be.owned[0] = true; be.running[0] = be.running[1] = true; { var t = new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("ctccore:titanium_pickaxe"))); t.setDamageValue(t.getMaxDamage() / 2); var w = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD); w.setDamageValue(200); p.getInventory().clearContent(); p.getInventory().add(t); p.getInventory().add(w); p.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COBBLESTONE, 40)); } for (int i = 0; i < CogGoods.all().size(); i += 5) be.act(p, CogMenu.ORDER, i, 64); p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL); p.teleportTo(AT.getX() + .5, AT.getY() + 1.1, AT.getZ() + 3); p.openMenu(be, core); }
+            case 7 -> { be.act(p, CogMenu.LIMIT, 0, 0); be.energy.receiveEnergy(5_000_000, false); be.owned[0] = true; be.running[0] = be.running[1] = true; { var t = new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("ctccore:titanium_pickaxe"))); t.setDamageValue(t.getMaxDamage() / 2); var w = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD); w.setDamageValue(200); p.getInventory().clearContent(); p.getInventory().add(t); p.getInventory().add(w); p.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COBBLESTONE, 40)); } for (int i = 0; i < CogGoods.all().size(); i += 5) be.act(p, CogMenu.ORDER, i, 64); p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL); p.teleportTo(AT.getX() + .5, AT.getY() + 1.1, AT.getZ() + .5); be.owned[1] = true; p.openMenu(be, core); }
             case 11 -> { be.tier = 2; }
             case 12 -> { var i = p.getInventory(); String g = ""; for (int k = 0; k < 9; k++) { var t = i.getItem(k); var e = t.getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.ITEM); g += t + " damage " + t.getDamageValue() + " FE " + (e == null ? "-" : e.getEnergyStored() + "/" + e.getMaxEnergyStored()) + "; "; }
                 org.slf4j.LoggerFactory.getLogger("ctccore/clienttest").info("clienttest COG gear {} effects {}", g, p.getActiveEffects()); p.openMenu(be, core); }
@@ -91,5 +91,16 @@ public final class CogPictures {
                 org.slf4j.LoggerFactory.getLogger("ctccore/clienttest").info("clienttest COG wheat grew {} in all, rain at the Cog {}, 100 away {}", age, l.isRainingAt(AT.above(20)), l.isRainingAt(AT.offset(100, 20, 0))); }
             default -> { }
         }
+    }
+
+    /** What the sky and the service look like. */
+    public static void sky(ServerPlayer p, int n) {
+        CogBE be = (CogBE) p.serverLevel().getBlockEntity(AT.offset(0, 0, 7));
+        float[] su = { .6f, .8f, 1, 1, 1, .9f, 1, 1, 1 };
+        p.serverLevel().setWeatherParameters(6000, 0, false, false);
+        be.owned[0] = be.running[0] = true;
+        be.serving = n == 7;
+        if (n == 8) be.bursts++;
+        be.look(su[n], .6f, .8f);
     }
 }

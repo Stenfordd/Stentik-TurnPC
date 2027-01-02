@@ -325,6 +325,18 @@ public final class ClientSelfTest {
         for (int i = 2; i <= 7; i++) SHOTS.add(new Shot("gpon_" + i, 110, p -> { }));
         SHOTS.add(new Shot("gpoo_1", 110, p -> { Minecraft.getInstance().execute(() -> { if (Minecraft.getInstance().screen instanceof net.createmod.ponder.foundation.ui.PonderUI u) u.keyPressed(Minecraft.getInstance().options.keyRight.getKey().getValue(), 0, 0); }); }));
         for (int i = 2; i <= 7; i++) SHOTS.add(new Shot("gpoo_" + i, 110, p -> { }));
+        double[][] sky = { { 0, 70, 6, 90, 24, 0 }, { 0, 70, 6, 90, 32, 0 }, { 0, 90, 6, 90, 40, 0 }, { 1, 90, 6, 90, 40, 0 }, { 1, 9, 2.6, 19, 40, 1 }, { 1, 135, 12, 20, 40, 0 }, { 0, 12, 50, 40, 60, 0 }, { 1, 4.5, 5.5, 10.5, 3, 0 }, { 1, 4.5, 5.5, 10.5, 3, 0 } };
+        for (int i = 0; i < sky.length; i++) {
+            int n = i;
+            SHOTS.add(new Shot("gsky_" + i, i == 0 ? 500 : i == 7 ? 36 : i == 8 ? 12 : 90, p -> {
+                Minecraft.getInstance().execute(() -> Minecraft.getInstance().setScreen(null));
+                p.setGameMode(GameType.SPECTATOR);
+                if (n == 0) dev.stentik.ctccore.CogPictures.go(p, 0, 0, 0, true);
+                p.serverLevel().setDayTime(sky[n][0] == 1 ? 18000 : 6000);
+                aim(p, dev.stentik.ctccore.CogPictures.AT, sky[n][1] + .5, sky[n][2], sky[n][3] + .5, .5, sky[n][4], .5);
+                dev.stentik.ctccore.CogPictures.sky(p, n);
+            }));
+        }
         Object[][] mac = {   // which one, wait, what, camera, look at (middle of the machine), skin tab
             { 0, 200, "hint", 7.0, 4.6, 9.4, 0, 1.8, 0, -1 }, { 0, 60, "build", 6.2, 4.0, 8.4, 0, 2.2, 0, -1 },
             { 0, 110, "gear=ctccore:titanium_chestplate chip=ctccore:void_chip start", 3.6, 3.0, 6.6, 0, 2.3, 0, -1 }, { 0, 70, "", 1.2, 2.9, 4.6, 0, 2.4, 0, -1 },
