@@ -199,6 +199,11 @@ public class CogBE extends Machines.Big {
     }
 
     @Override
+    protected boolean loose() {
+        return true;
+    }
+
+    @Override
     public boolean wears(MachineSkins.Skin s) {
         return s == MachineSkins.Skin.BRASS || s == MachineSkins.Skin.POLISHED;
     }
