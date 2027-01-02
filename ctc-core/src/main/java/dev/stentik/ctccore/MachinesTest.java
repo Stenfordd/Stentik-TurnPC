@@ -201,7 +201,7 @@ final class MachinesTest {
         be.act(p, CogMenu.LEARN, gravel, 0);
         p.getInventory().add(new ItemStack(Items.GRAVEL, 30));
         be.act(p, CogMenu.LEARN, gravel, 0);
-        if (!be.knows(CogGoods.all().get(gravel)) || p.getInventory().countItem(Items.GRAVEL) != 6) return "learning: " + be.known + ", left " + p.getInventory().countItem(Items.GRAVEL);
+        if (!be.knows(CogGoods.all().get(gravel)) || p.getInventory().countItem(Items.GRAVEL) != 6) return "learning: " + be.learned + ", left " + p.getInventory().countItem(Items.GRAVEL);
         // the Overdrive fills while nothing is ordered, out of FE only
         be.act(p, CogMenu.SHARE, 50, 0);
         for (int i = 0; i < 60; i++) { fe.receiveEnergy(8_000_000, false); tick(l, be, 20); }
@@ -214,7 +214,7 @@ final class MachinesTest {
         if (got != 5 || be.matter != 24 || Math.abs(had - be.charge - 40) > 1 || !be.orders.isEmpty()) return "5 gravel out of the Overdrive: " + got + ", Matter " + be.matter + ", " + had + " -> " + be.charge;
         // without it the SU do the work: 4096 Matter at about 680 000 SU take a good half minute
         be.act(p, CogMenu.SHARE, 0, 0);
-        be.known.put("minecraft:diamond", 64);
+        be.learned.put("minecraft:diamond", 64);
         for (int i = 0; i < 80; i++) in.insertItem(0, new ItemStack(Items.COBBLESTONE, 64), false);
         long before = be.matter;
         be.act(p, CogMenu.ORDER, diamond, 1);

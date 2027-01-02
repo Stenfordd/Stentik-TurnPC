@@ -79,7 +79,7 @@ public class CogBE extends Machines.Big {
     public final boolean[] owned = new boolean[2], running = { true, true };
     public final List<Order> orders = new ArrayList<>();
     /** Pieces given so far to learn a good. */
-    public final Map<String, Integer> known = new HashMap<>();
+    public final Map<String, Integer> learned = new HashMap<>();
 
     // ---------- what it has
     public long matter;
@@ -228,7 +228,7 @@ public class CogBE extends Machines.Big {
     }
 
     public boolean knows(Good g) {
-        return known.getOrDefault(g.id(), 0) >= g.learn();
+        return learned.getOrDefault(g.id(), 0) >= g.learn();
     }
 
     private int planet(Good g) {
@@ -667,14 +667,14 @@ public class CogBE extends Machines.Big {
             case CogMenu.LEARN -> {
                 if (a < 0 || a >= CogGoods.all().size()) return;
                 Good g = CogGoods.all().get(a);
-                int had = known.getOrDefault(g.id(), 0), need = g.learn() - had;
+                int had = learned.getOrDefault(g.id(), 0), need = g.learn() - had;
                 if (need <= 0) return;
                 int n = p.getAbilities().instabuild ? need : take(p, g.item(), need);
                 if (n == 0) {
                     say(p, "ctccore.cog.learn_need", need, g.item().getDefaultInstance().getHoverName());
                     return;
                 }
-                known.put(g.id(), had + n);
+                learned.put(g.id(), had + n);
                 if (n == need) level.playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, .7f, 1.5f);
             }
             case CogMenu.ORDER -> {
@@ -755,7 +755,7 @@ public class CogBE extends Machines.Big {
         t.putInt("tier", tier);
         t.putByte("owned", (byte) ((owned[0] ? 1 : 0) | (owned[1] ? 2 : 0) | (running[0] ? 4 : 0) | (running[1] ? 8 : 0)));
         CompoundTag k = new CompoundTag();
-        known.forEach(k::putInt);
+        learned.forEach(k::putInt);
         t.put("known", k);
         t.putLong("matter", matter);
         t.putIntArray("stones", stones);
@@ -814,9 +814,9 @@ public class CogBE extends Machines.Big {
             owned[1] = (o & 2) != 0;
             running[0] = (o & 4) != 0;
             running[1] = (o & 8) != 0;
-            known.clear();
+            learned.clear();
             CompoundTag k = t.getCompound("known");
-            for (String id : k.getAllKeys()) known.put(id, k.getInt(id));
+            for (String id : k.getAllKeys()) learned.put(id, k.getInt(id));
             matter = t.getLong("matter");
             charge = t.getDouble("charge");
             chargeMax = t.getDouble("chargeMax");

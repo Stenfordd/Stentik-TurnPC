@@ -292,7 +292,7 @@ public class CogScreen extends AbstractContainerScreen<CogMenu> {
             tip.add((hour > 0 ? tr("per_hour", hour < 10 ? String.format(Locale.US, "%.1f", hour) : n(hour)) : tr("su_minute", k(o.price() * (double) CogConfig.SU_PER_MATTER.get()))).copy().withColor(DIM));
             if (knows) tip.add(tr("order.tip").copy().withColor(DIM));
             else {
-                int had = be.known.getOrDefault(o.id(), 0), need = o.learn() - had;
+                int had = be.learned.getOrDefault(o.id(), 0), need = o.learn() - had;
                 tip.add(tr("learn", had, o.learn()).copy().withColor(BAD));
                 tip.add(tr("learn.tip", need, own(o.item())).copy().withColor(own(o.item()) > 0 ? GOOD : DIM));
             }
