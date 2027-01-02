@@ -31,6 +31,9 @@ public final class SkinPanel {
     /** Height and width of the machine in blocks, for the size of the picture. */
     private final double tall, wide;
     public boolean open;
+    /** 3.8: the Grand Cog has looks of its own. */
+    private List<Skin> skins = java.util.Arrays.stream(Skin.values()).filter(s -> s != Skin.POLISHED).toList();
+    private boolean cog;
     int chosen;
 
     public SkinPanel(int menu, ContainerData paid, Supplier<Integer> worn, double tall, double wide, BiFunction<String, Double, List<Mesh>> picture) {
@@ -41,6 +44,16 @@ public final class SkinPanel {
         this.wide = wide;
         this.picture = picture;
         this.chosen = worn.get();
+    }
+
+    public SkinPanel cog() {
+        cog = true;
+        skins = List.of(Skin.BRASS, Skin.POLISHED);
+        return this;
+    }
+
+    private Component title(Skin s) {
+        return cog && s == Skin.BRASS ? Component.translatable("ctccore.skin.weathered") : s.title();
     }
 
     private static boolean in(double mx, double my, int x, int y, int w, int h) {
@@ -72,15 +85,16 @@ public final class SkinPanel {
         CtcUi.panel(g, x, y, W, H);
         g.drawString(font, Component.translatable("ctccore.skins.title"), x + 10, y + 9, TEXT, false);
         g.drawString(font, "x", x + W - 15, y + 8, in(mx, my, x + W - 20, y + 5, 14, 14) ? 0xFFFFFF : DIM, false);
-        for (Skin s : Skin.values()) {
-            int i = s.ordinal(), cx = x + 9 + i % 2 * (CELL_W + 2), cy = y + 22 + i / 2 * (CELL_H + 1);
+        for (int n = 0; n < skins.size(); n++) {
+            Skin s = skins.get(n);
+            int i = s.ordinal(), cx = x + 9 + n % 2 * (CELL_W + 2), cy = y + 22 + n / 2 * (CELL_H + 1);
             boolean has = MachineSkins.open(paid, s);
             CtcUi.button(g, cx, cy, CELL_W, CELL_H, worn.get() == i ? 0xFF6FE39B : chosen == i ? 0xFFF0C060 : 0, in(mx, my, cx, cy, CELL_W, CELL_H));
             swatch(g, s, cx + 5, cy + 5);
             g.pose().pushPose();
             g.pose().translate(cx + 25, cy + 7, 0);
             g.pose().scale(.55f, .55f, 1);
-            g.drawString(font, s.title(), 0, 0, has ? 0xFFF4DC : 0xA89878, false);
+            g.drawString(font, title(s), 0, 0, has ? 0xFFF4DC : 0xA89878, false);
             g.drawString(font, has ? Component.translatable(worn.get() == i ? "ctccore.skins.worn" : "ctccore.skins.owned") : Component.literal(paid.get(i) + " / " + MachineSkins.NEED), 0, 13, worn.get() == i ? GOOD : has ? DIM : BAD, false);
             g.pose().popPose();
             if (!has) g.fill(cx + 4, cy + 4, cx + 22, cy + 23, 0x70100C0A);
@@ -92,7 +106,7 @@ public final class SkinPanel {
         machine(g, s, px + pw / 2, y + 22 + ph / 2, pw - 8, ph - 8);
         g.pose().translate(0, 0, 120);
         boolean has = MachineSkins.open(paid, s);
-        g.drawString(font, s.title(), px + pw / 2 - font.width(s.title()) / 2, y + 27, 0xFFF4DC, true);
+        g.drawString(font, title(s), px + pw / 2 - font.width(title(s)) / 2, y + 27, 0xFFF4DC, true);
         if (has) {
             Component t = Component.translatable(worn.get() == chosen ? "ctccore.skins.is_worn" : "ctccore.skins.is_open");
             g.drawString(font, t, px + pw / 2 - font.width(t) / 2, y + 139, worn.get() == chosen ? GOOD : DIM, false);
@@ -120,8 +134,14 @@ public final class SkinPanel {
     }
 
     /** Three of its materials. */
-    private static void swatch(GuiGraphics g, Skin s, int x, int y) {
+    private void swatch(GuiGraphics g, Skin s, int x, int y) {
         String f = "textures/machine/" + (s.folder().isEmpty() ? "" : "skin/" + s.folder() + "/");
+        if (cog) {
+            g.blit(CtcCore.id(f + "grand.png"), x, y, 0, 0, 16, 16, 64, 64);
+            g.blit(CtcCore.id(f + "grand_brass.png"), x, y + 12, 0, 0, 16, 5, 32, 32);
+            g.blit(CtcCore.id(f + "grand_patina.png"), x + 13, y, 0, 0, 4, 12, 32, 32);
+            return;
+        }
         g.blit(CtcCore.id(f + "navy.png"), x, y, 0, 0, 16, 16, 16, 16);
         g.blit(CtcCore.id(f + "brass.png"), x, y + 12, 0, 0, 16, 5, 16, 16);
         g.blit(CtcCore.id(f + "copper.png"), x + 13, y, 0, 0, 4, 12, 16, 16);
@@ -152,8 +172,8 @@ public final class SkinPanel {
         if (!open) return false;
         int x = x(sw), y = y(sh), px = x + 131, pw = W - 141;
         if (!in(mx, my, x, y, W, H) || in(mx, my, x + W - 20, y + 5, 14, 14)) open = false;
-        for (int i = 0; i < Skin.values().length; i++) if (in(mx, my, x + 9 + i % 2 * (CELL_W + 2), y + 22 + i / 2 * (CELL_H + 1), CELL_W, CELL_H)) {
-            chosen = i;
+        for (int i = 0; i < skins.size(); i++) if (in(mx, my, x + 9 + i % 2 * (CELL_W + 2), y + 22 + i / 2 * (CELL_H + 1), CELL_W, CELL_H)) {
+            chosen = skins.get(i).ordinal();
             sound();
         }
         if (open && in(mx, my, px, y + 154, pw, 20)) {

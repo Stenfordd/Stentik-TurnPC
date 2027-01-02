@@ -94,12 +94,12 @@ public class Mesh {
     }
 
     /** 3.7: the materials that every skin has its own picture of (tools/machines/skins.py); the rest looks the same in all of them. */
-    private static final java.util.Set<String> SKINNED = java.util.Set.of("grand", "grand_dark", "grand_brass", "grand_bronze", "grand_copper", "grand_patina", "grand_brick", "grand_wood", "grand_tread", "grand_floor", "navy", "navy_s", "steel", "steel_s", "tungsten", "tungsten_s", "tung_trim", "void", "void_s", "dark", "brass", "copper", "brick", "hazard", "tread",
+    private static final java.util.Set<String> SKINNED = java.util.Set.of("navy", "navy_s", "steel", "steel_s", "tungsten", "tungsten_s", "tung_trim", "void", "void_s", "dark", "brass", "copper", "brick", "hazard", "tread",
             "glass_warm", "glass_cold", "glass_violet");
     /** Folder of the skin, empty = the machine as it is built. */
     public String skin = "";
 
-    Layer layer(String tex) { return out.computeIfAbsent(mode + (skin.isEmpty() || !SKINNED.contains(tex) ? tex : "skin/" + skin + "/" + tex), k -> new Layer()); }
+    Layer layer(String tex) { return out.computeIfAbsent(mode + (skin.isEmpty() || !SKINNED.contains(tex) && !tex.startsWith("grand") ? tex : "skin/" + skin + "/" + tex), k -> new Layer()); }
     static double unit(String tex) { return switch (tex) { case "steel", "tungsten", "void", "navy", "glass_warm", "glass_cold", "glass_violet", "grand_brass", "grand_bronze", "grand_patina", "grand_brick", "grand_wood", "grand_tread" -> 0.5; case "grand", "grand_dark", "grand_copper", "grand_floor" -> 0.25; default -> 1; }; }
 
     /** Boxes so far, while a mesh that stands still is built; then {@link #hide} throws away every side that is buried in another box. */

@@ -28,7 +28,7 @@ public final class CogModel extends MachineModel {
     void box(String tex, double x0, double y0, double z0, double x1, double y1, double z1, boolean fit, int sides) {
         if (glow || !tex.startsWith("grand")) { super.box(tex, x0, y0, z0, x1, y1, z1, fit, sides); return; }
         int a = (int) Math.round(x0 * 37 + z1 * 91) + piece * 7, b = (int) Math.round(y0 * 53 + x1 * 17);
-        double r = tr, g = tg, b2 = tb, w = skin.isEmpty() ? .94 + .1 * hash(a, b, 3) : .9 + .16 * hash(a, b, 3), k = .02 * (hash(a, b, 4) - .5);
+        double r = tr, g = tg, b2 = tb, w = skin.isEmpty() ? .9 + .16 * hash(a, b, 3) : .94 + .1 * hash(a, b, 3), k = .02 * (hash(a, b, 4) - .5);
         ou = Math.floor(hash(a, b, 1) * 4) / 4; ov = Math.floor(hash(a, b, 2) * 4) / 4;
         tint(r * (w + k), g * w, b2 * (w - k));
         super.box(tex, x0, y0, z0, x1, y1, z1, false, sides);
@@ -277,7 +277,7 @@ public final class CogModel extends MachineModel {
     /** on 0..1 = it has power, turn = angle of the shaft, charge 0..1 = Overdrive, power 0..1 = from a few SU to millions, gauge 0..1. */
     public CogModel moving(double on, double turn, double charge, double power, double gauge, boolean near) {
         lights(on, power);
-        eye = new double[] { camX, camY, camZ };
+        if (cull) eye = new double[] { camX, camY, camZ };
         double t = T;
         // the big cog and the shaft on the left
         push(); move(-6.5, DRIVE_Y, 0); ry(Math.PI / 2); rz(turn); gear(BRASS, BRONZE, 1.98, 18, .5); box(STEEL, -.14, -.14, -1.0, .14, .14, 1.0); pop();

@@ -104,6 +104,17 @@ public final class CreateMachines {
             () -> new FoundryDrive(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5f, 1200f).requiresCorrectToolForDrops().sound(SoundType.METAL).noOcclusion()));
     public static final Supplier<BlockEntityType<FoundryDrive.BE>> FOUNDRY_DRIVE_BE = CtcCore.BLOCK_ENTITIES.register("foundry_drive",
             () -> BlockEntityType.Builder.of((pos, state) -> new FoundryDrive.BE(CreateMachines.FOUNDRY_DRIVE_BE.get(), pos, state), FOUNDRY_DRIVE.get()).build(null));
+    /** 3.8: the same for the Grand Cog, but a block of its own. */
+    public static final DeferredBlock<CogDrive> COG_DRIVE = CtcCore.BLOCKS.register("grand_bearing",
+            () -> new CogDrive(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5f, 1200f).requiresCorrectToolForDrops().sound(SoundType.NETHERITE_BLOCK).noOcclusion()));
+    public static final Supplier<BlockEntityType<CogDrive.BE>> COG_DRIVE_BE = CtcCore.BLOCK_ENTITIES.register("grand_bearing",
+            () -> BlockEntityType.Builder.of((pos, state) -> new CogDrive.BE(CreateMachines.COG_DRIVE_BE.get(), pos, state), COG_DRIVE.get()).build(null));
+    public static final DeferredItem<BlockItem> COG_DRIVE_ITEM = CtcCore.ITEMS.register("grand_bearing", () -> new BlockItem(COG_DRIVE.get(), new Item.Properties().rarity(Rarity.UNCOMMON)) {
+        @Override
+        public void appendHoverText(ItemStack s, TooltipContext ctx, List<Component> lines, TooltipFlag f) {
+            lines.add(Component.translatable("block.ctccore.grand_bearing.desc").withStyle(ChatFormatting.GRAY));
+        }
+    });
     public static final Supplier<net.minecraft.world.entity.EntityType<BoreHead>> BORE_HEAD = CtcCore.ENTITY_TYPES.register("bore_head",
             () -> net.minecraft.world.entity.EntityType.Builder.<BoreHead>of(BoreHead::new, net.minecraft.world.entity.MobCategory.MISC).sized(1, 1).clientTrackingRange(12).updateInterval(2)
                     .fireImmune().noSave().noSummon().build("bore_head"));
@@ -117,6 +128,7 @@ public final class CreateMachines {
         Materials.ALL.add(PLAN);
         Materials.ALL.addAll(BORE_PARTS);
         Materials.ALL.addAll(RINGS);
+        Materials.ALL.add(COG_DRIVE_ITEM);
         TunnelPlan.init();
     }
 

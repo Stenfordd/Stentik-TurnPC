@@ -21,6 +21,7 @@ public class ClientSetup {
             event.register(CtcCore.STATION_MENU.get(), StationScreen::new);
             event.register(Foundry.MENU.get(), dev.stentik.ctccore.client.FoundryScreen::new);
             event.register(Bay.MENU.get(), dev.stentik.ctccore.client.BayScreen::new);
+            event.register(GrandCog.MENU.get(), dev.stentik.ctccore.client.CogScreen::new);
             event.register(CtcCore.CHIP_TOOL_MENU.get(), dev.stentik.ctccore.client.ChipToolScreen::new);
         }
 

@@ -3,6 +3,6 @@
   "textures": {
     "top": "ctccore:block/grand_casing",
     "side": "ctccore:block/grand_casing",
-    "front": "ctccore:block/grand_ring"
+    "front": "ctccore:block/grand_cog"
   }
 }

@@ -1,0 +1,26 @@
+{
+  "type": "create:mechanical_crafting",
+  "category": "misc",
+  "pattern": [
+    "DPD",
+    "PFP",
+    "DPD"
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:diamond_block"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    },
+    "F": {
+      "item": "create:flywheel"
+    }
+  },
+  "result": {
+    "id": "ctccore:grand_cog",
+    "count": 1
+  },
+  "accept_mirrored": true,
+  "show_notification": true
+}
