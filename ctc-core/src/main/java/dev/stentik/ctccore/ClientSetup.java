@@ -92,6 +92,7 @@ public class ClientSetup {
             event.registerBlockEntityRenderer(Foundry.BE.get(), dev.stentik.ctccore.client.FoundryRenderer::new);
             event.registerBlockEntityRenderer(CtcCore.STATION_BE.get(), dev.stentik.ctccore.client.StationRenderer::new);
             event.registerBlockEntityRenderer(Bay.BE.get(), dev.stentik.ctccore.client.BayRenderer::new);
+            event.registerBlockEntityRenderer(GrandCog.BE.get(), dev.stentik.ctccore.client.CogRenderer::new);
             event.registerBlockEntityRenderer(Seismic.CORE_BE.get(), dev.stentik.ctccore.client.AnomalyBeamRenderer::new);
             event.registerBlockEntityRenderer(dev.stentik.ctccore.sky.SkyItems.SKY_BEACON_BE.get(), dev.stentik.ctccore.client.SkyBeaconRenderer::new);
             event.registerBlockEntityRenderer(Seismic.TROPHY_BE.get(), dev.stentik.ctccore.client.TrophyRenderer::new);

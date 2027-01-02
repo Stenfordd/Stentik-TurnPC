@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "ctccore:block/grand_cog",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "ctccore:block/grand_cog",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "ctccore:block/grand_cog",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "ctccore:block/grand_cog",
+      "y": 270
+    }
+  }
+}
