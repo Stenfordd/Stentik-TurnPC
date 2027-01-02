@@ -70,8 +70,8 @@ public final class StatBoard {
     public record Title(int best, long value, int place) {
     }
 
-    /** dug: one number for each of {@link Layers}. far: the metres travelled in any way. played: minutes. */
-    public record Row(UUID id, String name, boolean online, int[] dug, int far, int played, List<Title> titles) {
+    /** dug: one number for each of {@link Layers}. far: the metres travelled in any way. played: minutes. alive: minutes of play since the last death, only for the one who has lived the longest, 0 for the others. */
+    public record Row(UUID id, String name, boolean online, int[] dug, int far, int played, int alive, List<Title> titles) {
         int total() {
             int n = 0;
             for (int d : dug) n += d;
@@ -89,9 +89,10 @@ public final class StatBoard {
             b.writeVarIntArray(r.dug);
             b.writeVarInt(r.far);
             b.writeVarInt(r.played);
+            b.writeVarInt(r.alive);
             b.writeVarInt(r.titles.size());
             for (Title t : r.titles) b.writeVarInt(t.best).writeVarLong(t.value).writeVarInt(t.place);
-        }, b -> new Row(b.readUUID(), b.readUtf(40), b.readBoolean(), b.readVarIntArray(Layers.COUNT), b.readVarInt(), b.readVarInt(), titles(b)));
+        }, b -> new Row(b.readUUID(), b.readUtf(40), b.readBoolean(), b.readVarIntArray(Layers.COUNT), b.readVarInt(), b.readVarInt(), b.readVarInt(), titles(b)));
         public static final StreamCodec<FriendlyByteBuf, Board> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, Board::beyond, ROW.apply(ByteBufCodecs.list(64)), Board::rows, Board::new);
 
         private static List<Title> titles(FriendlyByteBuf b) {
@@ -111,7 +112,7 @@ public final class StatBoard {
         // the first five are the layers, in their order
         SURFACE("Surface Scraper", "blocks", 300), STONE("Stone Crusher", "blocks", 300), DEEPSLATE("Deep Digger", "blocks", 300), NETHER("Hell Digger", "blocks", 300), BEYOND("Astronaut", "blocks", 100),
         ORES("Ore Hunter", "ores", 50), DIAMOND("Diamond Hands", "diamond ores", 30), SCRAP("Scrap Hunter", "Ancient Debris", 4), IRON("Iron Man", "iron ores", 100),
-        LOGS("Lumberjack", "logs", 100), SAND("Sand Shoveler", "sand and gravel", 100), CROPS("Farmer", "crops", 100), GARDEN("Gardener", "bone meal", 100), BOOKS("Book Hunter", "lecterns placed", 10), ALIVE("Survivor", "h without dying", 216_000),
+        LOGS("Lumberjack", "logs", 100), SAND("Sand Shoveler", "sand and gravel", 100), CROPS("Farmer", "crops", 100), GARDEN("Gardener", "bone meal", 100), BOOKS("Book Hunter", "lecterns placed", 10),
         PLACED("Builder", "blocks placed", 300), MACHINES("Machinist", "Create parts", 200), TRACKS("Railroader", "tracks", 30), GLASS("Glazier", "glass placed", 60), TORCHES("Torchbearer", "torches", 100),
         WRENCH("Wrench Wielder", "wrench turns", 100), HELM("Captain", "times at the helm", 50), CRAFTED("Crafter", "items crafted", 300),
         KILLS("Monster Slayer", "kills", 50), BOSSES("Boss Slayer", "bosses", 1), ELITES("Elite Hunter", "elites", 5), ENDERMEN("Ender Hunter", "Endermen", 15), SKELETONS("Bone Collector", "skeletons", 30),
@@ -135,7 +136,7 @@ public final class StatBoard {
             double d = switch (this) {
                 case WALKED, FLOWN, SWUM, SAILED, CARTS -> v / 100_000.0;
                 case FALLEN -> v / 100.0;
-                case SNEAKED, TIME, ALIVE -> v / 72_000.0;
+                case SNEAKED, TIME -> v / 72_000.0;
                 case HURT -> v / 20.0;
                 default -> v;
             };
@@ -285,22 +286,24 @@ public final class StatBoard {
             for (Who o : who) if (o.best[l.b.ordinal()] > v) place++;
             got.get(l.who).add(new Title(l.b.ordinal(), v, place));
         }
+        int old = -1;   // who has lived the longest: an hour at least, so nobody gets it for having just died
+        for (int i = 0; i < who.size(); i++) if (who.get(i).best[ALIVE] >= 72_000 && (old < 0 || who.get(i).best[ALIVE] > who.get(old).best[ALIVE])) old = i;
         List<Row> rows = new ArrayList<>();
         for (int i = 0; i < who.size(); i++) {
             Who w = who.get(i);
             int[] dug = new int[Layers.COUNT];
             for (int k = 0; k < dug.length; k++) dug[k] = k == Layers.BEYOND && !beyond ? 0 : (int) Math.min(Integer.MAX_VALUE / 8, w.best[k]);
-            rows.add(new Row(w.id, w.name, w.online, dug, (int) Math.min(Integer.MAX_VALUE, w.best[FAR] / 100), (int) (w.best[Best.TIME.ordinal()] / 1200), got.get(i)));
+            rows.add(new Row(w.id, w.name, w.online, dug, (int) Math.min(Integer.MAX_VALUE, w.best[FAR] / 100), (int) (w.best[Best.TIME.ordinal()] / 1200), i == old ? (int) (w.best[ALIVE] / 1200) : 0, got.get(i)));
         }
         rows.sort(Comparator.comparingInt(Row::total).reversed());
         return rows.size() > 16 ? new ArrayList<>(rows.subList(0, 16)) : rows;
     }
 
-    /** The place after the titles holds the way travelled, in centimetres. */
-    private static final int FAR = Best.values().length;
+    /** The places after the titles: the way travelled in centimetres, and the ticks since the last death. */
+    private static final int FAR = Best.values().length, ALIVE = FAR + 1;
 
     private static long[] read(StatsCounter c, Been been) {
-        long[] n = new long[FAR + 1];
+        long[] n = new long[ALIVE + 1];
         for (var e : ((StatsAccessor) c).ctc$stats().object2IntEntrySet()) {
             Stat<?> s = e.getKey();
             int v = e.getIntValue();
@@ -352,6 +355,7 @@ public final class StatBoard {
         } else if (type == Stats.CUSTOM && s.getValue() instanceof ResourceLocation r) {
             Best k = custom(r);
             if (k != null) n[k.ordinal()] += v;
+            if (r.equals(Stats.TIME_SINCE_DEATH)) n[ALIVE] = v;
             if (r.getPath().endsWith("_one_cm") && !r.getPath().equals("fall_one_cm")) n[FAR] += v;
         }
     }
@@ -390,7 +394,6 @@ public final class StatBoard {
             case "open_chest", "open_barrel", "open_enderchest" -> Best.CHESTS;
             case "sneak_time" -> Best.SNEAKED;
             case "play_time" -> Best.TIME;
-            case "time_since_death" -> Best.ALIVE;
             default -> null;
         };
     }
@@ -411,7 +414,7 @@ public final class StatBoard {
             if (got != (int) w[1]) return id + " is in layer " + got + ", not " + w[1];
         }
         Been been = new Been();
-        long[] a = new long[FAR + 1], b = new long[FAR + 1];
+        long[] a = new long[ALIVE + 1], b = new long[ALIVE + 1];
         add(a, Stats.BLOCK_MINED.get(Blocks.STONE), 5000, been);
         add(a, Stats.BLOCK_MINED.get(Blocks.END_STONE), 9000, been);
         add(a, Stats.ENTITY_KILLED.get(EntityType.WARDEN), 2, been);
@@ -419,11 +422,17 @@ public final class StatBoard {
         add(b, Stats.CUSTOM.get(Stats.BOAT_ONE_CM), 900_000, been);
         add(b, Stats.ENTITY_KILLED_BY.get(EntityType.CREEPER), 7, been);
         add(b, Stats.BLOCK_MINED.get(Blocks.DIAMOND_ORE), 400, been);
+        add(a, Stats.CUSTOM.get(Stats.TIME_SINCE_DEATH), 90_000, been);
+        add(b, Stats.CUSTOM.get(Stats.TIME_SINCE_DEATH), 100_000, been);
         if (been.there) return "the End counts as a planet";
         if (a[Best.BOSSES.ordinal()] != 2) return "bosses: " + a[Best.BOSSES.ordinal()];
         List<Who> who = List.of(new Who(new UUID(1, 1), "a", true, a), new Who(new UUID(1, 2), "b", true, b));
         for (boolean beyond : new boolean[] { false, true }) {
             List<Row> rows = rank(who, beyond);
+            if (rows.get(0).alive != 0 || rows.get(1).alive != 83) return "alive: " + rows;
+            b[ALIVE] = 200;   // dies: it goes to the other one
+            if (rank(who, beyond).get(0).alive != 75 || rank(who, beyond).get(1).alive != 0) return "alive after a death: " + rank(who, beyond);
+            b[ALIVE] = 100_000;
             Set<Integer> seen = new HashSet<>();
             for (Row r : rows) {
                 if (r.titles.size() != TITLES) return r.name + " has " + r.titles;
@@ -433,7 +442,7 @@ public final class StatBoard {
             var buf = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
             Board.CODEC.encode(buf, new Board(beyond, rows));
             Board back = Board.CODEC.decode(buf);
-            if (back.beyond != beyond || !back.rows.get(1).titles.equals(rows.get(1).titles) || buf.isReadable()) return "the board changes on its way";
+            if (back.beyond != beyond || back.rows.get(1).alive != 83 || !back.rows.get(1).titles.equals(rows.get(1).titles) || buf.isReadable()) return "the board changes on its way";
         }
         return planet(ResourceLocation.parse("northstar:moon")) && !planet(ResourceLocation.parse("northstar:moon_orbit")) && !planet(ResourceLocation.parse("minecraft:the_end")) ? null : "planets";
     }

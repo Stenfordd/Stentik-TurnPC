@@ -24,7 +24,7 @@ public final class TabBoard {
     private static final int LINE = 11, NUM = 54, NAME = 100, TIME = 44, FAR = 52, TOP = 38, DIM = 0xFF9A9CA8, GOLD = 0xFFFFD45E, WHITE = 0xFFF2F0E6, GREY = 0xFF8A8C98;
     private static final ItemStack[] ICONS = { new ItemStack(Items.GRASS_BLOCK), new ItemStack(Items.STONE), new ItemStack(Items.DEEPSLATE), new ItemStack(Items.NETHERRACK), new ItemStack(Items.END_STONE) };
     private static final String[] NAMES = { "Surface", "Stone", "Deepslate", "Nether", "Beyond" };
-    private static final ItemStack CLOCK = new ItemStack(Items.CLOCK), COMPASS = new ItemStack(Items.COMPASS);
+    private static final ItemStack CLOCK = new ItemStack(Items.CLOCK), COMPASS = new ItemStack(Items.COMPASS), TOTEM = new ItemStack(Items.TOTEM_OF_UNDYING);
     private static StatBoard.Board board = new StatBoard.Board(false, List.of());
     static long asked;
     /** Pictures: shown without the key. */
@@ -49,6 +49,11 @@ public final class TabBoard {
     /** Time played: "45 min", "132 h". */
     private static String time(int min) {
         return min < 60 ? min + " min" : String.format(java.util.Locale.US, "%,d h", min / 60);
+    }
+
+    /** "11.6 h alive" */
+    private static String alive(int min) {
+        return min < 6000 ? String.format(java.util.Locale.US, "%.1f h alive", min / 60.0) : min / 60 + " h alive";
     }
 
     /** Distance: "850 m", "7.4 km", "1,204 km". */
@@ -104,7 +109,18 @@ public final class TabBoard {
             PlayerFaceRenderer.draw(g, info != null ? info.getSkin() : DefaultPlayerSkin.get(r.id()), x + 9, mid, 8);
             if (!r.online()) g.fill(x + 9, mid, x + 17, mid + 8, 0x90101014);
             int plain = r.online() ? WHITE : GREY;
-            g.drawString(mc.font, mc.font.plainSubstrByWidth(r.name(), NAME - 24), x + 21, mid, plain, false);
+            boolean oldest = r.alive() > 0;   // has lived the longest of all: a totem, and the time under the name
+            int ny = oldest && lines > 1 ? ry + 1 : mid;
+            g.drawString(mc.font, mc.font.plainSubstrByWidth(r.name(), oldest && lines == 1 ? NAME - 36 : NAME - 24), x + 21, ny, plain, false);
+            if (oldest) {
+                float ix = lines > 1 ? x + 20 : x + NAME - 13, iy = lines > 1 ? ny + LINE - 1.5f : mid - 1;
+                g.pose().pushPose();
+                g.pose().translate(ix, iy, 0);
+                g.pose().scale(0.625f, 0.625f, 1);
+                g.renderItem(TOTEM, 0, 0);
+                g.pose().popPose();
+                if (lines > 1) g.drawString(mc.font, alive(r.alive()), x + 32, ny + LINE, 0xFF8FD694, false);
+            }
             for (int i = 0; i < layers; i++) {
                 int v = r.dug()[i];
                 right(g, mc, number(v), x + NAME + (i + 1) * NUM, mid, v == 0 ? 0xFF565863 : v == top[i] ? GOLD : plain);
