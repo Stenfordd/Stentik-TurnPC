@@ -80,8 +80,8 @@ public final class MasteryClient {
         public static void tooltip(ItemTooltipEvent event) {
             ItemStack s = event.getItemStack();
             if (dev.stentik.ctccore.CombatMastery.gear(s)) {   // 2.8 Weapon / Armor Mastery
-                ArmoryTips.add(s, event.getToolTip());
-                return;
+                if (!Mastery.tool(s) || dev.stentik.ctccore.CombatMastery.awake(s)) ArmoryTips.add(s, event.getToolTip());
+                if (!Mastery.tool(s)) return;   // an axe shows both
             }
             if (!Mastery.tool(s)) return;
             int lvl = Mastery.level(s);

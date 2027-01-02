@@ -100,9 +100,9 @@ public final class Mastery {
 
     // ================================================================== reading the tool
 
-    /** Pickaxes, shovels, axes and hoes (also modded ones that are tagged as such). */
+    /** Pickaxes, shovels, axes and hoes (also modded ones that are tagged as such). 3.9: an axe is a weapon for its chips, but it learns from wood as well, next to its Weapon Mastery. */
     public static boolean tool(ItemStack s) {
-        return !s.isEmpty() && Gear.of(s) == Gear.TOOL && (s.is(ItemTags.PICKAXES) || s.is(ItemTags.SHOVELS) || s.is(ItemTags.AXES) || s.is(ItemTags.HOES));
+        return !s.isEmpty() && (Gear.of(s) == Gear.TOOL || s.getItem() instanceof net.minecraft.world.item.AxeItem) && (s.is(ItemTags.PICKAXES) || s.is(ItemTags.SHOVELS) || s.is(ItemTags.AXES) || s.is(ItemTags.HOES));
     }
 
     public static int home(ItemStack s) {
@@ -181,8 +181,8 @@ public final class Mastery {
 
     /** Level 5: the focused chip works one level higher (Quarry never past 7x7). */
     public static int focusBonus(ItemStack s, ChipType t) {
-        if (t != null && CombatMastery.gear(s)) return CombatMastery.focusBonus(s, t);   // 3.3: weapons and armor too
-        return t != null && t.leveled() && tool(s) && level(s) >= FOCUS && focus(s) == t ? 1 : 0;
+        int own = t != null && t.leveled() && tool(s) && level(s) >= FOCUS && focus(s) == t ? 1 : 0;
+        return t != null && CombatMastery.gear(s) ? Math.max(own, CombatMastery.focusBonus(s, t)) : own;   // 3.3: weapons and armor too
     }
 
     public static int extraSockets(ItemStack s) {
