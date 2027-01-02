@@ -24,7 +24,9 @@ public final class MachineSkins {
 
     public enum Skin {
         BRASS(null), CALCITE(() -> Items.CALCITE), DEEPSLATE(() -> Items.POLISHED_DEEPSLATE), VERDIGRIS(() -> Items.OXIDIZED_COPPER), ROYAL(() -> Items.POLISHED_BLACKSTONE),
-        AMETHYST(() -> Items.AMETHYST_BLOCK), OCEAN(() -> Items.PRISMARINE), BRICKWORKS(() -> Items.BRICKS), DARK_OAK(() -> Items.DARK_OAK_PLANKS), CRIMSON(() -> Items.NETHER_BRICKS);
+        AMETHYST(() -> Items.AMETHYST_BLOCK), OCEAN(() -> Items.PRISMARINE), BRICKWORKS(() -> Items.BRICKS), DARK_OAK(() -> Items.DARK_OAK_PLANKS), CRIMSON(() -> Items.NETHER_BRICKS),
+        /** 3.8 only for the Grand Cog, which is weathered as it is built. */
+        POLISHED(null);
 
         /** The block that opens it, null = always there. */
         public final Supplier<Item> price;
@@ -52,6 +54,10 @@ public final class MachineSkins {
         int skin();
 
         void skin(int i);
+
+        default boolean wears(Skin s) {
+            return s != Skin.POLISHED;
+        }
     }
 
     /** How many blocks were given for each. */
@@ -108,6 +114,7 @@ public final class MachineSkins {
         int i = id - BUTTON;
         if (i < 0 || i >= Skin.values().length || !(p instanceof ServerPlayer sp)) return false;
         Skin s = Skin.values()[i];
+        if (!machine.wears(s)) return false;
         Store store = Store.of(sp.server);
         if (s.price != null && store.paid[i] < NEED) {
             int left = p.getAbilities().instabuild ? 0 : NEED - store.paid[i], before = left;

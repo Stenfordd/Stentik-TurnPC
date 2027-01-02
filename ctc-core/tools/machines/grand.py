@@ -7,7 +7,7 @@ R = lambda s: [tuple(int(c[i:i + 2], 16) for i in (0, 2, 4)) for c in s.split()]
 # dark to light; the shadows cold, the lights warm
 STEEL = R('25242f 353441 474653 5b5965 716d76 8d8789 aea59e')
 DARK = R('16161d 20202a 2b2b36 383742 484651 5e5a61 7b7472')
-BRASS = R('5f3a16 8a5820 b27a2b cf9a3c e4b655 f2d081 fce8b4')
+BRASS = R('5a3517 82501f a86f2a c68f3c dcac54 edca7c fbe6ae')
 BRONZE = R('33190f 522a14 74401c 955a28 b37639 cf9753 e8bd7f')
 COPPER = R('40180f 6a2a1a 93422a b95d3c d67c56 ec9f79 fcc7a6')
 STONE = R('2b2932 3b3842 4d4953 605b64 746e75 8c8587 a79f9c')
@@ -19,9 +19,9 @@ class Sheet:
         s.im = Image.new('RGBA', (n, n)); s.lv = [[0] * n for _ in range(n)]
         big = [[s.r.uniform(-1, 1) for _ in range(n // 4)] for _ in range(n // 4)]; mid = [[s.r.uniform(-1, 1) for _ in range(n // 2)] for _ in range(n // 2)]
         for y in range(n):
-            for x in range(n): s.put(x, y, base + amp * (.55 * big[y // 4][x // 4] + .45 * mid[y // 2][x // 2]) + s.r.uniform(-.12, .12))
+            for x in range(n): s.put(x, y, base + amp * (.55 * big[y // 4][x // 4] + .45 * mid[y // 2][x // 2]) + s.r.uniform(-.35, .35))
     def put(s, x, y, v, pal=None):
-        x %= s.n; y %= s.n; p = pal or s.p; v = max(0, min(len(p) - 1, v)); s.lv[y][x] = v; s.im.putpixel((x, y), s.mix(p, v) + (255,))
+        x %= s.n; y %= s.n; p = pal or s.p; v = max(0, min(len(p) - 1, v)); s.lv[y][x] = v; s.im.putpixel((x, y), p[int(round(v))] + (255,))
     @staticmethod
     def mix(p, v):
         v = round(v * 3) / 3; i = min(int(v), len(p) - 2); k = v - i
@@ -37,13 +37,15 @@ class Sheet:
     def rivet(s, x, y): s.put(x, y, 5.6); s.put(x + 1, y, 4.2); s.put(x, y + 1, 4.0); s.put(x + 1, y + 1, 1)
     def scratch(s, x, y, l):
         for i in range(l): s.add(x + i, y - i // 2, 1.5); s.add(x + i, y - i // 2 + 1, -.8)
+    def rust(s, x, y, k):
+        for _ in range(k): s.put(x, y, s.r.choice((0, 1, 1, 2)), RUST); x += s.r.choice((-1, 0, 1)); y += s.r.choice((0, 1))
     def save(s, name): s.im.save(OUT + name + '.png')
 
 def plates(name, pal, seed, base=3, amp=1.0, rust=0, n=64):
     s = Sheet(n, pal, seed, base, amp); r = s.r
-    kinds = (['plain'] * 7 + ['rivets'] * 6 + ['seam'] * 2 + ['vent'])[:(n // 16) ** 2]; r.shuffle(kinds)
+    kinds = (['plain'] * 5 + ['rivets'] * 5 + ['seam'] * 2 + ['scratch'] * 2 + ['vent', 'patch'])[:(n // 16) ** 2]; r.shuffle(kinds)
     for i, k in enumerate(kinds):
-        x, y = i % (n // 16) * 16, i // (n // 16) * 16; d = r.uniform(-.4, .4)
+        x, y = i % (n // 16) * 16, i // (n // 16) * 16; d = r.uniform(-.6, .6)
         for a in range(16):
             for b in range(16): s.add(x + a, y + b, d)
         s.bevel(x, y, 16, 16)
@@ -60,52 +62,58 @@ def plates(name, pal, seed, base=3, amp=1.0, rust=0, n=64):
             for a in range(5, 12):
                 for b in range(6, 11): s.add(x + a, y + b, .9)
             s.bevel(x + 5, y + 6, 7, 5, 1, -1.5, False)
-        for _ in range(0): s.scratch(x + r.randrange(2, 9), y + r.randrange(6, 14), r.randrange(3, 7))
+        for _ in range(3 if k == 'scratch' else r.choice((0, 1))): s.scratch(x + r.randrange(2, 9), y + r.randrange(6, 14), r.randrange(3, 7))
+        if r.random() < rust: s.rust(x + r.randrange(2, 13), y + r.choice((2, 3, 9)), r.randrange(3, 7))
     s.save(name)
 
-def metal(name, pal, seed, base=3.4, n=32):
-    """Clean cast metal: a bright upper edge, a dark lower one, a soft shade from piece to piece."""
-    s = Sheet(n, pal, seed, base, .4); r = s.r
+RUST = R('5a2f1c 7a4223 94582f')
+PATINA = R('1d4740 2c6a5b 42907a 62b299 8fd0b7 b6e5d1 d8f5e8')
+def metal(name, pal, seed, base=3.4, spots=None, n=32):
+    s = Sheet(n, pal, seed, base, 1.15); r = s.r
     for y in range(0, n, 8):
-        for x in range(0, n, 8):
-            d = r.uniform(-.35, .35)
-            for a in range(8):
-                for b in range(8): s.add(x + a, y + b, d)
-        for x in range(n): s.add(x, y, 1.1); s.add(x, y + 1, .45); s.add(x, y + 6, -.4); s.add(x, y + 7, -1.0)
+        for x in range(n): s.add(x, y, 1.0 * r.uniform(.2, 1.4)); s.add(x, y + 7, -1.3)
+        for x in range(y // 8 % 2 * 8, n, 16): s.put(x + 3, y + 3, 6); s.put(x + 4, y + 3, 1.6); s.put(x + 3, y + 4, 1.6)
+        x = r.randrange(n)
+        for b in range(8): s.put(x, y + b, 1.4); s.add(x + 1, y + b, 1)
+    for _ in range(n * n // 70): s.add(r.randrange(n), r.randrange(n), r.choice((-1.3, -1, 1.3)))
+    if spots:
+        for _ in range(n // 3):
+            x, y = r.randrange(n), r.randrange(n)
+            for _ in range(r.randrange(3, 10)): s.put(x, y, r.choice((1, 2, 3, 3, 4)), spots); x += r.choice((-1, 0, 1)); y += r.choice((-1, 0, 1))
     s.save(name)
 
 def floor(name, seed, n=64):
     """Flagstones of several sizes, worn, one in a while cracked."""
-    s = Sheet(n, STONE, seed, 3.3, .35); r = s.r
+    s = Sheet(n, STONE, seed, 3.2, 1.0); r = s.r
     for gy in range(0, n, 16):
         for gx in range(0, n, 16):
             for (x, y, w, h) in r.choice(([(0, 0, 16, 16)], [(0, 0, 16, 8), (0, 8, 16, 8)], [(0, 0, 8, 16), (8, 0, 8, 8), (8, 8, 8, 8)], [(0, 0, 16, 8), (0, 8, 8, 8), (8, 8, 8, 8)])):
-                d = r.uniform(-.55, .55)
+                d = r.uniform(-.95, .8)
                 for a in range(w):
                     for b in range(h): s.add(gx + x + a, gy + y + b, d)
                 s.bevel(gx + x, gy + y, w, h, 1.0, -.8)
-                if False:
+                if r.random() < .22:
                     a, b = gx + x + r.randrange(2, w - 2), gy + y + 1
                     for _ in range(h - 2): s.put(a, b, .8); s.add(a + 1, b, .7); a += r.choice((-1, 0, 0, 1)); b += 1
     s.save(name)
 
 def bricks(name, seed, n=32):
-    s = Sheet(n, DARK, seed, 3.5, .35); r = s.r
+    s = Sheet(n, DARK, seed, 3.3, 1.1); r = s.r
     for k, y in enumerate(range(0, n, 4)):
         for x in range(-4 if k % 2 else 0, n, 8):
-            d = r.uniform(-.6, .6)
+            d = r.uniform(-1.1, 1.1)
             for a in range(8):
                 for b in range(4): s.add(x + a, y + b, d)
-            for a in range(8): s.put(x + a, y, .3); s.add(x + a, y + 1, .7)
+            for a in range(8): s.put(x + a, y, .3); s.add(x + a, y + 1, 1.1)
             for b in range(4): s.put(x, y + b, .4)
     s.save(name)
 
 def wood(name, seed, n=32):
-    s = Sheet(n, WOOD, seed, 3.0, .3); r = s.r
+    s = Sheet(n, WOOD, seed, 2.8, .8); r = s.r
     for y in range(0, n, 8):
         d = r.uniform(-.7, .7)
         for b in range(8):
-            g = r.uniform(-.4, .4)
+            g = r.uniform(-.8, .8)
             for x in range(n): s.add(x, y + b, d + g * r.uniform(.5, 1.1))
         for x in range(n): s.put(x, y, .2); s.add(x, y + 1, 1.2)
         x = r.randrange(4, n - 4); s.rivet(x, y + 3)
@@ -113,11 +121,11 @@ def wood(name, seed, n=32):
 
 def grate(name, seed, n=32):
     """Diamond plate: the walkway around the edge."""
-    s = Sheet(n, DARK, seed, 3.2, .25)
+    s = Sheet(n, DARK, seed, 3, .8)
     for y in range(n):
         for x in range(n):
-            if (x + y) % 8 in (0, 1) and (x - y) % 8 < 4 and y % 4 < 3: s.add(x, y, 1.3)
-            elif (x - y) % 8 in (4, 5) and (x + y) % 8 >= 4 and y % 4 < 3: s.add(x, y, 1.0)
+            if (x + y) % 8 in (0, 1) and (x - y) % 8 < 4 and y % 4 < 3: s.add(x, y, 2)
+            elif (x - y) % 8 in (4, 5) and (x + y) % 8 >= 4 and y % 4 < 3: s.add(x, y, 1.6)
     for y in (0, 16):
         for x in (0, 16): s.bevel(x, y, 16, 16, 1.2, -1.2)
     s.save(name)
@@ -132,12 +140,12 @@ def gem(name, lo, mid, hi, n=16, seed=5):
             j = rnd.uniform(-9, 9); im.putpixel((x, y), tuple(max(0, min(255, round(v + j))) for v in c) + (255,))
     im.save(OUT + name + '.png')
 
-plates('grand', STEEL, 4, 3.3, .35, 0)
-plates('grand_dark', DARK, 8, 3.1, .3, 0)
-plates('grand_copper', COPPER, 21, 3.2, .35, 0)
+plates('grand', STEEL, 4, 3.1, 1.0, .45)
+plates('grand_dark', DARK, 8, 2.7, .9, .3)
+plates('grand_copper', COPPER, 21, 3.2, 1.1, 0)
 metal('grand_brass', BRASS, 3, 3.7)
 metal('grand_bronze', BRONZE, 5, 3.2)
-metal('grand_patina', COPPER, 9, 3.2)
+metal('grand_patina', COPPER, 9, 3.3, PATINA)
 floor('grand_floor', 6)
 bricks('grand_brick', 12)
 wood('grand_wood', 14)

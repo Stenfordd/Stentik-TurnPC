@@ -28,7 +28,7 @@ public final class CogModel extends MachineModel {
     void box(String tex, double x0, double y0, double z0, double x1, double y1, double z1, boolean fit, int sides) {
         if (glow || !tex.startsWith("grand")) { super.box(tex, x0, y0, z0, x1, y1, z1, fit, sides); return; }
         int a = (int) Math.round(x0 * 37 + z1 * 91) + piece * 7, b = (int) Math.round(y0 * 53 + x1 * 17);
-        double r = tr, g = tg, b2 = tb, w = .94 + .1 * hash(a, b, 3), k = .02 * (hash(a, b, 4) - .5);
+        double r = tr, g = tg, b2 = tb, w = skin.isEmpty() ? .9 + .16 * hash(a, b, 3) : .94 + .1 * hash(a, b, 3), k = .02 * (hash(a, b, 4) - .5);
         ou = Math.floor(hash(a, b, 1) * 4) / 4; ov = Math.floor(hash(a, b, 2) * 4) / 4;
         tint(r * (w + k), g * w, b2 * (w - k));
         super.box(tex, x0, y0, z0, x1, y1, z1, false, sides);

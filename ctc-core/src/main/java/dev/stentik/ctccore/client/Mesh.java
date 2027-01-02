@@ -99,7 +99,7 @@ public class Mesh {
     /** Folder of the skin, empty = the machine as it is built. */
     public String skin = "";
 
-    Layer layer(String tex) { return out.computeIfAbsent(mode + (skin.isEmpty() || !SKINNED.contains(tex) ? tex : "skin/" + skin + "/" + tex), k -> new Layer()); }
+    Layer layer(String tex) { return out.computeIfAbsent(mode + (skin.isEmpty() || !SKINNED.contains(tex) && !tex.startsWith("grand") ? tex : "skin/" + skin + "/" + tex), k -> new Layer()); }
     static double unit(String tex) { return switch (tex) { case "steel", "tungsten", "void", "navy", "glass_warm", "glass_cold", "glass_violet", "grand_brass", "grand_bronze", "grand_patina", "grand_brick", "grand_wood", "grand_tread" -> 0.5; case "grand", "grand_dark", "grand_copper", "grand_floor" -> 0.25; default -> 1; }; }
 
     /** Boxes so far, while a mesh that stands still is built; then {@link #hide} throws away every side that is buried in another box. */
