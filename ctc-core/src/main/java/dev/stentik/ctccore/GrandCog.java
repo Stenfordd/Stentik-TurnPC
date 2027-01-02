@@ -67,7 +67,7 @@ public final class GrandCog {
         }
         for (int q = -2; q <= 2; q += 4) { for (int z = -7; z <= -4; z++) l.add(new Machines.Spot(q, 1, z, CASING.get())); for (int z = -5; z <= -4; z++) l.add(new Machines.Spot(q, 2, z, CASING.get())); }   // the belts and their houses
         for (int q = -7; q <= 7; q += q == -5 ? 10 : 1) for (int y = 1; y < 3; y++) l.add(new Machines.Spot(q, y, 0, q == -7 && y == 2 ? drive() : CASING.get()));   // shaft left, FE right
-        for (int x = 2; x <= 3; x++) l.add(new Machines.Spot(x, 1, 6, CASING.get()));   // the desk
+        for (int x = 2; x <= 4; x++) l.add(new Machines.Spot(x, 1, 6, CASING.get()));   // the desk, its button on the right
         for (int z = -5; z <= 5; z++) for (int x = -5; x <= 5; x++) { double d = Math.sqrt(x * x + z * z); if (d > 3.9 && d < 4.95) l.add(new Machines.Spot(x, 11, z, RING.get())); }
     });
 

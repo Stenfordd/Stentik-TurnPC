@@ -15,9 +15,14 @@ import net.neoforged.neoforge.common.Tags;
 /** 3.8 what the Grand Cog takes and what it makes, counted in Matter: a cobblestone is 1. */
 public final class CogGoods {
     /** Stone of which planet: -1 = none, 0..3 = {@link #PLANETS}, 4 = any of them. */
-    public record Good(String id, Item item, int normal, boolean raw, int planet, int stones) {
+    public record Good(String id, Item item, int normal, boolean raw, int level, int planet, int stones) {
         public long price() {
             return CogConfig.price(id, normal);
+        }
+
+        /** The SU the Cog must be able to take for it. */
+        public int su() {
+            return CogConfig.need(level);
         }
 
         /** What has to be given before the Cog can make it. */
@@ -39,10 +44,10 @@ public final class CogGoods {
         return BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(id)).orElse(null);
     }
 
-    private static void add(List<Good> l, boolean raw, int planet, int stones, Object... what) {
+    private static void add(List<Good> l, boolean raw, int level, int planet, int stones, Object... what) {
         for (int i = 0; i < what.length; i += 2) {
             Item it = item((String) what[i]);
-            if (it != null) l.add(new Good((String) what[i], it, (int) what[i + 1], raw, planet, stones));
+            if (it != null) l.add(new Good((String) what[i], it, (int) what[i + 1], raw, level, planet, stones));
         }
     }
 
@@ -50,13 +55,15 @@ public final class CogGoods {
     public static synchronized List<Good> all() {
         if (all != null) return all;
         List<Good> l = new ArrayList<>();
-        add(l, true, -1, 0, "minecraft:gravel", 8, "minecraft:sand", 8, "minecraft:red_sand", 8, "minecraft:clay", 8, "minecraft:quartz", 64, "minecraft:glowstone_dust", 64, "minecraft:coal", 256,
-                "minecraft:raw_iron", 512, "minecraft:raw_copper", 512, "create:raw_zinc", 512, "minecraft:raw_gold", 512, "minecraft:redstone", 512, "minecraft:lapis_lazuli", 512, "createnuclear:raw_lead", 768,
-                "minecraft:diamond", 4096, "minecraft:emerald", 4096, "minecraft:netherite_scrap", 65_536);
-        add(l, true, 4, 8, "northstar:raw_titanium_ore", 8192);
-        add(l, true, 3, 8, "northstar:raw_tungsten_ore", 16_384);
-        add(l, false, -1, 0, "create:shaft", 48, "create:cogwheel", 128, "create:large_cogwheel", 192, "create:andesite_alloy", 192, "create:andesite_casing", 384, "create:gearbox", 768, "create:belt_connector", 256,
-                "create:iron_sheet", 768, "create:copper_sheet", 768, "create:golden_sheet", 768, "create:brass_sheet", 1024, "create:brass_ingot", 768, "create:copper_casing", 1024, "create:brass_casing", 1024, "create:electron_tube", 1024, "ctccore:blank_chip", 5120);
+        add(l, true, 0, -1, 0, "minecraft:gravel", 8, "minecraft:sand", 8, "minecraft:red_sand", 8, "minecraft:clay", 8, "minecraft:quartz", 64, "minecraft:glowstone_dust", 64, "minecraft:coal", 256);
+        add(l, false, 0, -1, 0, "create:shaft", 48, "create:cogwheel", 128, "create:large_cogwheel", 192, "create:andesite_alloy", 192, "create:andesite_casing", 384, "create:belt_connector", 256);
+        add(l, true, 1, -1, 0, "minecraft:raw_iron", 512, "minecraft:raw_copper", 512, "create:raw_zinc", 512, "minecraft:raw_gold", 512, "minecraft:redstone", 512, "minecraft:lapis_lazuli", 512, "createnuclear:raw_lead", 768);
+        add(l, false, 1, -1, 0, "create:gearbox", 768, "create:iron_sheet", 768, "create:copper_sheet", 768, "create:golden_sheet", 768, "create:brass_ingot", 768, "create:brass_sheet", 1024);
+        add(l, false, 2, -1, 0, "create:copper_casing", 1024, "create:brass_casing", 1024, "create:electron_tube", 1024, "ctccore:blank_chip", 5120);
+        add(l, true, 3, -1, 0, "minecraft:diamond", 4096, "minecraft:emerald", 4096);
+        add(l, true, 3, 4, 8, "northstar:raw_titanium_ore", 8192);
+        add(l, true, 4, -1, 0, "minecraft:netherite_scrap", 65_536);
+        add(l, true, 4, 3, 8, "northstar:raw_tungsten_ore", 16_384);
         for (Good g : l) if (g.raw) RAW.put(g.item, g);
         for (Item i : List.of(Items.STONE, Items.SMOOTH_STONE, Items.DEEPSLATE, Items.ANDESITE, Items.DIORITE, Items.GRANITE, Items.TUFF, Items.CALCITE, Items.BASALT, Items.SMOOTH_BASALT, Items.BLACKSTONE, Items.NETHERRACK, Items.END_STONE)) STONE.put(i, 1);
         for (String kind : new String[] { "deepslate", "cobblestone" }) {

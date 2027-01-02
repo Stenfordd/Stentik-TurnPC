@@ -78,7 +78,7 @@ public final class CogScenes {
                 .pointAt(util.vector().blockSurface(CORE, Direction.NORTH)).placeNearTarget().attachKeyFrame();
         scene.idle(100);
         scene.overlay().showText(120)
-                .text("Right-click it: it builds the rest out of your inventory. 264 Grand Casing, 8 Grand Glass, 24 Grand Ring, a Grand Bearing and a Beacon")
+                .text("Right-click it: it builds the rest out of your inventory. 265 Grand Casing, 8 Grand Glass, 24 Grand Ring, a Grand Bearing and a Beacon")
                 .pointAt(util.vector().blockSurface(CORE, Direction.NORTH)).placeNearTarget();
         scene.idle(30);
         for (int y = 1; y <= 12; y++) {
@@ -121,7 +121,7 @@ public final class CogScenes {
         scene.idle(120);
         run(scene, util, .7f, 0, "minecraft:diamond");
         scene.overlay().showText(110)
-                .text("What you order leaves at the right port. The more SU, the faster it goes")
+                .text("What you order leaves at the right port. The more SU, the faster it goes, and diamonds or netherite need a lot of them")
                 .pointAt(util.vector().topOf(6, 2, 15)).placeNearTarget().attachKeyFrame();
         scene.idle(120);
         run(scene, util, .5f, .7, null);
@@ -155,7 +155,7 @@ public final class CogScenes {
         scene.idle(120);
         scene.overlay().showText(110)
                 .colored(PonderPalette.GREEN)
-                .text("Stand on it: once unlocked, it charges your gear with FE and repairs it with Matter")
+                .text("Step on the glass: once unlocked, it charges your gear with FE and repairs it with Matter")
                 .pointAt(util.vector().topOf(BEACON)).placeNearTarget().attachKeyFrame();
         scene.idle(120);
         scene.markAsFinished();

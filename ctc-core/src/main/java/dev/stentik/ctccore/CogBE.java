@@ -75,6 +75,7 @@ public class CogBE extends Machines.Big {
     public final int[] want = new int[Bonus.ALL.length];
     /** Percent of the SU that always stays for the base; the most SU it may take (0 = whatever is left); percent put aside for the Overdrive. */
     public int reserve = 10, limit, share;
+    public boolean sky = true;
     public int tier = 1;
     public final boolean[] owned = new boolean[2], running = { true, true };
     public final List<Order> orders = new ArrayList<>();
@@ -93,6 +94,9 @@ public class CogBE extends Machines.Big {
 
     // ---------- what it does right now
     public double made, others, takes, fromFe, making;
+    /** The most it could take right now; FE only count as fast as they come in. Decides which goods it can make. */
+    public double could;
+    private double income;
     /** Why no order is worked on, a translation key, or empty. */
     public String status = "";
     public boolean second;
@@ -157,6 +161,8 @@ public class CogBE extends Machines.Big {
 
     public static final class Battery extends EnergyStorage {
         private CogBE be;
+        /** FE since the last tick. */
+        private int got;
 
         Battery() {
             super(8_000_000, Integer.MAX_VALUE, 0);
@@ -168,6 +174,7 @@ public class CogBE extends Machines.Big {
             int n = Math.max(0, Math.min(capacity - energy, max));
             if (n > 0 && !simulate) {
                 energy += n;
+                got += n;
                 if (be != null) be.setChanged();
             }
             return n;
@@ -244,14 +251,31 @@ public class CogBE extends Machines.Big {
         return stones[best] >= g.stones() ? best : -2;
     }
 
-    /** Null = the first order can be worked on. */
-    private String waits() {
-        if (orders.isEmpty()) return "";
-        Good g = orders.get(0).good;
-        if (!paid && matter < g.price()) return "ctccore.cog.no_matter";
-        if (!paid && planet(g) == -2) return "ctccore.cog.no_stone";
+    public boolean strong(Good g) {
+        return could >= g.su() * .995;
+    }
+
+    /** Null = this order can be worked on; the first one can be paid already. */
+    private String waits(int i) {
+        Good g = orders.get(i).good;
+        boolean mine = i == 0 && paid;
+        if (!strong(g)) return "ctccore.cog.no_su";
+        if (!mine && planet(g) == -2) return "ctccore.cog.no_stone";
+        if (!mine && matter < g.price()) return "ctccore.cog.no_matter";
         if (!ItemHandlerHelper.insertItemStacked(out, new ItemStack(g.item()), true).isEmpty()) return "ctccore.cog.full";
         return null;
+    }
+
+    /** Null = there is work. What has too few SU or no stone of its planet lets the others go first. */
+    private String waits() {
+        if (orders.isEmpty()) return "";
+        String first = waits(0);
+        if (first == null || paid || !first.endsWith("no_su") && !first.endsWith("no_stone")) return first;
+        for (int i = 1; i < orders.size(); i++) if (waits(i) == null) {
+            orders.add(0, orders.remove(i));
+            return null;
+        }
+        return first;
     }
 
     /** Spends the work of one tick on the orders: first what the Overdrive has, all at once, then what the SU give. */
@@ -320,8 +344,11 @@ public class CogBE extends Machines.Big {
             free = 0;
         }
         // whatever is in the upper half of the battery flows out within five seconds or so: in the end as much as comes in
+        income += (energy.got - income) / 200;
+        energy.got = 0;
         double fe = Math.max(0, energy.getEnergyStored() - energy.getMaxEnergyStored() / 2) / 200.0, avail = free + fe * perFe();
-        if (limit > 0) avail = Math.min(avail, limit);
+        could = free + Math.min(fe, income * 1.02) * perFe();
+        if (limit > 0) { avail = Math.min(avail, limit); could = Math.min(could, limit); }
         double left = avail, sum = 0;
         boolean news = false;
         for (Bonus b : Bonus.ALL) {
@@ -397,9 +424,9 @@ public class CogBE extends Machines.Big {
         power();
         if (t % 8 == 0) belts(l);
         if (t % 10 == 0) {
-            platform(l);
             for (Player p : l.players()) if (p.containerMenu instanceof CogMenu m && m.be == this) dirty = true;
         }
+        service(l);
         shine(l);
         if (live[Bonus.GROWTH.ordinal()] > 0) grow(l, t);
     }
@@ -489,43 +516,132 @@ public class CogBE extends Machines.Big {
         return owned[what] && running[what];
     }
 
-    /** Ten ticks of charging and repairing for everybody on the floor. */
-    private void platform(ServerLevel l) {
-        if (!works(CHARGE) && !works(REPAIR)) return;
-        Vec3 m = point(0, 0, 0);
-        for (Player p : l.getEntitiesOfClass(Player.class, new AABB(m.x - 7.5, m.y + .4, m.z - 7.5, m.x + 7.5, m.y + 5, m.z + 7.5))) {
-            if (p.isSpectator() || Math.abs(p.getX() - m.x) + Math.abs(p.getZ() - m.z) > 11) continue;
-            int budget = (int) Math.min(energy.getEnergyStored(), CogConfig.CHARGE_RATE.get() * 10L);
-            boolean did = false;
-            Inventory inv = p.getInventory();
-            for (int i = 0; i < inv.getContainerSize(); i++) {
-                ItemStack s = inv.getItem(i);
-                if (s.isEmpty()) continue;
-                if (works(CHARGE) && budget > 0) {
-                    var e = s.getCapability(Capabilities.EnergyStorage.ITEM);
-                    if (e != null && e.canReceive()) {
-                        int n = e.receiveEnergy(budget, false);
-                        budget -= n;
-                        energy.use(n);
-                        did |= n > 0;
-                    }
+    // who is being served, how long already, and who was and still stands there
+    private java.util.UUID guest;
+    private int age;
+    private final java.util.Set<java.util.UUID> done = new java.util.HashSet<>();
+    /** Synced: somebody is served right now; how often it was finished. */
+    public boolean serving;
+    public int bursts;
+    /** Client: how far it is, and how long ago the last one was finished. */
+    public float served, servedOld;
+    public int burstAge = 1000;
+    private int burstsSeen = -1;
+
+    private boolean onGlass(Player p) {
+        Vec3 m = point(0, 1, 0);
+        return p.isAlive() && !p.isSpectator() && Math.abs(p.getX() - m.x) < 1.6 && Math.abs(p.getZ() - m.z) < 1.6 && p.getY() > m.y - .3 && p.getY() < m.y + 1.5;
+    }
+
+    /** Main hand, other hand, armor from head to feet, then the rest. */
+    private static List<ItemStack> gear(Player p) {
+        Inventory inv = p.getInventory();
+        List<ItemStack> l = new ArrayList<>(List.of(inv.getItem(inv.selected), inv.getItem(40), inv.getItem(39), inv.getItem(38), inv.getItem(37), inv.getItem(36)));
+        for (int i = 0; i < 36; i++) if (i != inv.selected) l.add(inv.getItem(i));
+        var worn = CreativeWorld.curios(p);
+        if (worn != null) for (var h : worn.values()) for (int i = 0; i < h.getSlots(); i++) l.add(h.getStackInSlot(i));
+        l.removeIf(ItemStack::isEmpty);
+        return l;
+    }
+
+    private static boolean hungry(ItemStack s) {
+        var e = s.getCapability(Capabilities.EnergyStorage.ITEM);
+        return e != null && e.canReceive() && e.receiveEnergy(Integer.MAX_VALUE, true) > 0;
+    }
+
+    private static long repair(ItemStack s, int n) {
+        return Math.max(1, Math.round(CogGoods.ingot(s) * CogConfig.PRICES.get() * 4 * n / s.getMaxDamage()));
+    }
+
+    /** Somebody steps on the glass in the middle, the Cog takes its time to show it, and then everything is done at once. */
+    private void service(ServerLevel l) {
+        boolean on = works(CHARGE) || works(REPAIR);
+        if (guest == null) {
+            if (!on || l.getGameTime() % 5 != 0) return;
+            done.removeIf(u -> !(l.getPlayerByUUID(u) instanceof Player p) || !onGlass(p));
+            for (Player p : l.players()) {
+                if (!onGlass(p) || done.contains(p.getUUID())) continue;
+                boolean fe = false, mend = false;
+                for (ItemStack s : gear(p)) {
+                    fe |= works(CHARGE) && hungry(s);
+                    mend |= works(REPAIR) && s.isDamaged();
                 }
-                if (works(REPAIR) && s.isDamaged()) {
-                    // an ingot's worth of Matter for a quarter of the durability, full in twenty seconds
-                    int n = Math.min(s.getDamageValue(), Math.max(1, s.getMaxDamage() / 40));
-                    long cost = Math.max(1, Math.round(CogGoods.ingot(s) * CogConfig.PRICES.get() * 4 * n / s.getMaxDamage()));
-                    if (matter >= cost) {
-                        matter -= cost;
-                        s.setDamageValue(s.getDamageValue() - n);
-                        did = true;
-                    }
+                if (!fe && !mend) continue;
+                if (!(fe && energy.getEnergyStored() > 0) && !(mend && matter > 0)) {
+                    done.add(p.getUUID());
+                    say(p, fe ? "ctccore.cog.battery_empty" : "ctccore.cog.no_matter");
+                    continue;
                 }
+                guest = p.getUUID();
+                age = 0;
+                serving = true;
+                Vec3 m = point(0, 1, 0);
+                l.playSound(null, m.x, m.y, m.z, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1f, 1.2f);
+                changed();
+                return;
             }
-            if (did) {
-                setChanged();
-                l.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, p.getX(), p.getY() + 1, p.getZ(), 4, .3, .5, .3, .02);
+            return;
+        }
+        Player p = l.getPlayerByUUID(guest);
+        Vec3 m = point(0, 1, 0);
+        if (!on || p == null || !onGlass(p)) {
+            l.playSound(null, m.x, m.y, m.z, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, .7f, 1.4f);
+            guest = null;
+            serving = false;
+            changed();
+            return;
+        }
+        int most = CogConfig.SERVICE.get();
+        if (++age % 10 == 0 && age < most) l.playSound(null, m.x, m.y, m.z, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1f, .6f + 1.2f * age / most);
+        if (age < most) return;
+        int charged = 0, mended = 0;
+        for (ItemStack s : gear(p)) {
+            if (works(CHARGE) && hungry(s)) {
+                var e = s.getCapability(Capabilities.EnergyStorage.ITEM);
+                int n = 1, sum = 0;
+                for (int i = 0; i < 1000 && n > 0 && energy.getEnergyStored() > 0; i++) {   // some take only a little at a time
+                    n = e.receiveEnergy(energy.getEnergyStored(), false);
+                    energy.use(n);
+                    sum += n;
+                }
+                if (sum > 0) charged++;
+            }
+            if (works(REPAIR) && s.isDamaged()) {
+                int n = s.getDamageValue();
+                if (repair(s, n) > matter) n = (int) Math.min(n, matter * s.getMaxDamage() / Math.max(1, repair(s, s.getMaxDamage())));
+                if (n <= 0) continue;
+                matter = Math.max(0, matter - repair(s, n));
+                s.setDamageValue(s.getDamageValue() - n);
+                mended++;
             }
         }
+        var worn = CreativeWorld.curios(p);   // a new stack, so that Curios sees the change and sends it
+        if (worn != null) for (var h : worn.values()) for (int i = 0; i < h.getSlots(); i++) if (!h.getStackInSlot(i).isEmpty()) h.setStackInSlot(i, h.getStackInSlot(i).copy());
+        say(p, charged > 0 && mended > 0 ? "ctccore.cog.served_both" : mended > 0 ? "ctccore.cog.served_mended" : "ctccore.cog.served", charged > 0 ? charged : mended, mended);
+        done.add(guest);
+        guest = null;
+        serving = false;
+        bursts++;
+        l.playSound(null, m.x, m.y, m.z, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 1.2f, 1.3f);
+        l.playSound(null, m.x, m.y, m.z, SoundEvents.FIREWORK_ROCKET_TWINKLE, SoundSource.BLOCKS, 1f, 1f);
+        l.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, p.getX(), p.getY() + 1, p.getZ(), 40, .4, .8, .4, .12);
+        changed();
+    }
+
+    /** The button on the desk, right of the gauge: the service on or off. Everything else opens the screen. */
+    @Override
+    protected boolean take(Player p, BlockPos pos) {
+        if (!pos.equals(at(4, 1, 6))) return super.take(p, pos);
+        if (!owned[0] && !owned[1]) {
+            say(p, "ctccore.cog.button_locked");
+            return true;
+        }
+        boolean on = !(works(CHARGE) || works(REPAIR));
+        running[0] = running[1] = on;
+        say(p, on ? "ctccore.cog.button_on" : "ctccore.cog.button_off");
+        level.playSound(null, pos, on ? SoundEvents.NOTE_BLOCK_CHIME.value() : SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.BLOCKS, 1f, on ? 1.4f : .8f);
+        changed();
+        return true;
     }
 
     // ------------------------------------------------------------------ light and growth
@@ -705,6 +821,7 @@ public class CogBE extends Machines.Big {
                 }
                 orders.remove(a);
             }
+            case CogMenu.SKY -> sky = !sky;
             case CogMenu.PLATFORM -> {
                 if (a < 0 || a > 1) return;
                 if (owned[a]) running[a] = !running[a];
@@ -731,6 +848,13 @@ public class CogBE extends Machines.Big {
     // ------------------------------------------------------------------ on the client
 
     void clientTick() {
+        servedOld = served;
+        served = Mth.clamp(served + (serving ? 1f / (CogConfig.SPEC.isLoaded() ? CogConfig.SERVICE.get() : 60) : -.12f), 0, 1);
+        burstAge++;
+        if (burstsSeen != bursts) {
+            if (burstsSeen >= 0) burstAge = 0;
+            burstsSeen = bursts;
+        }
         onOld = on;
         shownOld = shown;
         turnOld = turn;
@@ -757,6 +881,7 @@ public class CogBE extends Machines.Big {
         t.putInt("reserve", reserve);
         t.putInt("limit", limit);
         t.putInt("share", share);
+        t.putBoolean("dark", !sky);
         t.putInt("tier", tier);
         t.putByte("owned", (byte) ((owned[0] ? 1 : 0) | (owned[1] ? 2 : 0) | (running[0] ? 4 : 0) | (running[1] ? 8 : 0)));
         CompoundTag k = new CompoundTag();
@@ -813,6 +938,7 @@ public class CogBE extends Machines.Big {
             reserve = t.getInt("reserve");
             limit = t.getInt("limit");
             share = t.getInt("share");
+            sky = !t.getBoolean("dark");
             tier = Mth.clamp(t.getInt("tier"), 1, 3);
             int o = t.getByte("owned");
             owned[0] = (o & 1) != 0;
@@ -849,6 +975,9 @@ public class CogBE extends Machines.Big {
             takes = n.getDouble("takes");
             fromFe = n.getDouble("fe");
             making = n.getDouble("making");
+            could = n.getDouble("could");
+            serving = n.getBoolean("serving");
+            bursts = n.getInt("bursts");
             status = n.getString("status");
             second = n.getBoolean("second");
             covered = n.getInt("covered");
@@ -869,6 +998,9 @@ public class CogBE extends Machines.Big {
         n.putDouble("takes", takes);
         n.putDouble("fe", fromFe);
         n.putDouble("making", making);
+        n.putDouble("could", could);
+        n.putBoolean("serving", serving);
+        n.putInt("bursts", bursts);
         n.putString("status", status == null ? "" : status);
         n.putBoolean("second", second);
         n.putInt("covered", covered);

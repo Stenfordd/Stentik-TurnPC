@@ -177,7 +177,7 @@ final class MachinesTest {
     /** 3.8: built with what the texts say, fed with stone and FE, orders, learning, the Overdrive, bonuses, the platform, and taken down with everything kept. */
     private static String cog(ServerLevel l, BlockPos at, Direction front, FakePlayer p) {
         p.getInventory().clearContent();
-        give(p, GrandCog.CASING.get(), 264 + (GrandCog.drive() == GrandCog.CASING.get() ? 1 : 0));
+        give(p, GrandCog.CASING.get(), 265 + (GrandCog.drive() == GrandCog.CASING.get() ? 1 : 0));
         give(p, GrandCog.GLASS.get(), 8);
         give(p, GrandCog.RING.get(), 24);
         give(p, Blocks.BEACON, 1);
@@ -221,6 +221,15 @@ final class MachinesTest {
         int ticks = 0;
         for (; ticks < 4000 && !be.orders.isEmpty(); ticks += 10) { fe.receiveEnergy(8_000_000, false); tick(l, be, 10); }
         if (!be.orders.isEmpty() || before - be.matter != 4096 || ticks < 200 || ticks > 2500) return "a diamond: " + ticks + " ticks, Matter " + before + " -> " + be.matter + ", " + be.status + ", takes " + be.takes;
+        // with too few SU a diamond waits and lets the others go first
+        be.act(p, CogMenu.LIMIT, 100_000, 0);
+        for (int i = 0; i < 70; i++) in.insertItem(0, new ItemStack(Items.COBBLESTONE, 64), false);
+        be.act(p, CogMenu.ORDER, diamond, 1);
+        be.act(p, CogMenu.ORDER, gravel, 1);
+        for (int i = 0; i < 20; i++) { fe.receiveEnergy(8_000_000, false); tick(l, be, 10); }
+        if (be.orders.size() != 1 || be.orders.get(0).good.item() != Items.DIAMOND || !be.status.endsWith("no_su")) return "a diamond with 100 000 SU: " + be.orders.size() + " " + be.status + " could " + be.could;
+        be.act(p, CogMenu.CANCEL, 0, 0);
+        be.act(p, CogMenu.LIMIT, 0, 0);
         // bonuses
         be.act(p, CogMenu.BONUS, CogZone.Bonus.SHIELD.ordinal(), 0);
         be.act(p, CogMenu.BONUS, CogZone.Bonus.SPEED.ordinal(), 0);
@@ -270,7 +279,7 @@ final class MachinesTest {
         if (be.matter != matter || !be.knows(CogGoods.all().get(gravel))) return "not saved";
         DROPS.clear();
         l.destroyBlock(at, true);
-        if (dropped(Items.DIAMOND) != 1 || dropped(Items.GRAVEL) != 5) return "the goods are lost: " + DROPS;
+        if (dropped(Items.DIAMOND) != 1 || dropped(Items.GRAVEL) != 6) return "the goods are lost: " + DROPS;
         ItemStack core = DROPS.stream().filter(s -> s.is(GrandCog.CORE.get().asItem())).findFirst().orElse(ItemStack.EMPTY);
         if (core.isEmpty() || dropped(GrandCog.CORE.get()) != 1) return "the core is lost or doubled: " + DROPS;
         l.setBlock(at, GrandCog.CORE.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, front), 3);
