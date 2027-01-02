@@ -139,6 +139,9 @@ public final class SelfTest31 {
         String machines = MachinesTest.run(l, CORE.offset(-200, 0, 120));
         check(machines == null, "machines: " + machines);
         LOG.info("station and bay ok");
+        String tab = StatBoard.selfTest();
+        check(tab == null, "TAB board: " + tab);
+        LOG.info("TAB board ok");
         String mobs = DrillMobs.selfTest(l, CORE.above(3));
         check(mobs == null, "drill mobs: " + mobs);
         String kinds = Rifts.selfTest(l, CORE);

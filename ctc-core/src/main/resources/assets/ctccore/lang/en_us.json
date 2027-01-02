@@ -1,4 +1,5 @@
 {
+  "stat.ctccore.elites_killed": "Elite Mobs Killed",
   "sidebar_button.ctccore.zones": "Zone Selector",
   "sidebar_button.ctccore.zones.tooltip": "Show areas to dig out, in colour",
   "itemGroup.ctccore": "CtC Core",

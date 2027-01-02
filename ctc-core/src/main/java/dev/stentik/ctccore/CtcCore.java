@@ -268,6 +268,7 @@ public class CtcCore {
         BLOCK_ENTITIES.register(modBus);
         MENUS.register(modBus);
         EFFECTS.register(modBus);
+        StatBoard.register(modBus);
         COMPONENTS.register(modBus);
         TABS.register(modBus);
         SERIALIZERS.register(modBus);
