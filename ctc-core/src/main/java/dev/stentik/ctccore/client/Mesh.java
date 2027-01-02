@@ -94,7 +94,7 @@ public class Mesh {
     public String skin = "";
 
     Layer layer(String tex) { return out.computeIfAbsent(mode + (skin.isEmpty() || !SKINNED.contains(tex) ? tex : "skin/" + skin + "/" + tex), k -> new Layer()); }
-    static double unit(String tex) { return switch (tex) { case "steel", "tungsten", "void", "navy", "glass_warm", "glass_cold", "glass_violet" -> 0.5; default -> 1; }; }
+    static double unit(String tex) { return switch (tex) { case "steel", "tungsten", "void", "navy", "grand", "grand_floor", "glass_warm", "glass_cold", "glass_violet" -> 0.5; default -> 1; }; }
 
     /** One side: corner, two edges, the normal and the texture span, cut in pieces of at most a block for the light. */
     void side(Layer l, double[] o, double[] a, double[] b, double[] n, double la, double lb, double u0, double v0, double u1, double v1) {

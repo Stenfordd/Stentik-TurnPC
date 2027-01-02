@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "ctccore:block/grand_glass"
+  },
+  "render_type": "minecraft:translucent"
+}
