@@ -18,7 +18,7 @@ public final class CogPictures {
         ServerLevel l = p.serverLevel();
         BlockPos core = AT.offset(0, 0, 5);
         if (build) {
-            for (BlockPos q : BlockPos.betweenClosed(AT.offset(-16, -1, -14), AT.offset(16, -1, 16))) l.setBlock(q, (Math.floorMod(q.getX(), 6) == 0 || Math.floorMod(q.getZ(), 6) == 0 ? Blocks.STRIPPED_SPRUCE_LOG : Blocks.POLISHED_ANDESITE).defaultBlockState(), 2);
+            for (BlockPos q : BlockPos.betweenClosed(AT.offset(-30, -1, -30), AT.offset(30, -1, 20))) l.setBlock(q, (Math.floorMod(q.getX(), 6) == 0 || Math.floorMod(q.getZ(), 6) == 0 ? Blocks.STRIPPED_SPRUCE_LOG : Blocks.POLISHED_ANDESITE).defaultBlockState(), 2);
             l.setBlock(core, GrandCog.CORE.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH), 3);
             CogBE be = (CogBE) l.getBlockEntity(core);
             for (var s : GrandCog.SHAPE.spots()) l.setBlock(be.at(s.x(), s.y(), s.z()), s.block().defaultBlockState(), 3);
