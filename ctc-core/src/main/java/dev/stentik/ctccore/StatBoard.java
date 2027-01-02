@@ -34,6 +34,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
@@ -110,7 +111,7 @@ public final class StatBoard {
         // the first five are the layers, in their order
         SURFACE("Surface Scraper", "blocks", 300), STONE("Stone Crusher", "blocks", 300), DEEPSLATE("Deep Digger", "blocks", 300), NETHER("Hell Digger", "blocks", 300), BEYOND("Astronaut", "blocks", 100),
         ORES("Ore Hunter", "ores", 50), DIAMOND("Diamond Hands", "diamond ores", 30), SCRAP("Scrap Hunter", "Ancient Debris", 4), IRON("Iron Man", "iron ores", 100),
-        LOGS("Lumberjack", "logs", 100), SAND("Sand Shoveler", "sand and gravel", 100), CROPS("Farmer", "crops", 100),
+        LOGS("Lumberjack", "logs", 100), SAND("Sand Shoveler", "sand and gravel", 100), CROPS("Farmer", "crops", 100), GARDEN("Gardener", "bone meal", 100), BOOKS("Book Hunter", "lecterns placed", 10), ALIVE("Survivor", "h without dying", 216_000),
         PLACED("Builder", "blocks placed", 300), MACHINES("Machinist", "Create parts", 200), TRACKS("Railroader", "tracks", 30), GLASS("Glazier", "glass placed", 60), TORCHES("Torchbearer", "torches", 100),
         WRENCH("Wrench Wielder", "wrench turns", 100), HELM("Captain", "times at the helm", 50), CRAFTED("Crafter", "items crafted", 300),
         KILLS("Monster Slayer", "kills", 50), BOSSES("Boss Slayer", "bosses", 1), ELITES("Elite Hunter", "elites", 5), ENDERMEN("Ender Hunter", "Endermen", 15), SKELETONS("Bone Collector", "skeletons", 30),
@@ -134,7 +135,7 @@ public final class StatBoard {
             double d = switch (this) {
                 case WALKED, FLOWN, SWUM, SAILED, CARTS -> v / 100_000.0;
                 case FALLEN -> v / 100.0;
-                case SNEAKED, TIME -> v / 72_000.0;
+                case SNEAKED, TIME, ALIVE -> v / 72_000.0;
                 case HURT -> v / 20.0;
                 default -> v;
             };
@@ -326,6 +327,8 @@ public final class StatBoard {
         } else if (type == Stats.ITEM_USED && s.getValue() instanceof Item i) {
             var id = i.builtInRegistryHolder().key().location();
             String name = id.getPath();
+            if (i == Items.BONE_MEAL) n[Best.GARDEN.ordinal()] += v;
+            else if (i == Items.LECTERN) n[Best.BOOKS.ordinal()] += v;   // put down and broken again until the librarian sells the right book
             if (i instanceof BlockItem) {
                 n[Best.PLACED.ordinal()] += v;
                 if (name.contains("track") && !name.contains("station") && !name.contains("signal") && !name.contains("observer")) n[Best.TRACKS.ordinal()] += v;
@@ -387,6 +390,7 @@ public final class StatBoard {
             case "open_chest", "open_barrel", "open_enderchest" -> Best.CHESTS;
             case "sneak_time" -> Best.SNEAKED;
             case "play_time" -> Best.TIME;
+            case "time_since_death" -> Best.ALIVE;
             default -> null;
         };
     }
