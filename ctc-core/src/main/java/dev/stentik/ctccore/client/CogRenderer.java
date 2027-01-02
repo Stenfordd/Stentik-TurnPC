@@ -38,7 +38,7 @@ public class CogRenderer extends MachineRenderer<CogBE> {
         m.button = !be.owned[0] && !be.owned[1] ? 0 : be.works(CogBE.CHARGE) || be.works(CogBE.REPAIR) ? 2 : 1;
         m.service = Mth.lerp(partial, be.servedOld, be.served);
         m.burst = (be.burstAge + partial) / 20;
-        if (l.cam().horizontalDistanceSqr() > 120 * 120) return List.of(m.far(on, power));
+        if (l.cam().horizontalDistanceSqr() > 208 * 208) return List.of(m.far(on, power));
         m.moving(on, turn, be.charged(), power, be.gauge, l.near());
         boolean lit = on > .5;
         return List.of(WALLS.computeIfAbsent(l.skin() + lit, k -> new CogModel(l.skin()).walls(lit)), m);
