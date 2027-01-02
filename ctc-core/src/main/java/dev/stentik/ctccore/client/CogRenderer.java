@@ -25,7 +25,7 @@ public class CogRenderer extends MachineRenderer<CogBE> {
         if (FoundryRenderer.clock >= 0) { on = be.power > 0 ? 1 : 0; power = be.power; turn = l.time() * 1.4; }
         CogModel m = new CogModel(l.skin());
         m.camera(l.time(), l.cam().x, l.cam().y, l.cam().z);
-        m.moving(on, turn, 0, be.charge, power, be.gauge, l.near());
+        m.moving(on, turn, be.charge, power, be.gauge, l.near());
         boolean lit = on > .5;
         return List.of(WALLS.computeIfAbsent(l.skin() + lit, k -> new CogModel(l.skin()).walls(lit)), m);
     }
