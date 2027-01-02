@@ -62,7 +62,7 @@ public final class CogModel extends MachineModel {
         }
         // the stairs, let in so that nothing stands out of the 11 x 11
         box("grand", -1.5, 0, 4.5, 1.5, .5, 5.5); box("grand_brass", -1.5, .46, 5.44, 1.5, .52, 5.52); box("grand_dark", -1.5, .5, 4.46, 1.5, .96, 4.5); box("grand_brass", -1.5, .95, 4.44, 1.5, 1.01, 4.52);
-        for (int q = -1; q <= 1; q += 2) box("grand_dark", q * 1.5 - .04, 0, 4.5, q * 1.5 + .04, 1, 5.46);
+        for (int q = -1; q <= 1; q += 2) box("grand_dark", q * 1.5 - .04, 0, 4.5, q * 1.5 + .04, .985, 5.46);
         // thin lines in the floor that lead to the pillars
         for (int s = 0; s < 4; s++) { push(); ry(Math.PI / 4 + Math.PI / 2 * s); box("grand_brass", -.5, 1, 2.35, -.44, 1.012, 4.2); box("grand_brass", .44, 1, 2.35, .5, 1.012, 4.2); pop(); }
         glass();
