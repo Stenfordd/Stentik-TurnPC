@@ -142,6 +142,9 @@ public final class SelfTest31 {
         String tab = StatBoard.selfTest();
         check(tab == null, "TAB board: " + tab);
         LOG.info("TAB board ok");
+        String tree = GatherEvents.selfTest(l, CORE.offset(200, 60, 200));
+        check(tree == null, "Terra tree: " + tree);
+        LOG.info("Terra tree ok");
         String mobs = DrillMobs.selfTest(l, CORE.above(3));
         check(mobs == null, "drill mobs: " + mobs);
         String kinds = Rifts.selfTest(l, CORE);

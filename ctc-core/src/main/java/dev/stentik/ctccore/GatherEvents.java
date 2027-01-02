@@ -4,11 +4,14 @@ import net.minecraft.network.chat.Component;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
@@ -16,6 +19,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.LeavesBlock;
@@ -28,7 +32,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 /** Lumber Chip fells the whole tree, Vein Chip mines the whole ore vein. Sneaking turns both off. Harvest Chip = farming fortune. */
 @EventBusSubscriber(modid = CtcCore.MODID, bus = EventBusSubscriber.Bus.GAME)
 public class GatherEvents {
-    public static final int MAX_LOGS = 2048, MAX_ORES = 64, LOGS_PER_TICK = 16, TREE_REACH = 16;
+    public static final int MAX_LOGS = 2048, MAX_ORES = 64, LOGS_PER_TICK = 16, TREE_REACH = 16, LEAF_STEPS = 4;
     private static final TagKey<Block> ORES = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "ores"));
     private static boolean busy;
 
@@ -46,7 +50,7 @@ public class GatherEvents {
         }
         List<BlockPos> extra;
         if (state.is(BlockTags.LOGS) && VoidsteelGear.active(tool, ChipType.LUMBER)) {
-            extra = tree(player, origin);
+            extra = tree(player.level(), origin);
         } else if (state.is(ORES) && VoidsteelGear.active(tool, ChipType.VEIN)) {
             extra = vein(player, origin, state.getBlock());
         } else if (VoidsteelGear.active(tool, ChipType.QUARRY) && tool.isCorrectToolForDrops(state)) {
@@ -256,8 +260,7 @@ public class GatherEvents {
      * at most 16 blocks to the side. It only counts as a tree with enough natural leaves on it, so log cabins, log
      * walls and other builds are never felled.
      */
-    private static List<BlockPos> tree(ServerPlayer player, BlockPos origin) {
-        var level = player.level();
+    private static List<BlockPos> tree(Level level, BlockPos origin) {
         String wood = wood(level.getBlockState(origin));
         List<BlockPos> found = new ArrayList<>();
         Set<BlockPos> seen = new HashSet<>();
@@ -282,7 +285,102 @@ public class GatherEvents {
         }
         // a real tree has leaves all over it: at least 4, and one for every 5 logs (a few modded trees grow without any)
         if (LEAFLESS.contains(wood)) return found;
-        return leaves.size() >= Math.max(4, (found.size() + 1) / 5) ? found : List.of();
+        if (leaves.size() < Math.max(4, (found.size() + 1) / 5)) return List.of();
+        branches(level, origin, wood, found);
+        return found;
+    }
+
+    /**
+     * 3.9: big modded trees carry branches that only hang in the leaves, a few blocks off the trunk. Without them the crown stayed in
+     * the air. This looks through the leaves for logs of the same wood and takes each piece that stands on nothing: a neighbour tree
+     * has the ground under it and a house its walls, so both stay.
+     */
+    private static void branches(Level level, BlockPos origin, String wood, List<BlockPos> found) {
+        Map<BlockPos, Integer> steps = new HashMap<>();
+        ArrayDeque<BlockPos> todo = new ArrayDeque<>();
+        Set<BlockPos> looked = new HashSet<>();
+        for (BlockPos p : found) start(steps, todo, p);
+        start(steps, todo, origin);
+        while (!todo.isEmpty() && found.size() < MAX_LOGS && steps.size() < 40_000) {
+            BlockPos p = todo.poll();
+            int step = steps.get(p);
+            for (BlockPos q : BlockPos.betweenClosed(p.offset(-1, -1, -1), p.offset(1, 1, 1))) {
+                if (q.getY() < origin.getY() || Math.abs(q.getX() - origin.getX()) > TREE_REACH || Math.abs(q.getZ() - origin.getZ()) > TREE_REACH) continue;
+                if (steps.containsKey(q) || looked.contains(q)) continue;
+                BlockState s = level.getBlockState(q);
+                if (s.is(BlockTags.LOGS) && wood(s).equals(wood)) {
+                    List<BlockPos> piece = hanging(level, q.immutable(), wood, looked);
+                    if (found.size() + piece.size() > MAX_LOGS) return;
+                    for (BlockPos b : piece) {
+                        found.add(b);
+                        start(steps, todo, b);
+                    }
+                } else if (step < LEAF_STEPS && leafy(s)) {
+                    BlockPos n = q.immutable();
+                    steps.put(n, step + 1);
+                    todo.add(n);
+                }
+            }
+        }
+    }
+
+    private static void start(Map<BlockPos, Integer> steps, ArrayDeque<BlockPos> todo, BlockPos p) {
+        steps.put(p, 0);
+        todo.add(p);
+    }
+
+    /** The logs that touch this one, or nothing when something other than leaves holds them. */
+    private static List<BlockPos> hanging(Level level, BlockPos from, String wood, Set<BlockPos> looked) {
+        List<BlockPos> piece = new ArrayList<>();
+        ArrayDeque<BlockPos> todo = new ArrayDeque<>();
+        todo.add(from);
+        looked.add(from);
+        boolean held = false;
+        while (!todo.isEmpty() && piece.size() <= MAX_LOGS) {
+            BlockPos p = todo.poll();
+            piece.add(p);
+            for (Direction d : Direction.values()) {
+                BlockPos n = p.relative(d);
+                BlockState s = level.getBlockState(n);
+                if (!s.isAir() && !s.is(BlockTags.LEAVES) && !(s.is(BlockTags.LOGS) && wood(s).equals(wood)) && !s.is(BlockTags.BEEHIVES) && !s.getCollisionShape(level, n).isEmpty()) held = true;
+            }
+            for (BlockPos q : BlockPos.betweenClosed(p.offset(-1, -1, -1), p.offset(1, 1, 1))) {
+                if (looked.contains(q)) continue;
+                BlockState s = level.getBlockState(q);
+                if (!s.is(BlockTags.LOGS) || !wood(s).equals(wood)) continue;
+                BlockPos n = q.immutable();
+                looked.add(n);
+                todo.add(n);
+            }
+        }
+        return held || !todo.isEmpty() ? List.of() : piece;
+    }
+
+    /** A tree with a loose branch falls whole; its neighbour in the same leaves and a log on a wall stay. Cleans up after itself. */
+    static String selfTest(net.minecraft.server.level.ServerLevel l, BlockPos at) {
+        var log = net.minecraft.world.level.block.Blocks.OAK_LOG.defaultBlockState();
+        var leaf = net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.DISTANCE, 1);
+        List<BlockPos> area = new ArrayList<>();
+        for (BlockPos q : BlockPos.betweenClosed(at.offset(-6, -1, -6), at.offset(12, 12, 6))) {
+            area.add(q.immutable());
+            l.setBlock(q, (q.getY() < at.getY() ? net.minecraft.world.level.block.Blocks.DIRT : net.minecraft.world.level.block.Blocks.AIR).defaultBlockState(), 18);
+        }
+        for (BlockPos q : BlockPos.betweenClosed(at.offset(-4, 5, -4), at.offset(10, 10, 4))) l.setBlock(q, leaf, 18);
+        for (int y = 0; y < 7; y++) {
+            l.setBlock(at.above(y), log, 18);
+            l.setBlock(at.offset(5, y, 0), log, 18);   // the neighbour
+        }
+        List<BlockPos> loose = List.of(at.offset(-3, 8, 0), at.offset(-3, 9, 0), at.offset(-4, 9, 1));
+        for (BlockPos p : loose) l.setBlock(p, log, 18);
+        BlockPos wall = at.offset(0, 7, 4);
+        l.setBlock(wall, log, 18);
+        l.setBlock(wall.south(), net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState(), 18);
+        List<BlockPos> got = tree(l, at);
+        for (BlockPos p : area) l.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 18);
+        if (!got.containsAll(loose)) return "the loose branch stays in the air: " + got;
+        if (got.contains(wall)) return "a log on a wall falls with the tree";
+        for (BlockPos p : got) if (p.getX() == at.getX() + 5) return "the neighbour falls too";
+        return got.size() == 9 || got.size() == 10 ? null : "logs: " + got.size() + " " + got;
     }
 
     /** Trees that grow without leaves: Regions Unexplored cobalt shrubs (Nether), Northstar calorian vine trees. */
