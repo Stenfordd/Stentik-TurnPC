@@ -27,8 +27,8 @@ public final class CogScenes {
     private static void start(SceneBuilder scene, String id, String title) {
         scene.title(id, title);
         scene.configureBasePlate(0, 0, 17);
-        scene.scaleSceneView(0.36f);
-        scene.setSceneOffsetY(-5f);
+        scene.scaleSceneView(0.52f);
+        scene.setSceneOffsetY(-4f);
         scene.showBasePlate();
         scene.idle(10);
     }

@@ -239,6 +239,21 @@ final class MachinesTest {
         l.getBlockState(wool.above()).tick(l, wool.above(), l.random);
         if (!l.getBlockState(wool.above()).isAir()) return "fire burns under the shield";
         l.setBlock(wool, Blocks.AIR.defaultBlockState(), 2);
+        // plants: only the Cog ticks here, the world stands still
+        int wheat = 0;
+        be.act(p, CogMenu.BONUS, CogZone.Bonus.GROWTH.ordinal(), 0);
+        for (int x = 0; x < 6; x++) for (int z = 0; z < 6; z++) {
+            l.setBlock(be.at(12 + x, 1, z), Blocks.FARMLAND.defaultBlockState().setValue(net.minecraft.world.level.block.FarmBlock.MOISTURE, 7), 2);
+            l.setBlock(be.at(12 + x, 2, z), Blocks.WHEAT.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 300; i++) { fe.receiveEnergy(8_000_000, false); tick(l, be, 10); }
+        for (int x = 0; x < 6; x++) for (int z = 0; z < 6; z++) {
+            BlockState w = l.getBlockState(be.at(12 + x, 2, z));
+            if (w.is(Blocks.WHEAT)) wheat += w.getValue(net.minecraft.world.level.block.CropBlock.AGE);
+            l.setBlock(be.at(12 + x, 2, z), Blocks.AIR.defaultBlockState(), 2);
+            l.setBlock(be.at(12 + x, 1, z), Blocks.AIR.defaultBlockState(), 2);
+        }
+        if (wheat < 3) return "wheat does not grow faster: " + wheat;
         be.energy.set(0);
         tick(l, be, 2);
         if (CogZone.at(l, near, CogZone.Bonus.SHIELD) != 0) return "bonuses without power";
