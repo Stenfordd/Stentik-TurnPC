@@ -22,7 +22,7 @@ for q in (-2, 2):
     for z in (-5, -4): put(q, 2, z, C)
 for q in (-7, -6, -5, 5, 6, 7):
     for y in (1, 2): put(q, y, 0, *(('ctccore:grand_bearing', {'facing': 'east', 'formed': 'false'}) if (q, y) == (-7, 2) else (C,)))
-for x in (2, 3): put(x, 1, 6, C)
+for x in (2, 3, 4): put(x, 1, 6, C)
 for z in range(-5, 6):
     for x in range(-5, 6):
         if 3.9 < (x * x + z * z) ** .5 < 4.95: put(x, 11, z, 'ctccore:grand_ring')

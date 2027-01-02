@@ -17,6 +17,10 @@ public final class CogModel extends MachineModel {
     private static boolean[] seen;
     /** Seen from a side it does not know: a Ponder scene, the picture of a skin. */
     boolean free;
+    /** The button of the Service Platform: 0 = not unlocked, 1 = off, 2 = on; how far a service is, 0..1; seconds since the last one; the light in the sky. */
+    int button;
+    double service, burst = 99;
+    boolean sky = true;
     /** The lamps: 1 = on. */
     private double lit = 1;
 
@@ -265,7 +269,7 @@ public final class CogModel extends MachineModel {
         for (int q = -1; q <= 1; q += 2) { box(BRONZE, q * .44 - .28, .32, .3, q * .44 + .28, .38, .33); box(BRONZE, q * .44 - .28, .76, .3, q * .44 + .28, .82, .33); }
         // the wings with their levers
         for (int q = -1; q <= 1; q += 2) {
-            push(); move(q * .78, 1.25, .04); rx(-.34); box(STEEL, -.26, -.28, -.16, .26, .24, .1); box(BRASS, -.28, .2, -.17, .28, .28, .13); box(BRASS, -.28, -.32, -.17, .28, -.24, .13); box(DARK, -.13, -.18, .1, .13, .14, .12); box(COPPER, -.05, q > 0 ? -.02 : -.14, .12, .05, q > 0 ? .1 : -.02, .26); pop();
+            push(); move(q * .78, 1.25, .04); rx(-.34); box(STEEL, -.26, -.28, -.16, .26, .24, .1); box(BRASS, -.28, .2, -.17, .28, .28, .13); box(BRASS, -.28, -.32, -.17, .28, -.24, .13); box(DARK, -.13, -.18, .1, .13, .14, .12); if (q < 0) box(COPPER, -.05, -.14, .12, .05, -.02, .26); else { box(BRONZE, -.19, -.2, .1, .19, .18, .15); box(DARK, -.15, -.16, .15, .15, .14, .17); } pop();
         }
         move(0, 1.47, .04); rx(-.28);
         box(DARK, -.56, -.5, -.18, .56, .52, .1); for (int q = -1; q <= 1; q += 2) { box(BRASS, q * .54 - .07, -.52, -.2, q * .54 + .07, .56, .15); box(BRASS, -.6, q > 0 ? .46 : -.54, -.2, .6, q > 0 ? .58 : -.42, .15); box(BRONZE, q * .54 - .1, .42, -.22, q * .54 + .1, .62, .18); }
@@ -310,6 +314,11 @@ public final class CogModel extends MachineModel {
         push(); move(2.85, 1, 6.3); ry(.12); move(0, 1.47, .04); rx(-.28);
         push(); rz(2.1 - 4.2 * clamp(gauge + .006 * Math.sin(t * 9) * on)); tint(.7, .08, .05); box("white", -.017, -.08, .15, .017, .28, .16, true, 63); plain(); pop(); tint(.3, .2, .1); cube("white", 0, 0, .155, .035); plain();
         pop();
+        // the button
+        push(); move(2.85, 1, 6.3); ry(.12); move(.78, 1.25, .04); rx(-.34);
+        double bl = .75 + .25 * Math.sin(t * 3);
+        if (button == 2) shine(.25 * bl, bl, .45 * bl); else if (button == 1) shine(.85, .16, .1); else shine(.25, .24, .26);
+        box("white", -.11, -.12, .17, .11, .1, button == 2 ? .19 : .24, true, 63); plain(); pop();
         // the belts run: stone in on the left, goods out on the right
         for (int q = -1; q <= 1; q += 2) for (int i = 0; i < 9; i++) { double z = -7.38 + (i + (q < 0 ? t * 1.6 * on : 100 - t * 1.6 * on) % 1) * .31; tint(.5, .48, .5); box("white", q * 1.7 - .44, 1.66, z, q * 1.7 + .44, 1.68, z + .1, true, 61); plain(); }
         // FE port
@@ -317,8 +326,57 @@ public final class CogModel extends MachineModel {
         rings(on, turn);
         ball(on, power);
         if (near && on > 0) claws(on, power);
-        if (power > .55) ray(clamp((power - .55) / .45) * on);
+        if (service > 0 || burst < 1.6) serve(service);
+        if (power > .5 && sky && on > 0) heaven(power, on);
         return this;
+    }
+
+    /** From far away only the light in the sky is left. */
+    public CogModel far(double on, double power) {
+        lights.clear();
+        ambient = 1;
+        if (!free) eye = new double[] { camX, camY, camZ };
+        if (power > .5 && sky && on > 0) heaven(power, on);
+        return this;
+    }
+
+    /** Somebody stands on the glass: two cogs of light go up and down around them, the claws and the ball turn to them, and a wave at the end. */
+    private void serve(double p) {
+        double t = T;
+        if (p > 0) {
+            double in = clamp(p * 6), q = p * p * (3 - 2 * p);
+            mode = "a"; shine(.12 + .4 * q, .4 + .5 * q, .5 + .5 * q); box("white", -1.5, 1.03, -1.5, 1.5, 1.05, 1.5, true, 1); plain();
+            for (int k = 0; k < 2; k++) {
+                double h = 1.25 + 1.1 * (1 - Math.cos(p * Math.PI * 5 + k * Math.PI)), rr = (1.55 - .35 * q) * in;
+                push(); move(0, h, 0); ry((k == 0 ? 1 : -1) * (t * 2 + p * 9));
+                int n = 20;
+                for (int i = 0; i < n; i++) {
+                    push(); ry(Math.PI * 2 * i / n);
+                    double w = rr * Math.tan(Math.PI / n);
+                    if (k == 0) shine(1, .72, .28); else shine(.35, .95, 1);
+                    box("white", -w, -.05, rr - .1, w, .05, rr, true, 63); if (i % 2 == 0) box("white", -w * .8, -.04, rr, w * .8, .04, rr + .13, true, 63);
+                    plain(); pop();
+                }
+                pop();
+            }
+            for (int s = 0; s < 4; s++) {
+                push(); ry(Math.PI / 2 * s);
+                double w = .02 + .05 * q;
+                shine(.7, 1, 1); beam("white", 0, 9.05, 2.06, 0, 2.5, .1, w, w);
+                mode = "a"; shine(.2 * q, .6 * q, .7 * q); beam("white", 0, 9.05, 2.06, 0, 2.5, .1, w * 4, w * 4); plain(); pop();
+            }
+            for (int i = 0; i < 26; i++) {   // Matter streams down
+                double u = (i / 26.0 + p * 3) % 1, a = i * 2.4 + u * 7, rr = (1.3 - .8 * u) * in, c = .05 + .05 * hash(i, 9, 1);
+                push(); move(Math.cos(a) * rr, lerp(MID - .8, 1.4, u), Math.sin(a) * rr); ry(a); rx(a * 1.3); shine(1, 1, 1); cube(i % 3 == 0 ? "matter_cyan" : "matter", 0, 0, 0, c); plain(); pop();
+            }
+            halo(0, 2, 0, 1.6 + q, .12 + .25 * q, .4 * q + .1, .5 * q + .12);
+        }
+        if (burst < 1.6) {
+            double k = 1 - burst / 1.6, rr = .6 + 7.5 * (1 - k * k);
+            int n = 32;
+            for (int i = 0; i < n; i++) { push(); ry(Math.PI * 2 * i / n); double w = rr * Math.tan(Math.PI / n); mode = "a"; shine(.45 * k, 1.1 * k, 1.2 * k); box("white", -w, 1.08, rr - .5 * k, w, 1.1 + .5 * k, rr, true, 63); plain(); pop(); }
+            halo(0, 2.2, 0, 4.5 * (1.3 - k), .8 * k, 1.1 * k, 1.2 * k);
+        }
     }
 
     /** A cogwheel around z: rim, inner rim, teeth, spokes, hub. */
@@ -388,13 +446,80 @@ public final class CogModel extends MachineModel {
         }
     }
 
-    /** The beam into the sky, from the ball up. */
-    private void ray(double k) {
-        mode = "a";
-        for (int j = 0; j < 3; j++) {
-            double r = .34 + j * .5, q = (j == 0 ? .6 : .2) * k;
-            for (int i = 0; i < 10; i++) { double a = MID + .2 + i * i * .42, b = MID + .2 + (i + 1) * (i + 1) * .42, f = q * (1 - i / 10.0) * (.9 + .1 * Math.sin(T * 5 + i)); shine(.42 * f, .95 * f, f); push(); ry(T * .2 * (j % 2 == 0 ? 1 : -1)); box("white", -r, a, -r, r, b, r, true, 60); pop(); }
+    /** Height of the great wheel in the sky. */
+    public static final double SKY = 74;
+
+    /**
+     * The sign in the sky, made to be seen from far away and to grow with the SU: first a beam, from about 200,000 SU two bands of Matter wind around it
+     * and rings of light climb up, from half a million a second ball of Matter stands in the sky, and with a million it has its own great cog rings.
+     */
+    private void heaven(double power, double on) {
+        double t = T, g = clamp((power - .5) / .5) * on, w = clamp((power - .62) / .2) * on, sun = clamp((power - .78) / .1) * on, great = clamp((power - .86) / .12) * on;
+        double top = free ? 26 : sun > 0 ? SKY : 46 + 60 * g, r = .10 + .26 * g;
+        // the beam: a heart of light and two hulls around it, waves run up in them
+        shine(.8, 1, 1); box("white", -r, MID + .3, -r, r, top, r, true, 60);
+        int n = (int) ((top - MID) / 5);
+        for (int i = 0; i < n; i++) {
+            double a = MID + .3 + i * 5, b = a + 5, v = .6 + .4 * Math.sin(i * .9 - t * 5), f = sun > 0 ? 1 : clamp(2.2 * (1 - i / (double) n));
+            for (int k = 0; k < 2; k++) {
+                double h = r * (k == 0 ? 2.4 : 4.6) * (.9 + .2 * v);
+                push(); ry(t * (k == 0 ? .5 : -.35)); mode = "a";
+                if (k == 0) shine(.18 * v * f, .5 * v * f, .6 * v * f); else shine(.26 * v * f, .1 * v * f, .46 * v * f);
+                box("white", -h, a, -h, h, b, h, true, 60); plain(); pop();
+            }
         }
-        plain();
+        if (free) return;
+        // two bands of Matter wind around it
+        if (w > 0) for (int s = 0; s < 2; s++) {
+            int m = (int) ((top - 13) / 1.15);
+            for (int i = 0; i < m; i++) {
+                double u = i / (double) m, y = 13 + i * 1.15 + (t * 1.6) % 1.15, a = (y * .17 - t * .9) + s * Math.PI, rr = (1.5 + 2.6 * u) * (.5 + .5 * w), c = (.16 + .24 * u) * w * (.7 + .6 * hash(i, s, 5));
+                push(); move(Math.cos(a) * rr, y, Math.sin(a) * rr); ry(a * 1.7 + t); rx(i + t * .7); shine(1, 1, 1); cube(s == 0 ? "matter" : "matter_cyan", 0, 0, 0, c); plain(); pop();
+            }
+        }
+        // rings of golden light climb up and grow
+        if (w > 0) for (int k = 0; k < 5; k++) {
+            double u = (k / 5.0 + t * .05) % 1, y = lerp(13, top - 4, u), rr = (2.2 + 5 * u) * (.5 + .5 * w), e = w * clamp(u * 8) * clamp((1 - u) * 6);
+            circle(y, rr, 28, .09 + .14 * u, t * (k % 2 == 0 ? .6 : -.6), e, 1, .74, .3, true);
+        }
+        if (sun <= 0) return;
+        // the second ball
+        push(); move(0, SKY, 0);
+        double big = (1.5 + 1.1 * great) * sun * (1 + .04 * Math.sin(t * 1.8));
+        for (int k = 0; k < 3; k++) { push(); ry(t * (.35 - .25 * k) + k * .7); rx(.6 + k * .5 + t * .2); shine(1, k == 0 ? 1 : .93, 1); cube("white", 0, 0, 0, big * (1 - k * .03)); plain(); pop(); }
+        int m = (int) (36 + 34 * great);
+        for (int i = 0; i < m; i++) {
+            double rr = (4.2 + 1.7 * (i % 3) + hash(i, 4, 1)) * (.55 + .45 * great) * sun, a = i * 2.39996 + t * (i % 3 == 1 ? -.3 : .22), e = Math.asin(1 - 2 * (i + .5) / m) * .9, c = (.34 + .55 * hash(i, 4, 2)) * (.6 + .4 * great) * sun;
+            push(); move(Math.cos(a) * Math.cos(e) * rr, Math.sin(e) * rr, Math.sin(a) * Math.cos(e) * rr); ry(i + t * .5); rx(i * 1.7 + t * .4); shine(1, 1, 1); cube(i % 4 == 0 ? "matter_cyan" : i % 4 < 3 ? "matter" : "matter_dark", 0, 0, 0, c); plain(); pop();
+        }
+        halo(0, 0, 0, 11 * sun + 5 * great, .5, .34, .7);
+        halo(0, 0, 0, 22 * sun + 12 * great, .16, .12, .3);
+        // its great rings, the same as on the ground but six times as large
+        if (great > 0) for (int k = 0; k < 2; k++) {
+            push(); ry((k == 0 ? .5 : 2.5) + t * .05); rx(k == 0 ? .34 : .62); ry(t * (k == 0 ? .16 : -.22));
+            double rr = (k == 0 ? 17 : 13) * (.4 + .6 * great), h0 = .75 * great;
+            int q = k == 0 ? 48 : 40;
+            for (int i = 0; i < q; i++) {
+                push(); ry(Math.PI * 2 * i / q);
+                double h = rr * Math.tan(Math.PI / q), v = .82 + .18 * Math.sin(i * .5 - t * 3);
+                if (k == 0) shine(v, .70 * v, .26 * v); else shine(.28 * v, .9 * v, v);
+                box("white", -h, -h0, rr - 1.1, h, h0, rr, true, 15); if (i % 2 == 0) box("white", -h * .85, -h0 * .8, rr, h * .85, h0 * .8, rr + .95, true, 59);
+                if (i % 8 == 0) { shine(1, 1, 1); box("white", -h * .5, -h0 * 1.4, rr - .8, h * .5, h0 * 1.4, rr - .2, true, 63); }
+                plain(); pop();
+            }
+            pop();
+        }
+        // and a thin wide circle that lies flat
+        circle(0, 23 * (.4 + .6 * great), 56, .16, -t * .1, great, .62, .36, 1, false);
+        pop();
+    }
+
+    /** A thin circle of light, with teeth if it should be a cog. */
+    private void circle(double y, double r, int n, double thick, double turn, double e, double cr, double cg, double cb, boolean teeth) {
+        if (e <= .01) return;
+        push(); move(0, y, 0); ry(turn);
+        double h = r * Math.tan(Math.PI / n), k = thick * e;
+        for (int i = 0; i < n; i++) { push(); ry(Math.PI * 2 * i / n); shine(cr, cg, cb); box("white", -h, -k, r - 2 * k, h, k, r, true, 15); if (teeth && i % 2 == 0) box("white", -h * .8, -k, r, h * .8, k, r + 2.2 * k, true, 59); plain(); pop(); }
+        pop();
     }
 }

@@ -34,6 +34,11 @@ public class CogRenderer extends MachineRenderer<CogBE> {
         CogModel m = new CogModel(l.skin());
         m.free = be.getLevel() != Minecraft.getInstance().level;
         m.camera(l.time(), l.cam().x, l.cam().y, l.cam().z);
+        m.sky = be.sky;
+        m.button = !be.owned[0] && !be.owned[1] ? 0 : be.works(CogBE.CHARGE) || be.works(CogBE.REPAIR) ? 2 : 1;
+        m.service = Mth.lerp(partial, be.servedOld, be.served);
+        m.burst = (be.burstAge + partial) / 20;
+        if (l.cam().horizontalDistanceSqr() > 120 * 120) return List.of(m.far(on, power));
         m.moving(on, turn, be.charged(), power, be.gauge, l.near());
         boolean lit = on > .5;
         return List.of(WALLS.computeIfAbsent(l.skin() + lit, k -> new CogModel(l.skin()).walls(lit)), m);
@@ -70,9 +75,15 @@ public class CogRenderer extends MachineRenderer<CogBE> {
         return b == GrandCog.GLASS.get() || b == Blocks.BEACON ? 0x50E6F0 : b == GrandCog.RING.get() ? 0xFFB050 : 0x9A96B0;
     }
 
-    /** With the beam. */
+    /** What it makes in the sky is meant to be seen from everywhere. */
+    @Override
+    public int getViewDistance() {
+        return 512;
+    }
+
+    /** With the light in the sky. */
     @Override
     public AABB getRenderBoundingBox(CogBE be) {
-        return super.getRenderBoundingBox(be).expandTowards(0, 40, 0);
+        return new AABB(be.getBlockPos()).inflate(32, 0, 32).expandTowards(0, 110, 0);
     }
 }

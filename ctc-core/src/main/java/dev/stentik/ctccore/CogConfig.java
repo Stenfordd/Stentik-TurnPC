@@ -9,8 +9,10 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 /** 3.8 every number of the Grand Cog: world/serverconfig/ctccore-grandcog.toml, sent to the players by itself. */
 public final class CogConfig {
     public static final ModConfigSpec SPEC;
-    public static final ModConfigSpec.IntValue MATTER_CAP, SU_PER_MATTER, AREA_COST, GROWTH_COST, REACH_COST, EFFECT_ONE, EFFECT_TWO, FE_MOTOR, BATTERY, CHARGE_RATE, MOST_CHUNKS, GROWTH, LEARN;
+    public static final ModConfigSpec.IntValue MATTER_CAP, SU_PER_MATTER, AREA_COST, GROWTH_COST, REACH_COST, EFFECT_ONE, EFFECT_TWO, FE_MOTOR, BATTERY, SERVICE, MOST_CHUNKS, GROWTH, LEARN;
     public static final ModConfigSpec.DoubleValue PRICES, HOURS, REACH;
+    /** SU the Cog must be able to take before it makes the goods of level 1..4. */
+    private static final ModConfigSpec.IntValue[] NEED = new ModConfigSpec.IntValue[4];
     private static final ModConfigSpec.ConfigValue<List<? extends String>> OWN;
     private static List<? extends String> read;
     private static final Map<String, Integer> PRICE = new HashMap<>();
@@ -24,10 +26,13 @@ public final class CogConfig {
         OWN = b.comment("Single prices, for example \"minecraft:diamond=8192\"").defineListAllowEmpty("prices", List.of(), () -> "minecraft:diamond=4096", o -> o instanceof String s && s.matches("[a-z0-9_.:/-]+=\\d+"));
         LEARN = b.comment("So many pieces of a raw material have to be given before it can be made").defineInRange("learn", 64, 1, 6400);
         HOURS = b.comment("Overdrive: hours of work it can put aside").defineInRange("overdrive_hours", 1.0, 0.01, 100);
+        String[] what = { "iron, copper, gold, sheets, brass", "casings, Electron Tubes, Blank Chips", "diamonds, emeralds, titanium", "netherite, tungsten" };
+        int[] su = { 64_000, 256_000, 512_000, 1_000_000 };
+        for (int i = 0; i < 4; i++) NEED[i] = b.comment("SU it needs for " + what[i]).defineInRange("su_level_" + (i + 1), su[i], 0, 1_000_000_000);
         b.pop().push("power");
         FE_MOTOR = b.comment("So many FE a tick count as 16384 SU, like in an Electric Motor").defineInRange("fe_for_16384_su", 480, 1, 1_000_000);
         BATTERY = b.comment("FE it can hold. What is above the half is used as SU").defineInRange("battery", 8_000_000, 10_000, 2_000_000_000);
-        CHARGE_RATE = b.comment("Charging on the platform, FE a tick").defineInRange("charging", 20_000, 1, 100_000_000);
+        SERVICE = b.comment("The Service Platform: ticks somebody has to stand in the middle").defineInRange("service_ticks", 60, 1, 6000);
         b.pop().push("bonuses");
         AREA_COST = b.comment("SU for light, shield, clear sky and light feet, each").defineInRange("area_su", 32_768, 0, 1_000_000_000);
         GROWTH_COST = b.comment("SU for faster growth").defineInRange("growth_su", 131_072, 0, 1_000_000_000);
@@ -42,6 +47,10 @@ public final class CogConfig {
     }
 
     private CogConfig() {
+    }
+
+    public static int need(int level) {
+        return level <= 0 ? 0 : NEED[level - 1].get();
     }
 
     /** The price of its own in the file, or what the catalogue says; both times the multiplier. */

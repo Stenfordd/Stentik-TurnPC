@@ -106,6 +106,11 @@ public class CogScreen extends AbstractContainerScreen<CogMenu> {
         return v < 1000 ? n(v) : v < 999_500 ? String.format(Locale.US, "%.0fk", v / 1000) : String.format(Locale.US, "%.2fM", v / 1_000_000);
     }
 
+    /** 64,000 as "64k", 1,000,000 as "1M" */
+    private static String round(int v) {
+        return v % 1_000_000 == 0 ? v / 1_000_000 + "M" : s(v);
+    }
+
     /** All text on this screen is at least full size, with a shadow, on a plain dark card. */
     private void text(GuiGraphics g, Component c, int x, int y, int color) {
         g.drawString(font, c, x, y, color, true);
@@ -240,14 +245,22 @@ public class CogScreen extends AbstractContainerScreen<CogMenu> {
         Component stones = Component.empty();
         for (int i = 0; i < 4; i++) stones = stones.copy().append(tr(CogGoods.PLANETS[i])).append(" " + be.stones[i] + (i < 3 ? ", " : ""));
         hots.add(new Hot(x, cy, PW, 34, null, List.of(tr("matter.tip"), tr("matter.tip2").copy().withColor(LABEL), tr("stones.tip").copy().withColor(LABEL), stones)));
-        // FE
+        // what more SU would bring
         cy = y + 126;
-        double most = CogConfig.BATTERY.get();
         card(g, x, cy, PW, 22);
-        text(g, tr("battery"), x + 7, cy + 7, TEXT);
-        bar(g, x + 76, cy + 6, 120, 10, be.energy.getEnergyStored() / most, 0xFF3F9DE8);
-        right(g, lit(s(be.energy.getEnergyStored()) + " / " + s(most) + " FE"), x + PW - 7, cy + 7, WHITE);
-        hots.add(new Hot(x, cy, PW, 22, null, List.of(tr("battery.tip"))));
+        int next = 0;
+        for (int i = 4; i > 0; i--) if (be.could < CogConfig.need(i) * .995) next = i;
+        if (next == 0) middle(g, tr("all_open"), x + PW / 2, cy + 7, GOOD);
+        else {
+            int need = CogConfig.need(next), level = next, ix = x + PW - 20;
+            text(g, tr("next", round(need)), x + 7, cy + 7, TEXT);
+            bar(g, x + 100, cy + 6, 84, 10, be.could / need, 0xFFFFB050);
+            List<Good> l = CogGoods.all().stream().filter(o -> o.level() == level).toList();
+            for (int i = Math.min(6, l.size()) - 1; i >= 0; i--, ix -= 18) g.renderFakeItem(new ItemStack(l.get(i).item()), ix, cy + 3);
+            Component names = Component.empty();
+            for (int i = 0; i < l.size(); i++) names = names.copy().append(i == 0 ? "" : ", ").append(new ItemStack(l.get(i).item()).getHoverName());
+            hots.add(new Hot(x, cy, PW, 22, null, List.of(tr("next.tip", n(need), n(be.could)), names.copy().withColor(LABEL), tr("next.tip2").copy().withColor(LABEL))));
+        }
         // Overdrive
         cy = y + 152;
         card(g, x, cy, PW, 38);
@@ -331,8 +344,8 @@ public class CogScreen extends AbstractContainerScreen<CogMenu> {
         for (int i = 0; i < all.size(); i++) {
             Good o = all.get(i);
             int id = i, cx = x + i % 17 * 18, cy = y + 11 + i / 17 * 18;
-            boolean knows = be.knows(o);
-            card(g, cx, cy, 18, 18, !skins.open && in(mx, my, cx, cy, 18, 18) ? 0xFF6A5C44 : knows ? 0xFF3A3542 : 0xFF151318, knows ? 0xFF6E6045 : 0xFF2E2A30);
+            boolean knows = be.knows(o), strong = be.strong(o);
+            card(g, cx, cy, 18, 18, !skins.open && in(mx, my, cx, cy, 18, 18) ? 0xFF6A5C44 : knows && strong ? 0xFF3A3542 : 0xFF151318, !strong ? 0xFF8A4A1E : knows ? 0xFF6E6045 : 0xFF2E2A30);
             g.renderFakeItem(new ItemStack(o.item()), cx + 1, cy + 1);
             if (!knows) {
                 g.pose().pushPose();
@@ -340,11 +353,17 @@ public class CogScreen extends AbstractContainerScreen<CogMenu> {
                 g.fill(cx + 1, cy + 1, cx + 17, cy + 17, 0xB0151318);
                 middle(g, lit("?"), cx + 9, cy + 5, WAIT);
                 g.pose().popPose();
+            } else if (!strong) {
+                g.pose().pushPose();
+                g.pose().translate(0, 0, 200);
+                g.fill(cx + 1, cy + 1, cx + 17, cy + 17, 0x90151318);
+                g.pose().popPose();
             }
             List<Component> tip = new ArrayList<>();
             tip.add(new ItemStack(o.item()).getHoverName());
             tip.add(tr("price", n(o.price())).copy().withColor(be.matter >= o.price() ? GOOD : BAD));
             if (o.planet() >= 0) tip.add(tr("needs_stone", o.stones(), o.planet() > 3 ? tr("any_planet") : tr(CogGoods.PLANETS[o.planet()])).copy().withColor(LABEL));
+            if (!strong) tip.add(tr("needs_su", n(o.su()), n(be.could)).copy().withColor(WAIT));
             double hour = be.making > 1 ? be.making / CogConfig.SU_PER_MATTER.get() * 60 / o.price() : 0;
             tip.add((hour > 0 ? tr("per_hour", hour < 10 ? String.format(Locale.US, "%.1f", hour) : n(hour)) : tr("su_minute", k(o.price() * (double) CogConfig.SU_PER_MATTER.get()))).copy().withColor(LABEL));
             if (knows) tip.add(tr("order.tip").copy().withColor(WHITE));
@@ -358,7 +377,7 @@ public class CogScreen extends AbstractContainerScreen<CogMenu> {
         // what is ordered: the first one is worked on
         int cy = y + 50;
         card(g, x, cy, PW, 38);
-        Component s = be.orders.isEmpty() ? tr("orders.none") : be.status.isEmpty() ? tr("orders.works") : Component.translatable(be.status);
+        Component s = be.orders.isEmpty() ? tr("orders.none") : be.status.isEmpty() ? tr("orders.works") : be.status.endsWith("no_su") ? tr("no_su", round(be.orders.get(0).good.su())) : Component.translatable(be.status);
         text(g, s, x + 6, cy + 4, be.orders.isEmpty() ? LABEL : be.status.isEmpty() ? GOOD : BAD);
         if (!be.orders.isEmpty()) {
             bar(g, x + PW - 126, cy + 4, 92, 8, be.done(), be.charge > 0 ? CYAN : 0xFFFFB040);
@@ -399,11 +418,13 @@ public class CogScreen extends AbstractContainerScreen<CogMenu> {
             else {
                 double has = i == 0 ? be.energy.getEnergyStored() : be.matter, cap = i == 0 ? CogConfig.BATTERY.get() : CogConfig.MATTER_CAP.get();
                 bar(g, x + 8, cy + 53, 90, 10, has / cap, i == 0 ? 0xFF3F9DE8 : VIOLET);
-                text(g, i == 0 ? lit(s(has) + " FE") : tr("matter.short", s(has)), x + 104, cy + 54, WHITE);
+                text(g, i == 0 ? lit(s(has) + " of " + s(cap) + " FE") : lit(s(has) + " Matter"), x + 104, cy + 54, WHITE);
             }
             boolean pays = be.owned[i] ? !be.running[i] : pays(CogBE.price(i));
             button(g, x + PW - 98, cy + 48, 90, 18, be.owned[i] ? tr(be.running[i] ? "turn_off" : "turn_on") : tr("unlock"), pays, true, mx, my, q -> send(CogMenu.PLATFORM, id, 0));
         }
+        text(g, tr("sky"), x + 2, y + 177, LABEL);
+        button(g, x + PW - 98, y + 173, 90, 16, tr(be.sky ? "on" : "off"), be.sky, true, mx, my, q -> send(CogMenu.SKY, 0, 0), tr("sky.tip"));
     }
 
     // ------------------------------------------------------------------ the rest
