@@ -27,60 +27,68 @@ ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
 ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
 ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
 ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
-[01:00:50] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
+[01:08:14] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
 java.lang.IllegalStateException: Failed to open OpenAL device
-[01:00:54] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.TitleScreen
-[01:01:27] [Render thread/INFO] [ctccore/clienttest/]: clienttest gcog_0 at BlockPos{x=8200, y=-53, z=15} in minecraft:overworld
-[01:01:31] [Render thread/INFO] [ctccore/clienttest/]: clienttest gcog_1 at BlockPos{x=8200, y=-53, z=15} in minecraft:overworld
-[01:01:35] [Render thread/INFO] [ctccore/clienttest/]: clienttest gcog_2 at BlockPos{x=8200, y=-53, z=15} in minecraft:overworld
-[01:01:38] [Render thread/INFO] [ctccore/clienttest/]: clienttest gcog_3 at BlockPos{x=8186, y=-54, z=7} in minecraft:overworld
-[01:01:42] [Render thread/INFO] [ctccore/clienttest/]: clienttest gcog_4 at BlockPos{x=8206, y=-52, z=-14} in minecraft:overworld
-[01:01:45] [Render thread/INFO] [ctccore/clienttest/]: clienttest gcog_5 at BlockPos{x=8201, y=-60, z=5} in minecraft:overworld
-[01:01:48] [Render thread/INFO] [ctccore/clienttest/]: clienttest gcog_6 at BlockPos{x=8203, y=-59, z=9} in minecraft:overworld
-[01:01:51] [Render thread/INFO] [ctccore/clienttest/]: clienttest gcog_7 at BlockPos{x=8191, y=-59, z=13} in minecraft:overworld
-[01:01:52] [Render thread/INFO] [ctccore/clienttest/]: CTC CLIENT OK (8 pictures)
-[01:00:55] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:irradiation_chamber
-[01:00:55] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:void_chip
-[01:00:55] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:voidsteel_axe
-[01:00:55] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:void_tipped_arrow
-[01:00:55] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:voidsteel_bow
-[01:00:55] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:wall_breacher
-[01:00:55] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:voidsteel_pickaxe
-[01:00:55] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:steel_boots
-[01:00:55] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:casting_table
-[01:00:55] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:steel_axe
-[01:00:55] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:voidforge_template
-[01:00:55] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:assembly_bay
-[01:00:55] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:voidsteel_shovel
-[01:00:55] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:assembly_arm
-[01:00:55] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:plan_reader
-[01:00:55] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:bay_girder
-[01:00:55] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:lead_lining
-[01:00:55] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:bay_crane
-[01:00:55] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:steel_leggings
-[01:00:55] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:titanium_casing
-[01:00:55] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:arc_core
-[01:00:55] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:cutter_ring_9
-[01:00:55] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:cutter_ring_7
-[01:00:55] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:steel_hoe
-[01:00:55] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:cutter_head
-[01:00:55] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:voidforge_template_copy
-[01:00:55] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:steel_chestplate
-[01:00:55] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:bay_plate
-[01:00:55] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:void_sigil
-[01:00:55] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:steel_helmet
-[01:01:53] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury_orbit): All chunks are saved
-[01:01:53] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[01:01:53] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[01:01:53] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (moon): All chunks are saved
-[01:01:53] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (earth_orbit): All chunks are saved
-[01:01:53] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars): All chunks are saved
-[01:01:53] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus_orbit): All chunks are saved
-[01:01:53] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars_orbit): All chunks are saved
-[01:01:53] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus): All chunks are saved
-[01:01:53] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (sky): All chunks are saved
-[01:01:53] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798851573059.json
+[01:08:18] [Render thread/INFO] [ctccore/clienttest/]: waiting on net.minecraft.client.gui.screens.TitleScreen
+[01:08:52] [Render thread/INFO] [ctccore/clienttest/]: clienttest gcog_0 at BlockPos{x=8200, y=-53, z=15} in minecraft:overworld
+[01:08:57] [Render thread/INFO] [ctccore/clienttest/]: clienttest gcog_1 at BlockPos{x=8200, y=-53, z=15} in minecraft:overworld
+[01:09:01] [Render thread/INFO] [ctccore/clienttest/]: clienttest gcog_2 at BlockPos{x=8200, y=-53, z=15} in minecraft:overworld
+[01:09:04] [Render thread/INFO] [ctccore/clienttest/]: clienttest gcog_3 at BlockPos{x=8186, y=-54, z=7} in minecraft:overworld
+[01:09:07] [Render thread/INFO] [ctccore/clienttest/]: clienttest gcog_4 at BlockPos{x=8206, y=-52, z=-14} in minecraft:overworld
+[01:09:11] [Render thread/INFO] [ctccore/clienttest/]: clienttest gcog_5 at BlockPos{x=8201, y=-60, z=5} in minecraft:overworld
+[01:09:14] [Render thread/INFO] [ctccore/clienttest/]: clienttest gcog_6 at BlockPos{x=8203, y=-59, z=9} in minecraft:overworld
+[01:09:17] [Render thread/INFO] [ctccore/clienttest/]: clienttest gcog_7 at BlockPos{x=8191, y=-59, z=13} in minecraft:overworld
+[01:09:20] [Render thread/INFO] [ctccore/clienttest/]: clienttest gcogd_0 at BlockPos{x=8200, y=-53, z=15} in minecraft:overworld
+[01:09:24] [Render thread/INFO] [ctccore/clienttest/]: clienttest gcogd_1 at BlockPos{x=8200, y=-53, z=15} in minecraft:overworld
+[01:09:27] [Render thread/INFO] [ctccore/clienttest/]: clienttest gcogd_2 at BlockPos{x=8200, y=-53, z=15} in minecraft:overworld
+[01:09:30] [Render thread/INFO] [ctccore/clienttest/]: clienttest gcogd_3 at BlockPos{x=8186, y=-54, z=7} in minecraft:overworld
+[01:09:33] [Render thread/INFO] [ctccore/clienttest/]: clienttest gcogd_4 at BlockPos{x=8206, y=-52, z=-14} in minecraft:overworld
+[01:09:37] [Render thread/INFO] [ctccore/clienttest/]: clienttest gcogd_5 at BlockPos{x=8201, y=-60, z=5} in minecraft:overworld
+[01:09:40] [Render thread/INFO] [ctccore/clienttest/]: clienttest gcogd_6 at BlockPos{x=8203, y=-59, z=9} in minecraft:overworld
+[01:09:43] [Render thread/INFO] [ctccore/clienttest/]: clienttest gcogd_7 at BlockPos{x=8191, y=-59, z=13} in minecraft:overworld
+[01:09:43] [Render thread/INFO] [ctccore/clienttest/]: CTC CLIENT OK (16 pictures)
+[01:08:19] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:irradiation_chamber
+[01:08:19] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:void_chip
+[01:08:19] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:voidsteel_axe
+[01:08:19] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:void_tipped_arrow
+[01:08:19] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:voidsteel_bow
+[01:08:19] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:wall_breacher
+[01:08:19] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:voidsteel_pickaxe
+[01:08:19] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:steel_boots
+[01:08:19] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:casting_table
+[01:08:19] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:steel_axe
+[01:08:19] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:voidforge_template
+[01:08:19] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:assembly_bay
+[01:08:19] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:voidsteel_shovel
+[01:08:19] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:assembly_arm
+[01:08:19] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:plan_reader
+[01:08:19] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:bay_girder
+[01:08:19] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:lead_lining
+[01:08:19] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:bay_crane
+[01:08:19] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:steel_leggings
+[01:08:19] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:titanium_casing
+[01:08:19] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:arc_core
+[01:08:19] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:cutter_ring_9
+[01:08:19] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:cutter_ring_7
+[01:08:19] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:steel_hoe
+[01:08:19] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:cutter_head
+[01:08:19] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:voidforge_template_copy
+[01:08:19] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:steel_chestplate
+[01:08:19] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:bay_plate
+[01:08:19] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:void_sigil
+[01:08:19] [Render thread/ERROR] [minecraft/RecipeManager]: Parsing error loading recipe ctccore:steel_helmet
+[01:09:45] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus_orbit): All chunks are saved
+[01:09:45] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars_orbit): All chunks are saved
+[01:09:45] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury_orbit): All chunks are saved
+[01:09:45] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[01:09:45] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (venus): All chunks are saved
+[01:09:45] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mercury): All chunks are saved
+[01:09:45] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (creative): All chunks are saved
+[01:09:45] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (mars): All chunks are saved
+[01:09:45] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (moon): All chunks are saved
+[01:09:45] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (sky): All chunks are saved
+[01:09:45] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1798852004907.json
 
-BUILD SUCCESSFUL in 2m 23s
+BUILD SUCCESSFUL in 3m 4s
 7 actionable tasks: 6 executed, 1 up-to-date
