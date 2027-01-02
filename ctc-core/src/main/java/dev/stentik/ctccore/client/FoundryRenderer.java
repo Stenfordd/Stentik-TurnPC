@@ -125,7 +125,7 @@ public class FoundryRenderer implements BlockEntityRenderer<FoundryBE> {
             if (up < 0 && l.getKey().equals("tshadow")) continue;   // Ponder and screens: nothing to throw it on
             if (is == mode) {
                 VertexConsumer v = buffers.getBuffer(type(l.getKey()));
-                for (int i = 0; i < n; i += Mesh.Layer.QUAD) if (!m.cull || Mesh.faces(d, i, cam.x, cam.y, cam.z)) quad(v, pose.last(), d, i, block, sky, up);
+                for (int i = 0; i < n; i += Mesh.Layer.QUAD) if (!m.cull) quad(v, pose.last(), d, i, block, sky, up); else if (Mesh.faces(d, i, cam.x, cam.y, cam.z)) { if (is == 'a') turned(v, pose.last(), d, i); else quad(v, pose.last(), d, i, block, sky, up); }
             } else if (is == 't' && mode == 'o') for (int i = 0; i < n; i += Mesh.Layer.QUAD) {
                 double x = 0, y = 0, z = 0;
                 for (int c = 0; c < Mesh.Layer.QUAD; c += Mesh.Layer.V) { x += d[i + c] / 4; y += d[i + c + 1] / 4; z += d[i + c + 2] / 4; }
@@ -134,6 +134,14 @@ public class FoundryRenderer implements BlockEntityRenderer<FoundryBE> {
         }
         clear.sort((a, b) -> Double.compare(b.far, a.far));
         for (Clear c : clear) quad(buffers.getBuffer(type(c.key)), pose.last(), c.d, c.i, block, sky, up);
+    }
+
+    /** Corners the other way round: what glows is drawn from one side only, and for the game our front is the back. */
+    private static void turned(VertexConsumer v, PoseStack.Pose m, float[] d, int i) {
+        for (int c = 3; c >= 0; c--) {
+            int k = i + c * Mesh.Layer.V;
+            v.addVertex(m, d[k], d[k + 1], d[k + 2]).setColor(d[k + 5], d[k + 6], d[k + 7], d[k + 8]).setUv(d[k + 3], d[k + 4]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(0, 1, 0);
+        }
     }
 
     private static void quad(VertexConsumer v, PoseStack.Pose m, float[] d, int i, int block, int sky, float up) {
