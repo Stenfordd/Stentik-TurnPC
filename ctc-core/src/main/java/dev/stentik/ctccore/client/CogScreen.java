@@ -275,7 +275,7 @@ public class CogScreen extends AbstractContainerScreen<CogMenu> {
         List<Good> all = CogGoods.all();
         for (int i = 0; i < all.size(); i++) {
             Good o = all.get(i);
-            int id = i, cx = x + 12 + i % 14 * 18, cy = y + 38 + i / 14 * 18;
+            int id = i, cx = x + 12 + i % 14 * 18, cy = y + 36 + i / 14 * 18;
             boolean knows = be.knows(o);
             CtcUi.inset(g, cx, cy, 18, 18);
             if (!skins.open && in(mx, my, cx, cy, 18, 18)) g.fill(cx + 1, cy + 1, cx + 17, cy + 17, 0x40FFFFFF);
@@ -302,13 +302,13 @@ public class CogScreen extends AbstractContainerScreen<CogMenu> {
             hots.add(new Hot(cx, cy, 18, 18, knows ? b -> send(CogMenu.ORDER, id, b == 1 ? 10 : hasShiftDown() ? 64 : 1) : b -> send(CogMenu.LEARN, id, 0), tip));
         }
         // what is ordered
-        CtcUi.inset(g, x + 9, y + 78, 258, 44);
+        CtcUi.inset(g, x + 9, y + 92, 258, 36);
         Component s = be.orders.isEmpty() ? tr("orders.none") : be.status.isEmpty() ? tr("orders.works") : Component.translatable(be.status);
-        text(g, s, x + 14, y + 82, .75f, be.orders.isEmpty() ? OFF : be.status.isEmpty() ? GOOD : BAD);
-        right(g, tr("matter.short", k(be.matter)), x + 262, y + 82, .75f, 0xC9A0FF);
+        text(g, s, x + 14, y + 95, .7f, be.orders.isEmpty() ? OFF : be.status.isEmpty() ? GOOD : BAD);
+        right(g, tr("matter.short", k(be.matter)), x + 262, y + 95, .7f, 0xC9A0FF);
         for (int i = 0; i < be.orders.size(); i++) {
             var o = be.orders.get(i);
-            int id = i, cx = x + 14 + i * 21, cy = y + 91;
+            int id = i, cx = x + 14 + i * 21, cy = y + 102;
             g.renderFakeItem(new ItemStack(o.good.item()), cx, cy);
             g.pose().pushPose();
             g.pose().translate(0, 0, 200);
@@ -317,12 +317,12 @@ public class CogScreen extends AbstractContainerScreen<CogMenu> {
             g.pose().popPose();
             hots.add(new Hot(cx, cy, 20, 18, b -> send(CogMenu.CANCEL, id, 0), List.of(Component.literal(n(o.left) + " x ").append(new ItemStack(o.good.item()).getHoverName()), tr("cancel.tip").copy().withColor(DIM))));
         }
-        CtcUi.bar(g, x + 14, y + 112, 248, 6, be.done(), be.charge > 0 ? CYAN : 0xFFFFB040);
+        CtcUi.bar(g, x + 14, y + 120, 248, 6, be.done(), be.charge > 0 ? CYAN : 0xFFFFB040);
         // what is ready
         for (var slot : menu.slots) CtcUi.inset(g, x + slot.x - 1, y + slot.y - 1, 18, 18);
-        text(g, tr("ready"), x + 13, y + 148, .7f, DIM);
+        text(g, tr("ready"), x + 13, y + 151, .7f, DIM);
         g.pose().pushPose();
-        g.pose().translate(x + 12, y + 158, 0);
+        g.pose().translate(x + 13, y + 162, 0);
         g.pose().scale(.65f, .65f, 1);
         g.drawWordWrap(font, tr("shift.tip"), 0, 0, 62, OFF);
         g.pose().popPose();
@@ -330,7 +330,7 @@ public class CogScreen extends AbstractContainerScreen<CogMenu> {
 
     private void platform(GuiGraphics g, int x, int y, int mx, int my) {
         CogBE be = be();
-        text(g, tr("platform.about"), x + 12, y + 41, .75f, DIM);
+        text(g, tr("platform.about"), x + 12, y + 41, .7f, DIM);
         for (int i = 0; i < 2; i++) {
             int id = i, cy = y + 52 + i * 78;
             CtcUi.inset(g, x + 9, cy, 258, 74);
@@ -353,7 +353,7 @@ public class CogScreen extends AbstractContainerScreen<CogMenu> {
             boolean pays = be.owned[i] || pays(CogBE.price(i));
             button(g, x + 187, cy + 50, 74, 18, be.owned[i] ? tr(be.running[i] ? "turn_off" : "turn_on") : tr("unlock"), pays ? 0xFF6FE39B : 0, true, mx, my, q -> send(CogMenu.PLATFORM, id, 0));
         }
-        text(g, tr("platform.where"), x + 12, y + 213, .75f, OFF);
+        text(g, tr("platform.where"), x + 12, y + 213, .65f, OFF);
     }
 
     // ------------------------------------------------------------------ the rest
