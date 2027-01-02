@@ -81,9 +81,12 @@ public final class CogPictures {
             case 5 -> base.take(0);
             case 6 -> be.act(p, CogMenu.LIMIT, 90_000, 0);
             case 7 -> { be.act(p, CogMenu.LIMIT, 0, 0); be.energy.receiveEnergy(5_000_000, false); be.owned[0] = true; for (int i = 0; i < CogGoods.all().size(); i += 5) be.act(p, CogMenu.ORDER, i, 64); p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL); p.teleportTo(AT.getX() + .5, AT.getY() + 1.1, AT.getZ() + 3); p.openMenu(be, core); }
-            case 11 -> { be.tier = 2; be.act(p, CogMenu.LIMIT, 50_000, 0); }
-            case 13 -> { }
+            case 11 -> { be.tier = 2; }
+            case 13 -> { be.act(p, CogMenu.BONUS, 4, 0); for (int x = 16; x < 24; x++) for (int z = -4; z < 4; z++) { l.setBlock(AT.offset(x, -1, z), Blocks.FARMLAND.defaultBlockState().setValue(net.minecraft.world.level.block.FarmBlock.MOISTURE, 7), 2); l.setBlock(AT.offset(x, 0, z), Blocks.WHEAT.defaultBlockState(), 2); }
+                for (int x = 16; x < 24; x++) l.setBlock(AT.offset(x, -1, 4), Blocks.WATER.defaultBlockState(), 2); }
             case 14 -> { l.setWeatherParameters(0, 6000, true, false); }
+            case 15 -> { int age = 0; for (int x = 16; x < 24; x++) for (int z = -4; z < 4; z++) { var w = l.getBlockState(AT.offset(x, 0, z)); if (w.is(Blocks.WHEAT)) age += w.getValue(net.minecraft.world.level.block.CropBlock.AGE); }
+                org.slf4j.LoggerFactory.getLogger("ctccore/clienttest").info("clienttest COG wheat grew {} in all, rain at the Cog {}, 100 away {}", age, l.isRainingAt(AT.above(20)), l.isRainingAt(AT.offset(100, 20, 0))); }
             default -> { }
         }
     }

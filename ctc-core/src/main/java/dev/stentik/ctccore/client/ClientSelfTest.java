@@ -313,13 +313,17 @@ public final class ClientSelfTest {
         }
         for (int i = 0; i < 16; i++) {
             int n = i;
-            SHOTS.add(new Shot("gcor_" + (char) ('a' + i), i == 0 ? 500 : i < 7 ? 130 : 60, p -> {
+            SHOTS.add(new Shot("gcor_" + (char) ('a' + i), i == 0 ? 500 : i < 7 || i == 14 || i == 13 ? 130 : 60, p -> {
                 Minecraft.getInstance().execute(() -> { if (!(Minecraft.getInstance().screen instanceof CogScreen) || n < 7 || n > 12) Minecraft.getInstance().setScreen(null); });
                 dev.stentik.ctccore.CogPictures.real(p, n);
                 if (n >= 7 && n < 13) Minecraft.getInstance().execute(() -> { CogScreen.page = (n - 7) % 4; CogScreen.nextSkins = n == 12; });
                 if (n < 7 || n > 12) { p.setGameMode(GameType.SPECTATOR); aim(p, dev.stentik.ctccore.CogPictures.AT, n == 13 ? 6.5 : n > 13 ? .5 : -5.5, n == 13 ? 6 : n > 13 ? 3.4 : 8, n == 13 ? -14 : n == 14 ? 4 : n == 15 ? 30 : 15, .5, n == 13 ? 2 : n > 13 ? 5 : 5, n == 14 ? 40 : n == 15 ? 45 : 0); }
             }));
         }
+        SHOTS.add(new Shot("gpon_1", 150, p -> { p.setGameMode(GameType.SPECTATOR); ponder("grand_cog", 0); }));
+        for (int i = 2; i <= 7; i++) SHOTS.add(new Shot("gpon_" + i, 110, p -> { }));
+        SHOTS.add(new Shot("gpoo_1", 110, p -> { Minecraft.getInstance().execute(() -> { if (Minecraft.getInstance().screen instanceof net.createmod.ponder.foundation.ui.PonderUI u) u.keyPressed(Minecraft.getInstance().options.keyRight.getKey().getValue(), 0, 0); }); }));
+        for (int i = 2; i <= 7; i++) SHOTS.add(new Shot("gpoo_" + i, 110, p -> { }));
         Object[][] mac = {   // which one, wait, what, camera, look at (middle of the machine), skin tab
             { 0, 200, "hint", 7.0, 4.6, 9.4, 0, 1.8, 0, -1 }, { 0, 60, "build", 6.2, 4.0, 8.4, 0, 2.2, 0, -1 },
             { 0, 110, "gear=ctccore:titanium_chestplate chip=ctccore:void_chip start", 3.6, 3.0, 6.6, 0, 2.3, 0, -1 }, { 0, 70, "", 1.2, 2.9, 4.6, 0, 2.4, 0, -1 },

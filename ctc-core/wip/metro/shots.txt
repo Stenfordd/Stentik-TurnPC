@@ -1,1 +1,1 @@
-(gcor_.*|tab_1|tab_board.*)
+(gcor_.*|gpo._.*|tab_[12])
