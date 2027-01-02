@@ -377,7 +377,7 @@ public final class ClientSelfTest {
             TabBoard.always = true; }));
         for (int big = 0; big < 2; big++) { boolean beyond = big == 1; SHOTS.add(new Shot("tab_" + (2 + big), 30, p -> {
             Object[][] q = { { "KingStentik", 16630, 55414, 19238, 2849, 2140, 812_000, 6820, "DEEPSLATE", 19238L, 1, "DIAMOND", 331L, 1 }, { "GigaBuch", 7088, 26500, 1073, 2112, 0, 640_000, 4140, "LOOT", 233L, 1, "SKELETONS", 209L, 1 },
-                { "Gabunka", 6129, 10355, 2496, 110, 0, 210_000, 1998, "LOGS", 5562L, 2, "IRON", 823L, 2 }, { "Hugh_Jass121", 7139, 5768, 3138, 254, 0, 320_000, 2700, "BRED", 1048L, 1, "BROKEN", 62L, 1 } };
+                { "Gabunka", 6129, 10355, 2496, 110, 0, 210_000, 1998, "BOOKS", 132L, 1, "GARDEN", 596L, 1 }, { "Hugh_Jass121", 7139, 5768, 3138, 254, 0, 320_000, 2700, "BRED", 1048L, 1, "BOSSES", 2L, 1 } };
             var rows = new java.util.ArrayList<dev.stentik.ctccore.StatBoard.Row>();
             for (int i = 0; i < q.length; i++) rows.add(new dev.stentik.ctccore.StatBoard.Row(i == 0 ? p.getUUID() : new java.util.UUID(3, i * 77), (String) q[i][0], i < 3, new int[] { (int) q[i][1], (int) q[i][2], (int) q[i][3], (int) q[i][4], (int) q[i][5] }, (int) q[i][6], (int) q[i][7], java.util.List.of(
                 new dev.stentik.ctccore.StatBoard.Title(dev.stentik.ctccore.StatBoard.Best.valueOf((String) q[i][8]).ordinal(), (long) q[i][9], (int) q[i][10]), new dev.stentik.ctccore.StatBoard.Title(dev.stentik.ctccore.StatBoard.Best.valueOf((String) q[i][11]).ordinal(), (long) q[i][12], (int) q[i][13]))));
